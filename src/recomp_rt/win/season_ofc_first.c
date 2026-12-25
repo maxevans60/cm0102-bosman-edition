@@ -1,46 +1,4 @@
-/* The preliminary round of OFC World Cup qualifying (item 198 of 0.6.2). Changing rules on only (season_intl_on),
- * for the World Cups from 2006: the base game, a game with changing rules off and the 2002 campaign of a 2001 game
- * do not change (Q152).
- *
- * The original (wc_oceania_league, class WcOceaniaLeague, vtable 0x970d78). The pool builder 0x91fa80 takes 10
- * entrants less the exempt count +0xee (0x91fa95, 0x91fbda: the hosts of find_hosts and the holder of the
- * continent), reads the Oceania nations (continent 0x9cfa18) in nation-table order and leaves out two key nations:
- * New Caledonia [0x9cf530] at 0x91fc89 and Papua New Guinea [0x9cf41c] at 0x91fc93. It stops at the count
- * (0x91fc9b) and sorts the list +0xef by reputation (qsort 0x945333 with 0x4b07d0 at 0x91fd04). Since Australia is
- * in Asia, our site at 0x91fc89 (rt_intl_oceania_left_out) lets New Caledonia in, so with the 11 Oceania nations of
- * the data the 10 places are full and Papua New Guinea never plays (open item 198: its last match in a long game
- * is its last OFC Nations Cup). The ctor 0x91df90 and start_new_season 0x91ef40 call the pool (0x91e06c,
- * 0x91eff6), the predicted positions (vtable +0x5c), set_up_rules 0x91ecf0 and init_group_table 0x91ec00, which
- * fills group A, the League object itself, with the even places of the list (0x91eca1..0x91ecb9: row r takes
- * place 2r, init_table_row 0x687430). On the group draw day (+0xb6 day of the year +0x40 + +0xb8: 15 January
- * of +0x40 from set_up_rules, 0x91ed25..0x91ed7c, day 16 with the season date shifts; the compare 0x91f428..0x91f484) update_for_date 0x91f3d0 makes the fixtures and the
- * second group from the odd places (create_second_group_stage 0x91f1a0 at 0x91f5fd) when +0x45 is 0 and the
- * update is full (0x91f492..0x91f4a6).
- *
- * The change:
- * - The pool (season_ofc_first_pool, from the pool wrap in season_wcq26.c, after the original): every Oceania
- *   nation whose national team names it, less the hosts of the campaign's World Cup (season_intl_host_ids, as the
- *   AFC first round; the holder is off in a season game, rt_intl_wc_holder), sorted by the original's compare.
- *   P of them and G places (+0xf3): when P > G the list becomes the best G in that order, so the original's
- *   groups, predictions and draw take them as before; the W = P - G weakest wait outside it.
- * - The round (from OFC_FIRST_LEAD days before the group draw and not before the section's own season start of
- *   that year, item 245, season_started; on the first update day while +0x45 is 0 and +0x30 is -1): the W
- *   outside play two-leg ties against the W weakest of the list (season_ofc_first_plan, as the AFC
- *   first round of item 196, season_afc_first.c) on FIFA days (season_ofc_first_days), as a Cup_Stage (0x522e00)
- *   in slot 0 with +0x30 = 0. The legs come in the autumn before the group draw (September of +0x40 - 1: real
- *   2018 cycle, 31 August to 4 September 2015). While slot 0 holds the ties the wrap of update_for_date calls the stage's update
- *   (vtable +0x14), and advance_stage 0x91f0d0 waits (season_wcq26.c asks season_ofc_first_waiting).
- * - On the group draw day, before the original draws: each tie's winner takes its seed's place in the list, and
- *   when that place is even, its row of group A (init_table_row, as 0x91ecb9); the stage is freed (vtable +0
- *   with 1, as start_new_season 0x91ef99), slot 0 cleared and +0x30 is -1.
- *
- * Save and load: League save 0x6891c0 writes stages 0 to +0x30 (a Cup_Stage as type 1) and League load 0x687b10
- * reads them back, so the ties come back with +0x30 = 0 (as item 196). The list +0xef and its count +0xf3 are
- * saved and loaded by 0x91fd20 and its save partner: the seeds are teams, so the save keeps the original's shape.
- *
- * The status of a tie's team (Cup 0x519690 passes stage 0 to the section's status 0x91e840): a winner (status 1)
- * gets nothing (0x91e847), a loser (0xfe) the record of a first-stage loser (0x86c1d0 with 0x41c at 0x91e892) and
- * its competition cleared (0x775000 at 0x91e8a1). */
+/* The preliminary round of OFC World Cup qualifying (item 198 of 0.6.2). */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -256,8 +214,7 @@ void season_ofc_first_pool(uint32_t self)
     }
 }
 
-/* The round record (dates as years from y): one two-leg round of 2W teams in the list's pairs (season_afc_first.c round_record: the
- * fields of the Asian section's two-leg tie, stage 12 0x9124ac..0x9124ed, with bit 0x200 that keeps the pairs). */
+/* The round record. */
 static uint32_t round_record(int y0, int teams, long draw, long leg1, long leg2)
 {
     uint32_t rec = game_malloc(ROUND_SIZE);
@@ -321,9 +278,7 @@ static int build(uint32_t self)
         wr32(g_mem, teams + 8u * (uint32_t)k, seeds[w - 1 - k]);
         wr32(g_mem, teams + 8u * (uint32_t)k + 4u, outs[w - 1 - k]);
     }
-    /* The stage's year: the year of the round's draw. Cup::process_fixture leaves out a fixture of a year before
-     * the stage's year +0x40 (0x51a29e..0x51a2aa), and the legs come in the year before the campaign year (the
-     * group draw is on 17 January of +0x40). The round record's dates are years from it. */
+    /* The stage's year: the year of the round's draw. */
     int dy, dm, dd;
     season_from_abs_day(draw, &dy, &dm, &dd);
     uint32_t rec = round_record(dy, 2 * w, draw, leg1, leg2), cup = 0;
@@ -332,8 +287,8 @@ static int build(uint32_t self)
     if (rec) cup = call_cdecl(GAME_NEW, 1, na);
     if (rt_unwinding) return 0;
     if (readable(cup)) {
-        /* As season_wcq26.c build_round and season_afc_first.c: (parent, teams, list, rounds, record, template,
-         * year, stage, 4, code, 0x14, 1, 0, 0, 0). */
+        /* As season_wcq26.c build_round and season_afc_first.c: (parent, teams, list, rounds, record, template, year,
+         * stage, 4, code, 0x14, 1, 0, 0, 0). */
         uint32_t ca[15] = {self, (uint32_t)(2 * w), teams, 1, rd32(g_mem, self + F_RECORD), rec, (uint32_t)dy, 0, 4,
                            ROUND_CODE, 0x14, 1, 0, 0, 0};
         cup = call_this(CUP_STAGE_NEW, cup, 15, ca);
@@ -384,12 +339,7 @@ static int build(uint32_t self)
 }
 
 /* Item 245, RECOMP_TEST_OFC_LEVEL=1 (tests only): every fixture of the preliminary round's stage is processed as a
- * level tie, as the play-off test of season_playoffs.c. Every match as 0-0, so after the second leg the tie is level
- * on aggregate and on away goals (the round's +0x0f 3 keeps the away goals rule, 0x51f696). The first leg is the
- * first match day of the stage. When a later match's flags ask for extra time and
- * penalties (bits 0x3: 0x51f696, 0x51c1c9) it gets what the engine would give, 0-0 in extra time and penalties
- * 5-4. The result block is fixture +0x43..: goals +0, +1, extra time +4, +5, penalties +6, +7 (as the play-off
- * test). Each match prints its flags (fixture +0x38) and its round (+0x34). */
+ * level tie, as the play-off test of season_playoffs.c. */
 void season_ofc_first_test_fixture(uint32_t cup, uint32_t fx)
 {
     static int on = -1;
@@ -464,15 +414,8 @@ static void finish(uint32_t self)
 
 static int draw_day(uint32_t self) { return today_abs() == group_draw_abs(self); }
 
-/* Item 245: 0 until the day after the section's own season start of the window's year, when that start comes
- * before the group draw (the day of its league table entry, season_change_start_day: entry 0, 24 July in 2023).
- * The start day itself waits too: the competitions' daily update (0x5ce060, where the update_for_date wrap below
- * runs) comes before the season pass 0x5d5ae0 on the same day. That start_new_season
- * 0x91ef40 frees slot 0 (0x91ef99) and sets +0x30 to -1, but the fixtures of a round built before it stay in the
- * fixture store. The window then built a second round, and the store played both rounds' legs into the one
- * stage left: two first legs, and a leg without the second-leg flags (+0x0f, OR'd in by apply_round_rules 0x521d60
- * from 0x51a6b3 after the first leg) that ended level, so Cup::process_fixture 0x51a150 asked for a third match
- * (box 0x5aa at 0x51ab0f). The AFC round waits for 1 August for the same reason (season_afc_first.c). */
+/* Item 245: 0 until the day after the section's own season start of the window's year, when that start comes before
+ * the group draw (the day of its league table entry, season_change_start_day: entry 0, 24 July in 2023). */
 static int season_started(uint32_t self, long now)
 {
     int day = season_change_start_day(self), y, m, d;
@@ -491,8 +434,8 @@ RT_WRAP(0091f3d0, ofc_first_update)
     if (on(self) && rd32(g_mem, self + F_DRAWN) == 0) {
         update_date = today;
         long now = today_abs(), gd = group_draw_abs(self);
-        /* Each day of the window while slot 0 holds no ties: a day with no FIFA window left or no nation outside
-         * the list builds nothing (season_ofc_first_days, the pool), and the next day asks again. */
+        /* Each day of the window while slot 0 holds no ties: a day with no FIFA window left or no nation outside the
+         * list builds nothing (season_ofc_first_days, the pool), and the next day asks again. */
         if ((int32_t)rd32(g_mem, self + F_STAGE) == -1 && now >= gd - OFC_FIRST_LEAD - 30 && now < gd &&
             season_started(self, now)) {
             build(self);

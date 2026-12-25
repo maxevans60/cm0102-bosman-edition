@@ -1,13 +1,4 @@
-/* Careers a season behind and joined dates from the careers: season_careers.h.
- *
- * Memory after the load 0x528540 and the id pass 0x5315a0 (include/database.h):
- *   staff          rows at [0xae23bc], 0x6e bytes, count [0xae2364]; +0 id, +0x39 club (a pointer), +0x3e the date
- *                  joined (s16 day of the year, u16 year)
- *   clubs          rows at [0xae23b4], 0x245 bytes, count [0xae235c] (clubs, then national sides); +0 id
- *   staff history  rows at [0xae23cc], 0x11 bytes, count [0xae2374]; +0 id, +4 the staff row (a pointer), +8 u16 year,
- *                  +0xa the club (a pointer, 0 for none), +0xe on loan, +0xf appearances, +0x10 goals
- * The game builds its player histories from this table at the creation (step 13 of the game creation,
- * docs/research/2026-10-14-game-creation-inventory.md): after that the rows no longer point at the staff rows. */
+/* Careers a season behind and joined dates from the careers: season_careers.h. */
 #include "win.h"
 #include "season.h"
 #include "season_careers.h"
@@ -62,7 +53,7 @@ static uint32_t *by_id(uint32_t base, uint32_t n, uint32_t size, uint32_t *max)
 }
 
 /* The careers of the table: a new block with every row of the load whose person the table does not hold, then the
- * rows of the table. Returns the people written. */
+ * rows of the table. */
 static uint32_t write_careers(const SeasonCareerTable *t, int N)
 {
     uint32_t staff = rd32(g_mem, STAFF_PTR), n_staff = rd32(g_mem, STAFF_COUNT);
@@ -150,9 +141,8 @@ static void save_joined(uint32_t at)
     joined[joined_n++].year = (uint16_t)rd16(g_mem, at);
 }
 
-/* 1 when the joined dates of the database are the Update Team's stand-in (day 200 or 201 of 2000 for almost
- * everyone, so the joined shift is the contract shift; docs/research/2026-10-17-season-date-shifts.md, "Joined").
- * Not our own Summer databases, whose joined dates are real. */
+/* 1 when the joined dates of the database are the Update Team's stand-in (day 200 or 201 of 2000 for almost everyone,
+ * so the joined shift is the contract shift; the research notes, "Joined"). */
 static int stand_in_joined(const char *name)
 {
     const SeasonDateShifts *s = season_dates_for(name);
@@ -244,8 +234,7 @@ void season_careers_undo(void)
 
 void season_careers_forget(void)
 {
-    /* The new load replaced the table pointer. The block of the old load stays allocated (about 5 MB once per extra
-     * load): whether the loader frees a table through another pointer is not known, so it is never freed here. */
+    /* The new load replaced the table pointer. */
     old_block = old_count = new_block = 0;
     joined_n = 0;
     applied = 0;

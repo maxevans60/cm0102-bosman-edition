@@ -1,11 +1,5 @@
 /* A new manager with a first name only (0.8.0 slice 30, issue 221; docs/research/2026-12-02-screen-extras-0.8.0.md).
- *
- * The Enter Name screen (build 0x820f50, input 0x821520) refuses Next (id -3) while a name is blank. With a first
- * name only, the runtime lets Next through and keeps the one name as the second name, with the first name blank:
- * the name text 0x53dba0 gives a lone second name in each of its forms, but an empty text for a lone first name
- * in the short ones. When the player goes back, the name is in the first box again. A blank first name still
- * gives the original's box. A name is a writable text of the human manager's own name record: staff +4 the first
- * name, +8 the second, 0x33 bytes each (the save keeps the records, 0x52dad0, and blank ones are normal). */
+ * */
 #include "win.h"
 
 #define DISPLAYS 0xb74c4cu

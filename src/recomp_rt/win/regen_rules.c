@@ -1,44 +1,4 @@
-/* The rule options for new players and retirements (0.8.0 slices 10 and 28, issues 129 and 215). The addresses and what the original
- * does are in docs/research/2026-12-02-regen-rules-0.8.0.md. The constants of the original that the sites of
- * tools/recomp/regen_rules.py replace come from here, and each is the original's with the option off.
- *
- * RULE_REGEN_FIXES
- * 1. Clubs. pick_best_club_for_player 0x7ad0e0 and pick_club_from_nation_list 0x7ad590 give a new player to a club
- *    with fewer than 50 players (0x7ad1bd, 0x7ad6aa). The fix takes 45. With no such club he stays without one.
- * 2. Ages. 0x7abac0 gives 23 to 27 years to a new player of a nation that is not loaded and had fewer than 350
- *    players (0x7abe9a, 0x7abea6). The fix gives him the ages of the other nations (0x7ac3dd).
- * 3. Positioning. The daily staff update 0x5ce2d0 runs its player part on 3 days a year. Past his peak age (31 for a
- *    player with a defender byte), a player with the defender byte (+0x11) over 15 + rand(5) and Positioning (+0x39)
- *    below 100 gets max(p + 5, 1.1 p) each time (0x5d4d52..0x5d4dac). Small +0/+1 steps follow at 33 to 34 (0x5d54b9)
- *    and at 30 to 32 below 15 (0x5d5740). Nothing lowers Positioning. 0x7abac0 takes away Anticipation and
- *    Decisions from the player data that it gives to the new player, but never Positioning, so the growth of each
- *    career stays in the data for the next one (docs/research/2026-12-11-long-game-goals.md). The fix rolls
- *    Positioning again after 0x7abac0, in the spread of the 2001 data. After, because 0x538ec0 at its end subtracts
- *    a third of the sum of Anticipation, Decisions and Positioning of a keeper (+0xf 20) from all three (0x539406..0x53945d).
- *
- * RULE_REGEN_STRONG_NATIONS: a new player who would get the older ages of 2, with a potential of 120 or more, goes to
- * a random nation of reputation 7,500 or more. He keeps the ages of his old nation: the sites 0x7abe92 and 0x7abea0
- * read that nation. With RULE_REGEN_FIXES he gets the young ages. The nations in need of youth_pool.c come first.
- * RULE_BRAZIL_COMMON_NAMES: the wrap of database_get_empty_common_name 0x53a5b0 gives a common name of Brazil to a
- * new player of Brazil, at the call 0x7abd91 only.
- * RULE_RETIREMENTS: the wrap of PLAYER_REGEN::add_retirement 0x7a8510 (hot_loops.c) leaves a player out of the list.
- * RULE_MANAGERS_RETIRE_LATER: the age limits of staff who do not play, at 0x7a73ff, 0x7a743e, 0x7a7ab5, 0x7a7af3.
- * RULE_ANY_AGE: the ages that the new game's checks let pass, at 0x53684b, 0x536850, 0x537c71, 0x537c75.
- * The original lists every player over 45 (0x7a7b63, 0x7a7513) and other staff over their limits at the next checks, so
- * the wrap of 0x7a8510 also leaves out a player of 46 to 60 and other staff of 76 to 90.
- * RULE_B_TEAM_50: the squad size of 0x541e60. RULE_MORE_REGENS: the count of 0x524d70 at 0x525f91.
- * RULE_NO_POSITION_COMPLAINTS: the branch 0x8b20b7 of the training update 0x8b1750.
- * RULE_LONG_GAME_REPAIR: never on in a new game. Once, from the Repair button of a running single-player game (with or
- * without RULE_REGEN_FIXES), regen_long_game_repair puts the Positioning of every player back to the spread of a new
- * game (end of this file). New players then get the roll of item 3, as with RULE_REGEN_FIXES.
- * RULE_REGEN_FRESH_SKILLS (issue 115): 0x7abac0 gives the new player the old player's Anticipation (+0x1e) and
- * Decisions (+0x24) less a random cut by age (0x7accbc, 0x7acccf, 0x7acd24, 0x7acd37, 0x7ace0a, 0x7ace1d), and keeps
- * his Handling (+0x2a) and Reflexes (+0x3a). Over a career Anticipation and Decisions grow with CA up to the peak
- * (0x5d50ab..0x5d5112), less than the cut takes, so outfield players lose some each generation. A keeper's Reflexes
- * fall past his peak (0x5d4cb9..0x5d4cd0) and the keeper step of 0x538bc0 puts half the fall into Handling; the
- * keeper step of 0x538ec0 (0x53941d..0x53945d) gives back the cut of Anticipation and Decisions. So keepers gain each
- * generation (docs/research/2026-12-12-long-game-skills.md). The fix rolls these values again after 0x7abac0, in the
- * spread of the 2001 data for the age (outfield) or for keepers. */
+/* The rule options for new players and retirements (0.8.0 slices 10 and 28, issues 129 and 215). */
 #include "regen_rules.h"
 #include "regen_rules_game.h"
 #include "load_all.h"
@@ -142,8 +102,7 @@ int regen_rules_keeps_playing(uint32_t entry, uint32_t site)
                                p && (int8_t)g_mem[p + 0xf] >= 15);
 }
 
-/* database_get_empty_common_name 0x53a5b0, cdecl, reads no argument. The call 0x7abd91 pushes the nation of the new
- * player. The common names of a nation are a run of rows (name index entry +8 and +0x20, 0x539750). */
+/* database_get_empty_common_name 0x53a5b0, cdecl, reads no argument. */
 void o_0053a5b0(void);
 RT_WRAP(0053a5b0, regen_common_name)
 {
@@ -193,9 +152,7 @@ void regen_new_player(uint32_t slot, uint32_t player)
     }
 }
 
-/* Long game repair: the players of each group of the spread that a staff record holds (+0x61; a row of a retired
- * player waits there for 0x7abac0 and is left out), from the lowest d = Positioning - reference to the highest, get
- * reference + the d of the same place in the spread of a new game (regen_rules_rule.c). */
+/* Long game repair. */
 int regen_long_game_repair(void)
 {
     uint32_t table = rd32(g_mem, PLAYER_TABLE), staff = rd32(g_mem, STAFF_TABLE);
@@ -238,11 +195,7 @@ int regen_long_game_repair(void)
     return done;
 }
 
-/* Old referees of the other nations (issue 318). OfficialsManager::renew_officials 0x79cee0 replaces the old referees
- * of a league's own range at its season start (over 45 always, over 40 one time in three, 0x79d02f..0x79d05b), and only
- * for the leagues that the game plays. The referees of a nation with no league in the game age for ever and still take
- * international and European matches: a mean age of 82 by 2050 in a game with England only. So on day 170 of each year,
- * each such referee over 45 is replaced as 0x79cee0 does it (0x79d07d..0x79d11f). */
+/* Old referees of the other nations (issue 318). */
 #define OFFICIAL_TABLE 0xae23e8u     /* 0x2b bytes an official: names +4 and +8, birth date +0xc, nation +0x16 */
 #define OFFICIAL_COUNT 0xae2390u
 #define OFFICIAL_SIZE 0x2bu

@@ -1,4 +1,4 @@
-/* The real round names (Q370): the lookup of the table. ctest season_round_names. */
+/* The real round names: the lookup of the table. ctest season_round_names. */
 #include "season_round_names.h"
 
 #include <stdio.h>
@@ -46,7 +46,7 @@ int main(void)
     CHECK(season_round_name("eng_fa_cup", 20, 2005, SEASON_ROUND_NAME_LONG) == NULL);
     CHECK(season_round_name("european_cup", 30, 2005, SEASON_ROUND_NAME_LONG) == NULL);
     CHECK(season_round_name(NULL, 20, 2005, SEASON_ROUND_NAME_LONG) == NULL);
-    /* After the last row the name stays (Q248). */
+    /* After the last row the name stays. */
     CHECK(is(season_round_name("european_cup", 20, 2099, SEASON_ROUND_NAME_LONG), "Round of 16"));
     for (int i = 0; i < season_round_name_count; i++) CHECK(season_round_name_rows[i].round_code % 10 == 0);
     if (failures) return 1;

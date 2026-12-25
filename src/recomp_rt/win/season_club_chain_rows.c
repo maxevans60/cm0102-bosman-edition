@@ -1,9 +1,5 @@
 /* The rows of the club cup chains (season_club_chain.h): the form and the dates of every edition, each with the pages
- * that give them. W is en.wikipedia.org (the page of the edition), R is rsssf.org: sudamcup and copa pages at
- * www.rsssf.org/sacups/NAME.html, ascup pages at www.rsssf.org/tablesa/NAME.html. Where a page gives two or three
- * days for a round, the row takes the first. A sourced day of a longer range is taken when the round's days overlap
- * the round before. Year of a row: the object's +0x40 (the AFC Champions League and ACL Two: the start year of the
- * season; the Copa Sudamericana and the Libertadores qualifying: the calendar year). */
+ * that give them. */
 #include "season_club_chain.h"
 
 #include <string.h>
@@ -20,16 +16,12 @@
 #define SQ "new_asian_qual"
 
 const SeasonChainRow season_chain_rows[] = {
-    /* The qualifying of the Gold Cup and of the OFC Nations Cup (slice 28c, items C33 and C35): national teams, the year of
-     * the first match (season_nat_qual_rules.c has the entrants). A row holds for its own year, the last row of a file also
-     * for the editions after it. Ties of 2021 and 2023: no extra time (the pages show penalties after 90 minutes). */
+    /* The qualifying of the Gold Cup and of the OFC Nations Cup (slice 28c, items C33 and C35): national teams, the
+     * year of the first match (season_nat_qual_rules.c has the entrants). */
     {GQ, 2003, "G1x3 P neu m1 @23.4,25.4,27.4 <f", "W 2003 CONCACAF Gold Cup qualification"},
     {GQ, 2015, "K1 b @25.3,29.3 <f", "W 2015 CONCACAF Gold Cup qualification (CFU-UNCAF play-off)"},
     {GQ, 2017, "K1 b @24.3,28.3 <f", "W 2017 CONCACAF Gold Cup qualification (CFU-UNCAF play-off)"},
-    /* F384: one ground (DRV PNK Stadium), three ties a day. 2021: Haiti, Trinidad and Tobago, Bermuda on 2 July
-     * (ties 0, 1, 5), Guatemala, Guadeloupe, Cuba on 3 July (ties 2, 3, 4); 2023: Antigua and Barbuda, Martinique,
-     * Curaçao on 16 June (ties 0 to 2), French Guiana, Suriname, Guyana on 17 June (ties 3 to 5). The ties' order is
-     * that of the second round's sources. */
+    /* F384: one ground (DRV PNK Stadium), three ties a day. 2021. */
     {GQ, 2021, "K6 Y neu pen @t2.7,2.7,3.7,3.7,3.7,2.7 <f | K3 b neu pen @6.7 <w0.0 <w0.5 <w0.1 <w0.4 <w0.2 <w0.3",
      "W 2021 CONCACAF Gold Cup qualification; R www.rsssf.org/tables/2021gc.html"},
     {GQ, 2023, "K6 Y neu pen @t16.6,16.6,16.6,17.6,17.6,17.6 <f | K3 b neu pen @20.6 <w0.0 <w0.5 <w0.1 <w0.4 <w0.2 <w0.3",
@@ -44,11 +36,8 @@ const SeasonChainRow season_chain_rows[] = {
     {OQ, 2011, "G1x4 P neu m1 @22.11,24.11,26.11 <f", "W 2014 FIFA World Cup qualification - OFC first round"},
     {OQ, 2015, "G1x4 P neu m1 @31.8,2.9,4.9 <f", "W 2018 FIFA World Cup qualification - OFC first round"},
     {OQ, 2024, "G1x3 P neu m1 @20.3,23.3,26.3 <f", "W 2024 OFC Men's Nations Cup qualification"},
-    /* The qualifying of the Africa Cup of Nations and of the Asian Cup (slice 29c, C36), the year of the first match. W is the
-     * page "<year> Africa Cup of Nations qualification" or "<year> AFC Asian Cup qualification"; the days are the most common
-     * day of each matchday. The level rule of the African ties: away goals, then penalties (W 2013, 2015 and W 2021
-     * qualification preliminary round; 2019, 2023 to 2027: inference). Of the Asian ties: away goals, extra time (W 2019 and
-     * 2023 play-off round; 2007 and 2011: inference), with no away goals in 2024 (inference). */
+    /* The qualifying of the Africa Cup of Nations and of the Asian Cup (slice 29c, C36), the year of the first match.
+     * */
     {AQ, 2002, "G13x4 sz3,4,4,4,4,4,4,3,4,3,3,3,3 F @7.9,12.10,29.3+,7.6+,21.6+,5.7+ <f", "W 2004"},
     {AQ, 2006, "G12x4 sz3,4,4,4,4,4,4,4,4,4,4,3 F @2.9,7.10,25.3+,2.6+,16.6+,8.9+ <f", "W 2008"},
     {AQ, 2010, "G10x4 sz4,4,4,4,4,3,4,4,4,4 F @4.9,10.10,26.3+,5.6+,3.9+,8.10+ <f & "
@@ -77,9 +66,7 @@ const SeasonChainRow season_chain_rows[] = {
     {SQ, 2024, "K3 b nag @5.9,10.9 <f | G6x4 F @25.3+,10.6+,9.10+,14.10+,18.11+,31.3++ <w <f",
      "W 2027 and its play-off and third round pages"},
 
-    /* CONCACAF Champions Cup (slice 28, item C29): +0x40 is the start year of the season. MEX, USA, ... a nation's clubs,
-     * CAM Central America, CAR the Caribbean. From 2024 the Leagues Cup places are MLS places (Q333; in
-     * 2027 the real ones are Mexican). CAM and CAR are the clubs of season_con_champ.c entrants. */
+    /* CONCACAF Champions Cup (slice 28, item C29): +0x40 is the start year of the season. */
     {CC, 2001, "K8 D nag @3.3+,16.3+ <MEX4 <USA4 <CAM6 <CAR2 | K4 nag @10.4+,24.4+ | K2 nag @7.8+,28.8+ | K1 neu "
      "@18.9+",
      "W 2002 CONCACAF Champions' Cup"},
@@ -315,7 +302,7 @@ const SeasonChainRow season_chain_rows[] = {
      "<MAS1 | KE4 s @18.6+,25.6+ <g3.1 <g3.2 | KW4 s @5.8+,12.8+ <g3.1 <g3.2 | K2/2 @26.8+,16.9+ <w4 <w5 | K1/1 "
      "@1.10+,22.10+ | K1 x @9.11+,24.11+",
      "W 2019 AFC Champions League, and its qualifying play-offs"},
-    /* Q277: the original schedule of 2020, the single matches of the real knockout. */
+    /* the original schedule of 2020, the single matches of the real knockout. */
     {ACL, 2019, "K2/2 @14.1+ b <IND1 <BHR1 <JOR1 <KUW1 <PHI1 <MYA1 <SIN1 <IDN1 | K4/4 @21.1+ b <UZB1 <TJK1 <UZB1 <IRQ1 <IRN1 "
      "<w0.1 <IRN1 <w0.0 <AUS1 <w0.3 <THA1 <w0.2 <THA1 <VIE1 <MAS1 <HKG1 | K4/4 @28.1+ b <UAE1 <w1.1 <QAT1 <w1.3 <QAT1 "
      "<w1.2 <KSA1 <w1.0 <CHN1 <w1.6 <KOR1 <w1.7 <JPN1 <w1.5 <JPN1 <w1.4 | G4/4x4 "
@@ -357,12 +344,7 @@ const SeasonChainRow season_chain_rows[] = {
      "K2 neu @27.4+ | K1 neu @1.5+",
      "W 2026-27 AFC Champions League Elite, its league stage"},
 
-    /* 2027-28 (0.8.3, r7-afc.md): the AFC slot allocation of 2027-28 and the entry regulations (edition 2026) give 13 direct
-     * and 5 preliminary clubs in each region (West KSA 3+2, UAE 3+1, IRN 3, QAT 2, UZB 1+1, JOR 1, IRQ 0+1; East JPN 3+2,
-     * KOR 3+1, THA 3, CHN 2, AUS 1+1, MAS 1, SGP 0+1). Seed 1 of each region (the first indirect club of the highest
-     * association: KSA's fourth, JPN's fourth) has a bye to the league stage, so the row has 14 places in the league and
-     * 4 in the preliminary stage; seed 2 hosts seed 5, seed 3 hosts seed 4 (art. 7.1 of 2026-27, inference for 2027-28).
-     * The first and the last day are the page's; the other days are those of 2026-27 a day earlier (inference). */
+    /* 2027-28. */
     {ACL, 2027, "K2/2 @10.8 b <UAE1 <KSA1 <UZB1 <IRQ1 <KOR1 <JPN1 <AUS1 <SIN1 | L4x4 "
      "@13.9,11.10,25.10,1.11,22.11,6.12,7.2+,14.2+ @E:14.9,12.10,26.10,2.11,23.11,30.11,8.2+,15.2+ <w <KSA4 <UAE3 "
      "<IRN3 <QAT2 <UZB1 <JOR1 <JPN4 <KOR3 <THA3 <CHN2 <AUS1 <MAS1 | K4/4 t @7.3+,14.3+ <t1.8 | K4 x neu @21.4+ | "
@@ -385,25 +367,15 @@ const SeasonChainRow season_chain_rows[] = {
      "<KUW1 <JPN1 <KOR1 <THA1 <CHN1 <AUS1 <MAS1 <VIE1 <SIN2 <HKG2 <CAM2 | K4/4 s @9.2+,16.2+ <g2.1 <g2.2 | KW2 "
      "@2.3+,16.3+ & KE2 @10.3+,17.3+ | K1/1 @6.4+,13.4+ | K1 x neu @15.5+",
      "W 2026-27 AFC Champions League Two"},
-    /* 2027-28 (0.8.3, r7-afc.md decision 3, an inference to check when the AFC publishes the regulations of 2027-28): 16
-     * clubs in each region. Direct places: one for each of the ten top associations of a region (West KSA UAE IRN QAT UZB
-     * JOR IRQ BHR OMA KUW, East JPN KOR THA CHN AUS MAS SGP VIE CAM IDN) and 2 Elite losers. Preliminary clubs: West BHR
-     * OMA KUW TKM TJK, East VIE CAM IDN HKG PHI; the top three seeds of each region have byes, seed 4 hosts seed 5. The
-     * Challenge League's places are not in the game. The days are those of 2026-27 a year on (the same weekday). */
+    /* 2027-28 (0.8.3, r7-afc.md decision 3, an inference to check when the AFC publishes the regulations of 2027-28):
+     * 16 clubs in each region. */
     {AC2, 2027, "KW1 @11.8 b <TKM1 <TJK1 | KE1 @30.8 b <HKG1 <PHI1 | G4/4x4 @14.9,12.10,26.10,2.11,23.11,7.12 "
      "@E:15.9,13.10,27.10,3.11,24.11,1.12 <w0 <w1 <A2/2 <KSA1 <UAE1 <IRN1 <QAT1 <UZB1 <JOR1 <IRQ1 <BHR2 <OMA2 <KUW2 "
      "<JPN1 <KOR1 <THA1 <CHN1 <AUS1 <MAS1 <SIN1 <VIE2 <CAM2 <IDN2 | K4/4 s @8.2+,15.2+ <g2.1 <g2.2 | KW2 @29.2+,14.3+ "
      "& KE2 @8.3+,15.3+ | K1/1 @4.4+,11.4+ | K1 x neu @13.5+",
      "AFC slot allocation 2027-28; AFC entry regulations (edition 2026); W AFC Champions League Two"},
 
-    /* Copa Sudamericana (edition year). 0.8.3 (F421, docs/research/rules-0.8.3/r7-conmebol.md S1 to S3, the real ties in
-     * r7-conmebol-ties.tsv): 2002 to 2008 play the fixed bracket from the first round after the sections, each tie with
-     * its real first-leg host. 2002 and 2004: quarter-final seeds by section, 1 v 2, 3 v 4, 5 v 6, 7 v 8, the higher number
-     * at home first. 2003 and 2007: the brackets of the regulations, the first named at home first. 2005 to 2007: four
-     * round of 16 ties Argentina v Brazil, two with each at home first, and the others among themselves; the labels were
-     * drawn, so the pairs inside each group are drawn too (decision D2). 2008: first-stage winners and the holder's tie
-     * against Argentina and Brazil, the quarter-final labels drawn. 2007 and 2008: two clubs of one nation (2008: or of
-     * CONCACAF) in the semi-finals meet there. */
+    /* Copa Sudamericana. */
     {SUD, 2002, "K5 b @28.8,6.9 <VEN2 <ECU2 <PER2 <BOL2 <PAR2 | "
      "K8 b @11.9,18.9 <ARG4 <URU2 <CHI2 <COL2 <w0.1 <w0.2 <w0.3 <w0.4 <w0.0 <ARG1 | "
      "K4 b @1.10,22.10 <w1.1 <w1.0 <w1.6 <w1.7 <w1.5 <w1.2 <w1.4 <w1.3 | K2 b @5.11,13.11 <w2.1 <w2.0 <w2.3 <w2.2 | "
@@ -498,8 +470,7 @@ const SeasonChainRow season_chain_rows[] = {
      "<ARG6 <BRA6 <Q4 | K8 d @20.7,27.7 <g1.2 <X8 | K8 s res mix @10.8,17.8 <g1.1 <w2 | K4 T3 @7.9,14.9 | K2 T3 "
      "@12.10,19.10 | K1 T3 neu @20.11", "W 2027 Copa Sudamericana"},
 
-    /* Copa Libertadores qualifying (C26). The row of 2002 is the Pre-Libertadores of October and November 2002, whose
-     * first two clubs play the 2003 edition (seven seasons of other clubs enter the groups directly). */
+    /* Copa Libertadores qualifying (C26). */
     {LQ, 2002, "G1x4 @22.10,29.10,6.11,12.11,19.11,28.11 <MEX2 <VEN2", "W 2003 Copa Libertadores (Pre-Libertadores)"},
     {LQ, 2003, NULL, "no qualifying in 2004 (W 2004 Copa Libertadores)"},
     {LQ, 2005, "K6 n @1.2,8.2 <f", "R copa05"},
@@ -531,7 +502,7 @@ const SeasonChainRow season_chain_rows[] = {
 const int season_chain_row_count = (int)(sizeof season_chain_rows / sizeof season_chain_rows[0]);
 
 /* The days of the Copa Libertadores: the six group days, then the two legs of the round of 16, quarter-finals,
- * semi-finals and final (one leg from 2019). Before 2005 the original's days stay. */
+ * semi-finals and final (one leg from 2019). */
 const SeasonLiberDates season_liber_rows[] = {
     {2005, "16.2,23.2,16.3,13.4,20.4,11.5 18.5,25.5 1.6,15.6 22.6,29.6 6.7,14.7", "R copa05"},
     {2006, "15.2,22.2,15.3,22.3,11.4,19.4 26.4,3.5 10.5,19.7 26.7,2.8 9.8,16.8", "R copa06"},
@@ -560,16 +531,7 @@ const SeasonLiberDates season_liber_rows[] = {
 };
 const int season_liber_row_count = (int)(sizeof season_liber_rows / sizeof season_liber_rows[0]);
 
-/* The level rules. AFC Champions League: two legs with away goals, extra time and penalties (W 2005, 2006 and 2007 AFC
- * Champions League), no away goals from 2023/24 (W 2023-24 AFC Champions League knockout stage); a single match with
- * extra time and penalties (W 2021 and 2022 knockout stages). ACL Two: as the Champions League from 2023/24.
- * Copa Sudamericana: two legs straight to penalties; no away goals to 2004 (R sudamcup03 and sudamcup04, ties of 2-2
- * and 1-1 in which the away goals differ went to penalties), away goals from 2005 to 2021 and none from 2022 (W 2022
- * Copa Sudamericana). The final of two legs: as the ties to 2007 (R sudamcup07, won on away goals), extra time and no
- * away goals from 2008 (R sudamcup08; W 2010 to 2015); the final of one match with extra time (W 2021 final stages).
- * A first-stage tie of one match (2023 to 2026): penalties, as the two-legged ties (the page does not say).
- * Libertadores qualifying: away goals and penalties (W 2017 Copa Libertadores qualifying stages), no away goals from
- * 2022 (W 2022 Copa Libertadores qualifying stages). */
+/* The level rules. */
 int season_chain_level(const char *file, int from, int legs, int final)
 {
     int south = !strcmp(file, SUD) || !strcmp(file, LQ);

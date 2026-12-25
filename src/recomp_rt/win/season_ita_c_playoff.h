@@ -1,5 +1,5 @@
-/* The promotion play-offs of the Serie C1 groups and of the single Serie C, and the play-out between groups of 2018/19
- * (0.7.4 slice 10, items P13 to P16). See season_ita_c_playoff.c; the forms are in season_ita_c_plan.h. */
+/* The promotion play-offs of the Serie C1 groups and of the single Serie C, and the play-out between groups of
+ * 2018/19 (0.7.4 slice 10, items P13 to P16). */
 #ifndef RECOMP_SEASON_ITA_C_PLAYOFF_H
 #define RECOMP_SEASON_ITA_C_PLAYOFF_H
 

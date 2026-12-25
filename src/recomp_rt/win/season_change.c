@@ -1,28 +1,4 @@
-/* The season change and its news item (season_change.h). Evidence: docs/research/2026-10-17-season-change.md.
- *
- * Game memory that this file reads:
- * - g_comp_object_table [0xadadfc] with [0xadadf8] slots, and the league table entries at 0xb63d60 (35 of
- *   0x48 bytes): +0 nation record, +0xc competition count, +0x10 competition array, +0x15 update day (day of
- *   the year, as the game date +0; game_season_update_pass 0x5d5ae0 compares them at 0x5d5bc8), +0x35 season
- *   year (s16, moved at 0x5d5c0f).
- * - a competition object: +0 vtable, +4 record (club_comp.dat or nation_comp.dat, 0x6b bytes, from
- *   [0xae23d0]; the long name at +4), +0x40 season year (s16; start_new_season adds 1, for example 0x574c10).
- *
- * The news item: NewsItem::NewsItem 0x77bbe0 (thiscall: type, important flag). An item has 0xdf bytes (the
- * fixture store copies 0xdf, 0x5aaed0; 0x6842a8 allocates 0xdf): +0 type, +4 flag, +5 fifty slots of 4 bytes,
- * +0xcd date (s16 day of the year, s16 year), +0xd5 day slice, +0xd6, +0xda id, +0xde scope (written at
- * 0x786802 by News::send_to_all_managers). NewsItem::set_slot 0x785790 writes a slot. News::send_to_all_managers
- * 0x786780 on the news store [0xb7431c] copies the item into each human manager's inbox
- * (News::deliver_to_manager 0x785d40). HostCountry::post_host_news 0x5faec0 makes its news in the same way
- * (0x5faf66, 0x5faf81, 0x5fb049). The type NEWS_TYPE is new: NewsItem::get_category 0x785670 puts types 1
- * to 999 in category 2, the Competitions filter of the news screen (news_screens_build_news_screen 0x7881e0,
- * the label at 0x788614 and the value 2 at 0x788630). The original makes types up to 0x2f in that range. Code
- * that compares a news type is in NewsItem::write_text 0x77bc80, NewsItem::get_action_button 0x782b70,
- * NewsItem::is_important_for 0x784eb0, NewsItem::auto_respond 0x784100 and get_category (a search of the
- * compares with the first type of each range, 0x3e8, 0x7d0, 0xbb8, 0xfa0, 0x1388, 0x1770; the other hits
- * are money and counts). The runtime answers the first four for this type, so no switch of the original
- * meets it. The news screen build calls only write_text, get_action_button and NewsItem::get_date 0x789280
- * with an item. */
+/* The season change and its news item (season_change.h). */
 #include "win.h"
 #include "season_english.h"
 #include "season_subgroups.h"
@@ -103,9 +79,7 @@ static const SeasonRuleKind *const season_rule_kinds[] = {
 #define ENTRY_COUNT 35
 #define ENTRY_DAY 0x15u                 /* s16 */
 #define MAX_COMPS 4096
-/* Days of the year, day 0 is 1 January. In a leap year each limit is one day earlier in the calendar (151 is
- * 31 May, 273 is 30 September). No update day lies within a week of these limits (the table in
- * docs/research/2026-10-17-season-change.md), so the limits are kept the same in every year. */
+/* Days of the year, day 0 is 1 January. */
 #define POINT_FIRST 151                 /* 1 June */
 #define POINT_LAST 272                  /* 30 September */
 #define LATE_DAY 273                    /* 1 October */
@@ -346,11 +320,7 @@ void season_change_news(const char *fmt, ...)
 
 /* ---- The names that the game has changed ---- */
 
-/* Each record whose long name the season code changed: its index and its name in the data. set_key_ids
- * 0x601a40 finds the key competitions by name at every load of the data (match_club_comp_key_id 0x60efd0,
- * _stricmp with fixed strings; the club comps and then the nation comps, from [0xae23d0], loop at 0x60425d).
- * A save holds the names of now, so a load would miss "UEFA Cup" and stop at the box "index.cpp 5809". The
- * wrap of 0x60efd0 gives it the name in the data instead. */
+/* Each record whose long name the season code changed. */
 typedef struct {
     uint32_t index;
     char original[NAME_ROOM];
@@ -389,8 +359,7 @@ void season_change_rename(uint32_t rec, const char *name)
             renames = p;
             rename_room = room;
         }
-        /* Open item 152: the whole row is cleared first. The save writes all NAME_ROOM bytes of the name, and
-         * the bytes after its end came from the realloc block, so two runs of the same game gave other bytes. */
+        /* Open item 152: the whole row is cleared first. */
         memset(&renames[rename_count], 0, sizeof renames[rename_count]);
         renames[rename_count].index = index;
         snprintf(renames[rename_count].original, NAME_ROOM, "%.*s", NAME_ROOM - 1, win_str(rec + NAME_AT));
@@ -424,8 +393,7 @@ const char *season_change_data_name(uint32_t rec)
 
 void o_0060efd0(void);
 
-/* match_club_comp_key_id, cdecl (name, index): a renamed record is matched by its name in the data. The two
- * other callers (0x60400e, 0x6041b7) pass names that they read from a file, which never match a record. */
+/* match_club_comp_key_id, cdecl (name, index): a renamed record is matched by its name in the data. */
 RT_WRAP(0060efd0, match_comp_key_id)
 {
     uint32_t name = rt_arg(0), index;
@@ -469,14 +437,9 @@ void season_change_reset(void)
     creating = 0;                               /* also when a longjmp left create_game */
 }
 
-/* Version 3 (0.6.2 slice 12) when the game has caps above 255, version 4 (item 66) when it has goals above 255
- * (caps_wide.c): the row A18 list then always has its count, so the readers of 0.6.0 and 0.6.1 take the list and
- * leave the caps and goals after it (season_friendly_part_read of
- * those versions reads the entries that the count gives and ignores the bytes after them). Else version 2 or 1, as
- * before. */
-/* Version 5 (0.6.2 slice 4b) when qualifying campaigns keep the original's shape (season_intl_old_shape): the row
- * A18 list with its count, the caps and the goals fields (counts 0 when empty), then the marks field
- * (season_intl.h). */
+/* Version 3. */
+/* Version 5 (0.6.2 slice 4b) when qualifying campaigns keep the original's shape (season_intl_old_shape): the row A18
+ * list with its count, the caps and the goals fields (counts 0 when empty), then the marks field (season_intl.h). */
 #define PART_FORM_MARKS 5
 static int part_marks(void) { return season_intl_marks_size() != 0; }
 static int part_caps(void) { return caps_wide_form() != 0 || part_marks(); }
@@ -618,17 +581,8 @@ int season_change_part_read(const uint8_t *in, uint32_t n, uint32_t form)
 
 /* ---- The news item ---- */
 
-/* The news screen draws the body of an item with Text::draw_wrapped 0x4aeaf0 (call at 0x78901a: x 0x78 to 0x302,
- * font 3). It wraps into a global array of 50 lines of 501 bytes at 0xadae1c (0x4aec26) and never checks the line
- * count (the index [ebp-0x1b0] goes up at 0x4aeff5). Each '\n' ends a line (0x4aec7c). A longer body wrote line 51
- * over 0xae0ff6..0xae11ea: the ConmebolSeeding pointer at 0xae1000, so the Libertadores seeding of the next
- * January marked 1 club and the game stopped at conmebol_liber.cpp 663 (open item 69: the 2020/21 news of a 2013
- * start, 27 September 2020). So the news of a season goes in parts, one item each, of at most PART_LINES lines with
- * the heading. The lines of a sentence come from its length, at LINE_CHARS characters a line. That is about half
- * of what a line of the 651-pixel box (0x302 - 0x78 + 1) holds in font 3, so the room covers the word that wraps
- * to the next line and a larger Fonts setting (inference: the widths were not measured per character). The
- * count calls no game code, so the send at the season change uses no game memory (Q152), and write_text splits
- * the text in the same way at any later load. */
+/* The news screen draws the body of an item with Text::draw_wrapped 0x4aeaf0 (call at 0x78901a: x 0x78 to 0x302, font
+ * 3). */
 #define PART_LINES 40                   /* of the 50 that the line array holds */
 #define HEAD_LINES 2                    /* "These changes come in with ...:" and the empty line after it */
 #define LINE_CHARS 40
@@ -656,9 +610,7 @@ static int news_parts(const SeasonNews *s, uint32_t *start)
     return parts;
 }
 
-/* One news item for each part of the season's news to every human manager. The part goes in slot 2 of the item,
- * at +13: set_slot 0x785790 stores slot k at +5 + 4k (0x7857ac). The text stays in the list: write_text reads it
- * and splits it again in the same way. */
+/* One news item for each part of the season's news to every human manager. */
 static void news_send_part(int season, int part);
 
 static void news_send(int season)
@@ -903,8 +855,8 @@ void season_change_new_game(void)
     for (int k = 0; k < KIND_COUNT && !rt_unwinding; k++)
         if (season_rule_kinds[k]->new_game) season_rule_kinds[k]->new_game(season_start_year());
     if (season_start_year() == SEASON_FIRST_YEAR) return;
-    /* The entries whose start season began before the game (update day from 1 October): their entry hook and
-     * the after hook of each competition, once (season_change.h, "The start season"). */
+    /* The entries whose start season began before the game (update day from 1 October): their entry hook and the
+     * after hook of each competition, once (season_change.h, "The start season"). */
     pass_season = season_start_year();
     pass_start = 1;
     creating = 1;
@@ -977,8 +929,8 @@ int season_change_late_start(uint32_t comp)
         depth = 0;
         in_pass = 1;
     }
-    /* 0x5d5ce6..0x5d5d15: the attendances of a league division (comp_util_is_league_division 0x4b0700 with the
-     * record id, then game_update_league_attendances 0x5d6280 for the competition and each one of its +0x20 chain) */
+    /* 0x5d5ce6..0x5d5d15: the attendances of a league division (comp_util_is_league_division 0x4b0700 with the record
+     * id, then game_update_league_attendances 0x5d6280 for the competition and each one of its +0x20 chain). */
     uint32_t id = rd32(g_mem, rec);
     if (call_cdecl(0x004b0700u, 1, &id) && !rt_unwinding) {
         uint32_t obj = comp;
@@ -990,7 +942,7 @@ int season_change_late_start(uint32_t comp)
         }
     }
     /* 0x5d5d17..0x5d5d1c: start_new_season (vtable +8, the wrap of season_starts.c runs the hooks), then 0x5d5d1f..
-     * 0x5d5d29: Discipline::start_new_season_for_comp 0x556210 (thiscall [0xae28f0], the record) */
+     * 0x5d5d29. */
     if (!rt_unwinding) call_this(rd32(g_mem, vt + 8u), comp, 0, NULL);
     if (!rt_unwinding) call_this(0x00556210u, rd32(g_mem, 0xae28f0u), 1, &rec);
     in_pass = 0;
@@ -1010,9 +962,7 @@ static void update_pass(void)
         due[e] = (int16_t)rd16(g_mem, entry_at(e) + ENTRY_DAY) == day;
         any |= due[e];
     }
-    /* The start season: its hooks run with any changing rules, in the run to the start date of a new game
-     * (game_run_to_start_date 0x5cc850, called from create_game at 0x829fd9) and on the update days of the
-     * start year after the start date (25 July, 15 August). A later season: only with changing rules on. */
+    /* The start season. */
     int start = season == season_start_year();
     if (!any || !season_hooks_due(season)) {
         o_005d5ae0();
@@ -1070,9 +1020,7 @@ static void update_pass(void)
 
 /* ---- Test kind: RECOMP_SEASON_CHANGE_TEST=1 ---- */
 
-/* Adds a sentence for each competition that starts on an update day from 1 October (the calendar-year
- * leagues that start the next season early), so tests/seasons/season_change_run.py can check that such a
- * sentence waits for the item of its season. Off without the variable. */
+/* Adds a sentence for each competition that starts on an update day from 1 October. */
 static int test_on(void)
 {
     static int on = -1;
@@ -1100,10 +1048,7 @@ static int test_mode(const char *mode)
     return v && !strcmp(v, mode);
 }
 
-/* RECOMP_SEASON_CHANGE_TEST=rename: a new game renames the record "UEFA Cup" to "Test Cup", as a name of
- * slice 15 would (slice 15 calls season_change_rename at a new game, not through a kind), so
- * tests/seasons/season_core_run.py (--only rename) can check that a 2001/02 game with changing rules off and a
- * changed name writes the season part, and that its save loads. */
+/* RECOMP_SEASON_CHANGE_TEST=rename. */
 static void test_rename(void)
 {
     if (!test_mode("rename")) return;
@@ -1119,9 +1064,8 @@ static void test_rename(void)
     }
 }
 
-/* RECOMP_SEASON_CHANGE_TEST=write: a kind that writes the game in every hook (it renames each competition it
- * meets to "Test Write"). The base game calls no kind, so its save must stay the same
- * (tests/smoke/smoke_run.py, the run kinds-base). */
+/* RECOMP_SEASON_CHANGE_TEST=write: a kind that writes the game in every hook (it renames each competition it meets to
+ * "Test Write"). */
 static void test_write_comp(const SeasonChange *c)
 {
     if (!test_mode("write") || !c->comp) return;

@@ -31,11 +31,8 @@ s32 gui_progress_box(const char *text, s32 step, s32 total)
     return 1;
 }
 
-/*
- * The original writes opcode 7, the step, the total and the text into its
- * packet buffer (S+0x37fe), then applies the packet on screen manager 0
- * (FUN_00564080, case 0x567013) or sends it to a remote player.
- */
+/* The original writes opcode 7, the step, the total and the text into its packet buffer (S+0x37fe), then applies the
+ * packet on screen manager 0 (FUN_00564080, case 0x567013) or sends it to a remote player. */
 void screen_stack_progress(screen_stack_t *st, const char *text, s32 step,
                            s32 total, s16 channel)
 {

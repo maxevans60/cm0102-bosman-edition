@@ -46,8 +46,7 @@ int main(void)
     jap_vision_tie(10, 0, 2, t);
     CHECK(t[0] == 10 && t[1] == 0, "two legs: the West first at home, the East has the second leg");
 
-    /* J2 and J3 (X22): "J2/J3 100 Year Vision League", Participating clubs, the groups in page order. The names are those
-     * of the records (December 2025 database). */
+    /* J2 and J3 (X22): "J2/J3 100 Year Vision League", Participating clubs, the groups in page order. */
     static const char *const J23[40] = {
         "Vanraure Hachinohe", "Blaublitz Akita", "Vegalta Sendai", "Montedio Yamagata", "Tochigi SC", "Tochigi City",
         "Thespa Gunma", "Yokohama FC", "Shonan Bellmare", "SC Sagamihara",

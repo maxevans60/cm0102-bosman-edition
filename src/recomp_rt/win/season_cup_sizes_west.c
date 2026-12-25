@@ -1,48 +1,5 @@
 /* The cups of western Europe take the real divisions (0.7.2 league sizes, slice 5; spec
- * docs/specs/2026-11-13-league-sizes-0.7.2-spec.md, D14). Each cup keeps its entrant count and the class's round
- * table, as rt_cup_room (season_sizes.c) does: every club of its divisions takes part, and the lower clubs take the
- * room that is left. A place that the lower clubs cannot fill takes a club of the nation from below the divisions
- * of the cup. The base game, and a season game with RECOMP_LEAGUE_SIZES=off, keep every cup as the original (D19,
- * Q152). Read in the original, 3.9.68:
- *
- * - BelFaCup::collect_entrants 0x41d8d0: 112 places (0x70 at 0x41d8e1). A pool of Belgian lower clubs (keys
- *   [0x9cf7d4] to [0x9cf7e0], at most 150, 0x41d9be), comp_util_sort_and_shuffle_top_clubs 0x4afbd0 of the top 44
- *   (push 0x2c at 0x41d9e4), a copy of 44 (mov edi, 0x2c at 0x41d9f4), then the three third-tier groups
- *   [0x9cf7c4], [0x9cf5a4], [0x9cf5a8] from place 44 (mov eax, 0x108 at 0x41da43), the Second Division
- *   [0x9cf5a0] and the First Division [0x9cf59c], each bounded by 112. It returns 1 only with 112 (sete at
- *   0x41db7b). A First Division of 16 left 2 places empty. Here the pool clubs are 112 less the five divisions.
- * - HolCup::collect_entrants 0x5f4820: 86 places (+0xf2, 0x5f4830). The Eredivisie [0x9cf56c] and the Eerste
- *   Divisie [0x9cf568] clubs that are not a second side (+0x1db == -1) first, then a copy of the first 50 places
- *   (mov edx, 0x32 at 0x5f49e1, no bound) whose sort and dedupe make 50 empty places, filled by 50 pool clubs
- *   (push 0x32 at 0x5f4a62, mov ebp, 0x32 at 0x5f4a7c), then the second sides (keys [0x9cf6f8], [0x9cf6f0],
- *   [0x9cf6e8]) and a fill of empty places from A Lower Division. 18 + 18 + 50 = 86: an Eerste Divisie of 20 wrote
- *   past the list. Here the three 50s are 86 less both divisions.
- * - DenCup::collect_entrants 0x551240: 92 places (0x5c at 0x551254), Danish clubs of A Lower Division [0x9cf764] up
- *   to the room of rt_cup_room (0x55131c), then the Second [0x9cf5b4], First [0x9cf5b0] and Premier [0x9cf5ac]
- *   Divisions. With a First Division of 12 (2012/13 on) the clubs that the club moves cut have no division, so
- *   the cup was short and its constructor stopped at den_cup.cpp 75 (0x550a62). Before slice 5 the First Division
- *   kept its database count. Here the cup takes Danish clubs with no division after the lower clubs.
- * - ItaCCup::collect_entrants 0x63dfe0 (Coppa Italia Serie C): 90 places (+0xf2, 0x63dff4) of a block it does not
- *   clear (0x944e46). Italian clubs of the C1 groups [0x9cf578], [0x9cf57c] and the C2 groups [0x9cf580],
- *   [0x9cf584], [0x9cf588], bounded by 90; then a second pass reads places 0 to 79 (0x63e109..0x63e19f) and swaps
- *   clubs into places 80 on. Smaller C2 groups left places that held no club. Here the empty places take Italian
- *   clubs below Serie C before that pass.
- * - ItaCup::select_entrants 0x63faf0 (Coppa Italia): 48 places, a pool of 32 (current Serie B clubs, clubs of last
- *   division B placed 3, 4 or above 16, C1 clubs placed 3 to 5, then C1 clubs by position) and 16 more (B 1 and 2,
- *   A 9 to 14 at 0x63fe28..0x63fe30, A 1 to 8 at 0x63feb0). The pool skips a club of last division A placed below
- *   15 (0x63fbfe), so with a Serie A of 20 the clubs placed 15 to 17, which stay in Serie A, enter no loop. Here
- *   every club of Serie A and Serie B takes part: a missing one takes the place of the weakest pool club that is
- *   in neither division.
- * - FraCup::collect_entrants 0x5baa50: 222 places; its three lower passes (0x5bab90, 0x5bac3c, 0x5bacf0) take the
- *   room left by Ligue 1 and Ligue 2 (rt_cup_add). When the list stays short (sete at 0x5bae36 gives 0 and
- *   FraCup::FraCup stops at fra_cup.cpp 76, 0x5ba2d1), other French clubs take the empty places before Ligue 2.
- * - FraLgeCup::collect_entrants 0x5bd160: 54 places, National clubs up to the room that Ligue 2 [0x9cf5d0] and
- *   Ligue 1 [0x9cf5cc] leave (rt_cup_room at 0x5bd2ac, rt_fra_lge_first), then both. A National of 17 (2024/25)
- *   with two Ligues of 18 left one place empty, and the constructor stopped at fra_lge_cup.cpp 73 (0x5bcb21).
- *   The empty places take French clubs from below the National (season_cup_sizes_fra_lge, from the wrap in
- *   season_sizes.c).
- * The fills take only clubs with 15 players or more in the 50 slots at club +0xd7, the count that
- * VIRTUAL_STAFF::fill_fixture_squads 0x90d2f0 wants (0x90d43a..0x90d469, box virtual_staff.cpp 195). */
+ * docs/specs/2026-11-13-league-sizes-0.7.2-spec.md, D14). */
 #include "win.h"
 #include "../rt.h"
 #include "season.h"
@@ -132,11 +89,7 @@ static int clubs_of(const uint32_t *keys, int nkeys)
     return n;
 }
 
-/* The best club of a nation for an empty place that is not taken yet: not in a division of skip, with 15 players,
- * the highest level first (a club with no division last), then the highest reputation; with none_only, only a
- * club with no division. When no such club has 15 players, the club with the most players (the original's own
- * lower pools take clubs with no test of the squad). taken(club, ctx) is 1 for a club that the cup holds. 0 when
- * none is left. */
+/* The best club of a nation for an empty place that is not taken yet. */
 static uint32_t best_club(uint32_t nation, const uint32_t *skip, int nskip, int none_only,
                           int (*taken)(uint32_t, void *), void *ctx)
 {
@@ -230,10 +183,7 @@ static int in_list6(uint32_t club, void *ctx)
 
 #define MOST_PLACES 256
 
-/* A cup with a list of 6-byte places (+0xa7, count +0x3e) that its collect_entrants left short: clubs of the
- * nation of nation_key that the cup does not hold (with none_only, only clubs with no division) take the empty
- * places, put before the first club of a division of keys, so those divisions keep the end of the list as the
- * original orders it. Entry bytes 0, as the original's lower clubs. Returns 1 when the list is full. */
+/* A cup with a list of 6-byte places. */
 static int fill_short(uint32_t cup, int places, uint32_t nation_key, const uint32_t *keys, int nkeys, int none_only,
                       const char *name)
 {
@@ -287,8 +237,7 @@ static int fill_short(uint32_t cup, int places, uint32_t nation_key, const uint3
 
 void o_00551240(void);
 
-/* DenCup::collect_entrants 0x551240, thiscall (cup), returns 1 with 92 clubs. When the lower clubs leave places
- * empty, the cup takes Danish clubs with no division (the clubs that the club moves cut) after them. */
+/* DenCup::collect_entrants 0x551240, thiscall (cup), returns 1 with 92 clubs. */
 RT_WRAP(00551240, den_cup_entrants)
 {
     uint32_t cup = cpu.ecx;
@@ -315,8 +264,7 @@ static int in_list4(uint32_t club, void *ctx)
     return 0;
 }
 
-/* At `mov eax, 0x50` (0x63e109), after the first pass: esi the cup, edi the clubs it placed. The empty places take
- * Italian clubs below Serie C, so the second pass reads clubs only. */
+/* At `mov eax, 0x50` (0x63e109), after the first pass: esi the cup, edi the clubs it placed. */
 uint32_t rt_ita_c_cup_fill(uint32_t original, uint32_t cup, uint32_t placed)
 {
     if (!sizes_on()) return original;
@@ -348,9 +296,7 @@ uint32_t rt_ita_c_cup_fill(uint32_t original, uint32_t cup, uint32_t placed)
 
 static int required(uint32_t club) { return in_key(club, ITA_A) || in_key(club, ITA_B); }
 
-/* After ItaCup::select_entrants 0x63faf0 (its wrap in season_divisions_ita.c) has made the list: each Italian club
- * of Serie A or Serie B that is not in it takes the pool place of the club of neither division with the highest
- * last position (then the lowest reputation). */
+/* After ItaCup. */
 void season_cup_sizes_ita_cup(uint32_t cup)
 {
     if (!sizes_on()) return;
@@ -396,9 +342,7 @@ void season_cup_sizes_ita_cup(uint32_t cup)
 
 void o_005baa50(void);
 
-/* FraCup::collect_entrants 0x5baa50, thiscall (cup), returns 1 with 222 clubs (sete at 0x5bae36). The lower passes
- * take the room that Ligue 1 and Ligue 2 leave; when the French clubs below the National are too few, the list stays
- * short, other French clubs take the empty places before Ligue 2 and Ligue 1. */
+/* FraCup::collect_entrants 0x5baa50, thiscall (cup), returns 1 with 222 clubs (sete at 0x5bae36). */
 RT_WRAP(005baa50, fra_cup_entrants)
 {
     uint32_t cup = cpu.ecx;
@@ -408,8 +352,7 @@ RT_WRAP(005baa50, fra_cup_entrants)
     cpu.eax = (uint32_t)fill_short(cup, 222, 0x9cf300u, keys, 2, 0, "French Cup");
 }
 
-/* After FraLgeCup::collect_entrants 0x5bd160 (its wrap in season_sizes.c) left the list short: French clubs from below
- * the National take the empty places. Returns 1 when the list is full. */
+/* After FraLgeCup::collect_entrants 0x5bd160 (its wrap in season_sizes.c) left the list short. */
 int season_cup_sizes_fra_lge(uint32_t cup)
 {
     if (!sizes_on()) return 0;
@@ -437,8 +380,7 @@ static int not_zoned(uint32_t club, void *ctx)
 }
 
 /* Fills a league's club array (4 bytes a club, `count` placed) to `places` with French clubs from below the National:
- * first the clubs of the zone that the league's loop takes (zone_key, or no zone for 0), then any. Returns the new
- * count, the high half of count kept. */
+ * first the clubs of the zone that the league's loop takes (zone_key, or no zone for 0), then any. */
 static uint32_t fill_french_league(uint32_t array, uint32_t count, int places, uint32_t zone_key, const char *name)
 {
     int n = (int16_t)(count & 0xffffu), from = n;
@@ -460,23 +402,13 @@ static uint32_t fill_french_league(uint32_t array, uint32_t count, int places, u
     return (count & 0xffff0000u) | (uint32_t)n;
 }
 
-/* FraCfa::FraCfa 0x5b91c0, at `lea eax, [esp + 0x21c]` (0x5b9320) after its loop: the array at esp + 0x21c holds
- * edi clubs, every club of Ligue 1 and Ligue 2 and the A Lower Division clubs of the CFA zone up to the cap of
- * rt_fra_cfa_lower_cap (0x5b92e8). The four groups of 18 read 72 places of an array that is never cleared
- * (0x5b933b..0x5b9362). When the zone holds fewer clubs, the empty places take French clubs from below the
- * National, of the CFA zone first, so no group takes a stack value. Returns the count for the shuffle (0x5b9327). */
+/* FraCfa. */
 uint32_t rt_fra_cfa_fill(uint32_t array, uint32_t count)
 {
     return fill_french_league(array, count, CFA_PLACES, CFA_ZONE, "CFA");
 }
 
-/* The constructor of the French Lower Division 0x5bd600 (vtable 0x96ab78), at `lea edx, [esp + 0x1c]` (0x5bd752)
- * after its loop: the array at esp + 0x1c holds edi clubs, every National club ([0x9cf5d4], 0x5bd6dd) and up to 20
- * French A Lower Division clubs with no zone (+0x60 == 0, `cmp word ptr [esp + 0x10], 0x14` at 0x5bd71d), at most
- * 40 (0x5bd6e9). FraLower::create_table 0x5be230 then reads two groups of 20 (0x14 at 0x5be242; 0x5bd766..0x5bd78c)
- * of an array that is never cleared. A National of 17 (2024/25) left 3 places with stack values: 156 fixtures of the
- * division named no club, and a Coupe de France match on 28 December 2024 stopped at match_eng..cpp 652. The empty
- * places take French clubs from below the National, with no zone first. Returns the count for the shuffle. */
+/* The constructor of the French Lower Division 0x5bd600. */
 uint32_t rt_fra_lower_fill(uint32_t array, uint32_t count)
 {
     return fill_french_league(array, count, LOWER_PLACES, 0, "French Lower Division");

@@ -55,7 +55,7 @@ A row of the rules files states the real rule. The game limits some of them, so 
 - The MLS stays at 12 clubs (Q404). The group code of the original holds 12. MLS expansion clubs get no place.
 - Each league holds at most the clubs that its league code in the original holds, for example 20 clubs at most in the Argentine Primera División, 18 in Serie A and 16 in the J1 League. Some leagues also keep a smallest count, because a cup of their nation needs their clubs. A real count outside these limits shows in the report, marked "The game keeps N clubs (league sizes)". The real clubs that do not fit stay in the division below or in no division.
 
-Sources: docs/specs/2026-10-16-seasons-0.6.0-spec.md, docs/research/2026-10-18-league-sizes.md.
+Sources: the research notes, the research notes.
 """
 
 

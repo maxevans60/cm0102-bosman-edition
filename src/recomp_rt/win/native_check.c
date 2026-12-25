@@ -1,27 +1,7 @@
-/* The switch and the check mode of the native AI transfer search (native.h).
- *
- * RECOMP_NATIVE=check, at each root (an entry from recompiled code into a native function, native_run):
- * 1. All of g_mem becomes read-only. The fault handler notes each page at its first write, keeps a copy of the page
- *    as it was (the parent) and makes it writable again.
- * 2. fork(). The child runs the recompiled function (every native entry inside it takes the recompiled path), then
- *    puts its registers, x87 state, random log and every page it wrote into a shared block and ends.
- * 3. The parent waits for the child, puts back the file offsets that it shares with the child (files.c), runs the
- *    native function and compares: every byte of every
- *    page that either wrote, the random calls (argument and result, in order), eax or st0 and the x87 top, and the
- *    kept registers ebx, esi, edi, ebp and esp. A byte of the stack below the esp after the return is a leftover
- *    byte: the check counts it and takes the child's value. Any other difference stops the program with a report
- *    (exit code 86).
- * 4. The parent then takes the child's stack pages, registers and x87 state, so a check run plays the game of the
- *    recompiled code, and each root starts from the recompiled state.
- * Host state outside g_mem (the heap lists of heap.c, open files, the statics of runtime files) is not compared:
- * with the same calls in the same order it ends the same.
- * Kernel writes into g_mem (ReadFile, files.c) call native_touch first, so the kernel never meets a read-only page. */
+/* The switch and the check mode of the native AI transfer search (native.h). */
 #include "native.h"
 
-/* Held back in 0.8.2 (docs/research/2026-12-06-native-match-plan.md, "0.8.2 merge candidate"): with these 21 functions
- * native together, a continuous full-play season from s2001-leg0 ends with another save than the recompiled code
- * (each group of up to 6 alone gives the same save, and so do segments through a save and load). Unless
- * RECOMP_NATIVE_ONLY or RECOMP_NATIVE_SKIP is set, they run recompiled. RECOMP_NATIVE_SKIP= (empty) runs them native. */
+/* Held back in 0.8.2. */
 static const char native_held[] = "69d1b0,69fc60,6e6340,6e86d0,8cca10,8c7560,8c5cf0,8c5e40,5408c0,5407e0,53d980,53d740,544590,544410,544520,53ca90,53b900,5409b0,4cf5a0,4cf5f0,600a50";
 #include <stdlib.h>
 static int in_held(uint32_t addr)
@@ -115,19 +95,20 @@ extern const uint8_t native_float[NI_COUNT];
 
 static uint32_t check_every = 1;
 static uint32_t every_at[NI_COUNT];       /* RECOMP_NATIVE_EVERY_AT=hex:n,...: the check rate of one root; n 0: never
-                                           * (utils_random 0x90cfc0 is never a root unless the list names it: its
-                                           * millions of calls a day from recompiled code would each fork) */
-/* N2 A4: RECOMP_NATIVE_CONTROL=1 runs the recompiled function in the parent too, so a difference that it finds
- * comes from the check itself (shared host state), not from native code. */
+                                           * (utils_random 0x90cfc0 is never
+                                           * a root unless the list names
+                                           * it: its millions of calls a day
+                                           * from recompiled code would each
+                                           * fork). */
+/* N2 A4. */
 static int check_control;
 static uint64_t calls[NI_COUNT], checked[NI_COUNT], leftover_calls[NI_COUNT], leftover_bytes[NI_COUNT];
 static int32_t leftover_lo[NI_COUNT], leftover_hi[NI_COUNT];
 static uint64_t pages_max[NI_COUNT], rand_total[NI_COUNT], ecx_edx_other[NI_COUNT];
 static uint64_t check_ns;
 
-/* the child of a check writes the game's files (injury_history.tmp through
- * fill_shortlist_slot), and files.c opens them by path, so the parent would read what the child wrote. The child
- * notes the old bytes of each write here (shared memory); the parent puts them back before the native side. */
+/* the child of a check writes the game's files (injury_history.tmp through fill_shortlist_slot), and files.c opens
+ * them by path, so the parent would read what the child wrote. */
 #define UNDO_SIZE (8u << 20)
 static uint8_t *undo_shm;            /* uint32_t used, then records {len16 path, int64 at, uint32 n, int64 oldsize, bytes} */
 void native_file_undo_note(const char *path, int fd, int64_t at, uint32_t n)
@@ -392,8 +373,7 @@ static void check_root(uint32_t idx, uint32_t addr, RtFn orig, RtFn adapter)
     sh->done = 0;
     sh->nrand = 0;
     my_nrand = 0;
-    /* the child shares the file offsets of the parent (fork), and files.c reads
-     * at the shared offset. Run the child first, then put the offsets back, then the native side. */
+    /* the child shares the file offsets of the parent (fork), and files.c reads at the shared offset. */
     static int64_t fd_at[256], fd_size[256];
     for (int fd = 0; fd < 256; fd++) {
         struct stat st_;

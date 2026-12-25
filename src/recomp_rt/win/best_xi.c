@@ -1,32 +1,4 @@
-/* The Best XI tab of the Team views screen (spec 2026-10-15-features-0.4.0, slices 4 and 5; Q103 to Q107,
- * Q128, Q132, Q156, Q161; one screen with Squad depth since Max's play test of 0.6.0, mockup
- * docs/research/mockups/2026-10-20-best-xi-depth.html, option A with one card per slot). views.c builds the
- * frame and calls best_xi_build for tab 1 and best_xi_input for each click.
- *
- * The eleven comes from the picker (picker_compute_view, picker.c), the same function that "Pick best
- * team" uses, but it is never stored: the tab only reads the game (Q104). The picker leaves out the
- * players who cannot play the next match (injured, suspended, away with a national team), as the squad
- * screen does. For another club (Q108) the picker counts only the attributes that the player's screens
- * show (0x543280), so no hidden value feeds the pick or a star on the screen (Q111).
- *
- * The look is the original's own (Max, 2026-10-20: "make it seem identical font etc"; the facts with
- * addresses are in docs/research/2026-10-20-best-xi-original-look.md). The pitch is the original's pitch of the tactics
- * screen and the team award page, draw_pitch 0x8ac600, with its side-on branch (argument 9 not 0, 0x8ac686),
- * goal on the left. Each slot of the formation is a card at the place of its position mask: a column for each
- * line from the goalkeeper to the forwards, and in a column the left side at the top. A card is the dark
- * panel of the tactics list (area flags 2, 0x89c819) with the position in a dark blue box as the shirt
- * numbers of the award page list (style 0x30, [0xaebe04], font 1, pale grey, 0x4164c7), then three rows in
- * font 2 as the names of that list: the slot's player of the eleven in yellow, then the next two players for
- * that slot in pale grey (picker_depth with a row for each slot; a player of the eleven at another slot can
- * be one of them, Q420). A player who cannot play the next match keeps his colour and gets a tag in the
- * original's orange [0xaebdd4] after his name: Inj (injured), Int (away with a national team) or Out (the
- * squad screen's test 0x45cbe0: a ban, a loan or the competition's rules). Each player's score for the slot
- * (1 to 20, Q156) shows as 0.5 to 5 stars in half stars, which the runtime draws after the stars' widget
- * (views_stars, Q420).
- *
- * The Formation drop-down in the heading lists the tactics of the game's own Tactics drop-down (tactics.c).
- * Item 0 is the player's current tactic, where the tab opens. A choice sets node slot 2 and builds the
- * screen again; the cards are then made for the chosen tactic's slots. The team does not change. */
+/* The Best XI tab of the Team views screen. */
 #include "win.h"
 #include "turkish.h"
 #include "views.h"
@@ -116,9 +88,8 @@ static void short_name(uint32_t staff, char *out, size_t size)
     snprintf(out, size, "%s", at ? (const char *)(g_mem + at) : "");
 }
 
-/* The place of a slot on the pitch, from its position mask: the row from the position bits (GK at the
- * bottom, F at the top), the column from the side bits (0x80 left to 0x800 right). With more than one bit,
- * the average. Rows and columns in 1/1000 of the pitch. */
+/* The place of a slot on the pitch, from its position mask: the row from the position bits (GK at the bottom, F at
+ * the top), the column from the side bits (0x80 left to 0x800 right). */
 static void place(uint16_t mask, int *across, int *down)
 {
     static const struct { uint16_t bit; int down; } rows[] = {
@@ -145,8 +116,8 @@ static int by_place(const void *a, const void *b)
     return x->slot - y->slot;
 }
 
-/* The selection that the game stores for the club's first team, as staff indices (-1 for none): the
- * record [STORE + 0x601] + club index * 0x91, slots at +2 (0x8968f0, 0x896a90). For the log only. */
+/* The selection that the game stores for the club's first team, as staff indices (-1 for none): the record [STORE +
+ * 0x601] + club index * 0x91, slots at +2 (0x8968f0, 0x896a90). */
 static void stored(uint32_t club, int *out)
 {
     uint32_t record = rd32(g_mem, rd32(g_mem, STORE) + 0x601) + rd32(g_mem, club) * 0x91u;
@@ -163,8 +134,8 @@ static int log_on(void)
     return on;
 }
 
-/* The number on the screen for a picker value (Pick.score): the score value / 1200, rounded, 1 to 20.
- * 0 for a player with no score (every key attribute hidden): the screen shows "-". */
+/* The number on the screen for a picker value (Pick.score): the score value / 1200, rounded, 1 to 20. 0 for a player
+ * with no score (every key attribute hidden): the screen shows "-". */
 static int shown_score(int value) { return pick_shown(value); }
 
 static void log_draw(uint32_t club, int chosen, const Tactic *t, const Pick *p)
@@ -187,10 +158,7 @@ static void log_draw(uint32_t club, int chosen, const Tactic *t, const Pick *p)
     fprintf(stderr, "\n");
 }
 
-/* The tactics that one page of the Formation popup holds. A popup holds at most 30 widgets (0x4033fa) and
- * opens under its button when it fits above the screen's bottom (0x4039b5), so the list goes in pages
- * of 28 at most, with an item for the page before and the page after, as the squad drop-down of the
- * Compare tab does. RECOMP_VIEWS_FORMATION_PAGE sets the size for a test. */
+/* The tactics that one page of the Formation popup holds. */
 static int formation_page_size(void)
 {
     const char *v = getenv("RECOMP_VIEWS_FORMATION_PAGE");
@@ -208,9 +176,8 @@ static void formation_item(uint32_t buf, uint32_t popup, const char *text, uint3
     call_this(WIDGET_CREATE, display(), 18, w);
 }
 
-/* The Formation button in the heading, as the Print button of the club screen (0x45641b..0x4566a6), with
- * the chosen tactic's name, and its drop-down with the tactics of the list, a page at a time when the
- * list does not fit. */
+/* The Formation button in the heading, as the Print button of the club screen (0x45641b..0x4566a6), with the chosen
+ * tactic's name, and its drop-down with the tactics of the list, a page at a time when the list does not fit. */
 static void formation(uint32_t buf, const Tactic *list, int n, int chosen, uint32_t bar)
 {
     uint32_t fg = bar == rd16(g_mem, ITEM_TEXT) ? rd16(g_mem, BUTTON_TEXT) : rd16(g_mem, ITEM_TEXT);
@@ -247,8 +214,8 @@ static void position_text(uint16_t mask, char *out, size_t size)
     snprintf(out, size, "%s%s", turkish_position(name), turkish_position(side));
 }
 
-/* The order of the Squad depth rows: from the goalkeeper to the forwards (the lowest position bit), then
- * from left to right (the side bits 0x80 to 0x800), then the slot. */
+/* The order of the Squad depth rows: from the goalkeeper to the forwards (the lowest position bit), then from left to
+ * right (the side bits 0x80 to 0x800), then the slot. */
 static const Tactic *sort_tactic;
 static int by_position(const void *a, const void *b)
 {
@@ -285,8 +252,8 @@ static int width_in(uint32_t buf, uint32_t font, const char *text)
     return across_px((int32_t)call(TEXT_WIDTH, 2, (uint32_t[2]){font, buf}));
 }
 
-/* A text that fits room (classic numbers): font 2 when it fits, else font 1, else font 1 with letters cut at
- * the end and a full stop. A text wider than its widget would show nothing. Returns its width and font. */
+/* A text that fits room (classic numbers): font 2 when it fits, else font 1, else font 1 with letters cut at the end
+ * and a full stop. */
 static int fit_text(uint32_t buf, char *text, int room, uint32_t *font)
 {
     *font = 2;
@@ -312,9 +279,8 @@ static void card(uint32_t buf, int x1, int y1, int x2, int head, int row, int st
     uint32_t a[11] = {(uint32_t)x1, (uint32_t)y1, (uint32_t)x2, (uint32_t)y2, 1, 0, 1, 0, 2, 0, 0xffffffffu};
     call_this(AREA_CREATE, display(), 11, a);
     item(buf, 1, x1 + 2, y1 + 2, x2 - 2, y1 + 2 + head, 0x30, rd16(g_mem, DARK_BLUE), 0xc, 1, rd16(g_mem, PALE), pos);
-    /* The stars take 70 screen pixels; in a narrow card (a formation with many lines) less, so that the names
-     * keep 64, but at least 56 (stars of 10 pixels). The names get the rest, in font 1 when font 2 does not
-     * fit. */
+    /* The stars take 70 screen pixels; in a narrow card (a formation with many lines) less, so that the names keep
+     * 64, but at least 56 (stars of 10 pixels). */
     int star_w = across_px(5 * 12 + 4 + 6), least = across_px(5 * 10 + 6), names = across_px(64);
     if (x2 - x1 - across_px(6) - star_w < names) star_w = x2 - x1 - across_px(6) - names;
     if (star_w < least) star_w = least;
@@ -387,7 +353,7 @@ static void cards(uint32_t buf, uint32_t club, uint32_t team, const Tactic *t, c
         row_of[s] = r;
         nth[s] = size[r]++;
     }
-    /* The next players of each slot: a Depth row for each slot (Q420). */
+    /* The next players of each slot: a Depth row for each slot. */
     int own_row[SLOTS];
     for (int s = 0; s < SLOTS; s++) own_row[s] = s;
     static Depth d;
@@ -412,14 +378,11 @@ static void cards(uint32_t buf, uint32_t club, uint32_t team, const Tactic *t, c
             k = 0;
         }
     }
-    /* Each card starts as wide as a card of a formation of three lines (230 screen pixels at most) and is
-     * narrowed only where it meets a card of another column at the same height, at the middle between the two
-     * columns: a formation of many lines keeps wide cards wherever its cards are staggered. */
+    /* Each card starts as wide as a card of a formation of three lines. */
     int w = x2 - x1, h = y2 - y1, gap = across_px(8);
     int card_w = w / 3 - gap, widest = across_px(230);
     if (card_w > widest) card_w = widest;
-    /* Rows of font 2 (18 pixels) and a position box of font 1, smaller when the most cards of a column do not
-     * fit. The fonts do not scale with the screen. */
+    /* Rows of font 2 (18 pixels) and a position box of font 1, smaller when the most cards of a column do not fit. */
     int row = down_px(19), head = down_px(14);
     while ((head + 3 * row + 4 + down_px(6)) * most > h && row > down_px(14)) row--;
     int card_h = head + 3 * row + 4, star_row = down_px(13), tall_h = card_h + 3 * star_row;
@@ -457,8 +420,8 @@ static void cards(uint32_t buf, uint32_t club, uint32_t team, const Tactic *t, c
         }
         i = j;
     }
-    /* Twice: the widths with the usual height; then a card left narrow takes two lines for each player (the
-     * stars under the name) when its column has the room, and the widths again with the new heights. */
+    /* Twice: the widths with the usual height; then a card left narrow takes two lines for each player (the stars
+     * under the name) when its column has the room, and the widths again with the new heights. */
     for (int pass = 0; pass < 2; pass++) {
         if (pass)
             for (int a = 0; a < n_at; a++) {
@@ -487,7 +450,7 @@ static void cards(uint32_t buf, uint32_t club, uint32_t team, const Tactic *t, c
     }
     for (int a = 0; a < n_at; a++) {
         int s = at[a].s;
-        /* The slot's player, then the next two of the slot's own row (Q420). */
+        /* The slot's player, then the next two of the slot's own row. */
         uint32_t staff[3];
         int score[3], out[3], fit[3], n = 0;
         if (p->staff[s]) {

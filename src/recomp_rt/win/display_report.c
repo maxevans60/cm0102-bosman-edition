@@ -1,16 +1,5 @@
-/* The display report: a text file of facts about the screens, the window and the scaling of the picture,
- * for a player to send when the picture looks wrong (blurred text, a small picture in a big window).
- *
- * The report goes to display-report.txt in the user folder, beside settings.txt. The game writes it at the
- * start, when the window is open, and at quit. The key Ctrl+Shift+D (Cmd+Shift+D on macOS) writes it again,
- * copies it to the clipboard and shows a message with the path of the file (user32.c, shortcut_key).
- *
- * The report holds the last REPORT_EVENTS changes of the window (size, maximise, full screen, screen), each
- * with the scale that it gave, so that it shows what happened when the player maximised the window.
- *
- * Paths show "<user>" in place of the account name. The report holds no machine name and no serial number.
- * The facts that SDL does not give (the Windows scale, the Linux desktop session) come from the host
- * (host_display_notes). */
+/* The display report: a text file of facts about the screens, the window and the scaling of the picture, for a player
+ * to send when the picture looks wrong (blurred text, a small picture in a big window). */
 #include "win.h"
 #include "turkish.h"
 #include "host.h"
@@ -126,7 +115,7 @@ static void build(char *buf, size_t room, const char *when)
     add(&t, "Version %s, made %04d-%02d-%02d %02d:%02d (%s)\n\n", CM0102_VERSION, tm.tm_year + 1900,
         tm.tm_mon + 1, tm.tm_mday, tm.tm_hour, tm.tm_min, when);
     /* 0.8.4: a game from a save that Bosman Editor changed (editor_parts.c) says so, so that its report is not taken
-     * for a fault of the game. A game that is not edited has no such line. */
+     * for a fault of the game. */
     if (editor_parts_edited()->edited) {
         editor_report_line(editor_parts_edited(), line, sizeof line);
         add(&t, "%s\n", line);

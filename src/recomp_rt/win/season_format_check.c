@@ -1,6 +1,4 @@
-/* The format check of a format file (Bosman Editor slice G4): season_format_check.h. The rules are those of
- * tools/seasons/make_format_table.py check_file, the reference that tests/seasons/format_check_agree.py compares this
- * code with; a change to one is a change to both. */
+/* The format check of a format file (Bosman Editor slice G4): season_format_check.h. */
 #include "season_format_check.h"
 #include "season_format_db.h"
 #include "season_rules.h"
@@ -584,17 +582,14 @@ int season_format_check_applied(const SeasonFormatDb *db, SeasonFormatFault fn, 
         const SeasonRule *r = season_rules_formats_file_row(i, &line, &counts);
         if (!r || !counts || !strcmp(r->comp_file, "new") || season_rules_user_file(r->comp_file)) continue;
         /* A nation row (version 2, G5): the reader checked its values; the game holds foreign player rules for the
-         * nations of season_nation_table.c only (the rules objects of TRANSFER_MANAGER, season_kind_nation.c). */
+         * nations of season_nation_table.c only (the rules objects of TRANSFER_MANAGER,
+         * season_kind_nation.c). */
         if (!strcmp(r->comp_file, "na")) {
             if (!season_nation_find(r->nation)) {
                 fault(&o, line, r->id, "nation", "the game holds no foreign player rules for the nation %s", r->nation);
                 continue;
             }
-            /* A match squad number changes only a limit of the kind that the game's own rule of the nation sets
-             * (season_nation_squad_kind), so the check refuses a number that the game never uses for the nation: a
-             * foreign limit where the rule holds none, a non-EU limit where the rule holds no limit at all. For a nation
-             * with a foreign limit, squad_non_eu counts in the seasons whose squad_foreign is none, in the table or the
-             * file (season_nation_squad_record); the check does not fold the seasons, so it takes the number. */
+            /* A match squad number changes only a limit of the kind that the game's own rule of the nation sets. */
             int kind = season_nation_squad_kind(r->nation);
             if (r->squad_foreign >= 0 && kind != SEASON_NATION_KIND_FOREIGN)
                 fault(&o, line, r->id, "kind", "squad_foreign %d: the game's match squad rule of %s holds no foreign player "

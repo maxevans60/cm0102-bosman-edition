@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Error boxes in a season of a season database (0.6.0, docs/research/2026-10-18-staff-reserve-boxes.md).
+"""Error boxes in a season of a season database (0.6.0, the research notes).
 
 Usage:
     python3 tests/seasons/season_boxes_run.py <cm0102_recomp> <game folder> [--only <name>,...] [--jobs n]

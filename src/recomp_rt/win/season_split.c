@@ -1,45 +1,4 @@
-/* The split engine (season_split.h; 0.7.2 league sizes, slice 7, D7).
- *
- * How the original splits the Scottish Premier, and what this file takes from it:
- * - ScoPrm::update_for_date 0x7f2d20 (vtable +0x14) checks, before League::update_for_date 0x6847c0, that the
- *   meetings (+0x3c) are 3 (0x7f2d2d) and that every row has played 33 matches (s8 row +0x11, 0x7f2d56), then calls
- *   create_split_stages 0x7f2d90. Here: the wrap of 0x6847c0, for any league with a split row, after N matches, and
- *   after the original's update of the day (see the wrap).
- * - create_split_stages takes the clubs (row +0) of rows 0..5 and 11..6 (0x7f2e36..0x7f2e4e, 0x7f2f04..0x7f2f2d),
- *   gets a date template from create_schedule (vtable +0x3c, 0x7f2e63, 0x7f2f41) and makes a League_Stage of 6
- *   clubs and 1 meeting with it (0x68b100 at 0x7f2ed7, 22 arguments: parent, count, clubs, meetings, record +4,
- *   template, its dates, the bytes +0xc2..+0xc4, &+0xc5, &+0xbe, the edition +0x40, -1, the name code, 0x14, 1, 0,
- *   3, -1, 0, 2). It deletes each stage at once (vtable +0, 0x7f2ef5, 0x7f2fd3) and frees the template: the
- *   fixtures stay with the parent, whose one table takes the results, so the points carry over. Then +0x3c = 4
- *   (0x7f2feb) and the table order +0xa3 = 0x7f3220 (0x7f2ff1). Here: the same stage for each section of the row,
- *   with the section's meetings and the dates after the table's rounds (season_sizes_split_dates: the wrap of the
- *   class's create_schedule plans the whole season, D4 and D5, and gives the rounds after the table's).
- * - The order 0x7f3220 (cdecl, two rows) puts a row whose position after match 33 (the byte at index 0x20 of the row's
- *   position array, row +9) is 6 or more below one whose position is less (0x7f3227..0x7f324a). The sort of the
- *   table (0x6827d0) calls +0xa3 first through its qsort callback 0x683210 (0x682a9a; 0x683248..0x683255) or
- *   0x683410 (0x68289d; 0x683438..0x683454), each twice, with the league in [0xb679fc] (0x68281e), and compares the
- *   points only when it gives 0. The display copy of a league (League::copy_for_display 0x682380) copies the whole
- *   object first (0xec bytes from +0, 0x68239c), so it holds the same vtable, edition, counts and +0xa3. Here: a host function that gives the section of each row by its
- *   position after match N, the position bounds of the row's sizes.
- * - +0xa7 (the matches of each club, the size of each row's position array, init_table_row 0x687570) is the
- *   matches before the split and those of the largest section (ScoPrm: 38 at 0x7f29d5). League::check_complete
- *   0x689ad0 wants +0xa7 of every row (0x689b47..0x689b58); with sections that play different matches
- *   rt_league_played_target wants each row's own.
- * - The save keeps +0x3c, +0xa7, the rows and their position arrays (League::save_to_temp_file 0x6891c0), and the
- *   fixtures. +0xa3 is not saved (ScoPrm's load sets it at 0x7f0bf1..0x7f0c08): season_split_loaded sets it.
- *
- * A league with fewer clubs than its row (X20, season_split_share): the K League only.
- *
- * - The best and worst places of each row (update_positions_and_status 0x684cd0) follow the sections after the split:
- *   rt_split_bounds below (gap row 24 of 0.7.2).
- *
- * Known limits (D2, the nearest form). A table match put back past the first section date delays the split; the
- * section dates then move on together, so that the first is the day after the split (split, slice 11).
- *
- * The state of a league is in the save: before the split +0x3c holds the row's meetings, after it the marker
- * (meetings + the most section meetings), with +0xa7 the matches of the season. A league whose object does not hold
- * the engine's count, template (+0xa9) and +0xa7 (a 0.7.1 save before its next season change, D18) plays no
- * split. */
+/* The split engine (season_split.h; 0.7.2 league sizes, slice 7, D7). */
 #include "season_sizes_arg.h"
 #include "win.h"
 #include "../rt_host.h"
@@ -112,21 +71,8 @@ static const char *record_name(uint32_t obj)
     return readable(rec) ? win_str(rec + 4) : "?";
 }
 
-/* Gap 35: splits whose later sections are groups of places that are not next to each other, by season (the rules
- * table gives the section sizes and meetings only). {file, first season, last season, count, the section of each
- * place after match N}. The Superliga 2016/17 to 2019/20: the top 6 in the championship round, then two
- * qualification groups of the 7th, 10th, 11th, 14th and of the 8th, 9th, 12th, 13th, each a double round robin, the
- * points kept. In 2018/19 and 2019/20 the 7th chose its group, then the 8th (da.wikipedia): both seasons the 7th and 8th
- * took the group of the 12th and 13th, so A is the 9th, 10th, 11th, 14th (en.wikipedia tables) (Wikipedia 2016-17 to 2019-20_Danish_Superliga, checked 15 November 2026). The play-offs after the
- * groups (Europe and relegation, with First Division clubs) are in season_den_playoffs.c (0.7.4 slice 15). The table keeps
- * section 2 above section 3. tests/seasons/league_size_run.py GROUPS holds the same. */
-/* Gap 34: the Pro League 2009/10 to 2018/19 (16 clubs): Play-off I of the top 6 (points halved), Play-off II from 0
- * points in two groups, the 7th, 9th, 12th, 14th and the 8th, 10th, 11th, 13th (2016/17 to 2018/19: the 15th in the
- * second group), and the 15th and 16th: the relegation play-off 2010/11 to 2014/15 (five matches, the 15th starting
- * with 3 points), else no more matches (meetings 0 in the row). en.wikipedia.org 2009-10 to 2015-16_Belgian_Pro_League,
- * 2016-17 to 2018-19_Belgian_First_Division_A, RSSSF belg2010 to belg2019, checked 15 November 2026. The finals after
- * the groups (Play-off II final, the Europa League match, the Second Division final round, First Division B clubs in
- * Play-off II) are not played (D2: the nearest form). points: each section's points at the split ("" for the row's). */
+/* Gap 35. */
+/* Gap 34: the Pro League 2009/10 to 2018/19 (16 clubs). */
 static const struct {
     const char *file;
     int first, last, n;
@@ -150,8 +96,7 @@ int season_split_of(uint32_t obj, const char *file, int n, int meetings, SeasonS
     int season = season_sizes_row_season(obj, file);
     const SeasonLeagueRule *r = season < 0 ? NULL : season_league_row(file, season);
     if (!r || r->split_after <= 0) return 0;
-    /* X20 (0.7.4 slice 19b): a K League with fewer clubs than its row, in a start whose database holds no other Korean
-     * club (11 clubs in a 2001 start, 14 in a 2005 start), splits in the row's proportions after the same meetings of all its clubs. */
+    /* X20. */
     int rows = 0, share[SEASON_LEAGUE_PARTS] = {0}, want[SEASON_LEAGUE_PARTS] = {0}, parts = 0;
     for (; parts < SEASON_LEAGUE_PARTS && r->split_size[parts] > 0; parts++) {
         want[parts] = r->split_size[parts];
@@ -167,8 +112,8 @@ int season_split_of(uint32_t obj, const char *file, int n, int meetings, SeasonS
     for (int k = 0; k < SEASON_LEAGUE_PARTS && r->split_size[k] > 0; k++) {
         int size = shared ? share[k] : r->split_size[k], m = r->split_meetings[k];
         /* Gap 34: meetings 0, places that play no more (one club or more: the 12th of a Super League 2 group of
-         * 2023/24, which goes down at once, or the 15th and 16th of the Pro League); 5, the Belgian relegation
-         * play-off. Any other section needs its meetings (0 is unknown). */
+         * 2023/24, which goes down at once, or the 15th and 16th of the Pro League); 5, the Belgian
+         * relegation play-off. */
         if (size < (m ? 2 : 1) || m < 0 || m > 5) return 0;
         sp->size[k] = size;
         sp->meet[k] = m;
@@ -246,8 +191,8 @@ static int section_of(uint32_t row, const SeasonSplit *sp)
     return pos >= 0 && pos < (int)sizeof sp->section_of_place ? sp->section_of_place[pos] : -1;
 }
 
-/* The table order after the split (cdecl: row a, row b): the section of a less that of b, 0 for one section (then
- * the points, 0x68345b). The league is the one the sort sorts. */
+/* The table order after the split (cdecl: row a, row b): the section of a less that of b, 0 for one section (then the
+ * points, 0x68345b). */
 /* Keyed by the object, its edition and its record: a display copy on the stack (match_screens_draw_live_league_table
  * calls 0x682380 at 0x7281a0 with ecx = esp + 0x98) can sit at one address for two leagues. */
 static struct { uint32_t obj, record; int year; int state; SeasonSplit sp; } cache[8];
@@ -299,8 +244,8 @@ static uint32_t order_fn(void)
     return order_addr;
 }
 
-/* League::sort_table's path with no tie rules list (0x682aa8, league_sizes.py): the order of a league after its
- * split goes to the comparators' global [0xb67a00], as the other path does at 0x682884. */
+/* League::sort_table's path with no tie rules list (0x682aa8, league_sizes.py): the order of a league after its split
+ * goes to the comparators' global [0xb67a00], as the other path does at 0x682884. */
 void rt_split_sort_order(uint32_t obj)
 {
     if (season_subgroups_sort_order(obj) || season_den2_sort_order(obj)) {     /* 0.7.4 S14, slice 15b: our orders */
@@ -339,11 +284,7 @@ uint32_t rt_league_played_target(uint32_t obj, uint32_t original)
 }
 
 /* The sort of a league table (0x6827d0) writes each row's place at index played - 1 of its positions (`mov byte ptr
- * [eax + esi - 1], cl` at 0x682b0f, eax the row's played, ebx the league). After the split the order of the sections
- * and their targets read the place after match N, so it must not change. But a row that is still at N on a later
- * update (a club that rests on a section date, or a postponed match) got its place in the table of that day: the
- * places after N were then not each place once (slice 10 test runs, Belgian Pro League 2010/11 and Challenger Pro
- * League 2022/23). 1 when the store must not happen: a split league and a row at N. */
+ * [eax + esi - 1], cl` at 0x682b0f, eax the row's played, ebx the league). */
 int rt_league_keep_split_place(uint32_t obj, uint32_t played)
 {
     if (!season_sizes_on() || !readable(obj)) return 0;
@@ -352,20 +293,7 @@ int rt_league_keep_split_place(uint32_t obj, uint32_t played)
 }
 
 /* League::update_positions_and_status 0x684cd0 works out for each row the best place it can still reach (+0x39) and
- * the worst (+0x3a) in its loop at 0x684ef7..0x6850dc, and from 0x6850e2 sets the status marks from them. The loop
- * reads +0xa7 as every club's matches (0x684f44, 0x684f75, 0x68501e) and compares each row with every other row. After
- * a split a club stays in its section, and its section plays its own matches. So for a split league this loop takes
- * the place of the original's (INSNS 0x684ef7, league_sizes.py): the same rules, a row compared only with the rows of
- * its own section, and the matches of that section. Returns 1 when it ran (the caller jumps to 0x6850e2).
- * The original's rules, row i against a row j above it (best) or below it (worst), T the matches, pw the points of a
- * win (+0xc2), max the points a row can still reach, a row "done" when it played T:
- * - best (0x684f6f..0x684fe1): +0x39 starts at i + 1 (0x684f2f) and loses 1 for each j above that i can still pass:
- *   neither done and max_i >= pts_j; i done, j not, and max_i == pts_j; j done, i not, and max_i >= pts_j; both done,
- *   max_i == pts_j and +0xe6 set.
- * - worst (0x685015..0x6850ba): +0x3a starts at i + 1 (0x684fff) and gains 1 for each j below that can still pass i:
- *   neither done and max_j >= pts_i; i done, j not, and max_j >= pts_i; j done, i not, and max_j == pts_i; both
- *   done, max_j == pts_j and +0xe6 set.
- * - a row whose best and worst places are equal is settled and keeps them (0x684f24). */
+ * the worst (+0x3a) in its loop at 0x684ef7..0x6850dc, and from 0x6850e2 sets the status marks from them. */
 #define FIX_YEAR 0x28u              /* s16: a fixture's year (find_new_fixture_date 0x5ab510) */
 #define FIX_DAY 0x2au               /* s16: a fixture's day of the year */
 #define FIX_HOME 0x1cu              /* a fixture's home club (add_fixture 0x5aa73b) */
@@ -475,17 +403,7 @@ static uint32_t deleting;
 
 int season_split_deleting(uint32_t obj) { return obj && obj == deleting; }
 
-/* Item 288: a section match never lands on the day of the split. The split runs after the day's matches (the wrap of
- * League::update_for_date 0x6847c0 below), so a fixture dated today or earlier is never played. add_fixture 0x5aa680
- * first moves a date of today or earlier (0x5aa70f..0x5aa729, find_new_fixture_date 0x5ab510). Then the home club's
- * usual match day can take the match back (0x5aa774..0x5aa804): a league match on a Saturday or Sunday goes to the
- * nearest day of the club's byte +0x72 when that is 4, 5 or 6 (Friday to Sunday, Date::get_weekday 0x54a3f0, 0x54a2d0).
- * Fixture flag 0x800 of the word +0x4d marks that rule as done (0x5aa732, 0x5aa76d).
- * NIFL Championship 2018/19: the last table matches moved to Saturday, day 25 of 2019, and the split came that day.
- * Two section matches of Sunday, day 26, went to the home club's Saturday. Four clubs ended on 31 of 32 matches,
- * check_complete 0x689ad0 stayed false and neither Northern Irish league started 2019/20. So while the sections are
- * made, the rule is marked as done for a match dated today or earlier (its new date comes from 0x5ab510) and for a
- * match that the rule would take to today or earlier. */
+/* Item 288: a section match never lands on the day of the split. */
 static int making_sections;
 
 void season_split_add_fixture(void)
@@ -575,8 +493,7 @@ static void split(uint32_t obj, const SeasonSplit *sp)
         if (rt_unwinding) return;
     }
     if (!ok || !dates || days < sp->rounds_max) {
-        /* No sections: the table ends after N matches, as one table (the season still completes). The order and
-         * the targets of the sections read the positions after match N, so without them there is no split. */
+        /* No sections: the table ends after N matches, as one table (the season still completes). */
         game_free(dates);
         wr16(g_mem, obj + COMP_MATCHES, (uint16_t)sp->after);
         forget(obj);
@@ -585,12 +502,7 @@ static void split(uint32_t obj, const SeasonSplit *sp)
                 sp->after, record_name(obj));
         return;
     }
-    /* A split made after its first section date: a table match put back past that date delays the split (the Super
-     * League 2025/26 of a 2025 start: a match moved by clashes from day 66 to day 90, the sections began on day 67),
-     * and a section fixture of a date already past was never played, so the table was never complete and the
-     * nation's season change waited for ever. The dates of the block (+0 s16 day of the year, +2 s16 year
-     * offset from the edition, as in the template, DATE_SIZE bytes each) then move on together so that the first is tomorrow, in the same year; their order and
-     * gaps stay. */
+    /* A split made after its first section date. */
     {
         int today = (int16_t)rd16(g_mem, TODAY), this_year = (int16_t)rd16(g_mem, TODAY + 2u);
         int first = (int16_t)rd16(g_mem, dates), first_year = year + (int16_t)rd16(g_mem, dates + 2u);
@@ -607,7 +519,7 @@ static void split(uint32_t obj, const SeasonSplit *sp)
                     record_name(obj));
         } else if (first_year < last_year && (first_year < this_year || (first_year == this_year && first <= today))) {
             /* A block over the winter (the Russian second stage of 2011/12: two rounds in November, the rest from
-             * March): its dates up to today move on, 3 days apart, also into the next year. The later dates stay. */
+             * March): its dates up to today move on, 3 days apart, also into the next year. */
             int at = season_template_day(first_year, this_year - first_year, today) - 2, moved = 0;
             for (int k = 0; k < days; k++) {
                 uint32_t d = dates + (uint32_t)k * DATE_SIZE;
@@ -635,15 +547,12 @@ static void split(uint32_t obj, const SeasonSplit *sp)
         if (m == sp->size[k] && !sp->meet[k]) continue;     /* gap 34: no more matches */
         if (m != sp->size[k] || !make_section(obj, clubs, sp->size[k], sp->meet[k], dates, sp->rounds[k], code)) {
             if (rt_unwinding) return;
-            /* Only when the game's allocator fails. The section's clubs then play no more matches and the table
-             * is never complete; the log names it and the test fails on it. */
+            /* Only when the game's allocator fails. */
             fprintf(stderr, "recomp: league sizes: %s split %d: section %d not made (%.50s)\n", file, year, k + 1,
                     record_name(obj));
         }
     }
-    /* Halved points, rounded up. apply_result_to_table 0x685f60 sets the overall points to the home points (+0x27)
-     * plus the away points (+0x35) at each result (0x6864a5..0x6864b1, 0x68652a..0x686532), so the home and away
-     * points are halved too, and add up to the halved overall points. */
+    /* Halved points, rounded up. apply_result_to_table 0x685f60 sets the overall points to the home points. */
     /* Gap 34: a section from 0 points ('z'), or from 0 with 3 for its best placed club ('b', the home points). */
     int top_of[SEASON_LEAGUE_PARTS];
     for (int k = 0; k < SEASON_LEAGUE_PARTS; k++) top_of[k] = -1;
@@ -701,8 +610,7 @@ static void split(uint32_t obj, const SeasonSplit *sp)
             }
         fprintf(stderr, "\n");
     }
-    /* Test runs (tests/seasons/league_size_run.py --save-in-split): RECOMP_SAVE_AFTER_SPLIT=k saves at the first
-     * human turn on or after the k-th section date (testrun.c counts a day as year x 366 + day of the year). */
+    /* Test runs (tests/seasons/league_size_run.py --save-in-split). */
     const char *v = getenv("RECOMP_SAVE_AFTER_SPLIT");
     static int armed;
     if (v && *v && !armed) {
@@ -775,11 +683,7 @@ void season_split_new_edition(uint32_t obj)
     if (order_addr && readable(obj) && rd32(g_mem, obj + COMP_ORDER) == order_addr) wr32(g_mem, obj + COMP_ORDER, 0);
 }
 
-/* League::update_for_date 0x6847c0 (thiscall: 2 arguments, ret 8): the split after the day's update. ScoPrm's
- * 0x7f2d20 splits before it, but the sort of that update (0x6827d0, from update_positions_and_status 0x684cd0) is what
- * writes each row's position after its last match (0x682ad1..0x682b1d: the row of place i gets i at index played - 1).
- * Before it, index N - 1 holds no places yet (a test log: 0 for every row of the Welsh Premier 2012/13). After it the
- * table is sorted and index N - 1 holds each row's place. */
+/* League::update_for_date 0x6847c0 (thiscall: 2 arguments, ret 8): the split after the day's update. */
 void o_006847c0(void);
 RT_WRAP(006847c0, league_update_for_date)
 {

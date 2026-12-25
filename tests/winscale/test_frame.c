@@ -1,6 +1,4 @@
-/* The bars beside the picture stay black after the overlay set a draw colour (issues 256 and 270, frame.h).
- * A software renderer on a 16:9 surface with the widescreen picture of 1280x800, so no window and no game.
- * The screen dumps of the game leave the bars out, so this reads the renderer's own pixels. */
+/* The bars beside the picture stay black after the overlay set a draw colour (issues 256 and 270, frame.h). */
 #include "frame.h"
 
 #include <stdio.h>

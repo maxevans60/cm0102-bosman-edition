@@ -16,10 +16,7 @@ static const CompareAxis outfield[COMPARE_AXES] = {
     {"Mental", "Men", {ATTR_DECISIONS, ATTR_ANTICIPATION, ATTR_WORK_RATE, ATTR_TEAMWORK, ATTR_DETERMINATION}},
 };
 
-/* The goalkeeper axes (proposal of slice 6, for Max's approval): only attributes that a goalkeeper's
- * profile shows (Q129). Shot Stopping, Handling, Aerial and Command hold the picker's goalkeeper keys
- * (Handling, Reflexes, Agility, Positioning, Jumping); Speed, Physical and Mental are as for outfield
- * players without Agility, which Shot Stopping holds. */
+/* The goalkeeper axes: only attributes that a goalkeeper's profile shows. */
 static const CompareAxis keeper[COMPARE_AXES] = {
     {"Shot Stopping", "Sho", {ATTR_REFLEXES, ATTR_AGILITY}},
     {"Handling", "Han", {ATTR_HANDLING}},
@@ -117,9 +114,7 @@ void compare_fit_heading(const char *full1, const char *first1, const char *seco
 {
     snprintf(out, size, "%s ~ %s", full1, full2);
     if (width(out, ctx) <= box) return;
-    /* A name that fits in half the room stays, and the other takes the rest; else each gets half. The parts
-     * of a text can measure less than the whole (the font's spacing), so the rooms shrink by what is still
-     * over until the whole fits. */
+    /* A name that fits in half the room stays, and the other takes the rest; else each gets half. */
     int room = box - width(" ~ ", ctx), half = room / 2;
     int keep1 = width(full1, ctx) <= half, keep2 = !keep1 && width(full2, ctx) <= half;
     int r1 = keep2 ? room - width(full2, ctx) : half, r2 = keep1 ? room - width(full1, ctx) : half;

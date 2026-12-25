@@ -277,11 +277,7 @@ bool screen_stack_pop(screen_stack_t *st)
     }
 }
 
-/*
- * -10: frees the chain of flagged screens that ends the stack. With no such
- * chain it frees nothing. Returns false when the chain starts at the first
- * screen: the result then becomes -5.
- */
+/* -10: frees the chain of flagged screens that ends the stack. */
 static bool pop_chain(screen_record_t *rec)
 {
     screen_node_t *node = rec->last;
@@ -301,11 +297,7 @@ static bool pop_chain(screen_record_t *rec)
     return true;
 }
 
-/*
- * -5, -6, -8 and -13. Returns true when a pending flagged screen takes over.
- * With flagged screens but none that fits, the original also sets the result
- * to 0, so -6 then acts as -5 and the loop returns 0.
- */
+/* -5, -6, -8 and -13. */
 static bool next_flagged(screen_record_t *rec, s32 *result)
 {
     if (rec->flagged <= 0) return false;
@@ -419,10 +411,7 @@ s32 screen_stack_run(screen_stack_t *st)
             rec->rebuild = 1;
             break;
         default:
-            /*
-             * The original redraws the whole screen after a click here
-             * (FUN_00802d00). It also sets a field of unknown use.
-             */
+            /* The original redraws the whole screen after a click here (FUN_00802d00). */
             if (clicked != -1 && !rec->rebuild) {
                 sm->unknown_12f551 = 1;
                 sm->darken_screen = 0;

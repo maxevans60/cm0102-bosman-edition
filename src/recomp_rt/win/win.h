@@ -1,5 +1,4 @@
-/* Shared parts of the Windows replacements of the recompiled game (src/recomp_rt/win). Every import is
- * stdcall: a replacement reads its arguments with rt_arg and returns with rt_ret_stdcall. */
+/* Shared parts of the Windows replacements of the recompiled game (src/recomp_rt/win). */
 #ifndef RECOMP_WIN_H
 #define RECOMP_WIN_H
 
@@ -47,17 +46,12 @@ extern uint32_t win_last_error;
 #define ERROR_FILE_EXISTS 80u
 void win_error_from_errno(void);
 
-/* Paths (files.c). A Windows path maps to a host path: C:\ is the host root, D:\ is the CD drive, a
- * relative path starts at the current folder. Each part is matched without regard to case. */
+/* Paths (files.c). */
 int win_host_path(const char *winpath, char *out, size_t room);
 /* The host path that a read of a Windows path opens (the user folder first, then the game folder); 0 when
  * the file does not exist. */
 int win_existing_file(const char *winpath, char *out, size_t room);
-/* The parts of a save merged across seasons (save_parts.c). win_list_files calls each with the name and host path
- * of every file of a Windows folder that matches mask, as FindFirstFileA lists them (the user folder first), and
- * gives the count, -1 when the folder has no host path. While win_find_hide is set, a find leaves out the names for
- * which it gives 1. win_create_file opens a Windows path to write from the start, as CreateFileA with CREATE_ALWAYS
- * (in the user folder): a host descriptor, or -1. */
+/* The parts of a save merged across seasons. */
 int win_list_files(const char *folder, const char *mask, void (*each)(const char *name, const char *host, void *ctx),
                    void *ctx);
 void win_find_hide(int (*hidden)(const char *name));
@@ -73,13 +67,11 @@ extern char win_cwd[1024];             /* current folder, as a Windows path */
 /* Handles of files (files.c). */
 int win_is_file_handle(uint32_t h);
 int win_close_file(uint32_t h);
-/* A save of the game (season.c): between the two calls, a write that would take a file past 4 GB makes the save
- * fail. win_save_end gives 0 for a good save, 1 when the save failed and the earlier save stays, 2 when the save
- * failed after the game deleted the earlier save of the name. */
+/* A save of the game. */
 void win_save_begin(void);
 int win_save_end(void);
-/* Memory files (season_records.c, 0.6.0 slice 15b): a read-only open of the host path gives these bytes in place
- * of the file on disk. The caller keeps the buffer until win_memory_files_clear. */
+/* Memory files (season_records.c, 0.6.0 slice 15b): a read-only open of the host path gives these bytes in place of
+ * the file on disk. */
 void win_memory_file(const char *host_path, const uint8_t *data, size_t size);
 void win_memory_files_clear(void);
 /* The .lng files fitted to the database (season_lng.c): at the end of the data load of a new game. fitted: 1 when
@@ -145,21 +137,18 @@ void win_video_init(void);
 void win_save_window(void);
 /* The Screen Mode of the game (preference bit 0x8 Full, 0x10 Windowed): switches full screen on or off. Called from SetDisplayMode. */
 void win_screen_mode(int pref_full);
-/* Leaves full screen as Cmd+F does (the Screen Mode row follows). Game updates U3: Sparkle's window and alerts would
- * open behind a full-screen game (update_now_mac.m). */
+/* Leaves full screen as Cmd+F does (the Screen Mode row follows). */
 void win_leave_full_screen(void);
 void win_present(void);                /* show the primary surface */
 void win_poll_events(void);            /* SDL events to the message queue */
 /* user32.c (0.8.0 slice 22, issue 84): the window events while the game works. win_work_tick is for functions that
- * the work calls often, win_work_pump for file work (at each call it reads the clock). Neither touches game memory or
- * a register, and neither runs game code. */
+ * the work calls often, win_work_pump for file work (at each call it reads the clock). */
 extern uint32_t win_work_ticks, win_work_limit;
 void win_work_pump(void);
 static inline void win_work_tick(void) { if (++win_work_ticks >= win_work_limit) win_work_pump(); }
 void win_game_work(void);              /* user32.c: game work ran in this pass, no idle sleep (#58) */
-/* user32.c: a hook on the game's random function 0x90cfc0 (cdecl (range)): called after each call with the esp of
- * the call (the return address is at [esp]), the caller's edi and the result, returns the result to use. NULL
- * when no code asks for it (season_uefa_qual.c, the Champions League group draw). */
+/* user32.c: a hook on the game's random function 0x90cfc0 (cdecl (range)): called after each call with the esp of the
+ * call (the return address is at [esp]), the caller's edi and the result, returns the result to use. */
 extern uint32_t (*win_random_hook)(uint32_t esp, uint32_t edi, uint32_t result);
 void native_touch(uint32_t a, uint32_t n);   /* native_check.c: before a kernel write into g_mem */
 /* native_check.c: before WriteFile writes n bytes at offset at of a file: the check child keeps the old bytes. */
@@ -173,8 +162,7 @@ void win_dump_screen(const char *path);
 struct SDL_Surface *win_screen_rgb(void);   /* the screen as a dump holds it, 24 bits, red first; NULL with no screen */
 extern uint32_t win_wndproc;
 
-/* Places on the screen of the game for the keys (keys.c). Each gives the place to click in *x, *y and
- * returns 1, or returns 0 when the key has nothing to press now. */
+/* Places on the screen of the game for the keys (keys.c). */
 extern uint32_t keys_display;                  /* the screen manager of the last input poll */
 int keys_typing(void);                         /* 1 while a text entry takes keys */
 int keys_continue_game(int *x, int *y);        /* Continue Game in the left bar */
@@ -184,8 +172,7 @@ uint32_t keys_name_at(int x, int y);   /* the staff of a name there, whose Actio
 int keys_action_button(uint32_t staff, int *x, int *y);
 uint32_t waits_polled_build(void);             /* the top build after an input poll on it, else 0 (waits.c) */
 int waits_box_open(void);                      /* a message box of 0x5e8290 is open (waits.c) */
-/* Match days on several cores (match_par.c). match_par_day: MATCH_DAY::MATCH_DAY 0x6b3c10 made this match day.
- * match_par_worker_stop: in a worker, stops the run with a report (what it met); else nothing. */
+/* Match days on several cores (match_par.c). match_par_day. */
 void match_par_day(uint32_t day);
 void match_par_worker_stop(const char *what);
 void tier_a_rng_set(uint64_t state);           /* a worker sets the instant-result state of tier_a.c */
@@ -204,7 +191,7 @@ void screen_sweep_build_now(void);             /* test runs: builds and draws th
 void screen_sweep_menu_item(uint32_t text);    /* RECOMP_COMP_MENU_TEST: an item of the competition menu 0x49d070 */
 void squad_numbers_test_poll(void);            /* RECOMP_TEST_SQUAD_NUMBERS=screen, at each input poll (squad_numbers.c) */
 void squad_numbers_test_turn(void);            /* RECOMP_TEST_SQUAD_NUMBERS, at each human turn (squad_numbers.c) */
-void nation_job_turn(void);                    /* RECOMP_TEST_NATION_JOB, at each human turn (nation_job.c, Q15) */
+void nation_job_turn(void);                    /* RECOMP_TEST_NATION_JOB, at each human turn */
 void checks_turn(void);                        /* RECOMP_CHECKS, at each human turn (checks.c) */
 void release_test_turn(void);                  /* RECOMP_TEST_RELEASE, at each human turn (original_faults.c) */
 void finding_group_test_turn(void);            /* RECOMP_TEST_SHORTLIST_GROUP, at each human turn (finding.c) */
@@ -228,8 +215,8 @@ int win_press_still(void);                     /* user32.c: the mouse is where t
 void win_sharp_picture_changed(void);          /* user32.c: applies the option sharp_picture at once */
 void win_picture_way(char *out, size_t n);    /* user32.c: how the picture is scaled now, for the display report */
 int win_short_screen(void);                    /* user32.c: widescreen on a screen less than 800 pixels high */
-/* The Assistant's picks (picker.c). picker_compute picks without writing; picker_pick stores the pick as
- * the club's selection. kind 1: best team, 2: most match-fit, 3: under-21. Both return the players picked. */
+/* The Assistant's picks (picker.c). picker_compute picks without writing; picker_pick stores the pick as the club's
+ * selection. kind 1: best team, 2: most match-fit, 3: under-21. */
 #define PICK_SLOTS 20
 #include "pick_score.h"                /* PICK_UNSCORED: the value of a player whose key attributes are all hidden */
 typedef struct {
@@ -238,9 +225,7 @@ typedef struct {
     uint32_t staff[PICK_SLOTS];    /* 0 for an empty slot */
     int fit[PICK_SLOTS];           /* 1 to 20 */
     int score[PICK_SLOTS];         /* key attribute average x fit / 20, times 1200 */
-    /* The candidates outside the eleven: the subs in slot order, then the others by their best value. For
-     * each, the slot of the 11 with his highest value: the value (as score), the fit and the slot's position
-     * bit with its side bits. */
+    /* The candidates outside the eleven: the subs in slot order, then the others by their best value. */
     int bench;
     uint32_t bench_staff[50];
     int bench_fit[50];
@@ -250,24 +235,23 @@ typedef struct {
 int picker_compute(uint32_t club, uint32_t team_index, int kind, Pick *out);
 int picker_compute_view(uint32_t club, uint32_t team_index, int kind, const uint16_t *formation, uint32_t viewer,
                         Pick *out);
-/* Squad depth (picker.c, for squad_depth.c; Q106, Q107, Q161): rows of the 11 slots of a formation,
- * row_of[s] is the row of slot s (0 to rows - 1). Each row lists the k + 2 players of the squad with the
- * highest value in its k slots, unavailable players too. xi is the best XI of the same formation: its
- * players in the row's slots come before every other available player of that row. */
+/* Squad depth: rows of the 11 slots of a formation, row_of[s] is the
+ * row of slot s (0 to rows - 1). */
 #define DEPTH_PLAYERS (11 + 2)
 typedef struct {
     int n[11];
     uint32_t staff[11][DEPTH_PLAYERS];
     int fit[11][DEPTH_PLAYERS];
     int score[11][DEPTH_PLAYERS];  /* as Pick.score: the best of the row's slots */
-    int out[11][DEPTH_PLAYERS];    /* not 0: the player cannot play the next match: 1 injured, 2 away with a
-                                      national team, 3 the squad screen's test (a ban, a loan, the rules) */
+    int out[11][DEPTH_PLAYERS];    /* not 0: the player cannot play the next match: 1 injured, 2 away with a national
+                                    * team, 3 the squad screen's test (a ban, a
+                                    * loan, the rules). */
 } Depth;
 int picker_depth(uint32_t club, uint32_t team_index, const uint16_t *formation, uint32_t viewer, const Pick *xi,
                  const int *row_of, int rows, Depth *out);
 int picker_pick(uint32_t club, uint32_t team_index, int kind);
-/* Saved teams (issue 67): fills the slots s with want[s] set, from the players able to play the next match and not
- * in staff[] (PICK_SLOTS staff records, 0 empty), as Pick best team would. Reads only. Returns the slots filled. */
+/* Saved teams (issue 67): fills the slots s with want[s] set, from the players able to play the next match and not in
+ * staff[] (PICK_SLOTS staff records, 0 empty), as Pick best team would. */
 int picker_fill(uint32_t club, uint32_t team_index, uint32_t *staff, const int *want);
 /* The tactics pick (issue 66): the squad for one selection slot, with availability, condition, value and fit. */
 typedef struct { uint32_t staff; int cannot, condition, value, fit; } PickRow;
@@ -275,15 +259,14 @@ int picker_squad(uint32_t club, uint32_t team_index, int slot, PickRow *rows, in
 /* The rating of each player of a club's squad for the star players (picker.c): reads only, no allocation. */
 int picker_ratings(uint32_t club, const uint16_t *formation, uint32_t viewer, uint32_t *ids, int *rating, int max);
 /* Planning views (best_xi.c, issue 79): count an injured player as fit, leave out a player who cannot play for
- * another reason. Set before the picker calls of a view and cleared (0, 0) after them. */
+ * another reason. */
 void picker_plan(int injured_fit, int leave_grey);
-/* The one masking rule of best XI, squad depth and the comparison: the value that a player's screens
- * show, 1 to 20, or 0 when the game hides it from the viewer (0 hides nothing). */
+/* The one masking rule of best XI, squad depth and the comparison: the value that a player's screens show, 1 to 20,
+ * or 0 when the game hides it from the viewer (0 hides nothing). */
 int picker_shown_attribute(uint32_t viewer, uint32_t staff, uint32_t k);
 int picker_attribute_known(uint32_t viewer, uint32_t staff, uint32_t k);
 int picker_check_turn(void);                   /* at each human turn: the picker check; 1 when done */
-/* Saved teams (saved_teams.c, issue 67). TEAMS_ID: the id of their menu items (data ST_MAX: Save team..., else the
- * index of a team), on the squad screen and the tactics screen. */
+/* Saved teams (saved_teams.c, issue 67). */
 #define TEAMS_ID 0x7d90u
 void saved_teams_reset(void);
 void saved_teams_game_loaded(const char *host);
@@ -346,9 +329,7 @@ struct SDL_Texture *win_sdl_texture(void);
 void player_report(void);
 void player_import(void);
 
-/* The display report (display_report.c). display_report_event notes a change of the window. display_report_write
- * writes display-report.txt in the user folder, puts its path in path and, when text is not NULL, the report in
- * *text; 0 when the file cannot be written. display_report_key is the work of the report key. */
+/* The display report. */
 void display_report_event(const char *what);
 int display_report_write(const char *when, char *path, size_t room, char **text);
 void display_report_key(void);

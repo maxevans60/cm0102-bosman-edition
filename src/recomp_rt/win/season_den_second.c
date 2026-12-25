@@ -1,80 +1,4 @@
-/* Denmark: no second team in the national tournament (open item 119, 0.7.0).
- *
- * The real rule, season by season. The game plays the top three tiers: the Superliga, the 1st Division and the 2nd
- * Division. Sources, read on 3 November 2026: da.wikipedia "2. division (fodbold)" (https://da.wikipedia.org/wiki/
- * 2._division_(fodbold)), en.wikipedia "Danish 2nd Division", the Divisionsforeningen "Turneringsregler for Herre-DM"
- * 2022/23 and 2023/24 § 7.1 (search excerpts only; the PDFs refused the fetch), and the 0.6.0 rules research
- * (docs/research/rules-0.6.0/den-swe.md, "Reserve and B teams (Q289)", with the DBU table of 2005/06).
- * - From 2010/11: the Superliga second teams moved to a reserve league, and "klubberne ikke måtte have to hold i
- *   Danmarksturneringen" (da.wikipedia). Herre-DM § 7.1: no club takes part with more than one team. So no second
- *   team plays any of the three divisions.
- * - 2005/06 to 2009/10: the 2nd Division admitted up to six (from 2007/08 eight) second teams of Superliga clubs,
- *   which "kunne ikke rykke op i 1. division" (da.wikipedia). The second teams of Silkeborg and Vejle went down with
- *   their first teams in 2006/07 (the 0.6.0 research). So a second team may play the 2nd Division while its first
- *   team plays the Superliga, and never the 1st Division or the Superliga. The second team of another club may not
- *   play the 2nd Division: en.wikipedia gives the admission as "up to eight reserve teams of the Danish Superliga
- *   clubs", and the Silkeborg and Vejle teams left when their clubs left the Superliga.
- * - 2001/02 to 2004/05: no second team played the 2nd Division or above. DBU's annual reports (Årsberetning 2002 to
- *   2005, read through the Wayback Machine on 4 November 2026) show second teams that won a Danmarksserien pool stay
- *   down while the next first team went up: Silkeborg II in 2002 (Jetsmark IF up) and 2004 (Næsby BK up), Esbjerg II
- *   in 2003 and 2004. DBU 2005 and da.wikipedia give second-team promotion as new in 2005. So no second team, of a
- *   Superliga club or another, plays the three divisions.
- * Who takes a barred team's place. DBU's reports of 2006 to 2010 show the next first team of the table each time,
- * and no place left empty: 2005/06 West (Esbjerg II first, Aarhus Fremad up, Thisted to the play-off), 2006/07 East
- * (Brøndby II second, Hvidovre to the play-off), 2006/07 West (Ikast FS second, FC Fyn to the play-off), 2008/09 West
- * (OB II second, Brabrand to the play-off). A Superliga club that went down took its second team out of the 2nd
- * Division by force (Silkeborg II and Vejle II in 2007, DBU 2007). In 2010 the eight second teams left, the 2nd
- * Division sent one club down in place of six and took nine from below in place of six (dbu.dk, 6 March 2010): so
- * a place that a second team leaves goes first to a club that would go down, then to a club from below. The full
- * research: run-logs/0.6.2-s111c-den/research-den-second.md (outside the repo). Max, 4 November 2026: as in real life.
- *
- * The original. DenPrm::start_new_season 0x553aa0 (thiscall, this the Superliga) calls the promotion chain (vtable
- * +0xb0 = 0x689c20, at 0x553ab3), which moves the rows of status 0 or 5 of the 1st and 2nd Division up and the rows
- * of status 3 of the Superliga and the 1st Division down in pairs (league_promote_and_relegate 0x689c80). Then it
- * calls DenPrm::refresh_second_division_clubs 0x553cb0 (at 0x553abb) and adds 1 to the season year +0x40 only after
- * it (0x553b36). 0x553cb0 lists the Danish clubs ([0x9cf2c0]) whose division is A Lower Division [0x9cf764]
- * (0x553d66..0x553db1; the loop stops at the first national team, 0x53b900 at 0x553d67), sorts them by reputation
- * and shuffles the top 12 (comp_util_sort_and_shuffle_top_clubs 0x4afbd0 with 4 picks at 0x553dd8), moves the first 4
- * into the 2nd Division [0x9cf5b4] (League::move_club_to_division 0x6830b0 at 0x553e06), then sends every row of
- * status 3 of the 2nd Division's table to A Lower Division (0x6826d0 and 0x6831a0, 0x553e17..0x553e53). The table is
- * still that of the season just played: the chain moves the clubs, not the rows. Nothing tests a second team, and
- * club_get_linked_b_team 0x540a50 has no Danish pairs. So a second team of A Lower Division with a high reputation
- * goes up into the 2nd Division and on by the table. The databases from October 2017 hold such teams (Aalborg BK II,
- * Aarhus Fremad II, Hobro IK II, Næsby BK II, "Naestved IF (Naestved BK II)"), the Kvalifikationsrækken ones moved
- * into A Lower Division by DenPrm::DenPrm 0x5525e0 (0x552646..0x552689).
- *
- * The fix (season games with changing rules on; the base game and changing rules off keep the original).
- * - A second team: a Danish club whose name passes season_clubs_reserve_name (last word II, 2, B, Reserves, ...) or
- *   ends in 3 or III, except the first teams of FIRST_TEAMS ("Vejgaard B" is Vejgaard Boldspilklub). Its first team:
- *   the Danish club with the name less that word (exact, no fuzzy match), or the pair of PARENTS. Only the rule of
- *   2005/06 to 2009/10 needs the first team.
- * - During the season: before each 0x684cd0 (League::update_positions_and_status; the shared wrap of
- *   season_second_teams.c) of the 1st or 2nd Division, a second team that may not play the division above next season
- *   gets the original's mark 0xfc, so the next club takes the title, promotion and the play-off (0x684dea..0x68518b).
- * - Before the chain: when a save comes from the days after the table was complete, st_shift_up hands the places on.
- * - The wrap of 0x553cb0 (after the chain, so a first team's new division counts): in the order of the divisions,
- *   each second team above its allowed level leaves, and the next club takes its place.
- *   Superliga: it goes to A Lower Division (0x6831a0), and the best placed club of the 1st Division's table still in
- *   the 1st Division goes up (0x6830b0). 1st Division: the same, the place from the 2nd Division's table (that row
- *   gets 0xff, so 0x553cb0 does not send it down). 2nd Division: a second team of its table gets status 3, so
- *   0x553cb0 sends it down; one that the chain just brought down goes to A Lower Division at once. For each place,
- *   the best placed club of status 3 (not a second team) stays up (0xff); with none left, a club of A Lower Division
- *   with the highest reputation goes up after the call (never one just sent down).
- *   For the call a barred second team of A Lower Division reads as no division and gets it back after, so the next
- *   club of the shuffled list goes up (as the original's own rule for Spain, 0x8504c9..0x8504ec).
- * - The club moves of a new game put no barred second team into the three divisions (barred_at_start).
- * A second team above its level in 2005/06 to 2009/10 goes to A Lower Division, not to the 2nd Division: no database
- * of those seasons has a Danish second team, so the case needs an old save that cannot exist (logged if it does).
- *
- * Test switches (tests/seasons/den_second_run.py): RECOMP_DEN_SECOND=off (the original), RECOMP_DEN_SECOND_LOG=1 (the
- * clubs held, moved and the census of each change), RECOMP_TEST_DEN_SECOND_REP=1 (each second team of A Lower Division
- * gets the highest reputation before the call), RECOMP_TEST_DEN_SECOND_YEAR=<y> (the rule of season y in place of the
- * real one), RECOMP_TEST_DEN_SECOND_OLD=<n> (the original until n Danish season changes are done, as a game of an older
- * build), RECOMP_TEST_DEN_SECOND_PLACE=1 (with _OLD: after the original's change, the second teams of A Lower Division
- * swap divisions with the weakest club of the Superliga, the 1st and the 2nd Division in turn, as a long game of an
- * older build), RECOMP_TEST_DEN_SECOND_NO_MARK=1 (no 0xfc, as a save of an older build made after the table was
- * complete), RECOMP_TEST_DEN_SECOND_NO_STAY=1 (no club of status 3 stays up, so the clubs of A Lower Division take
- * every place of the 2nd Division that a second team leaves). */
+/* Denmark: no second team in the national tournament (open item 119, 0.7.0). */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -298,9 +222,8 @@ static int row_of(uint32_t league, uint32_t club)
 
 static const char *name_of(uint32_t club) { return season_english_field(club, ST_CLUB_NAME); }
 
-/* The best placed club of the league's table that is still in division div, may play the level above in season y
- * and has no status 3 (the clubs just sent down left the table's division). Its row gets 0xff. 0 when none. The log
- * gives its place and why each club above it does not take the place. */
+/* The best placed club of the league's table that is still in division div, may play the level above in season y and
+ * has no status 3 (the clubs just sent down left the table's division). */
 static uint32_t next_up(uint32_t league, uint32_t div, int above, int y)
 {
     int n, left = 0, down = 0, barred = 0;
@@ -354,7 +277,7 @@ static void move(uint32_t fn, uint32_t self, uint32_t club, uint32_t div)
 }
 
 /* RECOMP_TEST_DEN_SECOND_PLACE=1: the second teams of A Lower Division swap divisions with the weakest club of the
- * Superliga, the 1st and the 2nd Division in turn (the state of a long game of an older build). Test only. */
+ * Superliga, the 1st and the 2nd Division in turn (the state of a long game of an older build). */
 static void test_place(void)
 {
     int count;
@@ -420,9 +343,7 @@ RT_WRAP(00553cb0, den_second_exchange)
     for (int i = 0; i < count; i++) was_top[i] = level_of(division_of(table + (uint32_t)i * ST_CLUB_SIZE)) < LEVELS;
     int need = 0, nheld = 0;
     if (on) {
-        /* The Superliga, then the 1st Division: each barred second team goes to A Lower Division and the next club of
-         * the division below's table takes its place, so each place passes down one division. short counts the
-         * places of the division of the loop to fill, need those of the 2nd Division. */
+        /* The Superliga, then the 1st Division. */
         int short_places = 0;
         for (int l = 0; l < 2 && !rt_unwinding; l++) {
             uint32_t div = l ? first : prm, below = l ? second : first, below_league = l ? second_league : first_league;
@@ -470,9 +391,8 @@ RT_WRAP(00553cb0, den_second_exchange)
             need++;
         }
         while (need > 0 && stay_up(second_league, second, y)) need--;
-        /* A barred second team of A Lower Division is no part of the list, nor one that left a division above in
-         * this call (before 2010/11 a Superliga club's second team may play the 2nd Division, but one sent down from
-         * the 1st Division or the Superliga goes to A Lower Division, see the top). */
+        /* A barred second team of A Lower Division is no part of the list, nor one that left a division above in this
+         * call. */
         for (int i = 0; i < count; i++) {
             uint32_t club = table + (uint32_t)i * ST_CLUB_SIZE;
             if (division_of(club) != lower || !danish(club) || !second_team(club)) continue;
@@ -493,8 +413,7 @@ RT_WRAP(00553cb0, den_second_exchange)
         }
     }
     if (!rt_unwinding && season_den2_sized()) {
-        /* 0.7.4 slice 15b: the 2nd Division has the count of its row. Its relegated clubs (status 3) go down here, and the
-         * size step that follows this change (season_sizes.c) takes as many from A Lower Division as the next row needs. */
+        /* 0.7.4 slice 15b: the 2nd Division has the count of its row. */
         int n;
         uint32_t rows = st_table_of(second_league, &n);
         for (int i = 0; i < n && !rt_unwinding; i++) {
@@ -511,8 +430,8 @@ RT_WRAP(00553cb0, den_second_exchange)
         wr32(g_mem, held[k] + ST_CLUB_DIVISION, lower);
         if (log_on()) fprintf(stderr, "recomp: den second: %.51s stays in A Lower Division\n", name_of(held[k]));
     }
-    /* Places left over: the clubs of A Lower Division with the highest reputation (the original sorts by reputation and
-     * shuffles the top 12; this takes no random number), never a club that was in the three divisions. */
+    /* Places left over: the clubs of A Lower Division with the highest reputation (the original sorts by reputation
+     * and shuffles the top 12; this takes no random number), never a club that was in the three divisions. */
     for (; on && need > 0 && !rt_unwinding; need--) {
         uint32_t best = 0;
         int best_rep = -1;

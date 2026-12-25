@@ -1,5 +1,5 @@
-/* The state of a Brazilian club (0.6.0 slice 20e, Q600): season_bra_state_from with a city suffix, a city of the
- * table, a club of the table and no state. Names in code page 1252, as the game holds them. */
+/* The state of a Brazilian club: season_bra_state_from with a city suffix, a city of the
+ * table, a club of the table and no state. */
 #include "season_bra_states.h"
 
 #include <stdio.h>

@@ -1,23 +1,4 @@
-/* Test switches for the offers to human clubs (item 132, tests/seasons/holiday_offers_run.py). Both are off by default.
- *
- * RECOMP_TRANSFER_LOG=1 logs, and changes no game state: each reply to an offer for a human club and its result
- * (TRANSFER_MANAGER::ai_respond_to_bid 0x8c8090, accept_transfer_bid 0x8c0080, reject_transfer_offer 0x8bf680,
- * accept_loan_offer 0x8c0660, reject_loan_offer 0x8bfa30) and each completed move (finalise_transfer 0x8c9390), all
- * thiscall on [0xde1f54]. The offer: +8 buying club id, +0xc player id, +0x1b fee, +0x1f 1 for a loan, +0x2c state.
- * The player: staff +0x52 the asking price (set_player_squad_status 0x8ce1e9). His main contract
- * (CONTRACT_MANAGER::get_contract 0x4cf5a0): +4 club id, +0x4e bit 0 transfer listed
- * (shortlist_manager_remove_from_transfer_list 0x844280), a release clause in force by
- * STAFF_CONTRACT::has_active_release_clause 0x867b50. A club is human when its manager (+0xcf) is one of the last 16
- * staff rows (human_manager_is_human_club 0x600a50). The human record is [[0xb63c98]] + (id - [0xae2364] + 16) *
- * 0xa6ef: +0x9a01 the holiday flag, +0x9b23 the holiday settings.
- *
- * RECOMP_TEST_LIST changes the game. "odd": when a holiday starts, Shortlist_Manager::rebuild_club_shortlist 0x84abe0
- * runs for the human's club (call at 0x762513). Before it, every odd squad slot (club +0xd7) of that club goes on the
- * transfer list through Shortlist_Manager::transfer_list_player 0x842320 (player, post_news 0), as the transfer
- * status screen does. "loan": the same slots go on the loan list instead, through shortlist_manager_add_to_loan_list
- * 0x8442b0 (stdcall staff: contract +0x4e bit 1). "census" (reads only): at that point, or at the first completed
- * move of a run that loads a game on holiday, it counts the players with a contract, those with no asking price and
- * those with contract bit 0x4 clear, all and transfer-listed. */
+/* Test switches for the offers to human clubs (item 132, tests/seasons/holiday_offers_run.py). */
 #include "win.h"
 
 #include <stdio.h>

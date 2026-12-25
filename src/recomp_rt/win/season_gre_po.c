@@ -1,35 +1,4 @@
-/* The Greek play-offs and play-outs (0.7.4 slice 14, issues 156 and 175; items P27, P50 to P52, S07 and S08). The real
- * forms, the start points and the sources: docs/research/2026-12-02-greece-croatia.md.
- *
- * The game. GrePrm (vtable 0x96b568) and GreSecond (vtable 0x96b61c) are plain leagues: advance_stage +0x28 is the
- * empty function 0x5a8f60 and the result handler +0x44 the base League's 0x686940 (both read from the vtables). Their
- * start_new_season (0x5eaf50 at 0x5eafa1..0x5eafc3, 0x5ebe90 at 0x5ebecc..0x5ebef1) free the stage array +0xc, set
- * the stage count +0x2c 0 and the last stage +0x30 -1, then call set_up_rules, where season_gre_po_rules gives a season
- * with a form its stage count. The second group of the second tier is a second GreSecond object (season_divisions.c);
- * the joint stages of the two groups sit in the National B Division's object, which is the North (row 0).
- *
- * How. League::update_for_date 0x6847c0 calls advance_stage on each day that the table and every stage up to +0x30 are
- * complete while +0x30 < +0x2c - 1 (0x6849aa..0x6849e3). Each call builds the next phase with the builders of slice 4
- * (season_po_shapes.h), waits for another table, or settles: the settle writes the statuses of the tables (0 up, 3
- * down, 0xff the rest; the chain league_promote_and_relegate 0x689c80 moves the rows of status 0 and 5 up and 3 down),
- * and takes the count down so that the season closes.
- *
- * The European group keeps its stage to the season change: League::record_final_positions 0x68aa30 stores each club's
- * place in club +0x5f (0x68aa6d), which the European places read (season_europe_po.c), and
- * season_gre_po_final_places gives the four clubs the places 2 to 5 in the order of the group. How many places
- * Greece has stays the access list's.
- *
- * Time. The entry's update day is day 170. The tables end on about day 119, so a group of 4 (6 weekly rounds) ends
- * before it. The second stages of 2013/14 (14 rounds and a tie) and 2014/15 (10 rounds) do not: the groups' dates
- * before season_gre_po_cut take the rounds (season_sizes_schedule plans midweek dates and an earlier start), as the real
- * seasons played their second stage from March or April. The entry waits for a form as for a play-off
- * (season_playoffs_hold, at most its WAIT_DAYS).
- *
- * Save and load. The stages, +0x2c, +0x30 and the places are in the League save 0x6891c0 and load 0x687b10, the start
- * points in the stages' rows. The form is read from the row. A load of an earlier build's game in such a season has
- * another +0x2c and plays the places of that build.
- *
- * Only a season game with changing rules on. */
+/* The Greek play-offs and play-outs (0.7.4 slice 14, issues 156 and 175; items P27, P50 to P52, S07 and S08). */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -187,7 +156,7 @@ static void drop_note(uint32_t obj)
 }
 
 /* S07: the play-off of the 5th to 8th for the last European place is a section of the split (season_split.c), which
- * takes half of their points. The note only when the engine plays that split. */
+ * takes half of their points. */
 static void note_split_europe(uint32_t obj)
 {
     if (rd32(g_mem, obj) != VT_GRE_PRM) return;
@@ -215,7 +184,7 @@ int season_gre_po_rules(uint32_t obj)
     note_form(obj, season, f);
     if (is_group(obj)) return 1;
     /* A new array each edition: the class freed the last one, and the one of a second call (the pass at the end of a
-     * new game) has the room. Never when a stage is there. */
+     * new game) has the room. */
     if ((int32_t)rd32(g_mem, obj + COMP_STAGE_LAST) >= 0) return 1;
     uint32_t arr = rd32(g_mem, obj + COMP_STAGES);
     if (!readable(arr) || (int32_t)rd32(g_mem, obj + COMP_STAGE_COUNT) != c) {
@@ -243,8 +212,7 @@ void season_gre_po_places(uint32_t obj)
     GrePoForm f = form_in("gre_second", season);
     if (f != GRE_PO_2013 && f != GRE_PO_2014 && f != GRE_PO_2021) return;
     if (prm) {
-        /* The row's direct places; the settle sends the loser of the tie down beside them. The place of the tie: the
-         * 16th of 2013/14, the 13th of 2021/22. */
+        /* The row's direct places; the settle sends the loser of the tie down beside them. */
         const SeasonRule *r = season_rules_row_of(file, season);
         if (r && r->down >= 0) g_mem[obj + DOWN] = (uint8_t)r->down;
         g_mem[obj + DOWN_PLAYOFF] = (uint8_t)(f != GRE_PO_2014);
@@ -317,8 +285,7 @@ int season_gre_po_cut(uint32_t obj, const char *file, int base)
     int need = season_gre_po_need_days(form_of(obj));
     if (!need) return 0;
     /* The entry's own update day: while the entry changes its season late, the field holds that day
-     * (season_playoffs_hold). The group that gre_swap makes now is in no entry yet, so the Super League is asked; a new
-     * game has no entries yet and takes the field. */
+     * (season_playoffs_hold). */
     uint32_t objects = rd32(g_mem, COMP_OBJECTS);
     int32_t id = (int32_t)rd32(g_mem, KEY_FIRST);
     uint32_t prm = readable(objects) && id >= 0 && id < (int32_t)rd32(g_mem, COMP_SLOTS) ? rd32(g_mem, objects + 4u * (uint32_t)id) : 0;

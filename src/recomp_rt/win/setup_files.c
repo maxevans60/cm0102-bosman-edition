@@ -228,8 +228,7 @@ static int merge(const char *stage, const char *game, const char *rel, const Lis
     return failed;
 }
 
-/* A note that the game tells the player: a folder of files. SETUP_NOTE and SETUP_STOPPED are two files, so that a
- * setup that stops does not write over the name of a kept folder. */
+/* A note that the game tells the player: a folder of files. */
 static void note_write(const char *install, const char *file, const char *folder)
 {
     char note[PATHS];

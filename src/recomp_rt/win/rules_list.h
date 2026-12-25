@@ -1,20 +1,4 @@
-/* The rule options (0.8.0 slice 5): one line for each, in the order of the Rules tab.
- *
- * X(NAME, id, heading, key, values, first, label, desc)
- *   NAME     RULE_<NAME> (rules.h) and OPT_RULE_<NAME> (options.h)
- *   id       the byte of the save part (rules.c), 0 to 127. Fixed for ever: never change or use an id again.
- *            24 is reserved: the row of a loan protection, which the original does not have.
- *            126 is reserved: a mark with no row (RULE_MARK_STYLE_REFILL, rules.h).
- *   heading  an index into the headings of rules.c
- *   key      the line of settings.txt, the default of a new game
- *   values   "off|on", or the words of a rule option with levels, the default (off) first
- *   first    the saved value of the second word; the next words follow on (0 is always off)
- *   label    the text of the Rules tab and of the comment in settings.txt
- *   desc     what the rule option does, in one or two sentences: the line under the Options box when the mouse is over
- *            its row (option_help.c), its comment in settings.txt and its line on the site (options_doc, ctest
- *            options_doc). It must fit two lines of the box in classic mode (help_font_wrap), in plain ASCII.
- *
- * The headings of the Rules tab, in the order of the heading numbers. */
+/* The rule options (0.8.0 slice 5): one line for each, in the order of the Rules tab. */
 #define RULE_HEADING_NAMES "Contracts and transfers", "Loans", "Players and regens", "Manager", "Match engine", "Money", "Holiday"
 
 #define RULE_LIST(X) \

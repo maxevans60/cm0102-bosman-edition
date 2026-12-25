@@ -1,15 +1,4 @@
-/* Test of the update check (src/recomp_rt/win/update_check.c, game updates spec U2).
- *
- *   update_check_test                          the pure parts: versions, the reader of update.json, the decision,
- *                                              the wrap, the addresses, the kept copy
- *   update_check_test fetch <site> <key> <state> [cache folder]
- *                                              one check against a site (tests/update/update_site.py): exit 0 when
- *                                              update_check_begin ends in <state> (ok, no-network, timeout,
- *                                              bad-signature, bad-form) within the limit, and the caller never
- *                                              waits (update_check_begin returns at once). With a cache folder, the
- *                                              copy is kept there.
- *   update_check_test cached <site> <key> <cache folder>
- *                                              exit 0 when the kept copy in the folder is used with no fetch */
+/* Test of the update check. */
 #include "update_check.h"
 #include "update_sig.h"
 #include "../../src/recomp_rt/host.h"
@@ -73,7 +62,7 @@ static void test_parse(void)
     CHECK(!strcmp(i.summary, "Fixes \"things\" \xe9 ?."));
     CHECK(i.change_count == 2 && !strcmp(i.changes[1], "Two"));
     CHECK(!strcmp(i.page, "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.9"));
-    /* Q655: update.json names the game only. A file with any other entry, such as an editor, is refused. */
+    /* update.json names the game only. A file with any other entry, such as an editor, is refused. */
     CHECK(parse_with("\"schema\": 1,", "\"schema\": 1, \"editor\": null,") < 0);
     CHECK(parse_with("  }\n}\n", "  },\n  \"editor\": {\"version\": \"1.1.0\"}\n}\n") < 0);
     /* Each of these breaks the form. */

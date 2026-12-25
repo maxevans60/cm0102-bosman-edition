@@ -1,31 +1,4 @@
-/* The tactics screen's own changes of 0.8.7. Research: docs/research/2026-12-15-squad-tactics-screens.md.
- *
- * Saved teams (issue 67, saved_teams.c): with saved_teams = on, the Tactics menu (its popup area, 0x55fba0 at 0x89a244)
- * gets Save team... and a Load item for each saved team of the screen's club and team.
- *
- * Pick on the tactics screen (issue 66, option tactics_pick):
- * - A click on a row's number box (the position cell, id 0x19, data the row; rows 0 to 10 only, 0x89ced1) or on a shirt
- *   on the pitch (id 0x1d; outside a match its data is the formation slot, which is the slot of the eleven, 0x8aa9d0)
- *   opens the Pick Player box for that place. The Tactics menu gets Pick players..., which opens the box at place 1;
- *   its < and > reach every place, the substitutes and empty places too. A click on a name still opens the profile:
- *   the game takes that link before the screen's input (0x7643d0 at 0x764b2a).
- * - The box lists the squad with each player's positions, condition and rating for the place (picker_squad: the
- *   Best XI rating, the attributes that your manager sees), best first, and the place he holds now. < and > go to the
- *   other places. A click on a player puts him in the place; Empty place takes the player out; Cancel changes nothing.
- * - A drag of a name in the list onto another row (its name, number box or instructions button, id 0x16 under the
- *   name) swaps the two players' places. The names can be dragged (flag 0x40, as the squad screen's selection cells
- *   0x45afbd) only with the option on.
- * The original's drag of a position (id 0x19) or a shirt onto the pitch still moves positions in the formation.
- *
- * Every change uses the calls of a hand pick on the squad screen (input 0x4671f0, research section 1): put a player in
- * a place 0x896c60 (club, staff, team, 0) then 0x896a90 (club, slot, staff, team) (0x4684e2, 0x4684f1); a player who
- * holds another place swaps with the place's player, 0x8973e0 (club, slot a, slot b, team) (0x468362); empty a place
- * 0x896e90 (club, slot, team) (0x468311). So the same picks give the same record as on the squad screen. They change
- * the store at once: Cancel of the tactics screen does not undo them, as for a pick through its Penalty Takers item.
- *
- * Only outside a match, on a screen that can change the team: the Tactics_Screen object (screen slot 0) has no match
- * (+4 = 0), shows the live club (+0x10 = -1) and is not read-only (+0xe40 = 0). Same game (Q152): the box takes its
- * game memory from the zone (tactics_pick_zone_time), its texts are in runtime memory. */
+/* The tactics screen's own changes of 0.8.7. */
 #include "win.h"
 #include "turkish.h"
 #include "options.h"
@@ -98,8 +71,7 @@ static int store_calls;             /* the store calls of a pick run on the game
 static uint32_t box_club, box_team, box_screen;   /* box_screen: the tactics screen under the box */
 
 /* The tactics screen keeps a copy of the penalty order (+0x4a54, 11 slot numbers, taken at open 0x8a7c1e) and its Ok
- * writes it back (0x8a81f3). A swap 0x8973e0 renumbers the order in the record, so the same renumbering goes into
- * the copy, or Ok would undo it. Then Ok gives the order of the same swap on the squad screen. */
+ * writes it back (0x8a81f3). */
 #define PENALTY_COPY 0x4a54u
 
 static void swap_in_copy(uint32_t screen, int a, int b)
@@ -479,8 +451,7 @@ RT_WRAP(0089f710, tactics_input)
                 return;
             }
         }
-        /* A shirt clicked: the game reports it dropped on the pitch (id 0x1c) where it was. Not while this computer
-         * hosts a network game: the click may be a joiner's, whose mouse the runtime does not see. */
+        /* A shirt clicked: the game reports it dropped on the pitch (id 0x1c) where it was. */
         if (id == SHIRT_ID && (target == w || target_id == PITCH_ID) && data < 11 && win_press_still() &&
             !net_session_hosting()) {
             uint32_t r = (box_screen = t, box_open(club, team, (int)data)) ? NEW_SCREEN : 0;

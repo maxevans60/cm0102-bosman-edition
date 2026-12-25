@@ -1,9 +1,5 @@
 /* The zone of the runtime heap (src/recomp_rt/heap.c, 0.6.1): while rt_heap_zone returns 1 (the player search,
- * playersearch.c), new blocks come from RT_ZONE_BASE up and a heap block that is resized moves there. The test
- * checks that the zone time leaves the heap as it found it, apart from the blocks it frees or moves: the top, the
- * free bytes and the next block of the heap are the same with a small zone time and with a large one. It also
- * checks that zone blocks keep their bytes, grow, go back to the zone when freed after the zone time, and that a
- * second zone time reuses the memory of the first. */
+ * playersearch.c), new blocks come from RT_ZONE_BASE up and a heap block that is resized moves there. */
 #include "rt.h"
 #include "rt_host.h"
 
@@ -41,9 +37,8 @@ static int in_heap(uint32_t a) { return a >= RT_HEAP_BASE && a < RT_HEAP_BASE + 
 #define ROWS 4000
 static uint32_t rows[ROWS];
 
-/* What a search does in the zone time: a list block that grows by 250 rows of 45 bytes, two small blocks per row,
- * a passed array, and the resize of a text block of the heap. n: the rows (the option on lists more). Returns the
- * text block, which may have moved. */
+/* What a search does in the zone time: a list block that grows by 250 rows of 45 bytes, two small blocks per row, a
+ * passed array, and the resize of a text block of the heap. n: the rows (the option on lists more). */
 static uint32_t search(uint32_t n, uint32_t text)
 {
     zone_time = 1;
@@ -119,8 +114,7 @@ int main(void)
     CHECK(after_off.top == before.top, "the heap top moved in the zone time: %#x, was %#x", after_off.top, before.top);
     uint32_t zone_peak = rt_heap_zone_top();
 
-    /* 3. The same start with many rows (the option on): the heap must end the same as with few. A second text
-     *    block stands in for the first one, which moved to the zone in step 2. */
+    /* 3. */
     uint32_t text2 = rt_alloc(64);
     HeapState before_on = state();
     uint32_t moved = search(7250, text2);

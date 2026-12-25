@@ -1,5 +1,4 @@
-/* The transfer and contract rule options (0.8.0 slice 26, GitHub issue 213). The sites and what the original does at
- * each are in tools/recomp/rule_transfers.py. With the rule option off every function gives its input or 0. */
+/* The transfer and contract rule options (0.8.0 slice 26, GitHub issue 213). */
 #include "win.h"
 #include "rules.h"
 #include "rule_transfers.h"
@@ -36,10 +35,8 @@ uint32_t rt_euro_mark(uint32_t staff, uint32_t fixture, uint32_t mark)
                : mark;
 }
 
-/* process_due_offer 0x8c63a0 at 0x8c646e, a new bid for a club whose human manager decides it: 1 when
- * reject_low_bids rejected it. Only a transfer bid (offer +0x1f not 1, the test of 0x8c653b) with money alone (no
- * players in part exchange, offer +4) and a fee (+0x1b) below the asking price (staff +0x52). A bid that meets a
- * release clause is left to the manager. */
+/* process_due_offer 0x8c63a0 at 0x8c646e, a new bid for a club whose human manager decides it: 1 when reject_low_bids
+ * rejected it. */
 uint32_t rt_reject_low_bid(uint32_t manager, uint32_t slot)
 {
     if (!rule_on(RULE_REJECT_LOW_BIDS)) return 0;

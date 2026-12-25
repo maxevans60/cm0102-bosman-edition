@@ -1,72 +1,4 @@
-/* France: a reserve side does not go up from the CFA into the National (open item 116, 0.7.0).
- *
- * The real rule, 2001/02 to 2025/26: a reserve side of a professional club plays at most in the CFA (National 2 from
- * 2017/18), tier 4. It never goes up to the National (tier 3). When it wins its group, the next club of the group
- * that may go up takes the place (Bordeaux B won CFA group D in 2007/08 and Bayonne went up; Rennes B won group A in
- * 2016/17 and Cholet went up). Sources, read on 3 November 2026: https://fr.wikipedia.org/wiki/%C3%89quipe_r%C3%A9serve
- * ("les équipes réserves ne pouvant pas monter en National"), https://fr.vikidia.org/wiki/%C3%89quipe_r%C3%A9serve
- * (the two cases), and the rules table research docs/research/rules-0.6.0/fra.md (the CFA rows: "reserve teams
- * cannot go up"). The FFF text itself was not read. 2026/27 (Ligue 3, tier 4 named National 1): the rule is not
- * known (the FFF regulation 2026-2027 refused the fetch), so the game keeps the bar of the seasons before.
- *
- * The original. The CFA is not played for promotion: at the start its clubs go to A Lower Division [0x9cf764], and
- * the record +0x60 of a club (its zone) marks the CFA [0x9cf5d8]. FraFirst::start_new_season 0x5bc4d0 runs the chain
- * of Ligue 1, Ligue 2 and the National (vtable +0xb0 at 0x5bc4f7) and then FraFirst::exchange_cfa_national_clubs
- * 0x5bc780 (at 0x5bc4ff). That function lists every club with a division, a nation and a zone (0x5bc83f..0x5bc852)
- * whose division is A Lower Division (0x5bc854..0x5bc85c) and whose zone is the CFA (0x5bc85e..0x5bc868), with no
- * name or reserve check. It sorts the list by reputation and shuffles the top 4 (comp_util_sort_and_shuffle_top_clubs
- * 0x4afbd0 at 0x5bc8a6), moves the first 6 (FraFirst +0x40 is 2001, 0x5bc8ae) or 4 into the National
- * (League::move_club_to_division 0x6830b0 at 0x5bc8e6), and sends the National rows of status 3 to A Lower Division
- * with the CFA zone (0x6831a0 at 0x5bc92f, +0x60 at 0x5bc957). It moves its count of clubs whatever the list holds
- * (0x5bc8bc..0x5bc8ef), so a list shorter than the count reads past its end. club_get_linked_b_team 0x540a50 links no
- * French club (its nation test 0x540af8..0x540b10 is Spain, Germany and Portugal).
- *
- * The fix. A French reserve side (season_clubs_reserve_name: a last word B, II or 2, a word U19 or U21, and the
- * other reserve forms) is no part of that list: for the call of 0x5bc780 its zone reads as none, then it gets the
- * CFA back. The next club of the list goes up, as the real rule. The name is the only link the data gives, and the
- * real rule bars every reserve side, so the test needs no club. When the clubs left in the list are fewer than the
- * count, the reserve sides with the highest reputation stay in it (logged), so the original never reads past the list
- * (no database holds so few CFA clubs); such a side goes down again at the next season change. The club moves of a
- * new game put no French reserve side into the National, Ligue 2 or Ligue 1 (the hook barred_at_start, asked through
- * season_second_barred in season_clubs.c).
- *
- * Old saves (Max, 3 November 2026: "do whatever real life does"; as Norway, item 111). A game of an older build can
- * hold reserve sides in the National, or above it. The real rule bars them there, so each goes down at the next season
- * change and the next club stays up. The shared wraps of season_second_teams.c call the hooks:
- * - Before each League::update_positions_and_status 0x684cd0 of the National or Ligue 2, a reserve side gets the
- *   original's mark 0xfc (st_mark), so the next club takes the title and promotion.
- * - Before the chain of Ligue 1 (0x689c20, vtable +0xb0 of FraFirst, called at 0x5bc4f7): a reserve side that a save
- *   of an older build left in a promotion place hands it on (st_shift_up); each reserve side of Ligue 1, Ligue 2 and
- *   the National gets status 3, and in exchange the best placed club of status 3 that is no reserve side gets 0xff
- *   and stays up. The chain moves its rows in pairs, so in Ligue 1 and Ligue 2 a reserve side with no such club stays
- *   one more season (logged). The exchange 0x5bc780 sends every National row of status 3 to the CFA, so a National
- *   reserve side with no such club goes down all the same, and one more CFA club takes its place (below).
- * - Each reserve side of Ligue 2 with status 3 then (sent down here, or placed in the relegation zone by the table)
- *   comes down into the National with the chain. Before the chain one more club of status 3 of the National stays
- *   up for each; after the exchange each goes on to A Lower Division with the CFA zone (0x6831a0, as 0x5bc92f and
- *   0x5bc957). Where fewer clubs could stay up than went on, the listed CFA clubs with the highest reputation that
- *   are no reserve side take the places left over (0x6830b0, as 0x5bc8e6).
- * - A reserve side of Ligue 1 goes down one division a season (the chain moves one division), so it reaches the CFA
- *   in three season changes, and it gets no 0xfc in Ligue 1 (it can still take the title in its last season there).
- *   Accepted: no game of an older build is known to hold one.
- * A club that stays up keeps the news and the history row of its earlier status (0x684cd0 sends them when it sets
- * a status).
- *
- * Season games only (season_game_changes): the base game (3.9.68, which has no French reserve side) keeps the
- * original. Test switches: RECOMP_FRA_SECOND=off lists the reserve sides as the original. RECOMP_FRA_SECOND_LOG=1
- * writes each French reserve side with its division and zone, the reserve sides held back and the clubs that go up.
- * RECOMP_TEST_FRA_SECOND_REP=1 (tests only) gives each listed French reserve side the highest reputation before the
- * call, so that the original would take them first. RECOMP_TEST_FRA_SECOND_OLD=<n> (tests only) plays as the original
- * until n French season changes are done, as a game of an older build. RECOMP_TEST_FRA_SECOND_NO_MARK=1 (tests only)
- * gives no 0xfc before 0x684cd0, as a save of an older build made after the table was complete.
- * RECOMP_TEST_FRA_SECOND_PROMOTE=1 (tests only) gives, at a season change played as the original, each reserve side
- * of the National a promotion place of the table (its status swapped with the lowest placed club of status 0), so
- * that an old save with reserve sides in Ligue 2 can be made.
- *
- * Which reserve sides the list holds: a start of November 2020 (France, season game) gave the CFA zone to the 12
- * reserve sides that the database holds in French CFA (the start moves its clubs to A Lower Division), and none to the
- * 31 of the French Lower Division. So the fault occurs in a normal game when such a side's reputation reaches the top
- * four of the list. Which code writes the zone at the start: not found. */
+/* France: a reserve side does not go up from the CFA into the National (open item 116, 0.7.0). */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -168,9 +100,8 @@ static void log_census(const char *when)
             clubs[2], reserves[2]);
 }
 
-/* Old saves: the reserve sides of Ligue 2 with status 3 before the chain (they come down into the National and go
- * on to the CFA after the exchange), and the clubs of status 3 of the National that stayed up for them. Set before
- * the chain of Ligue 1, used after the exchange of the same season change. */
+/* Old saves: the reserve sides of Ligue 2 with status 3 before the chain (they come down into the National and go on
+ * to the CFA after the exchange), and the clubs of status 3 of the National that stayed up for them. */
 static uint32_t arrivals[MAX_ARRIVALS];
 static int narrivals, national_saved, national_alone;
 
@@ -189,12 +120,7 @@ static int stay_up(uint32_t league, int k, const char *what)
     return done;
 }
 
-/* At the season change: each reserve side of the league goes down (status 3), and in exchange the best placed club
- * of status 3 stays up (0xff), so the chain or the exchange moves the same count of clubs. pairwise (Ligue 1 and
- * Ligue 2): a reserve side with no club to stay up for it stays one more season (logged), because the chain moves its
- * rows in pairs (league_promote_and_relegate 0x689c80, 0x689c60). The National: the exchange 0x5bc780 sends every row
- * of status 3 down and moves its own count up, so such a side goes down too. Returns those that went down with no
- * club staying up for them. */
+/* At the season change. */
 static int send_down(uint32_t league, const char *what, int pairwise)
 {
     int alone = 0;
@@ -283,9 +209,7 @@ static const SecondTeamHooks fra_hooks = {fra_before_status, fra_before_chain, N
 SEASON_SECOND_HOOKS(fra_hooks)
 
 /* After the exchange (old saves): each reserve side that came down from Ligue 2 goes on to A Lower Division with the
- * CFA zone, as the original sends a club down (0x6831a0 at 0x5bc92f, +0x60 at 0x5bc957). The places that no club of
- * status 3 stayed up for, and those of National reserve sides that went down alone, go to the listed CFA clubs with
- * the highest reputation that are no reserve side. */
+ * CFA zone, as the original sends a club down (0x6831a0 at 0x5bc92f, +0x60 at 0x5bc957). */
 static void after_exchange(uint32_t self, uint32_t table, int count, const char *was_national)
 {
     uint32_t national = st_comp_of(KEY_NATIONAL), lower = st_comp_of(KEY_LOWER), cfa = st_comp_of(KEY_CFA);

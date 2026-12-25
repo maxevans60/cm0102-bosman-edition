@@ -1,7 +1,4 @@
-/*
- * Runs functions of the port for the differential test (tests/diff/run.py).
- * Reads one text command per line on stdin and writes the result to stdout.
- */
+/* Runs functions of the port for the differential test (tests/diff/run.py). */
 #include "display.h"
 #include "gui_font.h"
 #include "gui_text.h"

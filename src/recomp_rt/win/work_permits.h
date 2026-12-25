@@ -4,8 +4,7 @@
 
 #include <stdint.h>
 
-/* The calls of player_needs_work_permit 0x8c7560 that only keep the list of permits (return addresses). The list also
- * gives a player the nationality of the club's nation after five years (update_work_permits 0x8c7330), so it stays. */
+/* The calls of player_needs_work_permit 0x8c7560 that only keep the list of permits (return addresses). */
 static inline int work_permit_list_call(uint32_t ret)
 {
     return ret == 0x8c6eefu                          /* init_work_permits 0x8c6e60: the new game */

@@ -1,44 +1,4 @@
-/* The .lng files fitted to the database (O260, guard review row A25).
- *
- * The game keeps the translated names in CM3_TEMP\<lang>.lng, one file for each of the ten languages. A data load
- * of a new game copies them from Data (database_load 0x528540: the copy loop 0x528618..0x5286c8, through the data
- * set's swap of Data, files.c), a save stores them (0x53158a) and a load extracts them from the save (0x5285f7).
- * Three functions read them by row: database_load_language_names 0x5339a0 writes the names of .lng row i into
- * record i (row [0xae23fc][club] for a club), eng_lng_load_tables 0x544fc0 makes the English name table, and
- * set_key_ids 0x601a40 matches the key records by the English names of eng.lng when the names of the data are in
- * another language (a load of a save made in one, 0x603c52..0x603c89). All three compare the counts in the header
- * with the database and give the box "Database..cpp 7784" (0x5339a0) or no names on a difference. The files of
- * the game fit the 3.9.68 data, and those of the data sets 3.9.60 and 3.9.65 fit those (make_clean_files.py). A
- * season or custom database has other counts and other rows, so its names stayed English; a club that the club
- * records add (season_records.c) has a row past the file.
- *
- * The fix: at the end of the data load of a new game (season_comps.c), while the records hold the English names
- * of the data and before the language names read the files (Config::apply_and_save 0x5d8480), each
- * CM3_TEMP\<lang>.lng that does not fit the database is written again in the database's row order. A file does not
- * fit when a count differs, when two clubs share a row, or when a row's English name in eng.lng is not the name of
- * the record of that row (season_lng_rows.c; only the two Fenix clubs of the 3.9.68 data do not count, neighbouring
- * rows that hold each other's name): an editor can delete a club and create one in the same database, so every
- * count stays the same while the later rows move, or rename a record. A club's row is
- * then its own index (+0x00; [0xae23fc] is made by the club trim later, database_trim_club_table 0x5267c0, which
- * gives each kept club its row before the trim, so the rows stay right: season_records.c then leaves them). In eng.lng every record's row is the record's own names. In the other files the source of a row is the row of the copied file whose eng.lng name equals the record's name: the same
- * row number first, then the first row with that name that no record took. A record with no such row gets its own
- * names (it stays English in every language): a club that the club records add, for example. The new files then go into the save and come back at its load, so
- * every later read (a language change during a career, a load in another language, the key ids) reads rows that
- * fit the records. When the files fit (the 3.9.68 game, the data sets) nothing is written: the base game reads
- * the original files.
- *
- * The layout (found from the 3.9.68 data: each eng.lng entry equals fields of its record; sizes from the reads
- * 0x533eff..0x5350ad and 0x54521c..0x545355): a header of 8 s32 counts (clubs, continents, nation comps, nations,
- * cities, club comps, stadiums, staff comps), then the entries in this order: clubs 0x4f, continents 0xba, nation
- * comps 0x53, nations 0x6d, stadiums 0x34, cities 0x34, staff comps 0x4f, club comps 0x53. An entry holds the name
- * (record +4, 51 bytes) and the byte after it (record +0x37); the 0x4f and larger entries then the short name
- * (record +0x38, 26 bytes) and the byte after it (record +0x52); a comp entry then the abbreviation (record +0x53,
- * 4 bytes); a nation entry then 30 bytes from record +0x53. A continent with no row gets the eng.lng entry of its
- * index. The 0x5339a0 write of a comp entry whose short name is empty gives the record its long name as short
- * name (0x5355eb..0x535617), so a record with no short name of its own shows its long name there.
- *
- * The comp counts leave out the records that the new competitions module adds (season_comps_added_records): the
- * three readers run with them hidden (season_comps.c), and they have no translation in any file. */
+/* The .lng files fitted to the database (O260, guard review row A25). */
 #include "win.h"
 #include "season_comps.h"
 #include "season_lng_rows.h"
@@ -161,8 +121,8 @@ static int lng_read(const char *path, Lng *l, int sort)
     return 1;
 }
 
-/* The eng.lng row of a name: the same row number first, then the first row with that name that no record took.
- * -1 for none. An empty name matches its own row only. */
+/* The eng.lng row of a name: the same row number first, then the first row with that name that no record took. -1 for
+ * none. */
 static int row_of(const Lng *l, int s, int row, const char *name, const uint8_t *taken)
 {
     uint32_t size = sections[s].entry;
@@ -289,11 +249,7 @@ static int match_rows(const Lng *eng, const Rows *rows)
     return matched;
 }
 
-/* The fitted copy of one file: the source rows of the file, a record's own names for a record with no row, and
- * for a row with no record the file's own entry of that row (it is never read). english (eng.lng): every record
- * gets its own names. At this point the records hold the English names of the database, and a database can give a
- * record a new short name under the same long name (an update database gives a retired club's record to a newer
- * club). The season code reads these names in another language (season_english.c). */
+/* The fitted copy of one file. */
 static uint8_t *fitted_file(const Lng *file, const Lng *eng, const Rows *rows, int english, size_t *size)
 {
     size_t n = LNG_HEADER;

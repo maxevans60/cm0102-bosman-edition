@@ -4,8 +4,8 @@
 
 #include <stdint.h>
 
-/* 1 when club (a club record) is a Norwegian second or third team and div (a club_comp record) is Eliteserien or
- * the Norwegian First Division: NFF Kampreglement § 2-7 (1) bars it from that division. */
+/* 1 when club (a club record) is a Norwegian second or third team and div (a club_comp record) is Eliteserien or the
+ * Norwegian First Division. */
 int season_nor_barred(uint32_t club, uint32_t div);
 
 #endif

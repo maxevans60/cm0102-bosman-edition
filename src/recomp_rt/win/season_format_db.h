@@ -1,22 +1,5 @@
 /* The facts of a database folder that the format check of a created competition needs (Bosman Editor G6-2; contract
- * docs/format-file.md, "The format check").
- *
- * A created competition (a row of version 3 of the format file, comp_file user_...) plays on a record that Bosman
- * Editor appends to nation_comp.dat, and a created league takes the clubs whose division (club +0x57) is that record.
- * The check finds the record by its nation and long name and counts its clubs. It reads the files of the folder with
- * host file calls and never the game's memory, so the command line (--check-formats --database) and a new game (the
- * folder of its data, season_formats.c) read the same bytes.
- *
- * The layout is that of packaging/schema.json: index.dat holds 8 bytes and then entries of 67 bytes (file name 51,
- * table id +51, count +55, byte offset +59, format +63). Table 4 is nation.dat (290-byte records, name +4), table 12
- * club_comp.dat and table 16 nation_comp.dat (107-byte records: name +4, nation +0x5d), table 0 club.dat (581-byte
- * records: name +4, division +0x57, group or zone tag +0x60). The competition records are the club comps and then the
- * nation comps: nation comp k has the place club comps + k, the id that the editor writes into its +0 and into club
- * +0x57 (the id pass 0x5315a0 turns those ids into record pointers at a load).
- *
- * The names that a created competition's record may not have (G6-D9) are given by the caller: the names that
- * set_key_ids 0x601a40 matches (its loop 0x604241..0x604273, the needed names of the schema) and the record names of the
- * game's built-in new competitions (season_comps.c). */
+ * docs/format-file.md, "The format check"). */
 #ifndef RECOMP_SEASON_FORMAT_DB_H
 #define RECOMP_SEASON_FORMAT_DB_H
 
@@ -56,8 +39,8 @@ int season_format_db_refused(const SeasonFormatDb *db, const char *cp1252);
 /* The row of nation.dat whose name is the name (code page 1252, exact), or -1. */
 int season_format_db_nation(const SeasonFormatDb *db, const char *cp1252);
 
-/* A UTF-8 text as code page 1252 in out (room bytes with the end). 0 when a character is not in the code page (the five
- * bytes that 1252 does not define included), the text is not UTF-8, or it does not fit. */
+/* A UTF-8 text as code page 1252 in out (room bytes with the end). 0 when a character is not in the code page (the
+ * five bytes that 1252 does not define included), the text is not UTF-8, or it does not fit. */
 int season_format_cp1252(const char *utf8, char *out, size_t room);
 
 #endif

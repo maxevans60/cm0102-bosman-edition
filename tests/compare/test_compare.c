@@ -44,7 +44,7 @@ static int row_has(const int *rows, int n, int k)
 
 int main(void)
 {
-    /* 1. The eight outfield axes of the spec (Q110, Q117), in order. */
+    /* 1. The eight outfield axes of the spec, in order. */
     const CompareAxis *o = compare_axes(0);
     static const int defending[] = {ATTR_TACKLING, ATTR_MARKING, ATTR_POSITIONING, 0};
     static const int physical[] = {ATTR_STRENGTH, ATTR_STAMINA, ATTR_AGILITY, ATTR_BALANCE, 0};
@@ -76,7 +76,7 @@ int main(void)
             CHECK(a[i].attr[0] != 0);
             for (int j = 0; a[i].attr[j]; j++) CHECK(row_has(rows, n, a[i].attr[j]));
         }
-        /* The rows are the profile's groups without its five other rows (Q126). */
+        /* The rows are the profile's groups without its five other rows. */
         CHECK(!row_has(rows, n, CELL_FOOT) && !row_has(rows, n, CELL_ON_LOAN) && !row_has(rows, n, CELL_BLANK));
         CHECK(rows[0] == (keepers ? CELL_HEAD_GOALKEEPING : CELL_HEAD_TECHNICAL));
         CHECK(row_has(rows, n, ATTR_HANDLING) == keepers);
@@ -84,8 +84,8 @@ int main(void)
     }
     int rows[COMPARE_ROWS];
     CHECK(compare_rows(0, rows, COMPARE_ROWS) == 32);    /* 29 attributes and 3 headings */
-    /* 24 attributes and 3 headings: a goalkeeper has no Technical heading, and One On Ones and Consistency
-     * are not rows of the comparison (Q111). */
+    /* 24 attributes and 3 headings: a goalkeeper has no Technical heading, and One On Ones and Consistency are not
+     * rows of the comparison. */
     CHECK(compare_rows(1, rows, COMPARE_ROWS) == 27);
     compare_rows(1, rows, COMPARE_ROWS);
     CHECK(!row_has(rows, 27, CELL_HEAD_TECHNICAL) && !row_has(rows, 27, CELL_ONE_ON_ONES) &&
@@ -113,7 +113,7 @@ int main(void)
     CHECK(compare_axis_value(&o[2], attr) == 155);                   /* 31 / 2 = 15.5 */
     attr[ATTR_STRENGTH] = 20; attr[ATTR_STAMINA] = 19; attr[ATTR_AGILITY] = 18; attr[ATTR_BALANCE] = 18;
     CHECK(compare_axis_value(&o[1], attr) == 188);                   /* 75 / 4 = 18.75 */
-    /* A hidden attribute (0) does not count; all hidden gives -1 (Q111). */
+    /* A hidden attribute (0) does not count; all hidden gives -1. */
     attr[ATTR_MARKING] = 0;
     CHECK(compare_axis_value(&o[0], attr) == 125);                   /* 25 / 2 = 12.5 */
     attr[ATTR_TACKLING] = 0; attr[ATTR_POSITIONING] = 0;

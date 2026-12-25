@@ -1,14 +1,4 @@
-/* The plan and the days of the OFC preliminary round (item 198, season_ofc_first.h). Pure code.
- *
- * Real life (docs/research/rules-0.6.0/int-world.tsv, rows wc_oceania_league): every OFC member enters World Cup
- * qualifying, and the lowest-ranked play a first round before the main stage: 2014 cycle, 4 teams in Samoa,
- * 22 to 26 November 2011 (int-world-128); 2018 cycle, 4 teams in Tonga, 31 August to 4 September 2015
- * (int-world-176, en.wikipedia.org "2018 FIFA World Cup qualification - OFC first round"); 2026 cycle, 4 teams in
- * Apia, 6 to 9 September 2024 (int-world-284, en.wikipedia.org "2026 FIFA World Cup qualification (OFC)"). The game
- * keeps the original's 10 group places (0x91fbda) and plays the round as two-leg ties of the 2W weakest, so that
- * W = pool - 10 nations go out and the groups stay as the original makes them (item 198, option a). The game's
- * group draw is in January of the campaign year, so the round plays in the autumn before it. The tie
- * pairs and the list are those of the AFC first round (item 196, season_afc_first_plan.c). */
+/* The plan and the days of the OFC preliminary round (item 198, season_ofc_first.h). */
 #include "season_ofc_first.h"
 #include "season_uefa_days.h"
 

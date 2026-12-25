@@ -1,32 +1,4 @@
-/* The heap inside the flat memory, from RT_HEAP_BASE up.
- *
- * Two modes:
- * - bump (rt_heap_bump = 1): never reuses memory and rounds each block to 16 bytes. The database load
- *   test (tests/recomp) uses it, so that the addresses match the Unicorn run byte for byte.
- * - free list (the default): each block has a 16-byte header before it with the asked size and the
- *   room. Small blocks (up to SMALL_MAX bytes of room) go back to a list per room size. Large blocks go
- *   back to a list sorted by address and join their free neighbours.
- *
- * The limit of the arena (0.6.0 release test). A Select All game from 2001 had 163 MB in use and its top at 380 MB
- * after one season, and reached the end of the arena of 0.5.0 (RT_HEAP_SIZE, 1024 MB) in its ninth season ("heap
- * full"). Two causes: freed small blocks stay in the list of their own room and never join, and an array of the game
- * grows by 6400 bytes at each realloc, about 843 times a season, so each old copy stays as a hole just too small for
- * the next one. So:
- * - The arena is RT_HEAP_ARENA (2032 MB, to 0xEF000000). Small blocks stop one eighth before its end, and that last
- *   eighth is kept for large blocks.
- * - When the top would pass the end, the free small blocks join the large spans (sorted by address, neighbours joined;
- *   again at each later time the arena is full). From then on a small block whose list is empty is cut from one of
- *   those spans, and a large block that grows by realloc gets half its size again as room, so that it grows in place.
- * Up to the end for small blocks (far past 1024 MB) nothing differs, so every address of a game that 0.5.0's arena
- * could hold stays the same (Q152). RECOMP_HEAP_ARENA_MB (a test switch) makes the arena smaller, so a test game
- * reaches the end early.
- *
- * The zone (0.6.1). While rt_heap_zone says so (the player search, playersearch.c), new blocks come from a second
- * area at RT_ZONE_BASE, below the heap, with its own lists, and a block of the heap that is resized moves there.
- * A zone block goes back to the zone when it is freed, also after the zone time. So a screen whose content
- * changes with an option leaves the heap as it found it, apart from the blocks it frees, and the blocks of the game
- * keep their addresses (Q152). The zone keeps lists like the heap: small blocks per room, large blocks sorted by
- * address and joined with their free neighbours. */
+/* The heap inside the flat memory, from RT_HEAP_BASE up. */
 #include "rt.h"
 #include "rt_host.h"
 
@@ -36,8 +8,9 @@
 
 int rt_heap_bump = 0;
 static uint32_t heap_top = RT_HEAP_BASE;
-static uint32_t carve_addr, carve_room;         /* after the join at the end of the arena: the span that small
-                                                 * blocks are cut from (heap.c, below) */
+static uint32_t carve_addr, carve_room;         /* after the join at the end of the arena: the span that small blocks
+                                                 * are cut from
+                                                 * (heap.c, below). */
 
 uint32_t rt_heap_top(void) { return heap_top; }
 
@@ -90,7 +63,7 @@ static Span *large;                             /* free large blocks, sorted by 
 static uint32_t large_count, large_cap;
 
 /* For the logs (season_report.c): the bytes free inside the heap (the small lists and the large list); the bytes in
- * use are heap_top - RT_HEAP_BASE less these. It walks the small lists: a log line at a season change only. */
+ * use are heap_top - RT_HEAP_BASE less these. */
 static uint64_t small_free_bytes, small_free_blocks;
 
 uint32_t rt_heap_free_bytes(void)
@@ -227,9 +200,8 @@ static int small_waiting(void)
     return 0;
 }
 
-/* The end of the arena: every free small block joins the large spans, sorted by address, neighbours joined (a span
- * at the top goes back to the top). It runs each time the arena is full while small blocks wait in their lists, so
- * the blocks freed after a join join at the next. */
+/* The end of the arena: every free small block joins the large spans, sorted by address, neighbours joined (a span at
+ * the top goes back to the top). */
 static void join_small(void)
 {
     uint32_t n = 0, cap = large_count + 4096, blocks = 0;
@@ -287,9 +259,7 @@ static void join_small(void)
                 (uint32_t)(bytes >> 20));
 }
 
-/* After the join: a block of room cut from the current span. When the current span has no room left, its rest goes
- * back to the spans and the next span with the room becomes the current one: next fit, from where the last search
- * stopped, so a game with many spans does not walk them all at each change. 0 when no span has the room. */
+/* After the join: a block of room cut from the current span. */
 static uint32_t carve_next;                     /* the index in large where the next search starts */
 
 static uint32_t carve(uint32_t *room)
@@ -349,8 +319,7 @@ static uint32_t list_alloc(uint32_t size, uint32_t want)
         fprintf(stderr, "recomp: heap full: a block of %u bytes (caller %#x), the largest free span %u bytes, %u spans, "
                 "free below the top %u MB, top %u MB\n", size, cpu.esp ? rd32(g_mem, cpu.esp) : 0, most, large_count,
                 rt_heap_free_bytes() >> 20, (heap_top - RT_HEAP_BASE) >> 20);
-        /* The caller above is inside the CRT malloc. The words of the stack that look like return addresses of
-         * the game's code follow, for the search of the real caller (issue 242). */
+        /* The caller above is inside the CRT malloc. */
         fprintf(stderr, "recomp: heap full: stack:");
         for (uint32_t k = 0, n = 0; cpu.esp && k < 256 && n < 16; k++) {
             uint32_t v = rd32(g_mem, cpu.esp + 4 * k);
@@ -366,8 +335,7 @@ static uint32_t list_alloc(uint32_t size, uint32_t want)
 static void list_free(uint32_t a)
 {
     if (a < RT_HEAP_BASE + HDR || a >= heap_top || h_state(a) != MAGIC_USED) {
-        /* The CRT free 0x9452ca keeps its frame in ebp: its caller is at [ebp + 4]. The words of the stack that
-         * look like return addresses of the game's code follow, for the search of the caller's callers. */
+        /* The CRT free 0x9452ca keeps its frame in ebp: its caller is at [ebp + 4]. */
         fprintf(stderr, "recomp: free of %#x (block state %#x): caller %#x, stack:", a,
                 a >= RT_HEAP_BASE + HDR && a < heap_top ? h_state(a) : 0, rd32(g_mem, cpu.ebp + 4));
         for (uint32_t k = 0, n = 0; k < 256 && n < 16; k++) {
@@ -465,13 +433,7 @@ static void zone_free(uint32_t a)
     h_set(zone_large[i].addr, 0, zone_large[i].room, MAGIC_FREE);
 }
 
-/* The match arena (win/match_par.c, match days on several cores). In a worker of the per-match seed mode the engine of
- * one match runs with rt_arena_lo set: new blocks come from that match's slot [rt_arena_lo, rt_arena_hi) of the area
- * RT_ARENA_BASE, with the same 16-byte header as the heap, so the addresses do not depend on the worker. A free in the
- * worker of a block of the slot goes back to the slot's lists. A free of any other block (the heap, another slot) does
- * not change it: rt_arena_defer notes it, and the game process frees it when it takes the match's bytes. In the game
- * process a block of the area is marked free in its header, and rt_arena_freed tells match_par.c, which counts the
- * live blocks of each slot. */
+/* The match arena (win/match_par.c, match days on several cores). */
 uint32_t rt_arena_lo, rt_arena_hi;
 void (*rt_arena_defer)(uint32_t addr);
 void (*rt_arena_freed)(uint32_t addr);
@@ -544,9 +506,7 @@ static int arena_free(uint32_t a)
     return 1;
 }
 
-/* RECOMP_TEST_ZERO_ALLOC=1 (a test switch for tests/turkish/lang_diverge.py): every block of the game heap starts with
- * zeros, so the bytes that the game does not set (stale pixels of a freed picture) are the same in two runs that draw
- * other pictures. The game plays the same as long as it never reads such a byte. */
+/* RECOMP_TEST_ZERO_ALLOC=1. */
 static int zero_alloc(void)
 {
     static int on = -1;
@@ -609,18 +569,15 @@ int rt_is_block(uint32_t addr)
 }
 
 /* A block of this size or more that grows by realloc gets half its size again as room also before the join (open item
- * 182). The staff contract array of the game (0x4c79a0) grows by 16000 bytes at a time and reaches 118 MB in 2221. With
- * small blocks of the game between the copies no old copy joined its neighbours, each stayed as a hole one step too
- * small for the next request, and the arena (2032 MB) was full of 118 MB holes with 1700 MB free ("heap full" in 2222).
- * Below this size the blocks and addresses stay as they were (Q152): a game before about 2030 holds no such array. */
+ * 182). */
 #define GROW_FROM (16u << 20)
 
 uint32_t rt_realloc(uint32_t addr, uint32_t size, int in_place_only)
 {
     if (!addr) return in_place_only ? 0 : rt_alloc(size);
     uint32_t old = rt_block_size(addr);
-    /* The match arena: a block that grows past its room in a worker, or a block of the area in the game process, moves
-     * (to the slot in a worker, to the heap in the game process). */
+    /* The match arena: a block that grows past its room in a worker, or a block of the area in the game process,
+     * moves (to the slot in a worker, to the heap in the game process). */
     if (!rt_heap_bump && (rt_arena_lo || in_arena_area(addr)) && (size > h_room(addr) || (!rt_arena_lo && size > old))) {
         if (in_place_only) return 0;
         uint32_t n = rt_alloc(size);

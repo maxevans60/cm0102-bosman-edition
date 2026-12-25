@@ -55,7 +55,7 @@ RUNS = {
     "c2017": (2017, os.path.join(DB, "October 2017"), "on", 2018),
     "c2020": (2020, os.path.join(DB, "November 2020"), "on", 2022),
 }
-# The rounds of the original in 2001/02 (docs/research/2026-10-17-cup-round-record.md), legs:replays:first:deciding with
+# The rounds of the original in 2001/02, legs:replays:first:deciding with
 # the flags in hexadecimal. The base run must give exactly these, so a change of the base game fails the test. The
 # Scottish Cup is not in the test steps (Scotland cannot be selected), so it has no entry.
 FIXED = {

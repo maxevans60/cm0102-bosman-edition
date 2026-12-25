@@ -9,8 +9,7 @@
 /* The rating of each place of the pitch for this player, 1 to 20, or 0 (picker.c). */
 void picker_position_ratings(uint32_t staff, int shown[PITCH_SPOTS]);
 
-/* From the area create of the attribute table (groups.c): y1 and y2 of the table. Returns the table's new right
- * edge, x2 when the option is off. */
+/* From the area create of the attribute table (groups.c): y1 and y2 of the table. */
 int profile_pitch_area(int y1, int x2, int y2);
 /* The left and right edges of On Loan, the last row of the third column, in the table as it is. */
 int profile_pitch_loan_x(int x);

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Relegation play-offs over a play-off of four (issue 160; src/recomp_rt/win/season_playoffs.c, build_over; the list of
-leagues and seasons is docs/research/2026-11-18-relegation-playoffs-over-four.md).
+leagues and seasons is the research notes).
 
 Usage:
     python3 tests/seasons/over_four_run.py <cm0102_recomp> <game folder> [--only <run>,...] [--keep <folder>]

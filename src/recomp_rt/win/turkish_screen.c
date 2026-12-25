@@ -31,8 +31,7 @@ static const struct TurkishScreen *exact_of(const struct TurkishScreenTable *t, 
 
 struct Capture { const char *at; size_t length; };
 
-/* Matches text against the format from its start. A number mark takes an optional sign and digits, %c one
- * character, any other mark (%s) as little text as lets the rest match. */
+/* Matches text against the format from its start. */
 static int match(const char *fmt, const char *text, struct Capture *caps, int n)
 {
     for (;;) {
@@ -105,8 +104,7 @@ static int fill(const struct TurkishScreenTable *t, const char *turkish, const s
     return 1;
 }
 
-/* The tail of a lobby game row (lobby_rows.c row_text): "  N online", ", N ms", ", N away", ", password", " (N)". The
- * name and the date before it stay as they are. Each piece is a format of the table, so its Turkish is the table's. */
+/* The tail of a lobby game row (lobby_rows.c row_text): " N online", ", N ms", ", N away", ", password", " (N)". */
 static size_t digits(const char *p) { size_t n = 0; while (p[n] >= '0' && p[n] <= '9') n++; return n; }
 
 /* The length of the piece at p ("  N online", ", N ms", ", N away" or ", password"), or 0. */
@@ -171,9 +169,8 @@ static int (*loaded_source)(const char *file);
 
 void tr_screen_loaded_source(int (*loaded)(const char *file)) { loaded_source = loaded; }
 
-/* The era row of a text in the season of the game, or NULL. A row with a file key is for a text that two
- * competitions share: it needs the file of the record that holds the drawn text, or else exactly one of the
- * files with a row for the text in this season that the game holds. */
+/* The era row of a text in the season of the game, or NULL. A row with a file key is for a text that two competitions
+ * share. */
 static const struct TurkishEra *era_of(const struct TurkishScreenTable *t, const char *in)
 {
     if (!season_source || !t->era_count) return NULL;
@@ -276,17 +273,16 @@ int tr_own_has(unsigned addr, const char *current)
 }
 
 /* A nationality adjective inside a text that the game made (flag 4 of the row): "Nigerian (19 caps/2 goals)" in the
- * profile line of a player. Each such word of the text, between two characters that are no letters, becomes its
- * Turkish. An adjective that is also a person's name is left. Returns 1 when the text changed. */
-/* A letter of a word for tr_demonyms: an ASCII letter, a hyphen or a letter of 1252 ("S\xe3o Paulo", "Ga\xfacho"), so a word
- * with an accent is one word and no row of the table matches a part of it (0.8.16). */
+ * profile line of a player. */
+/* A letter of a word for tr_demonyms: an ASCII letter, a hyphen or a letter of 1252 ("S\xe3o Paulo", "Ga\xfacho"), so
+ * a word with an accent is one word and no row of the table matches a part of it (0.8.16). */
 static int demonym_letter(unsigned char c)
 {
     return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '-' || (c >= 0xc0 && c != 0xd7 && c != 0xf7);
 }
 
-/* The text after a continent word is a club type of the Turkish templates ("[1] Kulüpleri", "[1] Lig Kulüpleri",
- * "[1] Lig Dışı Kulüpler"): a space and, within 20 bytes, the word Kulüp. */
+/* The text after a continent word is a club type of the Turkish templates ("[1] Kulüpleri", "[1] Lig Kulüpleri", "[1]
+ * Lig Dışı Kulüpler"): a space and, within 20 bytes, the word Kulüp. */
 static int club_type_follows(const char *rest)
 {
     const char *k = strstr(rest, "Kul\xfcp");
@@ -336,9 +332,8 @@ int tr_demonyms(const struct TurkishScreenTable *t, char *text, size_t room)
             word[n] = 0;
             e = exact_of(t, word);
         }
-        /* A continent word is Turkish only in a club type phrase ("Büyük European Kulüpleri") or as the start of a whole row
-         * ("European Championship"). Elsewhere it is part of a name ("African Wanderers", "European Footballer of the
-         * Year") that 0.8.15 kept in English (0.8.16). */
+        /* A continent word is Turkish only in a club type phrase ("Büyük European Kulüpleri") or as the start of a
+         * whole row ("European Championship"). */
         if (e && (e->ambiguous & 32) && !club_type_follows(p + used)) { e = NULL; used = n; }
         const char *piece = p;
         size_t length = used;
@@ -370,7 +365,7 @@ int tr_demonyms(const struct TurkishScreenTable *t, char *text, size_t room)
                 }
             } else if (e && (e->ambiguous & 4) && (!(e->ambiguous & 1) || (p - text >= 3 && !strncmp(p - 3, "). ", 3)))) {
                 /* An adjective that is also a person's name ("English") is left, but not in the profile line: after
-                 * the age it is the nationality ("(Yas: 51). English." of Steve Harper, 0.8.14). */
+                 * the age it is the nationality ("(Yas: 51). */
                 piece = e->turkish; length = strlen(piece); changed = 1;
             } else if (continent && used > n && !(e->ambiguous & 28)) {     /* "European Championship" */
                 piece = e->turkish; length = strlen(piece); changed = 1;

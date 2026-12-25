@@ -1,7 +1,7 @@
 """Sites of the rule options for new players, retirements and the new game (0.8.0 slices 10 and 28,
 src/recomp_rt/win/regen_rules.c).
 
-Each value is the original's when the option is off (docs/research/2026-12-02-regen-rules-0.8.0.md).
+Each value is the original's when the option is off.
 """
 
 # address: (constant in the original, C expression)

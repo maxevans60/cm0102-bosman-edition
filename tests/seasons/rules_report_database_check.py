@@ -5,7 +5,7 @@ Usage:
     python3 -I tests/seasons/rules_report_database_check.py
 
 The expected files of a start year Y (rules_report_expected/Y-...) are written on the database of Y
-(docs/research/2026-10-21-expected-files-060.md): the folder whose name starts with SEASON_DATABASES[Y]
+(the research notes): the folder whose name starts with SEASON_DATABASES[Y]
 (November 2007 for 2007), our own Summer 2004 and Summer 2006 for 2004 and 2006, and the base data (3.9.68) for
 2001 and 2002. A run with --year 2007 and no --database played the base data and compared it with the November
 2007 file: the Brazilian state championships held 12, 5 and 5 clubs in place of 13, 6 and 6 (batch P, rr2007-a).

@@ -47,8 +47,7 @@ int main(void)
     CHECK(star_rank(two, two_r, 2, out) == 1 && out[0] == 6 && out[1] == 0 && out[2] == 0);
     CHECK(star_rank(two, two_r, 0, out) == 0);
 
-    /* A mark keeps how its name is marked (0.8.5, issue 249): the yellow star or the colour of its "*". The key is
-     * the display and the widget, so the same widget number of two managers' displays does not mix. */
+    /* A mark keeps how its name is marked (0.8.5, issue 249): the yellow star or the colour of its "*". */
     StarMarks marks = {.n = 0};
     CHECK(star_marks_add(&marks, 100, 7, 1, STAR_MARK_YELLOW) == 1);
     CHECK(star_marks_add(&marks, 200, 7, 1, 0xffff) == 1);

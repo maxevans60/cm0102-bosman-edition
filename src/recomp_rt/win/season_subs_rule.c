@@ -7,8 +7,8 @@
 
 static int clamp(int n) { return n > SEASON_SUBS_MAX ? SEASON_SUBS_MAX : n; }
 
-/* The bit when the season's rows of the file give that count only as "unknown" (or "as the Champions League", with
- * at least one unknown) and found does not hold it: no n/a, not held, description or "see each" row. */
+/* The bit when the season's rows of the file give that count only as "unknown" (or "as the Champions League", with at
+ * least one unknown) and found does not hold it: no n/a, not held, description or "see each" row. */
 static int carry_wanted(int season, const char *file, int found, int bit)
 {
     if (found & bit) return 0;
@@ -46,11 +46,8 @@ static int rules_counts(int season, const char *file, int *used, int *bench, int
             found |= SEASON_SUBS_BENCH;
         }
     }
-    /* Item 274: a count that the season's rows give as "unknown" keeps the latest earlier count of the file, so a
-     * new season row with no source does not fall back to the competition's own 3 and 5. A row "as the Champions
-     * League" follows the main row, so it neither gives nor stops a count. A row n/a, not held, a description or
-     * "see each competition" stops it: the season does not carry, and the search back stops at such a season. No
-     * count of a season before SEASON_SUBS_ERA reaches a season from it on. */
+    /* Item 274: a count that the season's rows give as "unknown" keeps the latest earlier count of the file, so a new
+     * season row with no source does not fall back to the competition's own 3 and 5. */
     int want = carry_wanted(season, file, found, SEASON_SUBS_USED) |
                carry_wanted(season, file, found, SEASON_SUBS_BENCH);
     for (int y = season - 1; want && y >= SEASON_RULE_FIRST; y--) {
@@ -88,18 +85,14 @@ static int rules_counts(int season, const char *file, int *used, int *bench, int
 int season_subs_rule_from(int season, const char *file, int *used, int *bench, int *used_from, int *bench_from)
 {
     if (!file) return 0;
-    /* Bosman Editor G5 (Q673): a competition of the format file takes its counts from the file's rows from the start
-     * year on, as it takes every other value of its rows. After its last row that row stays (the after-table rule,
-     * docs/format-file.md), so a season with no row of its own reads the latest row at or before it. The tie rules
-     * table is a compiled table of the same rule, so it gives such a competition no count from the start year on. */
+    /* Bosman Editor G5: a competition of the format file takes its counts from the file's rows from the start
+     * year on, as it takes every other value of its rows. */
     if (season_rules_formats_has(file) && season >= season_rules_formats_year()) {
         int s = season_rules_last_season(season, file);
         return s ? rules_counts(s, file, used, bench, used_from, bench_from) : 0;
     }
     /* Slice 7 of 0.7.4 (L11): the counts of the tie rules table (tools/seasons/tie_rules.tsv, the cups and
-     * continental competitions). A count of that table wins over a count of the rules table that comes from an
-     * earlier season (a carried count, or none); the count of the season's own row of the rules table stays. No count
-     * of a season before SEASON_SUBS_ERA reaches a season from it on, as in the rules table. */
+     * continental competitions). */
     int found, u = 0, b = 0, uf = 0, bf = 0;
     found = rules_counts(season, file, &u, &b, &uf, &bf);
     int tu = 0, tb = 0, tuf = 0, tbf = 0;

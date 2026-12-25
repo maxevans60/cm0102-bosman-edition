@@ -9,43 +9,22 @@
 
 #define WEEKS_52 364
 
-/* Russia (rows rus-tur-10, 11, 37 and 38 of docs/research/rules-0.6.0/rus.tsv). The long season 2011-12 ran from 12
- * March 2011 to 22 May 2012 (Premier League) and from April 2011 to May 2012 (FNL); the 2012-13 season from 21 July
- * 2012 to 26 May 2013 (en.wikipedia.org 2011-12 and 2012-13 Russian Premier League, 2011-12 Russian Football National
- * League). key_nation_build_table 0x667150 writes entry 27 (0xb644f8, 0x668a0d..0x668abb): the start 25 March of the
- * game year + 1 (0x668a09..0x668a2d), the end 12 November (0x668a4a..0x668a70) and the update day of 27 December
- * (0x668a75..0x668a9e); its creator 0x836ac0 writes the parts (0x836b5b..0x836b8f) and the step +0x1d = 1 (0x836d9d).
- * After the move the entry changes on 20 June, the update day of England's entries (season_change.h), so a season of
- * July to May ends before it. The class's dates before 1 July (RusPrm::create_schedule 0x7ead50: 25 March to 29 June,
- * 0x7eb17f..0x7eb337; RusFirst::create_schedule 0x7ea220: 3 April to June) move to the spring of the next year, and
- * those after 31 May there are left out.
- * The winter break of the new calendar (F133): the moved class dates hold 31 or 32 days from July to October and from
- * the end of March to May, and the FNL needs 38 rounds (20 clubs) or 42 (22 clubs, 2020/21). The real FNL played them
- * in the break: 2020/21, 42 rounds from 1 August 2020 to 5 December 2020 (rounds 1 to 26) and from 27 February 2021 to
- * 15 May 2021 (rounds 27 to 42); 2018/19, rounds 1 to 24 from 17 July to 24 November 2018 and 25 to 38 from 3 March to
- * 25 May 2019 (RSSSF "Russia 2020/21" tablesr/rus2021.html and "Russia 2018/19" tablesr/rus2019.html, National League,
- * read 6 December 2026). So the break runs from 5 December to 27 February, the limits of 2020/21. */
+/* Russia (rows rus-tur-10, 11, 37 and 38 of docs/research/rules-0.6.0/rus.tsv). */
 const SeasonMove season_moves[] = {
     {"Russia", 27, {"rus_prm", "rus_first", NULL, NULL}, 20, 6, 1, 7, 31, 5, 1, 7, 1, 3,
      "The Russian leagues move to a season from July to May: the %d/%02d season is a long one, from March 2011 to May "
      "2012, with a split after the first stage.",
      .winter_last = {5, 12}, .winter_first = {27, 2}},
     /* Japan (entry 22 at 0xb64390: start 6 March + 1, 0x66856b..0x6685a5, end 28 November, update day 25 January of
-     * 0x668600..0x668613; its creator 0x835900 writes the parts, 14 March at 0x8359a4..0x8359bd, end 28 November). The
-     * transition season of 2026: J1 100 Year Vision League, 6 February to 23 May and ties to 7 June 2026 (its Wikipedia
-     * page, read 2 December 2026). 2026/27: J1 7 August 2026 to 6 June 2027, J2 8 August to 22 and 23 May, winter break
-     * from about the second week of December to the third week of February (J.League "season timing to transition from
-     * 2026/27 season", jleague.co; goal.com 28 October 2025 for the last days). The entry changes on 20 June. */
+     * 0x668600..0x668613; its creator 0x835900 writes the parts, 14 March at 0x8359a4..0x8359bd, end 28
+     * November). */
     {"Japan", 22, {"jap_j1", "jap_j2", NULL, NULL}, 20, 6, 1, 8, 6, 6, 1, 8, 1, 2,
      "The Japanese leagues move to a season from August to June: the %d season is a short one, from February to June, "
      "in two regions, with no relegation.",
      1, {7, 8}, {6, 6}, {23, 5}, {14, 12}, {18, 2}, {6, 2}, {24, 5},
      "The Japanese leagues play from August to June from the %d/%02d season, with a winter break.", {0, 0}, {0, 0}},
-    /* The MLS (entry 33 at 0xb646a8: start 22 March + 1, 0x668f89..0x668fa8, end 6 November, update day 20 of 0x669010).
-     * The sprint season of 2027: 19 February to 8 May, the MLS Cup on 29 to 31 May ("2027 Major League Soccer season",
-     * and mlssoccer.com "2027 MLS Sprint Season: what to know", read 2 December 2026). 2027-28: a regular season from July
-     * 2027 to April 2028 with no match from mid-December to early February, the MLS Cup in May 2028 (both pages; the days
-     * inside these months are an inference). The entry changes on 31 May: the US Open Cup draws on 1 June (0x90b238). */
+    /* The MLS (entry 33 at 0xb646a8: start 22 March + 1, 0x668f89..0x668fa8, end 6 November, update day 20 of
+     * 0x669010). */
     {"United States", 33, {"usa_mls", NULL, NULL, NULL}, 31, 5, 10, 7, 30, 5, 1, 7, 1, 2,
      "The MLS moves to a season from July to May: the %d season is a sprint season of 14 matches, from February to May, "
      "inside the conferences.",
@@ -66,7 +45,7 @@ int season_move_state(int long_edition, int start_year, int changing_rules, int 
 {
     if (long_edition <= 0) return SEASON_MOVE_BEFORE;
     if (start_year > long_edition) return SEASON_MOVE_AFTER;
-    /* With changing rules off the start season's rules and calendar stay (Q232): a game that starts in the long
+    /* With changing rules off the start season's rules and calendar stay: a game that starts in the long
      * season's year or before keeps the class's calendar. */
     if (!changing_rules) return SEASON_MOVE_BEFORE;
     if (edition < long_edition) return SEASON_MOVE_BEFORE;
@@ -246,12 +225,9 @@ int season_move_long_days(const SeasonMove *m, int base, const int *days, int n,
     return rounds + more;
 }
 
-/* The real dates of a long season (0.7.4 slice 7b, audit A, S3), month, day and year after the edition: for each round
- * the day on which most of its matches were played (the earlier of two), both groups of the second stage together.
- * Source: RSSSF "Russia 2011/12" (tablesr/rus2012.html), which gives each match of both leagues. Rounds 31 and 32 of the
- * Premier League were played in November 2011, its other rounds from 3 March to 13 May 2012. The FNL's second stage ran
- * from 12 March to 12 May 2012 (its relegation group to 27 May on dates of its own: the game has one date a round for
- * both groups, so it takes the first 11 of the promotion group's). */
+/* The real dates of a long season (0.7.4 slice 7b, audit A, S3), month, day and year after the edition: for each
+ * round the day on which most of its matches were played (the earlier of two), both groups of the second stage
+ * together. */
 typedef struct {
     const char *file;
     int edition, rounds, more;
@@ -286,7 +262,7 @@ int season_move_real_days(const char *file, int base, const int *days, int n, in
             int day = season_move_day(base, base + d->day[k][2], d->day[k][0], d->day[k][1]);
             int weekday = season_template_weekday(base, day), best = 0, best_far = -1, same = 0;
             /* The class record that the round copies (its kick-off slots): the nearest of the same weekday, else the
-             * nearest. A date of the spring after is 52 weeks from the class's. */
+             * nearest. */
             for (int c = 0; c < n; c++) {
                 int far = day - days[c], w = season_template_weekday(base, days[c]) == weekday;
                 if (d->day[k][2]) far -= WEEKS_52;
@@ -305,13 +281,7 @@ int season_move_entry(const SeasonMove *m, int state, int y, int game_year, int 
 {
     if (state == SEASON_MOVE_BEFORE) return 0;
     /* An edition of the long season or of the new calendar ends in the year after its own, so it has no update day up
-     * to the end of its own year: the update day of that year would come in the middle of the long season, or before
-     * an edition that began at a change of the year before (27 December) had played, and the pass would run the
-     * entry's hooks and start its complete competitions (0x5d5ccb). In a new game the new calendar has its update
-     * day: the run to the start date (0x5cc850) gives the entry its start season's hooks on it, and the edition is not
-     * complete then. A new game in the long season keeps the original's update day (27 December): the run to the
-     * start date does not reach it, and season_change_new_game gives the entry its start season's hooks at the end
-     * of the new game, after which the entry gets SEASON_MOVE_NO_UPDATE. */
+     * to the end of its own year. */
     if (m->short_kind && state == SEASON_MOVE_LONG) {
         /* The short season ends on the update day of its own year, where the new calendar starts. */
         *update_doy = season_calendar_doy(2001, m->update_month, m->update_day);

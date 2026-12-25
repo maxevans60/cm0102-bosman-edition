@@ -13,8 +13,7 @@
 #define RT_RETURN_ADDR 0x40000000u
 #define RT_HEAP_BASE 0x70000000u
 #define RT_HEAP_SIZE 0x40000000u
-/* The arena of the free-list heap: up to 0xEF000000, below the standard handles at 0xF0000000 (heap.c). The first
- * RT_HEAP_SIZE of it is the arena of 0.5.0. */
+/* The arena of the free-list heap: up to 0xEF000000, below the standard handles at 0xF0000000 (heap.c). */
 #define RT_HEAP_ARENA 0x7F000000u
 /* Host functions (COM methods, GetProcAddress results) get addresses from here up; see rt_host_fn. */
 #define RT_HOST_FN_BASE 0x63000000u
@@ -29,8 +28,7 @@ uint32_t rt_image_size(void);
 extern const uint8_t *rt_exe_data;      /* the whole cm0102.exe file */
 extern uint32_t rt_exe_size;
 
-/* The heap (heap.c). With rt_heap_bump set it never reuses memory and rounds blocks to 16 bytes, as the
- * Unicorn run of the load test does. Otherwise freed blocks are reused. */
+/* The heap (heap.c). */
 extern int rt_heap_bump;
 uint32_t rt_alloc(uint32_t size);
 uint32_t rt_alloc_zero(uint32_t size);
@@ -47,15 +45,13 @@ void rt_heap_free_parts(uint32_t *small_bytes, uint32_t *small_blocks, uint32_t 
 void rt_heap_set_arena(uint32_t bytes);
 uint32_t rt_heap_arena_bytes(void);       /* the arena: RT_HEAP_ARENA, or RECOMP_HEAP_ARENA_MB */
 /* The zone (heap.c): while rt_heap_zone returns 1, new blocks come from RT_ZONE_BASE up (the player search,
- * playersearch.c). NULL: no zone. rt_heap_zone_top: the top of the zone, for the test. */
+ * playersearch.c). */
 #define RT_ZONE_BASE 0x50000000u
 #define RT_ZONE_SIZE 0x10000000u
 extern int (*rt_heap_zone)(void);
 uint32_t rt_heap_zone_top(void);
 /* The match arena (heap.c, win/match_par.c): while rt_arena_lo is set (a worker of the per-match seed mode), new
- * blocks come from [rt_arena_lo, rt_arena_hi), and rt_arena_defer gets each free of a block outside it. In the game
- * process rt_arena_freed gets each free of a block of the area. rt_arena_end gives the live blocks of the slot and
- * its top. */
+ * blocks come from [rt_arena_lo, rt_arena_hi), and rt_arena_defer gets each free of a block outside it. */
 #define RT_ARENA_BASE 0x30000000u
 #define RT_ARENA_SIZE 0x10000000u
 extern uint32_t rt_arena_lo, rt_arena_hi;
@@ -64,8 +60,7 @@ extern void (*rt_arena_freed)(uint32_t addr);
 void rt_arena_begin(uint32_t lo, uint32_t hi);
 uint32_t rt_arena_end(uint32_t *top);
 
-/* A host function at a fake address that the original can call (stdcall: it pops its own arguments).
- * The same function under another name gets another address; rt_call_target tells them apart. */
+/* A host function at a fake address that the original can call (stdcall: it pops its own arguments). */
 extern uint32_t rt_call_target;
 uint32_t rt_host_fn(const char *name, RtFn fn);
 const char *rt_name_of(uint32_t target);

@@ -76,11 +76,8 @@ typedef struct {
     const char *why;        /* the row's form, for the log */
 } Form;
 
-/* 1 when the edition plays one table (the form of the row); 0 for the class: the base game, the sizes off and a row of
- * the class's own form (25 clubs, an Apertura and the Clausura zones: 2001/02). An edition whose dates had no room
- * (season_sizes_kept, D4) still plays one table, at the class's count and meetings on the joined dates: the class's
- * stages need exactly 25 rows (create_zone_stages 0x4081b0 reads rows 1 to 24) and a stage array that a one-table save
- * does not hold (League::load 0x688e44 allocates it only for +0x2c > 0). */
+/* 1 when the edition plays one table (the form of the row); 0 for the class: the base game, the sizes off and a row
+ * of the class's own form (25 clubs, an Apertura and the Clausura zones: 2001/02). */
 static int form_of(uint32_t obj, Form *f)
 {
     memset(f, 0, sizeof *f);
@@ -108,8 +105,8 @@ static int form_of(uint32_t obj, Form *f)
         f->meetings = m * 2 <= 4 ? m * 2 : 4;
         f->why = "two halves as one table";
     } else if (l->zones > 1) {
-        /* Zones (2019/20 on): with changing rules on two zones of two meetings in one table (item 291, season_arg_stages.c);
-         * with them off one table of one meeting, the form of 0.7.2. */
+        /* Zones (2019/20 on): with changing rules on two zones of two meetings in one table (item 291,
+         * season_arg_stages.c); with them off one table of one meeting, the form of 0.7.2. */
         SeasonArgReducido rd;
         int zoned = season_changing_rules() && season_arg_reducido_of(f->form, &rd) && rd.zone_last;
         f->meetings = zoned ? 2 : 1;
@@ -128,8 +125,7 @@ int season_arg_second_one_table(uint32_t obj)
     return form_of(obj, &f);
 }
 
-/* One table now: the row's form and the object's (no stages: +0x2c 0, set by season_arg_second_rules). A save of an
- * edition of the class keeps the class's stages to its end. */
+/* One table now: the row's form and the object's (no stages: +0x2c 0, set by season_arg_second_rules). */
 static int playing_one_table(uint32_t obj)
 {
     return season_arg_reducido_marked(obj) ||
@@ -162,8 +158,7 @@ void season_arg_second_rules(uint32_t obj)
     Form f;
     if (!form_of(obj, &f)) {
         /* The class's own stages after an edition of one table: a 2001 edition with changing rules on, or a one-table
-         * save loaded with the sizes off. A loaded one-table save has no stage array (0x688e44). The base game never
-         * has +0x2c 0 (the constructor sets 6 at 0x406c61), so it allocates nothing here. */
+         * save loaded with the sizes off. */
         if (rd32(g_mem, obj + COMP_STAGE_COUNT) == 0) {
             if (!readable(rd32(g_mem, obj + COMP_STAGES))) {
                 uint32_t a = season_sizes_game_malloc(4u * CLASS_STAGES);   /* 0x18 bytes, as 0x406c55..0x406c72 */
@@ -176,16 +171,9 @@ void season_arg_second_rules(uint32_t obj)
         return;
     }
     const SeasonRule *r = season_rules_find(f.form, FILE_SECOND, 0);
-    /* No stages: the table is the season (League::update_for_date 0x6847c0 calls advance_stage only while
-     * +0x30 < +0x2c - 1, 0x6849d1..0x6849e0), so the Clausura zones of 24 fixed rows (create_zone_stages 0x4081b0,
-     * 0x408233..0x40838a), the Reducido of 8 (0x408630) and the promotion ties (0x408910) are not played. The
-     * promotion places of the row go to the next clubs of the table (D2, D10); sizes_rules set them. The clubs of the
-     * relegation places go down to the third division through the Primera's swap (0x4068d0, at most 4 at 0x4069fb) and,
-     * with changing rules on, arg_swap below: the class relegates by its averages in the Reducido's stage (0x408630),
-     * which is not played. */
-    /* 0.7.4 slice 20: a start whose season is under way runs the rules again (sizes_new_game, season_sizes.c); the tables
-     * of the halves made so far stay (season_kor_stages.c has the same case). A season change resets +0x30 before
-     * set_up_rules (0x407f66), so nothing is live there. */
+    /* No stages. */
+    /* 0.7.4 slice 20: a start whose season is under way runs the rules again (sizes_new_game, season_sizes.c); the
+     * tables of the halves made so far stay (season_kor_stages.c has the same case). */
     if (!season_arg_halves_live(obj)) {
         wr32(g_mem, obj + COMP_STAGE_COUNT, 0);
         wr32(g_mem, obj + COMP_STAGE_NOW, 0xffffffffu);
@@ -208,8 +196,7 @@ void season_arg_second_rules(uint32_t obj)
                 (int16_t)rd16(g_mem, obj + COMP_YEAR), f.season, f.why, f.meetings, (int8_t)g_mem[obj + COMP_UP], down);
 }
 
-/* tools/recomp/arg_second.py: ArgSecond::fill_league_table 0x407cd0 adds the fixed club of [0x9d020c] when it found
- * 24 (cmp bl, 0x18 at 0x407dc0), and then the table has 25. One table of the row has no fixed club. */
+/* tools/recomp/arg_second.py. */
 uint32_t rt_arg_second_fixed_at(uint32_t obj, uint32_t original)
 {
     return playing_one_table(obj) ? 0xffu : original;
@@ -218,12 +205,7 @@ uint32_t rt_arg_second_fixed_at(uint32_t obj, uint32_t original)
 /* ---- The places past the swap (item 286) ---- */
 
 /* arg_prm_swap_second_and_third_division_clubs 0x4068d0 (thiscall, no argument; ArgPrm::start_new_season calls it at
- * 0x40573f) sends at most 4 rows of status 3 down (cmp bl, 4 at 0x4069fb) and brings as many clubs up. The row of
- * 2017/18 has 6 places. With changing rules on the other rows of status 3 go down as the swap sends its own
- * (0x406a1c..0x406a38), and the size step, which runs at the free_table of 0x405789, fills the division to its next
- * row with other clubs of the third division. No club that went down this season change comes back in that step. A
- * third division with no club to exchange makes the swap move nobody (0x4069c9..0x4069e1): then no club goes down
- * here either, because no club could take its place. */
+ * 0x40573f) sends at most 4 rows of status 3 down (cmp bl, 4 at 0x4069fb) and brings as many clubs up. */
 void o_004068d0(void);
 RT_WRAP(004068d0, arg_swap)
 {
@@ -258,10 +240,7 @@ RT_WRAP(004068d0, arg_swap)
 
 /* ---- The dates ---- */
 
-/* Before the engine plans the template of one table (season_sizes_schedule): the class's dates of the Apertura
- * (create_schedule(-1), 25 dates from D at 0x406f36) and of the Clausura zones (create_schedule(0), 14 dates, D at
- * 0x407530), so that one table of 20 to 38 clubs has the dates of the whole season. create_schedule reads only the year
- * (+0x40) and writes only through its arguments. The template in eax, its count at count_at. Returns 1 when joined. */
+/* Before the engine plans the template of one table. */
 int season_arg_second_join(uint32_t self, uint32_t count_at)
 {
     if (!season_arg_second_one_table(self) || !readable(count_at)) return 0;
@@ -298,10 +277,7 @@ int season_arg_second_join(uint32_t self, uint32_t count_at)
 
 /* ---- The functions of 25 clubs ---- */
 
-/* ArgSecond::init_relegation_averages 0x4093f0 (thiscall, no argument; the constructor at 0x406df0): it takes a block
- * of the count's records (+0x3e at 0x4093fe, calloc 0x945501 at 0x40940a) and writes 25 records of 2001 clubs, the
- * last at 0x409adf. One table of any count (25 too: 2017/18 and 2018/19) gets the empty records of the original's averages (id -1, the edition),
- * as season_sizes_arg.c gives the Primera; update_relegation_averages 0x409c20 fills a free record for each club. */
+/* ArgSecond. */
 void o_004093f0(void);
 RT_WRAP(004093f0, arg_second_init_averages)
 {
@@ -318,9 +294,7 @@ RT_WRAP(004093f0, arg_second_init_averages)
 
 /* ArgSecond::update_relegation_averages 0x409c20 (thiscall (new_season), ret 4): the records take the clubs of the
  * division first, when the count of the division changed since they were made (+0x34, 0x409c39). */
-/* The club records that go up at this season change: 0x409c20 clears the record of each club of the table that left the
- * division (0x409f53..0x409fb6), so it is written again with its seasons moved (as 0x409e54..0x409e9d), for a club that
- * comes back (season_sizes_arg.h). The chain has moved the clubs up before the swap (0x405735, 0x40573f). */
+/* The club records that go up at this season change. */
 #define AVERAGES 0x18u
 #define AVERAGE_COUNT 0x34u
 #define AVG_SIZE 0x13u
@@ -343,8 +317,7 @@ static int clubs_up(uint32_t self, uint8_t rec[MAX_UP][AVG_SIZE])
     int32_t key = (int32_t)rd32(g_mem, KEY_PRM);
     if (readable(objects) && key >= 0) prm = rd32(g_mem, objects + 4u * (uint32_t)key);
     if (!readable(prm) || !readable(rows) || (int16_t)rd16(g_mem, self + COMP_YEAR) > SEASON_ARG_PROMO_LAST) return 0;
-    /* The season's points in the records. The class did it when its zones ended (0x408655), and a second call sums its
-     * stages again in the new order (0x409e24 takes the record index as the stage). */
+    /* The season's points in the records. */
     uint32_t a0[1] = {0};
     if (playing_one_table(self)) call_this(rd32(g_mem, rd32(g_mem, self) + 0x34), self, 1, a0);
     if (rt_unwinding) return 0;
@@ -393,8 +366,7 @@ RT_WRAP(00409c20, arg_second_update_averages)
         if (n >= 2 && n <= SEASON_ARG_MAX_CLUBS) season_arg_averages_fit(self, n, FILE_SECOND);
         if (rt_unwinding) return;
     }
-    /* The class's loop reads each stage after the first as a league table (0x409d31..0x409d80). The ties of a Reducido are
-     * Cup_Stages and hold no table: the averages come from the league's own table. */
+    /* The class's loop reads each stage after the first as a league table (0x409d31..0x409d80). */
     int reducido = season_arg_reducido_marked(self);
     uint32_t now = rd32(g_mem, self + COMP_STAGE_NOW);
     if (reducido) wr32(g_mem, self + COMP_STAGE_NOW, 0xffffffffu);
@@ -426,8 +398,7 @@ int season_arg_second_averages_mode(uint32_t obj)
 }
 
 /* ArgSecond::create_promotion_cup_stage 0x408630 sends the class's two worst averages down (0x408666..0x4086f5); one
- * table does it here, when its season ends. A club that goes up, or that plays the promoción, does not go down. Level
- * averages: the worse place of the table goes first (real life played a match, 2004/05: not built). */
+ * table does it here, when its season ends. */
 static int averages_down(uint32_t obj, int mode, int *want_out);
 void season_arg_second_averages_down(uint32_t obj)
 {
@@ -489,10 +460,7 @@ static int averages_down(uint32_t obj, int mode, int *want_out)
     return nd;
 }
 
-/* ArgSecond::set_predicted_positions 0x409fe0 (thiscall, no argument): a block of 25 pointers (push 0x64 at 0x40a022),
- * count pointers copied into it (0x40a098..0x40a0c3), 25 sorted (push 0x19 at 0x40a0c5) and 25 fixed slots read
- * (0x40a0cd..). One table of another count takes the base League's positions of any count (0x68a850: a block of
- * +0x3e pointers, 0x68a892..0x68a89a). */
+/* ArgSecond. */
 void o_00409fe0(void);
 RT_WRAP(00409fe0, arg_second_predicted)
 {
@@ -507,10 +475,7 @@ RT_WRAP(00409fe0, arg_second_predicted)
     rt_ret_stdcall(cpu.eax, 0);
 }
 
-/* ArgSecond::record_season_honours 0x408eb0 (thiscall, no argument; also the Brazilian classes', whose wrap is in
- * season_sizes_bra.c): a jump to the honours of stage 0 (vtable +0x30 of [+0xc][0], 0x408eb0..0x408eb7), the Clausura
- * zone. One table has no stage: the wrap takes the honours of the table itself (League::record_season_honours
- * 0x684640). */
+/* ArgSecond. */
 int season_arg_second_no_stage(uint32_t obj)
 {
     /* Not by the sizes: a one-table save loaded with the sizes off ends its season with no stage too. The base game
@@ -520,8 +485,8 @@ int season_arg_second_no_stage(uint32_t obj)
            (int32_t)rd32(g_mem, obj + COMP_STAGE_NOW) < 0;
 }
 
-/* ArgSecond::advance_stage 0x4080c0 (thiscall, no argument) makes the class's next stage; League::update_for_date 0x6847c0
- * calls it while a stage is to come and the stages made are complete (0x6849d1..0x6849e3). */
+/* ArgSecond::advance_stage 0x4080c0 (thiscall, no argument) makes the class's next stage; League::update_for_date
+ * 0x6847c0 calls it while a stage is to come and the stages made are complete (0x6849d1..0x6849e3). */
 void o_004080c0(void);
 RT_WRAP(004080c0, arg_second_advance)
 {
@@ -535,9 +500,8 @@ RT_WRAP(004080c0, arg_second_advance)
     rt_ret_stdcall(0, 0);
 }
 
-/* ArgSecond's result handler 0x408cd0 (thiscall (club, result, stage, ...), ret 0x18): stage 3 is the class's Reducido,
- * whose winner gets status 0 in the table (0x408d54) and so goes up in the Primera's chain (0x406839). The last tie of an
- * edition's Reducido is that stage; the earlier ties only send their winner to the next round. */
+/* ArgSecond's result handler 0x408cd0 (thiscall (club, result, stage, ...), ret 0x18): stage 3 is the class's
+ * Reducido, whose winner gets status 0 in the table (0x408d54) and so goes up in the Primera's chain (0x406839). */
 void o_00408cd0(void);
 RT_WRAP(00408cd0, arg_second_result)
 {
@@ -553,8 +517,7 @@ RT_WRAP(00408cd0, arg_second_result)
         o_00408cd0();
         return;
     }
-    /* Only a winner that goes up reaches the class. The loser: the class records a place in its promotion ties
-     * (0x408d75..0x408d94), which this edition does not play. The earlier ties only send their winner on. */
+    /* Only a winner that goes up reaches the class. */
     if (!season_arg_reducido_result(self, stage, (int8_t)(rt_arg(1) & 0xff), rt_arg(0))) {
         if (rt_unwinding) return;
         rt_ret_stdcall(0xffffffffu, 6);         /* ret 0x18, as the class's own stages, 0x408d6e */

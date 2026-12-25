@@ -9,7 +9,7 @@
 #define SEARCH_WEAK 8                /* a rating of 1 to 8: greyer */
 #define SEARCH_BRIGHT 0xFFFFu        /* white, RGB565 */
 #define SEARCH_GREY 0x9CD3u          /* (152, 152, 152): between the pale grey of a name (224) and the grey of text
-                                      * that the original greys out (128) */
+                                      * that the original greys out (128). */
 
 /* The text colour of a name: normal is the original's colour of a name, rating 1 to 20 or 0 for none. */
 static inline uint32_t search_mark_colour(uint32_t normal, int rating)

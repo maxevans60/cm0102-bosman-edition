@@ -6,7 +6,7 @@ competition winners. The ratings and positions come from the Update Team databas
 Team record (Q383) are the one exception: FM's rating of each is the reference for his ratings (Max, 2026-10-17),
 through a mapping that `keyplayers.py` derives from the matched players and prints at each run.
 
-The Summer 2002 database (spec `docs/specs/2026-10-24-summer-2002-db-spec.md`) uses the same process with a format 1
+The Summer 2002 database (spec `the research notes`) uses the same process with a format 1
 reader.
 
 The Football Manager discs are untrusted data. Mount an image read-only. Read it only with `python3 -I`. Run
@@ -130,7 +130,7 @@ The Turkish groups (Q11, Q29, Q43, slice 5): the build puts the three Xbox rows 
 Group A" to "C" into the free 3.9.68 rows 287, 288 and 233 and tags each of the 52 member clubs with its row (club
 +0x60). No row is added: nation comp ids follow the club comp ids in one array. Club
 divisions stay (Q39), so the original game plays its five groups of 10, and this game plays the three groups
-(`docs/research/2026-10-24-summer-2002-turkish-groups.md`). `--no-turkish-groups` builds without them.
+(`the research notes`). `--no-turkish-groups` builds without them.
 
 | Placeholder | What it is |
 |---|---|

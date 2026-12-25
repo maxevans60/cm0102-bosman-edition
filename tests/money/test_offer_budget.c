@@ -1,8 +1,4 @@
-/* ctest offer_budget (issue 281): the budget checks of src/recomp_rt/win/money_offer.h that pass 2,147,483,647 after
- * the clamp of get_transfer_budget 0x598800: the funds check of a deal (F510), the board's two money checks (F512),
- * and the note of the full budget that original_faults.c keeps for them.
- * The figures are from the forum save of issue 281 (Panionios, 13.6.2182): a budget of 10,884,037,596, clamped to
- * 2,147,483,647 for the check, which Cash::round 0x43f4e0 turned into 2,148,000,000, a negative word. */
+/* ctest offer_budget. */
 #include "money_offer.h"
 
 #include <stdio.h>
@@ -39,8 +35,8 @@ int main(void)
         fails++;
     }
 
-    /* The note of the full budget (original_faults.c: money_budget_note in the wrap of 0x598800, money_budget_take
-     * in rt_offer_budget and rt_board_funds). */
+    /* The note of the full budget (original_faults.c: money_budget_note in the wrap of 0x598800, money_budget_take in
+     * rt_offer_budget and rt_board_funds). */
     struct money_budget_keep k = {0, 0, 0, 0};
     int64_t full = -1;
     money_budget_note(&k, 0x8cfe32u, 1, 10884037596LL);
@@ -62,8 +58,8 @@ int main(void)
     expect("note: 2,147,483,648 is clamped", money_budget_take(&k, 0x8cfe32u, &full), 1);
     expect("note: 2,147,483,648 in full", full, 2147483648LL);
 
-    /* The edge budgets in the funds check. 2,147,483,647 is not clamped, and its round 2,148,000,000 wraps:
-     * the unsigned amount. 2,147,483,648 is clamped to 2,147,483,647, which rounds the same: the full budget. */
+    /* The edge budgets in the funds check. 2,147,483,647 is not clamped, and its round 2,148,000,000 wraps: the
+     * unsigned amount. 2,147,483,648 is clamped to 2,147,483,647, which rounds the same: the full budget. */
     expect("check: budget 2,147,483,647", money_offer_budget(1, 0, 2147483647LL, rounded), 2148000000LL);
     expect("check: budget 2,147,483,648", money_offer_budget(1, 1, 2147483648LL, rounded), 2147483648LL);
     expect("check: 2,147,483,648, fixes off", money_offer_budget(0, 0, 2147483648LL, rounded), -2146967296LL);

@@ -1,15 +1,4 @@
-/* Native match_pl.cpp, N2 slice A1 (the framework of native.h): MATCH_PLAYER::get_position 0x717410.
- *
- * 0x717410 (thiscall, the player in ecx, no arguments): eax = this (0x717410); ecx = the engine at [this + 0x19e]
- * (0x717412). No engine: eax = 0, ret (0x717423). Else push eax and call 0x6c38c0 (0x71741c, 0x71741d), whose
- * result it gives (0x717422 ret).
- * 0x6c38c0 (CM3_MATCH_ENGINE, thiscall, ecx the engine, one argument: the player, ret 4): edx = the player
- * (0x6c38c0); al = the byte at +0x19 (0x6c38c4), the player's slot. Below 0 or above 10 (signed, 0x6c38c9,
- * 0x6c38cd): xor ax, ax (0x6c38e4), so eax keeps the high half of the player's address. Else edx = the signed byte
- * at +0x27 (the side, 0x6c38cf), ecx = [engine + side * 4 + 0x8ebc] (0x6c38d6) and eax = the word at
- * [ecx + slot * 2] (0x6c38dd, the high half 0 from the movsx at 0x6c38d3).
- * Stack: [sp - 4] the player (push eax), [sp - 8] 0x717422 (the call). cpu.ecx and cpu.edx as the original leaves
- * them. */
+/* Native match_pl.cpp, N2 slice A1 (the framework of native.h). */
 #include "native.h"
 
 NATIVE_IMPL(00717410);

@@ -1,15 +1,5 @@
-/* Native utils.cpp (native.h): utils_random 0x90cfc0 and the C library's rand() 0x946a04 that it calls.
- *
- * 0x90cfc0 utils_random, cdecl (int range): 0 when range is 0 (0x90cfc6..0x90cfce). Else the pool pointer
- * [0xde1f60] moves on by 4 (0x90cfcf..0x90cfdf); past the end [0xde2798] (unsigned, 0x90cfe5) it goes back to
- * 0xaa2454 and the offset [0xde1f5c] becomes rand() & 0xffff (0x90cfe7..0x90d001), else eax = the offset (0x90d008).
- * A range within -0xffff..0xffff (0x90d00d..0x90d01b): (offset + [pointer]) % range by idiv, negated when range is
- * not above 0 (0x90d01d..0x90d028). A larger range (0x90d02d..0x90d097): r = (offset + [pointer]) % 0xffff;
- * edi = _ftol(r * (range * [0x970a70])) by the x87 (0x90d03a..0x90d04e); t = range * 10 / 0xffff by the multiply
- * at 0x90d053..0x90d06b; edi += (random(t) + 5) / 10 (0x90d06e..0x90d08f); at most range - 1 (0x90d091..0x90d095).
- * The runtime wrapper (user32.c) also notes game work and ticks the window pump; this function does the same, and
- * stops when the hook of the UEFA draw is set (native code cannot give it the caller's edi).
- * 0x946a04 rand: [0xad6c30] = [0xad6c30] * 0x343fd + 0x269ec3; gives (seed >> 16) & 0x7fff (arithmetic shift). */
+/* Native utils.cpp (native.h): utils_random 0x90cfc0 and the C library's rand() 0x946a04 that it calls. 0x90cfc0
+ * utils_random, cdecl (int range): 0 when range is 0 (0x90cfc6..0x90cfce). */
 #include "native.h"
 
 #define RND_PTR 0xde1f60u
@@ -31,7 +21,8 @@ uint32_t n_0090cfc0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
 {
     (void)ra;
     /* The stack words of the original: the game reads leftover stack bytes later, so they stay. 0x90cfc0 push ecx,
-     * 0x90cfc1 push esi. ecx is the caller's ecx (the adapter gives cpu.ecx; a native caller passes the original's). */
+     * 0x90cfc1 push esi. ecx is the caller's ecx (the adapter gives cpu.ecx; a native caller passes the
+     * original's). */
     NW32(sp - 4u, ecx);
     NW32(sp - 8u, cpu.esi);
     win_game_work();

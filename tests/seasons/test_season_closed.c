@@ -220,9 +220,7 @@ static void test_a_league_plan(void)
           r.count, a[10]);
 }
 
-/* s073-16: the clubs that leave the league take the places of the clubs that join, in the divisions they left. Row
- * sp2026 of the release set: all 18 clubs of American A-League joined the MLS of 2026, the 18 stand-ins left for no
- * division, and the US Open Cup found 0 of its 10 A-League clubs (comp_util..cpp 241). */
+/* s073-16: the clubs that leave the league take the places of the clubs that join, in the divisions they left. */
 static void test_places(void)
 {
     ClosedClub c[] = {{"Seattle Sounders FC", 0, 0, 0, 80}, {"Austin FC", 0, 0, 0, 70},
@@ -248,9 +246,7 @@ static void test_places(void)
     none[4] = CLOSED_CUT;
     filled = season_closed_places(c, none, from, pool, 7, to);
     CHECK(filled == 2 && to[4] == 32 && to[3] == 33 && to[2] == 0, "cut first: %u %u", to[4], to[3]);
-    /* F140: an MLS All-Star side of the pool never takes a place. A 2022 start of 0.8.1: St. Louis City SC joined
-     * the MLS from the American A-League in 2023, and MLS All Stars West (the pool club with the highest reputation)
-     * took its place, so it entered the US Open Cup with a squad of other clubs' players. */
+    /* F140: an MLS All-Star side of the pool never takes a place. */
     ClosedClub s[] = {{"St. Louis City SC", 0, 0, 0, 40}, {"MLS All Stars West", 0, 0, 0, 99, NULL, 1},
                       {"MLS All Stars East", 0, 0, 0, 98, NULL, 1}, {"Louisville City FC", 0, 0, 0, 20}};
     int sa[] = {CLOSED_JOIN, CLOSED_STAY, CLOSED_STAY, CLOSED_STAY}, sp[] = {0, 1, 1, 1};

@@ -5,30 +5,8 @@
 #include "date.h"
 #include <stddef.h>
 
-/*
- * The database of the original, from Database.cpp (the loader FUN_00528540)
- * and Db_files.cpp (one reader for each table).
- *
- * API for the screens:
- *   database_load(dir)          the load of "Start New Game" (FUN_00524d50):
- *                               all 22 entries of index.dat, the reserve
- *                               rows, the staff conversion, the preferences
- *                               table, the id pass, the staff pass, the
- *                               national clubs and the key ids.
- *   g_clubs, g_club_count, ...  the tables, one global pair for each global
- *                               pair of the original.
- *   database_free()             frees the tables.
- *   database_load_nations(dir)  only index.dat, the continents and the
- *                               nations, for the league tests.
- *
- * Records are native structs. The comment of each field gives its offset in
- * the 1-byte packed record of the original. The original reads each record
- * raw, so an id field holds the row of its target. FUN_005315a0 then puts a
- * pointer to the row in its place, or NULL. The port does the same with real
- * pointers: until the id pass a pointer field holds its id, cast with
- * DB_FROM_ID. Some fields keep the id after the pass, as in the original
- * (see database_resolve). Unknown fields keep the bytes of the file.
- */
+/* The database of the original, from Database.cpp (the loader FUN_00528540) and Db_files.cpp (one reader for each
+ * table). */
 
 #define DB_INDEX_ENTRIES 22       /* entries of index.dat, a fixed count */
 
@@ -213,11 +191,7 @@ struct stadium {
     u8 unknown_4c[2];          /* +0x4c */
 };
 
-/*
- * Staff, 110 bytes in memory (DAT_00ae23bc, count DAT_00ae2364). The file
- * has 157 bytes: 0x00..0x60 as here, twelve ints at 0x61 that go to the
- * preferences row, the player id at 0x91 and the non-player id at 0x99.
- */
+/* Staff, 110 bytes in memory (DAT_00ae23bc, count DAT_00ae2364). */
 struct staff {
     s32 id;                    /* +0x00 */
     db_name_t *first_name;     /* +0x04 */
@@ -241,7 +215,7 @@ struct staff {
     s32 wage;                  /* +0x4e: read by 0x85eb75, written by sign_contract 0x4d002f */
     s32 value;                 /* +0x52: transfer value, set by 0x4d0c60 */
     /* +0x56..+0x5d: personality, 1 to 20 (0x543540 reads +0x58 for attribute 10, jump index 9; 0x4190d0;
-       docs/research/2026-12-02-hidden-attributes-0.8.0.md). */
+     * the research notes). */
     u8 adaptability;           /* +0x56 */
     u8 ambition;               /* +0x57 */
     u8 determination;          /* +0x58 */
@@ -275,7 +249,7 @@ struct official {
 struct non_player {
     s32 id;                    /* +0x00 */
     s16 current_ability;       /* +0x04: manager_options.c, 0x537f75 */
-    s16 potential_ability;     /* +0x06: written at 0x537f75..0x538005 (docs/research/2026-12-02-manager-options-0.8.0.md) */
+    s16 potential_ability;     /* +0x06: written at 0x537f75..0x538005 */
     s16 home_reputation;       /* +0x08: 0x5407e0 scope 2 */
     s16 current_reputation;    /* +0x0a: 0x5407e0 scope 0 */
     s16 world_reputation;      /* +0x0c: 0x5407e0 scope 4 */
@@ -294,7 +268,7 @@ struct player {
     s16 current_reputation;    /* +0x0b: 0x5402f0, 0x5407e0 scope 0 */
     s16 world_reputation;      /* +0x0d: 0x5407e0 scope 4 */
     /* +0x0f..+0x1a: position and side ratings 1 to 20 (0x5b7d20, 0x6e2f20;
-       docs/research/2026-10-15-assistant-pick-inventory.md). */
+       the research notes). */
     u8 goalkeeper;             /* +0x0f */
     u8 sweeper;                /* +0x10 */
     u8 defender;               /* +0x11 */
@@ -307,8 +281,8 @@ struct player {
     u8 left_side;              /* +0x18 */
     u8 centre;                 /* +0x19 */
     u8 free_role;              /* +0x1a */
-    /* +0x1b..+0x44: 42 attribute bytes, 1 to 20, some relative to current
-       ability (0x543540, 0x544380; docs/research/2026-10-21-goalkeeper-attributes.md). */
+    /* +0x1b..+0x44: 42 attribute bytes, 1 to 20, some relative to current ability (0x543540, 0x544380;
+     * the research notes). */
     u8 acceleration;           /* +0x1b */
     u8 aggression;             /* +0x1c */
     u8 agility;                /* +0x1d */
@@ -365,11 +339,7 @@ struct staff_comp {
     u8 unknown_63[2];          /* +0x63 */
 };
 
-/*
- * Club comp and nation comp, 107 bytes (DAT_00ae23d0, count DAT_00ae2378).
- * One array: the club comps, the nation comps (DAT_00ae23d8, count
- * DAT_00ae2380) and 127 reserve rows.
- */
+/* Club comp and nation comp, 107 bytes (DAT_00ae23d0, count DAT_00ae2378). */
 struct club_comp {
     s32 id;                    /* +0x00 */
     char name[51];             /* +0x04 */
@@ -410,11 +380,7 @@ struct staff_comp_history {
     u8 unknown_04[54];         /* +0x04 the id pass leaves it */
 };
 
-/*
- * Comp history, 26 bytes (DAT_00ae23d4, count DAT_00ae237c). One array:
- * the club comp history and the nation comp history (DAT_00ae23dc, count
- * DAT_00ae2384).
- */
+/* Comp history, 26 bytes (DAT_00ae23d4, count DAT_00ae237c). */
 struct comp_history {
     s32 id;                    /* +0x00 */
     club_comp_t *comp;         /* +0x04 */
@@ -489,53 +455,30 @@ extern s32 g_city_count;                      /* DAT_00ae2354 */
 extern preferences_t *g_preferences;          /* DAT_00ae23c8 */
 extern s32 g_preference_count;                /* DAT_00ae2370 */
 
-/*
- * The row of the first empty common name, which the staff pass gives a
- * staff row with no name (DAT_009b59b4, -1 at the start of the original).
- */
+/* The row of the first empty common name, which the staff pass gives a staff row with no name (DAT_009b59b4, -1 at
+ * the start of the original). */
 extern s32 g_db_empty_common_name;
 
-/*
- * FUN_00524d50: FUN_00528540(dir, 1, 0), the load of a new game. Returns
- * false when a file is missing or short, a format is not one that the
- * shipped data has, or memory runs out. The original shows an error box and
- * ends for some of these. The steps, which the differential test also runs
- * one by one:
- *   database_read      the loader up to the call of the id pass
- *   database_resolve   FUN_005315a0
- *   database_staff_pass, database_national_clubs
- *   key_index_set      FUN_00601a40 (key_index.h)
- */
+/* FUN_00524d50. */
 bool database_load(const char *data_dir);
 bool database_read(const char *data_dir);
 void database_resolve(void);
 void database_staff_pass(void);
 void database_national_clubs(void);
 
-/*
- * FUN_0053c190(club, staff, date, unlink, as_player): takes a staff row out
- * of the list of the club that its job there names. See database_links.c.
- */
+/* FUN_0053c190(club, staff, date, unlink, as_player): takes a staff row out of the list of the club that its job
+ * there names. */
 bool database_leave_club(club_t *c, staff_t *s, const cm_date_t *date, bool unlink, bool as_player);
 
-/*
- * Index.dat, the continent table and the nation table, with the continent
- * and the rivals of each nation linked as the id pass does. The other id
- * fields of a nation keep their ids. For the league tests.
- */
+/* Index.dat, the continent table and the nation table, with the continent and the rivals of each nation linked as the
+ * id pass does. */
 bool database_load_nations(const char *data_dir);
 
 /* FUN_00528080: frees the tables and sets each count to 0. */
 void database_free(void);
 
-/*
- * The tables in the layout of the original, for the differential test.
- * database_table_info gives the rows, the record size and the pointer
- * fields of a table: up to `max` entries of {offset, count, target table}.
- * database_record_bytes writes one record as the original holds it, with
- * the row behind each pointer, -1 for NULL, and the id itself for a field
- * that holds an id.
- */
+/* The tables in the layout of the original, for the differential test. database_table_info gives the rows, the record
+ * size and the pointer fields of a table. */
 typedef struct {
     s32 offset;
     s32 count;
@@ -549,15 +492,7 @@ void database_record_bytes(s32 table, s32 row, u8 *out);
    original once each, in order. 0 when the layouts are right. */
 s32 database_check_layouts(void);
 
-/*
- * The record layouts for the schema file (schema.json, tools/schema/
- * make_schema.c). A form is a table id of enum db_table, or
- * DB_FORM_STAFF_FILE for the 157-byte staff record of the file.
- * database_schema_fields writes up to `max` fields in offset order and
- * returns their number, or -1 for a form with no layout. `native` is the
- * offset of the member in the struct; a field of the staff file form that
- * is not in staff_t has 0. The member name is the field name of the file.
- */
+/* The record layouts for the schema file (schema.json, tools/schema/ make_schema.c). */
 enum db_type {
     DB_TYPE_S8, DB_TYPE_U8, DB_TYPE_S16, DB_TYPE_U16, DB_TYPE_S32, DB_TYPE_U32,
     DB_TYPE_F64, DB_TYPE_TEXT, DB_TYPE_DATE, DB_TYPE_LINK,
@@ -566,9 +501,8 @@ enum db_type {
 };
 #define DB_FORM_STAFF_FILE DB_TABLE_IDS
 
-/* Save part records (Bosman Editor slice 3): no database file and no
-   struct of the hand port holds them, so their fields have native 0.
-   docs/research/2026-12-09-save-parts.md cites each field. */
+/* Save part records (Bosman Editor slice 3): no database file and no struct of the hand port holds them, so their
+ * fields have native 0. the research notes cites each field. */
 enum db_save_form {
     DB_FORM_FINANCE = DB_FORM_STAFF_FILE + 1,
     DB_FORM_CONTRACT,
@@ -583,7 +517,7 @@ enum db_save_form {
     DB_FORM_SCOUT_REQUEST,
     DB_FORM_SELECTED_LISTS,
     /* Editor slice GE4: injury.dat, discipline.dat and transfer.dat
-       (docs/research/2026-12-23-injuries-bans-transfers.md). */
+       (the research notes). */
     DB_FORM_FITNESS,
     DB_FORM_INJURY,
     DB_FORM_INJURY_NEWS,
@@ -628,20 +562,15 @@ typedef struct {
 
 s32 database_schema_fields(s32 form, db_schema_field_t *out, s32 max, s32 *record_size);
 
-/* The formats of index.dat (bit 1: format 1, bit 2: format 2) whose
-   records of a table have the layout of database_schema_fields: the staff
-   file form for DB_STAFF. 0 for a table that no file holds. */
+/* The formats of index.dat (bit 1: format 1, bit 2: format 2) whose records of a table have the layout of
+ * database_schema_fields: the staff file form for DB_STAFF. 0 for a table that no file holds. */
 u32 database_schema_formats(s32 table);
 
 /* One 157-byte staff record of the file as the loader converts it
    (0x52caa1): the staff row and the preferences row of number `row`. */
 void database_staff_from_file(const u8 *src, staff_t *dst, preferences_t *p, s32 row);
 
-/*
- * For database.c and database_links.c only: FUN_00549f70 with weekday -1
- * for a valid day (1..31) and month (0..11), and the switch of
- * database_record_bytes to pointers after the id pass.
- */
+/* For database.c and database_links.c only. */
 cm_date_t database_date(s32 day, s32 month, s32 year);
 void database_links_done(void);
 

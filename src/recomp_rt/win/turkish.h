@@ -25,8 +25,7 @@ void turkish_as_english(void (*fn)(void));
 /* A call of a .lng step, whose first argument is a language: English names for Turkish. */
 void turkish_names_call(void (*fn)(void));
 
-/* The Turkish names (turkish_names_game.c). Start: at the start of a Turkish session. The record: a copy of a
- * staff record with the Turkish name, for a person of the list in a Turkish game; else staff itself. */
+/* The Turkish names (turkish_names_game.c). */
 void turkish_names_start(void);
 int turkish_names_shown(void);
 #define TURKISH_DRAWN_ROOM 16384                /* a drawn text that holds a club or stadium name */
@@ -34,13 +33,13 @@ int turkish_names_shown(void);
 #define TURKISH_ARG_ROOM 4096
 unsigned turkish_lookup_hits(void);                     /* the count of texts that the language lookup 0x66fbb0 gave */
 uint32_t turkish_arg_room(unsigned which);              /* game memory, 0 before the start */
-/* The Turkish of the English text at guest address text, put in room number which: its address, or 0 when the text has
- * no Turkish. The text box and the width step wrap and measure the text, so they get it whole (turkish.c). */
+/* The Turkish of the English text at guest address text, put in room number which: its address, or 0 when the text
+ * has no Turkish. */
 uint32_t turkish_screen_arg(uint32_t text, unsigned which);
 uint32_t turkish_drawn_room(void);                      /* game memory for that text, 0 before the start */
 uint32_t turkish_person_record(uint32_t staff);
 /* The Turkish screen texts (turkish_screen.h) are drawn in a Turkish game; RECOMP_TURKISH_SCREEN=0 takes them away.
- * A person text: the buffer that a name formatter filled lately, so that a name such as Jordan stays a name. */
+ * */
 int turkish_screen_shown(void);
 /* GK, SW, D, DM, M, AM, F, L, C or R as the Turkish game writes it (the same word in an English game). */
 const char *turkish_position(const char *english);
@@ -51,15 +50,12 @@ int turkish_person_text(uint32_t text);
 /* The Turkish of a text for a message box of the host (UTF-8), else the text itself (turkish.c). */
 const char *turkish_box_text(const char *english);
 
-/* The commentary of a Turkish game (turkish_events.c): the engine decides on the English lines, our line is drawn.
- * Enter before a call of the commentary 0x6d7b00 or the report 0x6d8d10 with its event record, leave after it. The width
- * text is the English part for the two width calls that decide (0x6d7d8c, 0x6d7f07), 0 for any other call. */
+/* The commentary of a Turkish game (turkish_events.c): the engine decides on the English lines, our line is drawn. */
 void turkish_event_enter(uint32_t event);
 void turkish_event_leave(void);
 uint32_t turkish_event_width_text(uint32_t ret);
 
-/* "Report a bad line" (turkish_report.c). Drawn: a text in game bytes that a Turkish game draws. Reset: the
- * game builds the screen again. Key: saves the report and opens the form. */
+/* "Report a bad line" (turkish_report.c). */
 void turkish_report_drawn(const char *text);
 void turkish_report_reset(void);
 void turkish_report_key(void);

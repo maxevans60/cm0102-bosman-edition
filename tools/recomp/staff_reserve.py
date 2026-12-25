@@ -11,7 +11,7 @@ need more rows when every league is selected.
 rt_staff_reserve (rt.h, staff_reserve.c) replaces the constant at all seven sites. It is 23,000 for the
 official data sets and for a custom data set whose estimated Select All need fits (staff_reserve.c), so the
 base game allocates and does the same as before. The evidence is in
-docs/research/2026-10-17-select-all-databases.md.
+the research notes.
 """
 
 R = "rt_staff_reserve"

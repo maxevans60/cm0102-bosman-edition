@@ -1,30 +1,4 @@
-/* Restore Last Saved Game on the front screen (0.8.0 slice 19, issue 77).
- *
- * The original's Setup Game input 0x81bd70 opens the load list for the item with id 3 (0x81ca55: the file dialog
- * open_file_dialog 0x58f500, callback check_saved_game_file 0x838e10, last argument 5). When the player chooses a
- * file, the dialog input 0x58ff80 closes the dialog (return -9) and leaves two globals (0x590920, 0x590928):
- * 0xdd6be0 = the last argument (5) and 0xdd6be4 = a string of 0x104 bytes from operator new 0x944cf1 (0x58f5bc)
- * that holds the path: the folder of the game options + 0xf, then the name, joined by _makepath 0x945b13
- * (0x59087e). The screen below then gets its input called with -1 and 0xb77c84 = 1, the flag that only the main
- * loop sets for that call. At 0x81c4c0..0x81c4e0 the input reads both globals, writes the file's stem to the last
- * save name (game options + 0x113, _splitpath 0x944cff at 0x81c527), calls load_game_data 0x82a9c0 (0x81c53a)
- * and frees the string (0x944c94). A load that fails does not return to Setup Game (see below).
- *
- * The button does the same without the list: it sets the two globals for the newest saved game of the folder of the
- * list, then calls the original input with -1 and the flag. The button changes no game state itself.
- *
- * A load that fails does not return to Setup Game. The wrap in season.c refuses a save with a damaged season part or
- * one that a newer version made (box "Load Game", return 0), and a refused or failed load with neither error flag
- * 0xdd7134 and 0xdd7138 set ends at 0x81c60f..0x81c67d in the box and exit(-1). So the button takes only a save that
- * the list would show (the archive header test of check_saved_game_file 0x838e10, 0x9331c0 zget_archive_id) and that
- * season.c would not refuse (season_save_refused: the build of the screen asks with a pure read, the click asks again
- * with the news fields, as the load that follows sets that state anyway). A save that fails later, in the original's own load (a damaged
- * file body, another database), meets the same exit as a choice from the list: the button adds no check for it.
- * With no such save the button is grey.
- *
- * The newest save is the first name of the find that the list uses (files.c win_newest_save). The path is
- * the folder string of the game options and the file name as the host lists it. A host name is UTF-8 and so is every
- * path of the runtime (savename.c), so a name with accents loads as it does from the list. */
+/* Restore Last Saved Game on the front screen (0.8.0 slice 19, issue 77). */
 #include "win.h"
 #include "save_last.h"
 #include "save_order.h"
@@ -55,10 +29,7 @@ static const char *folder(void)
     return memchr(dir, 0, FOLDER_BYTES) && dir[0] ? dir : NULL;
 }
 
-/* The newest save that the list would show and that the load would not refuse (season.c). The load wrap of the
- * original's caller has no way back from a refusal: 0x81c53a returns 0, no error screen is set, and 0x81c60f ends in
- * the box and exit(-1) at 0x81c67d. A save with a damaged season part, or one of a newer version that cannot be
- * read, is therefore skipped, as a file without the archive header is; the next newest save is taken. */
+/* The newest save that the list would show and that the load would not refuse (season.c). */
 static int accept_build(const char *winpath) { return !season_save_refused(winpath, 0); }   /* pure read */
 static int accept_click(const char *winpath) { return !season_save_refused(winpath, 1); }  /* the load follows */
 

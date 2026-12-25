@@ -1,15 +1,4 @@
-/* The match grid guard: MATCH_PLAYER::move_to_grid_cell 0x6f46b0, thiscall (x, y), ret 8. A player at a cell
- * (+0x102 x, +0x103 y, slot +0x28 >= 0) leaves it: the cell of the engine (+0x19e) at 0x215e + (x * 12 + y) * 90
- * counts the players of each side (+0x27) at +0x58. With a count of 0 the original shows match_pl.cpp 4885
- * (0x6f4731..0x6f4786) and returns without the move. Gate (b) met it once (2021 start, 14 October 2023, after
- * the July 2023 load); three replays of that save and 20 short games with five substitutes forced in every match
- * (about 81,000 matches, RECOMP_TEST_SUBS_USED below) gave no such cell. No 0.6.0 code moves a player on the
- * grid: the engine makes every substitution itself, and the season rules only set the counts, which init_match
- * caps at 9. In a season game the guard logs the match and the caller. For a player of the match it moves him
- * as one in no cell (slot -1, the original's own path at 0x6f4819), so the counts stay right and no modal box
- * stops the game. The full play of gate (b) run 7 (2021 start, day 287 of 2023) met two calls whose object is no
- * player of a match (side 49 and 41, slot 100 and 101, no fixture): for such an object the guard does what the
- * original does after its box (no move, ret 8), with no write through its fields. */
+/* The match grid guard. */
 
 #include "win.h"
 #include "teamsel.h"
@@ -38,8 +27,8 @@ RT_WRAP(006f46b0, match_grid_guard)
         int slot = (int8_t)g_mem[pl + 0x28];
         uint32_t engine = rd32(g_mem, pl + 0x19e);
         uint32_t fixture = readable(engine) ? rd32(g_mem, engine + 0x4792) : 0;
-        /* A player of a match: side 0 or 1, a cell with x >= 0 and y from 0 to 11 (x * 12 + y, 0x6f46f7), a slot
-         * in the cell below 12 (a cell holds at most 11 a side, 0x6f484d), and an engine with its fixture. */
+        /* A player of a match: side 0 or 1, a cell with x >= 0 and y from 0 to 11 (x * 12 + y, 0x6f46f7), a slot in
+         * the cell below 12 (a cell holds at most 11 a side, 0x6f484d), and an engine with its fixture. */
         int player = (side == 0 || side == 1) && x >= 0 && y >= 0 && y < 12 && slot < 12 && readable(engine) &&
                      readable(fixture);
         uint32_t cell = engine + 0x215eu + (uint32_t)((x * 12 + y) * 90);
@@ -64,10 +53,7 @@ RT_WRAP(006f46b0, match_grid_guard)
     o_006f46b0();
 }
 
-/* Test switch RECOMP_TEST_SUBS_USED=n (1 to 9): CM3_MATCH_ENGINE::init_match 0x6b7f20, thiscall (fixture, ...),
- * sets the substitutes used of every match (the high nibble of fixture +0x4d, read and capped at 9 at
- * 0x6b8006..0x6b802a) before the original, for the grid test of match_pl.cpp 4885. With RECOMP_CLUB_LOG the
- * program prints the count of matches at exit. */
+/* Test switch RECOMP_TEST_SUBS_USED=n (1 to 9). */
 void o_006b7f20(void);
 
 static int matches;
@@ -95,21 +81,10 @@ RT_WRAP(006b7f20, match_subs_test)
     teamsel_match_leave();
 }
 
-/* Test log (RECOMP_CLUB_LOG=1): the penalty takers of a shootout, CM3_MATCH_ENGINE 0x6be520, thiscall (). It sets
- * the 11 takers of each side to -1 (+0x1af, 0x6be538..0x6be55e), then fills them from the tactics of a human's side
- * (0x898040) or the best player left (0x6ceb90). run_penalty_shootout_step takes the player of order entry
- * kick % 11 (+0x1af + side * 11, 0x6be931..0x6be96a): an entry still -1 gives an object before the side's players.
- * The line names a shootout that leaves such an entry. It only reads. */
+/* Test log (RECOMP_CLUB_LOG=1): the penalty takers of a shootout, CM3_MATCH_ENGINE 0x6be520, thiscall (). */
 void o_006be520(void);
 
-/* Item 188: a human side's slot whose tactics taker is -1 takes the best player left, as an AI side's slot does.
- * The tactics hold -1 for a slot when the taker chooser (0x8a9370, from tactics_screen_open 0x899a50, which the
- * match screen opens) finds fewer than 11 players on the pitch (0x8aa9d0 wants +0x19 >= 0) and stores it with
- * 0x898150 (0x8a9497). 0x6be520 copies it as it is (0x6be663). The shootout step then takes match player -1 of the
- * side (0x6be931..0x6be96a): for side 0 the object at engine +0x45d8 inside the grid, whose engine pointer
- * (+0x19e = +0x4776) no code writes, and for side 1 match player 19 of side 0. The fill below is the original's AI
- * path (0x6be67e..0x6be6d4): CM3_MATCH_ENGINE 0x6ceb90, thiscall (side, 5, taken marks), returns a pointer to the
- * slot or 0, and with 0 the side's marks are cleared and the slot is filled again. */
+/* Item 188: a human side's slot whose tactics taker is -1 takes the best player left, as an AI side's slot does. */
 #define PICK_TAKER 0x6ceb90u
 
 static void fill_missing_takers(uint32_t engine)
@@ -158,9 +133,7 @@ RT_WRAP(006be520, shootout_order_log)
     fputc('\n', stderr);
 }
 
-/* Test log (RECOMP_CLUB_LOG=1): CM3_MATCH_ENGINE::run_penalty_shootout_step 0x6be710, thiscall (int), ret 4. The
- * kicks of each side count in signed bytes (+0x8e9f, +0x8ea0, 0x6be984..0x6be998). The line shows a shootout that
- * passes 30 kicks a side, every 10 kicks. It only reads. */
+/* Test log (RECOMP_CLUB_LOG=1). */
 void o_006be710(void);
 
 RT_WRAP(006be710, shootout_step_log)

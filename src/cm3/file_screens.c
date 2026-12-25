@@ -53,11 +53,7 @@ void confirm_build(void)
     menubar_build(4, 0);
     screen_heading(st, colour, text_colour, title);
     screen_sub_heading(st, heading);
-    /*
-     * Without a text the original lists the lines of the object in slot 6
-     * (FUN_005ed200). Only FUN_005919b0 pushes such an object, and no ported
-     * screen calls it.
-     */
+    /* Without a text the original lists the lines of the object in slot 6 (FUN_005ed200). */
     if (text) {
         gui_text_box(110, 145, 780, 535, 2, 0, 16, 4, GUI_COLOUR_LIGHT_GREY,
                      text);

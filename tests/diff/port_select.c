@@ -1,8 +1,5 @@
-/*
- * Commands of the port driver for "Start New Game" and "Select League(s)"
- * (tests/diff/cases_select.py), on g_screen_stack with the screen manager of
- * the test scene and the tables of port_leagues.c.
- */
+/* Commands of the port driver for "Start New Game" and "Select League(s)" (tests/diff/cases_select.py), on
+ * g_screen_stack with the screen manager of the test scene and the tables of port_leagues.c. */
 #include "port_select.h"
 #include "database.h"
 #include "key_index.h"

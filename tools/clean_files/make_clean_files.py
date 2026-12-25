@@ -34,7 +34,7 @@ Why the .lng files: in a language other than English, database_load_language_nam
 counts in the header of <lang>.lng with the database. The 3.9.68 .lng files fit only the 3.9.68 database
 (6,682 cities, 8,917 stadiums). The 3.9.60 files hold 5,418 cities and 7,099 stadiums, the 3.9.65 files
 5,464 and 7,161, the counts of their own databases. Its manifest is
-tools/clean_files/manifest-3965.tsv. docs/research/2026-10-15-data-set-inventory.md has the facts.
+tools/clean_files/manifest-3965.tsv. the research notes has the facts.
 
 A download holds each extra data set in the game folder as DATA_SET_FOLDERS names it. The option
 "database" in the settings file chooses the data set for a new game.

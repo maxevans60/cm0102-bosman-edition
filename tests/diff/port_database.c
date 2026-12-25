@@ -38,9 +38,7 @@ bool database_command(const char *cmd, const char *args)
     int table = 0;
 
     if (!strcmp(cmd, "db_fresh")) {
-        /* The state of the original at its start: the key ids of the file, no
-           cached name. The args are the path of cm0102.exe, which holds the
-           names of the key ids. */
+        /* The state of the original at its start: the key ids of the file, no cached name. */
         char error[512] = "";
 
         sscanf(args, "%1023s", path);

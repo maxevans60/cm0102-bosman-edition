@@ -236,7 +236,7 @@ def parse_foreign(nation, season, text):
         # can_make_offer 0x8e8800 (0x8e89ab, code 0x14) count every non-Polish player of the squad, of the EU too,
         # against the cap of 5. Every Ekstraklasa club of the 2026 database holds 8 or more, so no club could sign a
         # foreign player. The squad screen marks a player "Fgn" only when the match squad record has a foreign
-        # limit (player status 0x4849f0, docs/research/2026-10-16-foreign-and-tactics-positions.md), and these rows
+        # limit (player status 0x4849f0, the research notes), and these rows
         # have none, so the screen shows no foreign player.
         return "ok", f("none", "none", "none", "none"), "", permit
     if nation == "Poland" and re.search(r"max \d non-eu players on the pitch", low):

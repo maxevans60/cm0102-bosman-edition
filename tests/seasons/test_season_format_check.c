@@ -1,16 +1,4 @@
-/* Test of the format check of a format file (Bosman Editor slice G4, src/recomp_rt/win/season_format_check.c).
- *
- * Usage:
- *   season_format_check_test <rules.tsv>                        the checks below
- *   season_format_check_test <rules.tsv> --file <formats.tsv> --year <Y>
- *                                                               the report of the command line for one file
- *                                                               (tests/seasons/format_check_agree.py runs it)
- *
- * The checks: every shipped rules row passes. For each competition and season of the table, a file of the rows of
- * that competition and season (as the editor writes the database year's rows) passes at that year. Where the
- * competition is joined with another in a row of the table (a file must then name both), the file also holds the
- * other's latest row. Then planted rows of each fault code, each refused with its code, and
- * edits that the game plays, each passed. A check leaves the table as it was. */
+/* Test of the format check of a format file (Bosman Editor slice G4, src/recomp_rt/win/season_format_check.c). */
 #include "season_format_check.h"
 #include "season_rules.h"
 
@@ -74,8 +62,8 @@ static int fields(const char *line, char **copy, char **f, int room)
     return n;
 }
 
-/* Appends the line of row r to out, with comp_file the competition's key for a row of comp_file new, and fields
- * col_a and col_b set to val_a and val_b (-1 for none). */
+/* Appends the line of row r to out, with comp_file the competition's key for a row of comp_file new, and fields col_a
+ * and col_b set to val_a and val_b (-1 for none). */
 static void put_row(char **out, size_t *len, size_t *room, int row, int col_a, const char *val_a, int col_b,
                     const char *val_b)
 {
@@ -182,8 +170,7 @@ static int joined(int n, const SeasonRule *a, const SeasonRule *b)
 }
 
 /* Every shipped row: for each competition and season, a file of the rows of that competition and season at that
- * season, as the editor writes the database year's rows. A competition joined with another in a row of the table
- * also gets the other's latest row at or before the season. */
+ * season, as the editor writes the database year's rows. */
 static void shipped(int n)
 {
     char *done = calloc((size_t)n, 1);
@@ -516,8 +503,8 @@ int main(int argc, char **argv)
     CHECK(!season_format_same("table", "split:6+6"), "another structure");
     CHECK(season_format_same("gap ladder:2", "split:6+6 ladder:2"), "gap matches any structure");
     CHECK(season_format_same("table unread", "table ladder:2"), "unread drops the play-off pieces");
-    /* A 1of: form of some 700 bytes (nir_prm 2025/26, from the generated table): the last alternative matches, a
-     * near one does not. A fixed 200-byte buffer once cut this list (review of G4). */
+    /* A 1of: form of some 700 bytes (nir_prm 2025/26, from the generated table): the last alternative matches, a near
+     * one does not. */
     {
         static const char *const long_key =
         "split:6+6 europe form:1of:1v2.1a|2v3.1a,1vW1.1a|1v4.1a,2v3.1a,W1vW2.1h|4v5.1a,1vW1.1a,2v3.1a,W2vW3.1"

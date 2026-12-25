@@ -1,43 +1,5 @@
-/* Country protection in the UEFA qualifying and play-off rounds, the game part (0.7.4 slice 33, issue 68, L12;
- * the repair: season_uefa_protect.c).
- *
- * The original. Cup::draw_round 0x51c410 draws a round of a cup: with +0xd & 0x400 of the round record the seeded
- * draw 0x51d2d0 (0x51c4cd..0x51c4df), else with +0xb & 4 the nation draw 0x51d9f0 (0x51c5d4..0x51c5dd), else with
- * no +0xd & 0x200 the open draw 0x51e220 (0x51c5e4..0x51c5f1). Then it sets the home sides of every tie with
- * Cup::set_home_teams_for_round 0x51e870 (round, -1) (0x51c5f6..0x51c5fb). The seeded draw keeps clubs of one
- * nation apart only when +0xb & 4 (0x51d3d8, the club +0x53 compare at 0x51d60d and 0x51d6a5), and only against a
- * known club: a side that is the winner of a tie still to play (-1) stays in its tie and passes the test
- * (0x51d5e1, 0x51d661). When no tie passes, it places the club with no test (0x51d756..0x51d762). The nation draw
- * 0x51d9f0 does the same: a side of -1 has no club (0x51dec8, 0x51dee3), so it passes the compare
- * (0x51df0c..0x51df2c), and with no tie found it tries again with no test (0x51df98..0x51dfb1). The original's
- * rounds: Champions League Q1 code 250 +0xb 4 (nation draw), Q2 260 and Q3 270 +0xb 4 with 0x400 (seeded draw;
- * EuropeanCup::create_round_table 0x583d13..0x583e3e); UEFA Cup qualifying round 220 +0xb 4 (nation draw;
- * UefaCup::create_round_table 0x902754..0x902764). So the original 3.9.68 draws Celtic against the winner of Rangers
- * v Levadia, as the report of issue 68 shows (a 0.5.1 game: these draws are the original's).
- *
- * Here (L3: a fault of the original, so season games only, season_comps_on). The wrap of 0x51e870 with tie -1,
- * the call from draw_round once the draw is made and before the home sides, the second legs (0x522610) and the
- * fixtures, repairs a round of the Champions League (vtable 0x96a1d0), the Europa League, UEFA Cup or Conference
- * League (Uefa_Cup, vtable 0x970790) with a round code of the qualifying and play-off rounds (220 play-off and the
- * UEFA Cup's qualifying round, 230 and 240 preliminary round, 250, 260 and 270 the qualifying rounds). The
- * Intertoto Cup keeps its draws (no nation rule in the original, IntertotoCup::create_round_table
- * 0x6333ed..0x6333f1): no source was found for a nation rule in its real draws. The sides of the round:
- *   - a known club (entry slot >= 0 of the tie +0 or +2; the club in the entry table +0xa7, 6 bytes, club at +0,
- *     tier at +4): its nation, club +0x53;
- *   - the winner of a tie still to play (slot -1, source tie +0xa or +0xc of round +0xe or +0x10): the nations of
- *     both sides of the source tie, and so on down to SOURCE_DEPTH rounds.
- * The key of a side, which the repair keeps at each place (season_protect_key): a winner to come -1 (both draws
- * leave a side of -1 in its tie: the seeded draw gives it 0xff and skips it, 0x51d484 and 0x51d573; the nation draw
- * 0x51dec8); a known club, also a known winner of a round below, its tier byte +4 in a seeded round (0x400: the
- * sort key of the seeded draw for every side with a club, 0x51d456 and 0x51d4e2), so each tie keeps its pots, and
- * 0 in another round (the nation draw places every known club at random). The group of a tie: its Champions League
- * path (season_uefa_cl_path_ties), else 0. A side that moves takes its slot and its source tie and round, and the
- * source tie's winner links +6 (tie), +8 (1 home, 0 away) and +0x12 (round) are written again, as the seeded draw
- * writes them (0x51d7c9..0x51d830, 0x51d8da..0x51d941). The random numbers come from utils_random 0x90cfc0, only
- * for a round with a clash.
- *
- * RECOMP_UEFA_PROTECT=off turns the repair off (the control run of the test). RECOMP_UEFA_TIES=1 logs every tie of
- * each round that the wrap sees, after the repair, for tests/seasons/uefa_protect_run.py. */
+/* Country protection in the UEFA qualifying and play-off rounds, the game part (0.7.4 slice 33, issue 68, L12; the
+ * repair: season_uefa_protect.c). */
 #include "win.h"
 #include "season_comps.h"
 #include "season_uefa.h"

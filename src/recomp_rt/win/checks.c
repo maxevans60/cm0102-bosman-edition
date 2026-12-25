@@ -1,13 +1,4 @@
-/* Daily invariant checks, test only: RECOMP_CHECKS=1 (track H4). Off by default; off, nothing runs and nothing
- * changes. On, at the first human turn of each game day (the wrap of 0x5cde40 in testrun.c; the day loop 0x5cccd0
- * calls the turn after the day's processing) the scans of checks_core.c read the game data, and each failure prints
- *     recomp: check failed: <name>: <detail>
- * once for each object (the name and the key of checks_core.c), so a run shows the day a state went bad and does not
- * repeat it each day. The checks only read: the game is the same with them on (Q152).
- *
- * RECOMP_CHECKS=1 runs every check; RECOMP_CHECKS=<hex mask> with a leading x (x1ff) runs the checks of the mask
- * (bit i = checks_names[i]). Each month of game days a line gives the time the checks took, for the cost (the
- * research note docs/research/2026-12-05-daily-checks.md). */
+/* Daily invariant checks, test only. */
 #include "win.h"
 #include "checks_core.h"
 

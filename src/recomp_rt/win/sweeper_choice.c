@@ -1,26 +1,4 @@
-/* A computer club takes a sweeper tactic only with a natural sweeper (0.8.9, season games). Fault F534.
- *
- * pick_team 0x6dbc50 picks the players, then calls choose_computer_tactic 0x6e0230 (0x6dd057), then places the same
- * players in the new tactic (0x6dd37e, 0x6e2000). Nothing checks for a sweeper, and the score 0x6e2f20 of a sweeper
- * place reads the sweeper rating only (0x6e30d1), so most players score the same there and a spare forward can get
- * the place.
- *
- * 0x6e0230 has two ways to a tactic, and this file has one hook for each.
- *
- * 1. A full match engine match rates each stored tactic (0x6e05e1..0x6e0bb9). The rating is a product with the
- *    double at [esp+0x30] (stored at 0x6e06b9), and the best one wins by a compare (0x6e0b83..0x6e0b8c). The loop
- *    fetches each tactic block with 0x896570 at 0x6e06bf. At that call, for a rejected tactic, the double becomes a
- *    NaN. The compare is then unordered, and the club takes the best rated other tactic. The first block (4-4-2) is
- *    never rejected: the loop takes it without a compare (0x6e0b74).
- * 2. A quick match (match byte +0, 0x6e0286..0x6e028c) takes a random tactic (0x6e02a2). Both ways store the index
- *    with 0x8967d0 at 0x6e0be9, its only caller. A rejected index becomes the next one, in the order of the store,
- *    without a sweeper place. No new random number is drawn.
- *
- * Only a season game: the base game keeps the original. Only a computer club: a side or club of a human manager
- * keeps the original (the test of 0x6e02d5..0x6e02ed). The sweeper players are the list that 0x6e0230 got
- * ([ebp+8], count [ebp+0xc]): the picked players, with the substitutes.
- *
- * Test switch RECOMP_SWEEPER_CHOICE=original turns the change off. */
+/* A computer club takes a sweeper tactic only with a natural sweeper (0.8.9, season games). */
 #include "win.h"
 #include "season.h"
 #include "sweeper_choice.h"
@@ -99,8 +77,7 @@ static uint32_t block_of(uint32_t store, int index, int presets, int others)
     return rd32(g_mem, store + 0x5f1) + (uint32_t)(index - presets) * BLOCK;
 }
 
-/* Tactics::set_club_tactic_index, thiscall (club, index, second), ret 0xc. Its only caller is 0x6e0230, so ebp is
- * that frame and esi the MATCH_MAN (0x6e0bd5). */
+/* Tactics::set_club_tactic_index, thiscall (club, index, second), ret 0xc. */
 RT_WRAP(008967d0, set_club_tactic_index)
 {
     uint32_t store = rd32(g_mem, STORE);

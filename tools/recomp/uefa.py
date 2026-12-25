@@ -5,7 +5,7 @@ EuropeanCup object; draw_quarter_finals 0x586330 writes it at 0x58656d). In the 
 runtime keeps it in slot 8 and sets the stage count +0x2c to 9 (src/recomp_rt/win/season_uefa.c). Two
 functions of the class read the slot with a fixed offset 0x30. rt_uefa_cl_ko_offset(cl) gives 0x30 for a
 Champions League of 13 stages, as in every base game, and 0x20 for one of 9 stages. Evidence:
-docs/research/2026-10-17-uefa-formats.md.
+the research notes.
 """
 
 # address: (constant in the original, C expression)

@@ -1,92 +1,4 @@
-/* The Bosman Edition Options box (spec 2026-10-16-features-0.5.0, slice 6; #56).
- *
- * A box the size of the original's Game Settings box (build 0x823950), with every option of the settings
- * file (options.h) on five tabs, Graphics and Game with nine rows each (Graphics was Screen until 0.6.0),
- * Network (0.7.0 slice 4: Online play) and Squads (0.7.3 slice 13: both other tabs were full) and Rules (0.8.0 slice 5). Labels and notes come from the mockup docs/research/mockups/2026-10-16-options-screen.html, variant B.
- * The version line shows the project version (CMakeLists.txt, CM0102_VERSION).
- *
- * The box is a screen of the runtime on the game's own screen stack, as Team views (views.c). The push of
- * the original 0x7fe600 gets flag 1, as Game Settings does (0x8238bb): the game draws it as a box over the
- * screen below (docs/research/2026-10-16-options-screen.md, 1a). Its build and input functions are host
- * functions (rt_host_fn). The build copies the frame of 0x823950: a dark area over the whole screen
- * (0x823a92), the green box (145, 50)-(744, 549) (0x823af4), the heading (0x803fd0 at 0x823b41) and the
- * version line (0x823bb9). A row uses the original's choice row style: the label in font 3 (0x8247d9),
- * the current value as a yellow framed label, style 0x221 (0x804100 at 0x82477b), and each other value
- * as a green button (0x8040a0 at 0x8247a4). One Close button closes the box.
- *
- * Two places open it. The first is a new item "Bosman Edition Options" after "Game Settings" in the side bar
- * drop-down "Game Options" (item create 0x760602, options_screen_widget_before/after). The main loop
- * 0x7fc7e0 handles a click on Game Settings before the input of the screen: it calls the hook at S + 0x37ee
- * when the id of the clicked widget is S + 0x37f2 (0x7fcd25), and the side bar build sets 0x823930 and 0x423
- * there (0x75db3b). So the item works on every screen with the side bar: after the poll of the main loop
- * (0x7fcc14) returns the item, the runtime puts its own hook and id there, and its hook puts the original
- * values back. The second place is an item of the start screen menu (database.c).
- *
- * A click on a value calls options_set at once: the running game has the new value, and settings.txt
- * gets it through its temporary file. Rows whose value the game reads only at start say so in a note.
- * When each value takes effect (docs/research/2026-10-16-options-screen.md, 3b):
- * - display, sound and save_folder: at the next start.
- * - changing_rules: the default of a new game. Setup Game shows and sets the value of the next new game
- *   (database.c); a game keeps the value it started with. The database of a new game is chosen on the Choose
- *   Season screen (0.6.0 slice 13, Q236), so the box has no Database row any more.
- * - match_columns, attribute_groups and the colour switches: when their screen is built next. The screen
- *   below the box is built again when the box closes.
- * - full_player_search: on the next game day (the search keeps its list for the day, 0x7af160).
- * - sharp_picture: at once (win_sharp_picture_changed).
- * - the other switches: at the next key, draw or save.
- * The Display mode row says "Next start. Classic suits this screen" in widescreen on a screen less than 800
- * pixels high (win_short_screen, the widescreen hint).
- * save_folder: the Change button of its row opens the computer's own folder picker (host_pick_folder, Q419)
- * and writes the choice to settings.txt; the row then shows the new folder, and the game uses it at the next
- * start. The test variable RECOMP_PICK_FOLDER gives the answer of the picker without a window. When
- * settings.txt cannot be written, the option keeps its old value and its row shows a note. The Open folder button
- * of the row opens the folder in the computer's file manager (host_open_folder, 0.6.1 item 5: players could not
- * find their saves), and a line under the row shows the whole path, with "\" between the parts on Windows. Both
- * use the folder of the next start when the player chose one in this run. Load Game has the same button
- * (file_dialog_build below).
- *
- * Same game (Q152): the box makes its scratch block when it opens the first time, after a click of the
- * player. The side bar item makes its text block at the first side bar build of each game, so each run has
- * it. A switch in the box does not change the game: smoke_run.py --same-save --options compares two
- * switches with two tab clicks.
- *
- * Network tab, 0.7.0 slice 6 (Q38, Q39). Below Online play:
- * - On the start screen and while this game hosts (a single-player game shows Online play only, Q152):
- * - Game password: a text field that hides its text (Display::add_item 0x55f990 with type 0x18 and text flags 0x8c,
- *   as the original's password box at 0x822f56..0x822f9f). It writes into a buffer of the runtime, as the game name
- *   field writes into 0xdd70dc (0x81f243..0x81f287). The box saves it as game_password at the next click in the box
- *   and at Close, and the join check uses it at once (nc_set_host_password).
- * - Human managers online, while this computer hosts a network game (net_session_managers): the name, the club and
- *   a Kick button for each. Kick opens the original's confirm box (confirm_push 0x591840 with 7 arguments, as Exit
- *   Game calls it at 0x764362..0x7643a6), "Kick <name>? Their club goes on holiday.", with No and Yes. Its input
- *   puts its code and the button (1 No, 2 Yes) in 0xdd6be0 and 0xdd6be4 and closes (0x591e7d..0x591e94); the box
- *   below then gets an input with no widget, and Yes kicks (net_session_kick): the original's leave path puts the
- *   club on holiday.
- *
- * Network tab, 0.7.0 slice 7. Between Online play and Game password, outside a single-player game, a Connection
- * test row: the Test button starts
- * the connection test (net_test.c), and the row's text shows "Testing ..." and then its result. The box builds
- * again at its next input with no widget once the test ended. Before a test, the text is this host's place in the
- * lobby with its game code, or a line that says what the test does. The list of human managers online shows each
- * one's ping (nc_ping_ms of the player slot's socket). With many human managers the list rows get closer, so that
- * 15 fit above Close.
- *
- * Rules tab (0.8.0 slice 5): the rule options (rules.c) in one scrolling list, an area of the game with more rows than
- * it shows. The layout 0x403350 gives such an area a scrollbar (0x403600, called when rows < the last row + 1), as the
- * list of saves of the file dialog has (0x58f7c0), so arrows, thumb and wheel work as there. A rule option of off and
- * on has two values, and one with levels shows its value between "<" and ">". The values are the defaults of the
- * next new game, as the Changing rules row (rules_open says when they can change). The Rules button of Setup Game opens
- * the box on this tab. In a running game a column in grey shows the game's own value, which does not change. The
- * program of a joiner runs no game, so it shows a line of text in place of the list.
- * A build puts the first row back with Area::set_scroll_row 0x403320, which 0x403600 reads (area +0x1fc); the first
- * row of now is at +0xb96 of the area (the scrollbar, +0xb7a, word 7).
- *
- * The other tabs show nine rows. A tab with more gets a strip on its right, an empty list with a scrollbar of its own.
- * When its first row has changed and the mouse is free, the box builds again from that row.
- *
- * Node slots: 0 the tab (1 Graphics, 2 Game, 3 Network, 4 Squads, 5 Rules), 1 the place that opened the box (1 start
- * screen, 2 game), 2 the first row that the tab shows. Only
- * numbers, so the box needs no leave function. */
+/* The Bosman Edition Options box (spec 2026-10-16-features-0.5.0, slice 6; #56). */
 #include "win.h"
 #include "options.h"
 #include "file_tools.h"
@@ -292,7 +204,7 @@ static int box_busy;                /* the box is pushed, built or takes an inpu
 static int tab_for_open = 1;        /* the tab on which the box opens */
 
 /* For the description line (option_help.c): where the last build put the row of each option, in classic numbers, and
- * the colours of the box. A rule line holds its option, a heading line -1. */
+ * the colours of the box. */
 #define SPOTS 16
 #define RULE_LINES_MAX 64
 static struct { int y1, y2, x2, id; } spots[SPOTS];
@@ -301,7 +213,6 @@ static int rule_lines;              /* the lines of the Rules list of the last b
 static int rule_line_option[RULE_LINES_MAX];
 static uint16_t help_ink, help_back;
 static int help_blocked;             /* the Kick list reaches the place of the description line */
-
 
 static uint32_t call_this(uint32_t fn, uint32_t self, int n, const uint32_t *args)
 {
@@ -395,14 +306,10 @@ static void plain(int a, int column, const char *s, uint32_t font, uint32_t colo
     call_this(CELL_LABEL, SCREENS, 9, l);
 }
 
-/* The characters of font 2 that fit width screen pixels: 7 pixels for each character. Paths measured on
- * the screen take about 6.4 pixels for each character. The box does not call the game's text width 0x5e5ad0 for this: the count of its calls would
- * then depend on the path. Note: the text that the game draws changes later days (Q152), so the path
- * itself does too; it is the same in every game of one player. */
+/* The characters of font 2 that fit width screen pixels: 7 pixels for each character. */
 static size_t chars_for(int width) { return (size_t)(width > 0 ? width : 0) / 7u; }
 
-/* A label with a text wider than its cell shows nothing. This cuts the text at the front, with "..." before
- * it, to the characters that fit width screen pixels. */
+/* A label with a text wider than its cell shows nothing. */
 static void fit_front(const char *s, int width, char *out, size_t room)
 {
     size_t n = strlen(s), fit = chars_for(width);
@@ -446,9 +353,8 @@ static const char *value_text(const Row *r, int i)
     return r->kind == ROW_SWITCH ? switch_text[i] : r->kind == ROW_CHOICE ? r->texts[i] : display_text[i];
 }
 
-/* Column weights: the label, three values and the note, as wide as the original's columns allow (Game
- * Settings: 3, 1, 1, 1, 1 at 0x8239ad). A switch row has two values, so its note starts in the third value
- * column. */
+/* Column weights: the label, three values and the note, as wide as the original's columns allow (Game Settings: 3, 1,
+ * 1, 1, 1 at 0x8239ad). */
 static const uint8_t weights_two[] = {38, 17, 17, 48};
 static const uint8_t weights_three[] = {32, 14, 14, 14, 32};   /* a row with three values */
 static const uint8_t weights_path[] = {38, 17, 22, 43};
@@ -476,8 +382,7 @@ static int column_x(const uint8_t *weights, int columns, int c)
 
 static int last_column_x(const uint8_t *weights, int columns) { return column_x(weights, columns, columns - 1); }
 
-/* The note of a row in the last column, in the small font. A "\n" splits it into two lines, for the narrow
- * note columns of classic mode: a label shows one line only. */
+/* The note of a row in the last column, in the small font. */
 static void note(const char *s, const uint8_t *weights, int columns, int y1, int y2, uint32_t colour)
 {
     if (!s[0]) return;
@@ -572,8 +477,8 @@ static void test_row(int y, uint32_t green, uint32_t light)
     two_lines(column_x(weights_two, 4, 2) + 4, y, row_x2, y + 32, line, light);
 }
 
-/* The invite link row (0.7.1, #137): while this host's game is in the online list, its game code and link, and a
- * Copy link button. Returns the height used. */
+/* The invite link row (0.7.1, #137): while this host's game is in the online list, its game code and link, and a Copy
+ * link button. */
 static int invite_row(int y, uint32_t green, uint32_t light)
 {
     char code[9], link[200], line[260];
@@ -603,16 +508,13 @@ static void copy_link(void)
 /* The Network tab below its switch rows (see the head of this file). */
 static void network_rows(int y, uint32_t green, uint32_t light)
 {
-    /* A single-player game shows only the switch rows (Online play, and Check for updates of game updates U2), as
-     * slice 4 did: the rows below changed the game's memory layout and with it later days (Q152, smoke_run.py --same-save --options, run options-network, 2026-10-28; with
-     * the field alone left out the run still failed). The Connection test row is one of them (slice 7): the start
-     * screen's box and a host's box show it. */
+    /* A single-player game shows only the switch rows. */
     invite_built = 0;
     if (season_game_on() && !net_session_hosting()) return;
     test_row(y, green, light);
     y += 35;
     y += invite_row(y, green, light);
-    if (!password_field) password_field = win_static_alloc(PASSWORD_MAX + 8);   /* not the game heap (Q152) */
+    if (!password_field) password_field = win_static_alloc(PASSWORD_MAX + 8);   /* not the game heap */
     snprintf((char *)g_mem + password_field, PASSWORD_MAX + 1, "%s", options_string(OPT_GAME_PASSWORD));
     int a = area(ROW_X1, y, row_x2, y + 32, 4, weights_two, 1, 0);
     plain(a, 0, options_label(OPT_GAME_PASSWORD), 3, light);
@@ -718,13 +620,8 @@ static int kick_answer(void)
 
 static int rules_open(void);
 
-/* The rule options with a button in a running game, in a game on this computer only, not online:
- *  - Long game repair: Repair, while one of its repairs has not run in this game (Q689 of issue 289,
- *    style_fix_repair_now): the Positioning repair, which turns long_game_repair on, and with the manager style fix on
- *    the style refill of every computer club's current manager, which sets a mark in the rules part.
- *  - The manager style fix: Turn on, while it is off (Q687). It acts from then on; Repair then offers the refill of the
- *    current managers.
- *  - Fill small squads: Turn on, while it is off (issue 290). It acts from the next 30th day. */
+/* The rule options with a button in a running game, in a game on this computer only, not online: - Long game repair.
+ * */
 static int game_button(int id)
 {
     return id == RULE_LONG_GAME_REPAIR || id == RULE_MANAGER_STYLE_FIX || id == RULE_FILL_SMALL_SQUADS;
@@ -776,8 +673,7 @@ static void ask_repair(int id)
             due & STYLE_REPAIR_POSITIONING ? " (positioning)" : "", due & STYLE_REPAIR_STYLE ? " (styles)" : "");
 }
 
-/* The answer of the confirm of a game button, as kick_answer. Yes to Turn on turns the manager style fix on for this
- * game. Yes to Repair runs each repair that its confirm named and that has still not run. */
+/* The answer of the confirm of a game button, as kick_answer. */
 static int repair_answer(void)
 {
     if (rd32(g_mem, CONFIRM_CODE) != REPAIR_CODE) return 0;
@@ -798,8 +694,7 @@ static int repair_answer(void)
     return 1;
 }
 
-/* The defaults of the next new game can change: in a running game, and in the box of the start screen. Not in the side
- * bar's box between the load of the data and the new game, and not for the joiner of a network game. */
+/* The defaults of the next new game can change: in a running game, and in the box of the start screen. */
 static int rules_open(void)
 {
     return season_code_on() && !net_session_joined() && (season_game_on() || node_slot(1) == 1);
@@ -882,7 +777,7 @@ static void rules_list(int first, uint32_t green, uint32_t light)
             rule_text(r, rule_game_word(r), s, sizeof s);
             line_label(a, 1, line, 1, 0, 0xc, 2, grey, s);
         }
-        /* Q695 of issue 289: while the style refill is due, Repair shows; the label says the Positioning repair ran. */
+        /* while the style refill is due, Repair shows; the label says the Positioning repair ran. */
         const char *label = game && r->id == RULE_LONG_GAME_REPAIR && rule_on(r->id) && repair_open_id(r->id)
                                 ? "Long game repair (Positioning done)" : r->label;
         line_label(a, 0, line, 1, 0, 1, 2, ink, label);
@@ -1016,8 +911,7 @@ static void options_build(void)
     rt_ret_cdecl(0);
 }
 
-/* Sets the value of a row from a click, and applies what can apply at once. When settings.txt cannot be
- * written, the old value goes back into memory and the row shows a note. */
+/* Sets the value of a row from a click, and applies what can apply at once. */
 /* The Change button of the Save folder row: the folder picker, then save_folder in settings.txt. */
 static void pick_save_folder(int index)
 {
@@ -1142,15 +1036,13 @@ static void options_input_body(void)
             return;
         }
     }
-    /* A held button gives its widget again after 400 ms of real time (the repeat of the poll, user32.c). After
-     * a build the same widget number can be another button, and the count of builds would depend on the
-     * speed of the machine. So the box takes one click for each press of the mouse button. */
+    /* A held button gives its widget again after 400 ms of real time (the repeat of the poll, user32.c). */
     if (w >= 0 && win_press_count() == handled_press) w = -1;
     if (w >= 0) {
         uint32_t at = display() + WIDGETS + 8 + (uint32_t)w * WIDGET_SIZE;
         uint32_t id = (uint16_t)rd32(g_mem, at), data = rd32(g_mem, at + 0x40);
-        /* A click that ends the text entry gives the field, then the button under the pointer in the next poll of
-         * the same press (research note, section 11): the field does not take the press. */
+        /* A click that ends the text entry gives the field, then the button under the pointer in the next poll of the
+         * same press (research note, section 11): the field does not take the press. */
         if (id != PASSWORD_ID) handled_press = win_press_count();
         save_password();
         if (first_row_now() >= 0) set_slot(2, (uint32_t)first_row_now());   /* the next build keeps the place */
@@ -1194,16 +1086,7 @@ static void options_input_body(void)
     rt_ret_cdecl(r);
 }
 
-/* The Open folder button of Load Game (0.6.1 item 5). Load Game is the original's file dialog: open_file_dialog
- * 0x58f500 pushes the build 0x58f7c0 and the input 0x58ff80 and keeps its arguments in node slots, the mode in
- * slot 2 (0x58f606) and the routine of Ok in slot 5 (0x58f647). Restore Saved Game (start screen, 0x81ca9a) and
- * Restore Network Game (0x81f837) open it with mode 0 and the load routine 0x838e10; Save Game has mode 1, Delete
- * Saved Game mode 2. The build lays out the File row (190, 195)-(700, 231), the list of six saves (190, 234)-(700,
- * 510) and the row of Cancel, Info and Ok (100, 555)-(790, 590), so the button goes in the free space under the
- * list, at its left edge, in the style of Cancel (0x58fd46). The text goes through the game's own text buffer
- * 0xde1f64, as the build's own buttons do (0x58fd09): the create function copies it, and the button needs no
- * block of its own (Q152: nothing is allocated before a load). The input runs the original unless the widget is
- * the button. */
+/* The Open folder button of Load Game (0.6.1 item 5). */
 #define FILE_DIALOG_MODE_SLOT 2
 #define FILE_DIALOG_OK_SLOT 5
 #define LOAD_ROUTINE 0x838e10u
@@ -1251,15 +1134,7 @@ static uint32_t box_build_addr;                 /* the build function of the box
 
 uint32_t options_screen_build_fn(void) { return box_build_addr = rt_host_fn("options_build", options_build); }
 
-/* Same game (Q152, F373): the box takes its game memory from the zone (heap.c), as the player search does. Each tab
- * builds other widgets, and the game's widget code takes other blocks for them (a heap trace of 7 December: the clicks
- * Game, Graphics, Game took 1030 blocks against 1010 for two clicks on Game, more of 16, 32, 48 and 13872 bytes and
- * fewer of 4960 and 11168). Those blocks went back to the free lists of the heap when the box closed, so the next blocks
- * of the game sat at other addresses. The club and staff history lists keep such addresses in their records (club
- * history.tmp, staff history.tmp: words 0x40 apart), so the same clicks on the game gave another save. With the zone,
- * the heap is as before the box.
- * Zone time: the push of the box, its build and input, and each frame while it is the top screen. RECOMP_BOX_ZONE=0 (a
- * test switch) turns it off, for the check that shows the difference. */
+/* Same game: the box takes its game memory from the zone (heap.c), as the player search does. */
 #define TOP_NODE (SCREENS + 0x7d4u + 0x0eu)    /* the top node of the screen stack; [node] is its build */
 
 static int box_zone_off(void)
@@ -1365,8 +1240,7 @@ int options_screen_widget_before(void)
     return 1;
 }
 
-/* After the Game Settings item: one more item with the same arguments, but with its own text and id. The
- * text block is made at the first side bar build of each game, so each run has it. */
+/* After the Game Settings item: one more item with the same arguments, but with its own text and id. */
 void options_screen_widget_after(void)
 {
     static uint32_t label;

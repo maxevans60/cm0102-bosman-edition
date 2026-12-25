@@ -1,30 +1,4 @@
-/* The two save parts of Bosman Editor (spec lead-notes Bosman Editor, slice 2; GLOSSARY.md "Schema mark" and
- * "Edited part"). tools/schema/make_schema.c describes both in schema.json from the values here, so the game and the
- * file cannot differ.
- *
- * The schema mark, bosman_schema.dat: the game writes it into every save, from 0.8.4. All fields little endian.
- *   +0  u32 part version (1)
- *   +4  u32 length of the part in bytes (44)
- *   +8  u32 schema version of the game that wrote the save (the schema_version of its schema.json)
- *   +12 text[32] the game release that wrote the save, for example "0.8.4", windows-1252, ends at the first 0 byte
- * A save with no mark comes from 0.8.3 or earlier.
- *
- * The edited part, bosman_edited.dat: Bosman Editor adds it to each save it changes. The game never makes one. It
- * reads it at a load, shows it in the error box and the display report, and writes the same bytes into each save of
- * that game, so the mark stays when the player saves again. A part it cannot read (damaged, or above EDITOR_EDITED_MAX)
- * still marks the game as edited, and the next save gets a part of version 1 with app "unknown", count 1, schema 0.
- *   +0  u32 part version (1)
- *   +4  u32 length of the part in bytes (48)
- *   +8  text[32] the Bosman Editor release that made the last change, windows-1252, ends at the first 0 byte
- *   +40 u32 count of the times Bosman Editor wrote the save (1 or more)
- *   +44 u32 schema version that Bosman Editor used for the last change
- * A later version only adds fields after these and makes the length larger. Any part of this name marks the save as
- * edited, also a damaged one. A save that 0.8.3 or earlier writes again has neither part.
- *
- * Both names end in .dat, and the original opens a part only by its exact name and extracts only the parts that end in
- * .tmp (load_game_data 0x82a9c0 calls 0x933320 with "*.tmp" at 0x82acbc), so 0.8.3 and the original never read them.
- *
- * This header holds no code of the game: the tool make_schema includes it. */
+/* The two save parts of Bosman Editor. */
 #ifndef RECOMP_EDITOR_PARTS_H
 #define RECOMP_EDITOR_PARTS_H
 

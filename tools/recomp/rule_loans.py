@@ -1,5 +1,5 @@
 """The loan rule options (0.8.0 slice 27, GitHub issue 214; src/recomp_rt/win/rule_loans.c,
-docs/research/2026-12-02-transfer-loan-rules-0.8.0.md). Each site is the original's when the rule option is off.
+the research notes). Each site is the original's when the rule option is off.
 
 NON_EU_LOANS: staff_screens_handle_profile_action 0x888260 refuses the Loan action for a player who needs a work permit,
     with the permits he holds left out (TRANSFER_MANAGER::player_needs_work_permit 0x8c7560 with flag 1, 0x8893a1).

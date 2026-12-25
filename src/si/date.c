@@ -64,11 +64,7 @@ cm_date_t date_copy(cm_date_t *d, const cm_date_t *src)
     return *d;
 }
 
-/*
- * FUN_0054a3f0. The days from 1 Jan 1600 modulo 7, where 1 Jan 1600 is a
- * Saturday. Before 1600 the remainder is negative and comes back as it is,
- * -6 to -1.
- */
+/* FUN_0054a3f0. */
 s16 date_weekday(const cm_date_t *d)
 {
     s32 y = (s32)d->year - 1600;
@@ -138,10 +134,7 @@ static cm_date_t move_back(u16 year, s16 day)
     return r;
 }
 
-/*
- * The original keeps the result in a function static and copies it out.
- * With -0x8000 days, it and date_sub_days call each other without end.
- */
+/* The original keeps the result in a function static and copies it out. */
 cm_date_t date_add_days(const cm_date_t *d, s16 days)
 {
     if (days < 0) return date_sub_days(d, (s16)-days);

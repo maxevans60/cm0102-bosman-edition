@@ -1,17 +1,4 @@
-/* Host copies of hot functions outside the shortlist search (issue 76, speed track D, 5 December 2026). Research:
- * docs/research/2026-12-05-speed-hotspots.md. Each copy gives the same registers, stack bytes and memory as the
- * recompiled code, so the game stays the same. RECOMP_HOT=original runs the recompiled code; RECOMP_HOT=check runs
- * both on each call from the same state and stops at the first difference.
- *
- * database_get_reputation_scope 0x5408c0, cdecl (viewer, person), with database_is_staff_foreign 0x53d980,
- * cdecl (person, nation, flag), on its two calls (0x540910, 0x54092f). value_player_for_club 0x840d80 and
- * database_get_staff_reputation_for_viewer 0x5407e0 call 0x5408c0 about 100 million times in 12 game days of
- * October with all nations, and 0x5408c0 makes almost all of the 150 million calls of 0x53d980. Both only read
- * game memory. The copy runs the code of both in one host function, with each push, the return addresses 0x540915
- * and 0x540934 and the argument word that 0x53d980 overwrites (0x53d9a5). The rule wrapper of 0x53d980
- * (foreign_limits.c) acts only at other return addresses. One path of 0x53d980 calls other functions: the nation
- * of [0x9cf434] (0x53daae), with calls of 0x53d740, 0x4cf5a0 and 0x549f70. The copy finds that before it writes,
- * and then runs the recompiled 0x5408c0. */
+/* Host copies of hot functions outside the shortlist search (issue 76, speed track D, 5 December 2026). */
 #include "win.h"
 #include "native.h"
 
@@ -33,8 +20,7 @@ static void spot_mode_read(void)
 }
 
 /* 0x53d980 from its entry with esp = s (the return address at s, the arguments above it) and the registers r (eax ecx
- * edx ebx ebp esi edi). Gives 0 or 1 in r[0], ecx and edx in r[1] and r[2]; ebx, ebp, esi and edi are as at entry.
- * The caller has made sure that the path with calls (0x53daae) is not taken. */
+ * edx ebx ebp esi edi). */
 static void foreign_host(uint32_t s, uint32_t r[7])
 {
     const uint8_t *m = g_mem;
@@ -95,8 +81,7 @@ static int scope_host(void)
     const uint8_t *m = g_mem;
     uint32_t e = cpu.esp, eax = cpu.eax, ecx = cpu.ecx, edx = cpu.edx;
     uint32_t a = rd32(m, e + 4), b = rd32(m, e + 8), r[7];
-    /* 0x53daae: the path with calls, for the nation id [0x9cf434]. Run the original when a nation that 0x53d980 can
-     * get has that id, before anything is written. */
+    /* 0x53daae: the path with calls, for the nation id [0x9cf434]. */
     uint32_t id = rd32(m, 0x9cf434u), n1 = b ? rd32(m, a + 0x1a) : 0, c1 = b ? rd32(m, a + 0x39) : 0;
     uint32_t n2 = c1 ? rd32(m, c1 + 0x53) : 0;
     if ((n1 && rd32(m, n1) == id) || (n2 && rd32(m, n2) == id)) return -1;

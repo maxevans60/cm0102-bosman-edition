@@ -1,37 +1,4 @@
-/* Fork branching for test runs (brief H3, 5 December 2026). Only the environment switches it on. Play is unchanged
- * without it.
- *
- * RECOMP_FORK=<days>:<children>[:<seed>[:<step>]] or <days>:<children>:keep: at the first human turn `days` or more
- * game days after the first human turn (the count of RECOMP_SAVE_AFTER_DAYS, testrun.c), the program forks
- * `children` copies of itself. The memory of the game (g_mem) is shared copy on write, so a fork takes milliseconds
- * and needs no save and no load. Child k (from 1) gets the seed seed + (k - 1) * step (seed 1 and step 1 when not
- * given, step 0 gives every child the same seed). It sets the random state of the game from its seed
- * (fork_seed_state, fork_plan.c): the pool pointer [0xde1f60] and offset [0xde1f5c] of utils_random 0x90cfc0 and the
- * seed [0xad6c30] of the C library's rand() 0x946a04, which 0x90cfc0 calls for a new offset at the end of the pool
- * (0x90cff1). "keep" leaves the state as it is, so every child plays the game of the parent. The second stream of
- * the background matches (match_numbers.c) starts from the main stream at the next MATCH_DAY::MATCH_DAY 0x6b3c10,
- * so it follows the new seed from the next day.
- *
- * The folders. The root is RECOMP_FORK_ROOT, else the folder above the user folder (the leg folder of the test
- * runs: user/, home/, shots/, stderr.txt, report.tsv). The children go in RECOMP_FORK_DIR, else <root>/fork, child k
- * in c<k>. Each child copies the root into its folder (clones on APFS), leaving out the fork folder, then opens
- * every open regular file again (fork_reopen_files): a file below the root at its copy, any other file at its own
- * path, so that no two games share a file offset. Stderr is such a file in a test run, so the child goes on
- * writing its own stderr.txt after the lines of the parent; the rules report (RECOMP_RULES_REPORT, season_report.c)
- * stays open and moves the same way. The user folder (win_user_dir, files.c) and every variable of the environment
- * whose value is a path below the root move to the child's folder, so the game's list files (injury_history.tmp
- * and the others, opened at each write) and the end save samesave.sav (testrun.c) are the child's own.
- *
- * The parent plays no further. It waits for its children, writes <fork dir>/fork.tsv (child, seed, pid, result,
- * seconds) and ends with code 0 when every child ended with code 0, else 1. A child ends at its next human turn
- * when its parent has gone (a test harness stopped it by its PID), so no child plays on alone. Each child writes
- * its PID to c<k>/pid, so a harness can stop one child (tests/seasons/fork_run.py).
- *
- * RECOMP_RESEED=<days>:<seed>: the same new random state at the same human turn, with no fork. A child with seed S
- * plays the same game as a run with RECOMP_RESEED=<days>:S.
- *
- * Not on Windows (no fork). SDL runs with the dummy video driver in a test run and has no thread there; the
- * settings of the test runs turn the sound off (soak_run.py), so no audio thread is lost in the fork. */
+/* Fork branching for test runs (brief H3, 5 December 2026). */
 #include "win.h"
 #include "fork_plan.h"
 

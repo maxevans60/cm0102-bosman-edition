@@ -1,6 +1,4 @@
-/* The plans of Portugal's third tier after its series (0.7.4 slices 12 and 12b): season_por_third_plan.c. The first
- * argument is the rules table of Portugal (docs/research/rules-0.6.0/por.tsv): each por_second_b row must give its
- * season's form, so a row whose text changes shows here first. */
+/* The plans of Portugal's third tier after its series (0.7.4 slices 12 and 12b): season_por_third_plan.c. */
 #include "season_por_third_plan.h"
 
 #include <stdio.h>
@@ -272,7 +270,7 @@ int main(int argc, char **argv)
         }
 
     /* Who is at home first. 2016/17: the Segunda Liga's 17th hosts the North runner-up first, the South runner-up
-     * hosts the 18th first. Liga 3: the Liga 3 club first to 2024/25, Farense (16th) first in 2025/26. */
+     * hosts the 18th first. */
     same("2016/17 17th", season_por_third_upper_first(2016, 0), 1);
     same("2016/17 18th", season_por_third_upper_first(2016, 1), 0);
     for (int y = 2021; y <= 2024; y++) same("liga3 tie first leg", season_por_third_upper_first(y, 0), 0);
@@ -305,9 +303,7 @@ int main(int argc, char **argv)
     same("2001/02 days", season_por_third_need_days(POR_PLAYOUT3), 23);
     same("2020/21 days", season_por_third_need_days(POR_GROUPS2), 49);
 
-    /* The zones' dates of PorSecondB::create_schedule 0x7d1c40 (38 dates, 29 August to 11 June, the class's months
-     * and days at 0x7d1d14..0x7d23ce), moved to end by 19 February (day 365 + 49 of 2013/14): every date on or before
-     * it, 38 dates, the class's dates before it kept. */
+    /* The zones' dates of PorSecondB. */
     static const int md[38][2] = {{8, 29}, {9, 12}, {9, 26}, {10, 2}, {10, 17}, {10, 24}, {10, 31}, {11, 7},
                                   {11, 21}, {11, 28}, {12, 4}, {12, 8}, {12, 12}, {12, 19}, {1, 2}, {1, 16},
                                   {1, 23}, {1, 30}, {2, 6}, {2, 13}, {2, 20}, {2, 27}, {3, 4}, {3, 12},

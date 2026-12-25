@@ -8,8 +8,8 @@
 #define R2(a, b, s) {(a), (b), 2, (s), DEN_RELEGATION}
 #define X1(b) {DEN_X, (b), 1, 0, DEN_EUROPE}
 
-/* A tie stands after the ties that it needs, and the ties that the end of the groups starts stand first: the game makes
- * a stage as soon as its clubs are known, so a tie does not wait for one that it does not need. */
+/* A tie stands after the ties that it needs, and the ties that the end of the groups starts stand first: the game
+ * makes a stage as soon as its clubs are known, so a tie does not wait for one that it does not need. */
 static const DenPlan PLAN_2016 = {                                  /* 2016/17 and 2017/18 */
     10,
     {E2(DEN_B + 1, DEN_A + 0, 0), E2(DEN_A + 1, DEN_B + 0, 0),      /* 0, 1: the runner-up at home first */

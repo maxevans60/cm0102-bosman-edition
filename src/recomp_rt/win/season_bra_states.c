@@ -1,33 +1,4 @@
-/* Brazil's state championships by state (0.6.0 slice 20e, Q332; design and decisions Q600 to Q608 in
- * docs/research/2026-10-20-brazil-states.md).
- *
- * The original's three region objects pick the clubs of a region: BraRegNorth::create_table 0x435d80,
- * BraRegNortheast 0x436d90 and BraRegCentral 0x430ef0 take every club whose state record (club +0x60) is the
- * class's key id ([0x9cf994], [0x9cf9a4], [0x9cf998] at 0x435e2d, 0x436e3d, 0x430f9d), up to the class's count
- * (+0x3e = 10, 16 and 15 at 0x435d92, 0x436da6, 0x430f06), and return true only with exactly the count
- * (0x435e65..0x435e73). In a season game the wraps below make each of them the championship of one state (the
- * Paraense, the Cearense and the Mato-Grossense), and 12 new objects of the North class (slice 26's module, entry
- * 11, Brazil: [0xb64080] = create_brazilian_comps 0x832980 at 0x667ac7) play the other states of the regions.
- * Each object is told by its record (+4, written at 0x435379 before the constructor's call of create_table at
- * 0x435400).
- *
- * The picker: the clubs of the object's state (season_bra_state_from: the stadium city's code, the city table,
- * the club table), the region's championship record first, then its lower division record, then the rest, the
- * highest reputation (club +0x80) first (Q602), up to the count of the rules row (Q601). It writes +0x3e and the
- * table +0xb1 (count x 0x3b bytes, as 0x435d98) and adds each club with 0x687430 (row, club, 0, 0; as 0x435e36..
- * 0x435e42). A region object whose state has fewer clubs than its format needs (4: the semi-finals; 8: the Central
- * class's knockout) keeps the original's region (Q603).
- *
- * The round table: create_schedule (vtable +0x3c; North 0x435640, Northeast 0x4366f0, Central 0x4307b0, thiscall
- * (char stage, short *rounds, short *code, int *is_league), ret 0x10) makes stage -1 as a list of 0x41-byte rounds
- * (18, 15 and 15: 0x43567d, 0x43672d, 0x4307ed). A round holds its day of the year at +0 and its year offset at +2
- * (league_round_set_date 0x68a160, 0x68a1a5..0x68a1ac). For a count of another size the wrap gives stage -1 the
- * rounds of the class's meetings (rounds / (count - 1), or / count for an odd count), each a copy of a template
- * round, spread evenly from the template's first to its last day (Q604). The later stages stay the class's.
- *
- * This file writes no club +0x60 (Q605; season_bra_champ.c does for the nine single states, 0.7.4 slice 21c and 0.8.3), so the readers of the original's 12 state objects and records keep
- * working: BraChampCup::select_entrants 0x426d80, BraCup::select_entrants 0x427f00, the exchange 0x42b130 and the
- * fills 0x42b760 (each table to its +0x3e, 0x42b8fe) and 0x42bba0 (Q606). */
+/* Brazil's state championships by state. */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -71,7 +42,7 @@ static const uint32_t REGION_KEYS[3] = {0x9cf994u, 0x9cf9a4u, 0x9cf998u};   /* N
 #define NORTH_SIZE 0xeeu
 #define BRAZIL_ENTRY 11
 #define MAX_PICK 64
-#define DEFAULT_COUNT 16            /* Q601: no known count */
+#define DEFAULT_COUNT 16            /* no known count */
 
 static int readable(uint32_t p) { return p >= 0x10000u && p < 0xfff00000u; }
 
@@ -103,7 +74,7 @@ static int logging(void)
 
 typedef struct {
     int count;                  /* the class's count (+0x3e) */
-    int min;                    /* the clubs its later stages need (Q603) */
+    int min;                    /* the clubs its later stages need */
 } StateClass;
 
 static const StateClass NORTH = {10, 4}, NORTHEAST = {16, 4}, CENTRAL = {15, 8};
@@ -127,8 +98,8 @@ typedef struct {
     const char *record;         /* the record's long name in the data: the region record, or a new one */
 } State;
 
-/* The first three are the region objects (Q332: the Paraense, the Cearense, the Mato-Grossense); the others go
- * with the defs below, in the same order. */
+/* The first three are the region objects; the others go with
+ * the defs below, in the same order. */
 static const State STATES[15] = {
     {"PA", 0, "Brazilian North State Championship"},
     {"CE", 1, "Brazilian Northeast State Championship"},
@@ -156,8 +127,8 @@ static const State *state_of(uint32_t obj)
 
 static const SeasonCompDef *const STATE_DEFS[12];
 
-/* The object of state i (0 to 14) in the game that runs, or 0: a region object by its key id in
- * g_comp_object_table [0xadadfc], a new one through the module. */
+/* The object of state i (0 to 14) in the game that runs, or 0: a region object by its key id in g_comp_object_table
+ * [0xadadfc], a new one through the module. */
 static uint32_t object_of_state(int i)
 {
     if (i >= 3) return season_comps_object(STATE_DEFS[i - 3]);
@@ -180,10 +151,7 @@ static int in_other_table(uint32_t club, uint32_t self)
     return 0;
 }
 
-/* 1 for the record of one of the original's nine single-state championships or its lower division ("Brazilian ...
- * State Championship" or "... Lower Division", not a region's): the original's own classes pick those clubs by club
- * +0x60. A region's records do not count: a database can file a club of a state under another region (October 2021
- * files the Maranhão clubs under the Northeast). */
+/* 1 for the record of one of the original's nine single-state championships or its lower division. */
 static int single_state_record(uint32_t rec)
 {
     const char *n = readable(rec) ? season_change_data_name(rec) : NULL;
@@ -232,9 +200,8 @@ static uint32_t brazil_nation(void)
     return 0;
 }
 
-/* 1 when region object i (0 to 2) keeps the original's region (Q603): its state has fewer clubs than its class needs.
- * Counted on the data only (no table of another object), so the answer is the same whenever it is asked: the region
- * object, the module's make of the region's new objects and every picker agree. */
+/* 1 when region object i (0 to 2) keeps the original's region: its state has fewer clubs than its class needs.
+ * */
 static int keeps_region(int i)
 {
     uint32_t base = rd32(g_mem, CLUBS), brazil = brazil_nation();
@@ -248,10 +215,7 @@ static int keeps_region(int i)
             n++;
     }
     if (n < REGION_CLASS[i]->min) return 1;
-    /* A running game whose region object kept its region keeps it for good: a build that finds more clubs of the state
-     * (0.7.4 slice 21) must not take the championship from the clubs of the region's other states, whose new objects the
-     * game does not have. Such an object holds a club of another state in its table. While the season change has freed
-     * the table (0x687970), or in a constructor (the object is not in the object table yet), the new objects tell. */
+    /* A running game whose region object kept its region keeps it for good. */
     uint32_t obj = object_of_state(i), table = obj ? rd32(g_mem, obj + COMP_TABLE) : 0;
     if (!obj || season_change_is_creating()) return 0;
     if (readable(table)) {
@@ -268,7 +232,7 @@ static int keeps_region(int i)
     return 1;
 }
 
-/* ---- The clubs of a state (Q602) ---- */
+/* ---- The clubs of a state ---- */
 
 typedef struct {
     uint32_t club;
@@ -284,9 +248,7 @@ static int by_rank(const void *a, const void *b)
     return x->index - y->index;
 }
 
-/* The clubs of state st in pick order, at most max, for the object self (0: none yet). Left out (Q611): a club with the
- * record of a single-state championship, a club with the record of a region object that keeps its region (its
- * original picker takes it), and a club in the table of another of the 15 state objects. */
+/* The clubs of state st in pick order, at most max, for the object self (0: none yet). */
 static int state_clubs(const State *st, uint32_t self, uint32_t *out, int max)
 {
     uint32_t base = rd32(g_mem, CLUBS), region = season_comps_record(REGIONS[st->region].record),
@@ -332,12 +294,10 @@ int season_bra_states_clubs(uint32_t obj, uint32_t *out, int max)
     return state_clubs(st, obj, out, max);
 }
 
-/* ---- The count (Q601) ---- */
+/* ---- The count ---- */
 
-/* The club count of the object's row: the start season at a new game and with changing rules off (Q232), else the
- * row of the edition +0x40. The state objects hold the game year there (2001 in a 2001/02 game, whose state
- * championships play in the first months of 2002: the row 2001/02, real season 2002). The nearest earlier known
- * count (Q248), with no end year (the after-table rule). 0 when none is known. */
+/* The club count of the object's row: the start season at a new game and with changing rules off, else the row
+ * of the edition +0x40. */
 static int row_count(uint32_t obj)
 {
     const char *file = season_change_file(obj);
@@ -352,7 +312,7 @@ static int row_count(uint32_t obj)
 
 /* ---- The plan and the picker ---- */
 
-/* The count of a state object this season (Q601, Q603), or 0 when it keeps the original's region. clubs gets the
+/* The count of a state object this season, or 0 when it keeps the original's region. clubs gets the
  * state's clubs in pick order and *have their number. */
 static int plan(uint32_t obj, const StateClass *k, uint32_t *clubs, int *have, int *want)
 {
@@ -372,20 +332,14 @@ static int plan(uint32_t obj, const StateClass *k, uint32_t *clubs, int *have, i
 }
 
 /* The constructor asks for the round table (stage -1) before it calls create_table (in a test run: "schedule ...
- * picked 0"), and start_new_season may step the year between the two. So the count that the round table was made
- * for is kept for the object, and create_table takes it. */
+ * picked 0"), and start_new_season may step the year between the two. */
 #define PLANS 15                    /* one a state object */
 static struct { uint32_t obj, rec; int n; } planned[PLANS];
 
-/* Cleared at a new game and a load (season_bra_states_reset). An entry is found by object and record, so an entry
- * of another object at a reused address is not taken (reviews of 2026-10-20). */
+/* Cleared at a new game and a load (season_bra_states_reset). */
 void season_bra_states_reset(void) { memset(planned, 0, sizeof planned); }
 
-/* The history rows of a region record (open item 176). The Update Team databases file the champions of several
- * states under one region record: Autumn 2013 holds Alagoas (CRB / ASA), Ceara (Ceara / Guarany) and Paraiba
- * (Botafogo-PB / Treze) under the Northeast record in 2013, and 3 or 4 such rows every year before. In this game the
- * region object plays the championship of one state, so a row of the record is that championship's only when its
- * club is of that state. */
+/* The history rows of a region record (open item 176). */
 int season_bra_states_other_state(uint32_t rec, uint32_t club)
 {
     const State *st = season_comps_on() ? state_of_record(rec) : NULL;
@@ -440,13 +394,8 @@ static int pick(uint32_t obj, const StateClass *k)
         rt_ret_cdecl(0);
         return 1;
     }
-    /* Matches per club (+0xa7) back to -1 when check_complete counted them for another count, as season_sizes.c
-     * does for a league of the size table (O278). League::check_complete 0x689ad0 sets +0xa7 to (+0x3e - 1) x the
-     * meetings +0x3c only while it is -1 (0x689b1d..0x689b36), and the league is complete when every row has played
-     * that many (0x689b51..0x689b58). A state whose count changed kept the old season's value, its league phase was
-     * never complete, and it wrote no history row: the Paraense of 13 clubs to 2014 and 10 in 2015 had no edition
-     * from 2015 (0.6.2 open item 81). Only a value that check_complete made for another count k ((k - 1) x meetings)
-     * goes back; a value that a class sets itself (ScoPrm's 38) would stay, as in season_sizes.c. */
+    /* Matches per club (+0xa7) back to -1 when check_complete counted them for another count, as season_sizes.c does
+     * for a league of the size table (O278). */
     int m = (int16_t)rd16(g_mem, obj + COMP_MATCHES), meet = (int16_t)rd16(g_mem, obj + COMP_MEETINGS);
     if (meet > 0 && m > 0 && m % meet == 0 && m / meet + 1 != n) wr16(g_mem, obj + COMP_MATCHES, 0xffffu);
     wr16(g_mem, obj + COMP_CLUBS, (uint16_t)n);
@@ -503,7 +452,7 @@ RT_WRAP(00430ef0, bra_central_create_table)
     if (!season_bra_champ_create(obj) && !pick(obj, &CENTRAL)) o_00430ef0(), log_region(obj);
 }
 
-/* ---- The round table (Q604) ---- */
+/* ---- The round table ---- */
 
 static int is_leap(int y) { return y % 4 == 0 && (y % 100 != 0 || y % 400 == 0); }
 
@@ -534,10 +483,7 @@ static void schedule(const StateClass *k, void (*original)(void))
     int have = 0, want = 0, n = st ? plan(obj, k, clubs, &have, &want) : 0;
     if (rt_unwinding) return;
     if (st) keep_plan(obj, n);
-    /* The new objects play on the North template's days. The day fixtures screen (build_day_fixtures_screen
-     * 0x717db0) lays out at most 30 rows (Area::layout 0x403350, box "Area..cpp 507" at 0x4033b8): 13 state
-     * leagues on one day pass it. So each new object starts 0 to 3 days earlier by state, at most 4 a day, and its
-     * last day moves with it, before the class's fixed semi-final days. */
+    /* The new objects play on the North template's days. */
     int early = n && st - STATES >= 3 ? (int)((st - STATES - 3) % 4) : 0, active = n > 0;
     original();
     if (rt_unwinding || !active) return;
@@ -587,10 +533,7 @@ RT_WRAP(004307b0, bra_central_schedule) { schedule(&CENTRAL, o_004307b0); }
 
 /* ---- The 12 new objects (slice 26's module) ---- */
 
-/* An object of the North class (0xee bytes, BraRegNorth 0x435340: the semi-finals and final format). The year is
- * that of the original's North object (create_brazilian_comps gives its objects one year, 0x832a1f), so the new
- * championships play in the same calendar year. A state with fewer clubs than the
- * class needs (4) gets no object (Q603). */
+/* An object of the North class (0xee bytes, BraRegNorth 0x435340: the semi-finals and final format). */
 static uint32_t state_make(const SeasonCompDef *d, uint32_t rec, int year, int loading)
 {
     const State *st = NULL;
@@ -665,14 +608,7 @@ STATE_DEF(season_bra_state_to, "Tocantinense state championship", "new_tocantine
 void o_00403350(void);
 
 /* Area::layout 0x403350 (thiscall, no argument) stops with "Area..cpp 507" when an area wants more than 30 rows on a
- * page (+0xbac, 0x4033ec..0x403451). The cause that made it act (O259, guard B6): the Competitions menu of the side bar
- * (Nations A-J, Brazil) listed the 29 competitions of Brazil, a separator and Awards, 31 rows of 21 pixels, more than
- * the 30 rows and than the 600 pixels of the classic screen (hovering over Brazil with only this clamp stopped at
- * "Area..cpp 838"). It is not the day fixtures screen: the first draw after a start or a load lays out the two menus
- * of the guard line. Fixed at the source in menu_rows.c: a menu of more than 24 competitions has a sub menu More, so
- * no menu wants more than 27 rows. This wrap stays as a logged net: a page of more than 30 rows becomes 30. It is not
- * expected to act. It does not save a menu taller than 599 pixels: that one stops with "Area..cpp 838" on hover. The base
- * game never asks for more (it would stop at the box). */
+ * page (+0xbac, 0x4033ec..0x403451). */
 RT_WRAP(00403350, area_layout)
 {
     uint32_t area = cpu.ecx;

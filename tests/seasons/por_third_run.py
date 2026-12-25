@@ -82,7 +82,7 @@ for _y, _s in ((2005, [14, 14, 14, 16]), (2006, [14] * 4), (2007, [14, 13, 14, 1
                (2021, [12] * 2), (2022, [12] * 2), (2023, [10] * 2), (2024, [10] * 2), (2025, [10] * 2)):
     REAL[_y]["sizes"] = _s
 # The sizes at a new game of the season: the real clubs that its season database holds (docs/research/rules-0.6.0/
-# por-clubs.tsv; the missing clubs by name in docs/research/2026-12-02-portugal-third-tier.md, L28). Only the first season
+# por-clubs.tsv; the missing clubs by name in the research notes, L28). Only the first season
 # of a log may play them.
 SHORT = {2003: [19, 19, 19], 2004: [19, 17, 20], 2005: [13, 12, 11, 15], 2006: [13, 13, 12, 12], 2007: [14, 11, 10, 12],
          2008: [12, 10, 8, 10], 2009: [12, 12, 12], 2010: [14, 11, 15], 2011: [15, 16, 16],

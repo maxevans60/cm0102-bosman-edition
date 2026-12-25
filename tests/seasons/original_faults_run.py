@@ -40,7 +40,7 @@ The group match_numbers (open item 155) has its own test: tests/smoke/match_timi
 test: tests/seasons/squad_loan_run.py. The AI move's proof is run C of the 0.7.2 full check from a new game (day 208 of 2007), red with keep:squad_loans.
 
 money: for each balance, sets the balance of Arsenal (the human's club) and of Liverpool (an AI club whose budget follows its balance: club +0x82 is 0, see
-docs/research/2026-10-30-money-64bit.md) in start.sav of the
+the research notes) in start.sav of the
 test fixtures (tools/save/edit_money.py), loads it, opens Arsenal's Finances view (a screen dump), goes on holiday and
 saves --days game days later (tests/fixtures/fixtures.py play). The runtime logs each 64-bit amount that a screen
 formats (RECOMP_MONEY_LOG: "money text") and each transfer budget of a club above 2,147,483,647 ("money budget").

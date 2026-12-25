@@ -1,41 +1,4 @@
-/* The rules of the Belgian play-offs by season (issue 150). Sources: RSSSF tablesb/belg2010 to belg2019, en, nl and fr
- * Wikipedia season pages of the Belgian Pro League, First Division A, Second Division and First Division B, and
- * "Belgian Second Division play-offs", read 18 November 2026.
- *
- * - Play-off II final: the two group winners, two legs 2009/10 to 2015/16, one match 2016/17 to 2018/19.
- * - Europa League play-off: the final's winner against a Play-off I club, two legs 2009/10 to 2015/16, one match
- *   2016/17 to 2018/19. The Play-off I club is the 4th. From 2014/15 it is the 5th when the cup winner ends in the top
- *   four (2014/15 Club Brugge 2nd, Charleroi 5th played; 2017/18 Standard 2nd, Genk 5th played). In 2009/10 and 2010/11
- *   the cup winner ended 2nd and the 4th kept the tie.
- * - Second-division clubs in Play-off II, 2016/17 to 2018/19: group A the 7th, 9th, 12th, 14th and the clubs ranked 1
- *   and 3, group B the 8th, 10th, 11th, 13th, 15th and the club ranked 2.
- * - The relegation play-off of the 15th and 16th: 2010/11 to 2014/15. The loser goes down, the winner plays the second
- *   division's final round and must win it to stay up.
- * - Top-division clubs in the final round: the 17th in 2005/06 and 2006/07, the 15th and 16th in 2008/09, the 15th in
- *   2009/10.
- *
- * 0.7.4 slice 13, read on 2 December 2026 (RSSSF belg06 to belg2026; en, nl and fr Wikipedia season pages of both
- * divisions; proleague.be and sporza.be for 2024 on; the federal rulebook, Book B art. B7.25 of 2024/25 and 2025/26 and
- * Book P art. P7.89 to P7.99):
- * - 2008/09: the 2nd to 5th of the second division play two ties of two legs, 4th v 2nd and 5th v 3rd, the better club
- *   at home in the second leg. The winners, the top flight's 15th and the 16th play a double round robin for one place.
- * - First Division B 2016/17 to 2019/20: the winners of the two periods play a final of two legs, the club that stands
- *   higher in the aggregate table at home in the second leg. A club that wins both goes up with no final. To 2018/19 the
- *   last four of the aggregate table (the club that goes up left out) then play a double round robin with half their
- *   points, rounded up, and its last club goes down. 2019/20: that play-off was cancelled, no club went down, and both
- *   finalists went up (the top flight grew to 18).
- * - 2020/21 and 2021/22: the best second-division club that does not go up directly (no U23 side) plays the top flight's
- *   17th over two legs, the top-flight club at home in the second.
- * - 2022/23: the champion alone goes up, three clubs go down from the top flight, no play-off.
- * - 2023/24 to 2025/26: the 3rd to 6th (no U23 side; the next club takes its place) play 3rd v 6th and 4th v 5th, then a
- *   final, all two legs, the better club at home in the second. The winner plays the top flight's 14th (2025/26: the
- *   16th, with no direct relegation) over two legs, the top-flight club at home in the second.
- * - From 2026/27: the 2nd to 5th play the same rounds for a place in the top flight, no tie.
- * - The European match: 2020/21 to 2022/23 the first club of Play-off II against the 4th, two legs, not played when the
- *   cup winner ended in Play-off I (2020/21 and 2022/23: the Play-off II winner had the place) or won Play-off II
- *   (2021/22). 2023/24 to 2025/26 one match at the 4th, or at the 5th when the cup winner ended in the top four. From
- *   2020/21 to 2022/23 the 3rd plays when the winner of the regular season ended 4th (en.wikipedia 2020-21; 2021/22 the same
- *   format; 2022/23 its note on the regular season winners). The legs of 2020/21 to 2022/23: "two home-and-away matches" (en.wikipedia 2020-21); none was played. */
+/* The rules of the Belgian play-offs by season (issue 150). */
 #include "season_bel_plan.h"
 
 #include <stddef.h>

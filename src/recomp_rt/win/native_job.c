@@ -1,40 +1,4 @@
-/* Native staff_interest_in_job_at_club 0x844780 with four staff preference getters (native.h, slice N-job, issue 76).
- *
- * 0x844780 staff_interest_in_job_at_club, stdcall (Staff *staff, Club *club, int check_wage, char job,
- * uint32_t *out_reasons), ret 0x14, float result in st0 (here: double). It also reads ecx (the Shortlist_Manager,
- * 0x8447ab, used at 0x845809 and 0x84600a). 2502 instructions, translated in the original's order with its
- * addresses as labels (L_xxxxxx).
- *
- * The frame: ebp = sp - 4; A = ebp & ~7; the SEH record at A - 0xc; after the sub 0x2d4 and the pushes of ebx, esi
- * and edi the frame base is E = A - 0x2ec. "[E + n]" is the original's [esp + n] at a point with no pushed
- * arguments; a callee entered after k pushes has sp = E - 4k - 4.
- * Stack slots that stay in g_mem (a callee reads or writes them): the name buffer at E + 0xec
- * (database_format_staff_name 0x53dba0 writes it, the strcmp loops read it) and the STAFF_CONTRACT at E + 0x9c
- * (0x85e410 builds it, 0x864550 uses it as this). All other locals are C variables. Date::operator= 0x417c10 at
- * 0x844c9a writes only the frame (this E + 0x64, the result E + 0x94): it is done here in C (the slot L64).
- * The SEH record (fs:[0] at g_mem 0) is not written: the original restores it before each return, and an
- * unwinding through this function stops native code (nx_call). The try level [E + 0x2e8] = 0 (0x84665f) is a
- * stack write that only the unwinder reads.
- * The x87 stack is empty (as at entry) at every call of the original, so the calls need no x87 set-up.
- *
- * Reads of g_mem: the staff record (staff + 0x00 .. 0x69: id, clubs +0x1a +0x24 +0x39, jobs +0x28 +0x3d, dates
- * +0x3e +0x40 +0x42, attributes +0x22 +0x57 .. +0x5b, nation +0x61, preferences +0x65, the record +0x69 and its
- * words +4 +8 +0xa +0xc +0x38), the clubs (+0x00, +0x53 nation and its +0x71 +0x77 +0x7e, +0x57 and its +0x69,
- * +0x64, +0x69 and its +0x38 -> +0x33, +0x73, +0x80, +0xb3 +0xb7 +0xbb, +0xcf manager and its +0x1a +0x69 and its
- * +0xa, +0x1db), the contract record (get_contract_for_club: +0xc +0x44 +0x45 +0x49 +0x4e), the nations' +0x71
- * records, the dates [0xae2c90] [0xae2c92] [0xdd6ec8 .. 0xdd6ecf], the staff count [0xae2364], the tables
- * [0xae2d14] [0xae23d0] [0xb67a44] [0xae2a38] [0xae1050] [0xde1f54] [0xb74350], the slot table [this + 0xdc], the
- * nation and club ids [0x9d0118] [0x9d011c] [0x9cf2ac] [0x9cf51c] [0x9cf360] [0x9cf6f8] [0x9cf764] [0x9cfa10],
- * the names at 0xa82604 0xa82614 0xa82620 and the x87 constants of .rdata (0x967878 .. 0x96f9b8, float 0x968e70).
- * Writes of g_mem outside the stack: *out_reasons only. All other writes come from the callees.
- *
- * The four getters (Database.cpp), cdecl, 2 arguments, pure reads of the preference record at staff + 0x65, are
- * done here as static functions (g_): in the native set, their wrapper would slow down their millions of recompiled
- * callers a day more than the native code gains (run job-cyon). They write nothing, so the calls are done in C:
- * 0x547d30 staff_dislikes_club (staff, club): club in [pref + 0x10], [pref + 0x14], [pref + 0x18].
- * 0x547d60 staff_favours_club (staff, club): club in [pref + 4], [pref + 8], [pref + 0xc].
- * 0x547810 staff_is_favoured_by (target, owner): target in [owner pref + 0x1c], [+ 0x20], [+ 0x24].
- * 0x547840 staff_is_disliked_by (target, owner): target in [owner pref + 0x28], [+ 0x2c], [+ 0x30]. */
+/* Native staff_interest_in_job_at_club 0x844780 with four staff preference getters. */
 #include "native.h"
 
 /* The x87 rounds each operation; clang on arm64 would fuse a * b + c into one fma (-ffp-contract=on). */
@@ -94,8 +58,8 @@ void f_0085e410(void); /* STAFF_CONTRACT::STAFF_CONTRACT, thiscall */
 void f_00864550(void); /* STAFF_CONTRACT::default_staff_contract, thiscall, 6 words, ret 0x18, float */
 void f_00597db0(void); /* Finance::get_max_staff_wage, thiscall (job), ret 4 */
 
-/* database_format_staff_name (staff, E + 0xec, 0x1f4, 1) and the inline strcmp with a name of .rdata
- * (0x84480b .. 0x844848 and the two copies): 1 when the names are equal. */
+/* database_format_staff_name (staff, E + 0xec, 0x1f4, 1) and the inline strcmp with a name of .rdata (0x84480b ..
+ * 0x844848 and the two copies): 1 when the names are equal. */
 static int name_is(uint32_t E, uint32_t staff, uint32_t ra, uint32_t name)
 {
     const uint32_t a[4] = {staff, E + 0xecu, 0x1f4u, 1u};
@@ -119,8 +83,8 @@ static inline uint32_t rep_level(int32_t rep) {
     return n_ftol(x);
 }
 
-/* The manager-ability blend, 0x845650 .. 0x845717 and 0x845e54 .. 0x845f1b. r: the _ftol of the club record
- * value (16 bits), d: the manager value. */
+/* The manager-ability blend, 0x845650 .. 0x845717 and 0x845e54 .. 0x845f1b. r: the _ftol of the club record value (16
+ * bits), d: the manager value. */
 static uint32_t manager_blend(int32_t r, int32_t d)
 {
     double v;

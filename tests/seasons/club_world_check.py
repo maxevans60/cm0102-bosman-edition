@@ -39,7 +39,7 @@ The checks (each run):
     - the jump ends with code 0 and the report holds the start and end of each season (a stopped run fails)
     - for each object of the classes of the kind and each season S of the report: the object holds year S at the
       start or at the end of S exactly when the table holds the competition in S (an edition of year Y plays in
-      game season Y, docs/research/2026-10-18-club-world-idle.md section 6)
+      game season Y, the research notes section 6)
     - changing_rules on: the news log of the season change (RECOMP_SEASON_CHANGE_LOG=1) has one sentence for
       each competition that the table starts or stops holding in a season of the run
     - part b: each season that the table holds the Club World Championship with 6 or 7 clubs plays it as a

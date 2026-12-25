@@ -1,24 +1,4 @@
-/* The European Championship of 24 teams (0.6.0 slice 27): from Euro 2016 the finals have 6 groups of 4. The
- * top two of each group and the four best third-placed teams go to a round of 16, then quarter-finals,
- * semi-finals and the final (no third place). The edition table (season_intl_table.c) gives the team count of
- * each edition. The base game (season_intl_on() 0) and every edition of 16 teams take the original path: each
- * site and wrap here gives the original's value or calls the original then.
- *
- * The class euro_champ (ctor 0x57a890, vtable 0x96a020) of the original. The League object itself is group A
- * (template index -1). stage[0..2] (+0xc, count +0x2c) are groups B to D (League_Stage, group byte = index +
- * 2, 0x57b910 at 0x57b996), stage[3] is the Cup_Stage of 8 (0x57bb40). With 24 teams stage[0..4] are groups
- * B to F and stage[5] is the Cup_Stage of 16. The knockout stage index (3 or 5) is "ko" below.
- *
- * Sites in tools/recomp/seasons.py ("Euro of 24 teams"): the stage array and count (0x57a949, 0x57a951), the
- * team slots (0x57aa72, 0x57bd8b, 0x57bd93), the draw scans (0x57b60b, 0x57b9cb), the group stages of the draw
- * (0x57c2e5), the stage tests (0x57b8fc, 0x57b1d5, 0x57b334), the reads of the knockout stage (0x57b736,
- * 0x57b255) and the new stage array after the step of start_new_season (0x57b7cf).
- *
- * Research: docs/research/2026-10-18-international.md and the slice 27 Euro design (agent report of
- * 2026-10-18). The bracket and the third-place table: UEFA Euro 2016 regulations, as listed at
- * https://en.wikipedia.org/wiki/UEFA_Euro_2016_knockout_stage (read 2026-10-18). The regulations themselves
- * (https://www.uefa.com/MultimediaFiles/Download/Regulations/uefaorg/Regulations/02/09/60/38/2096038_DOWNLOAD.pdf)
- * were not read: second source needed. */
+/* The European Championship of 24 teams (0.6.0 slice 27): from Euro 2016 the finals have 6 groups of 4. */
 #include "win.h"
 #include "season_intl.h"
 #include "holiday_rules.h"
@@ -138,17 +118,15 @@ uint32_t rt_intl_euro_teams(uint32_t self, uint32_t original)
     return euro24(self) ? (uint32_t)TEAMS : original;
 }
 
-/* The knockout stage index: 3 in the original (0x57b8fc, 0x57c2e5, 0x57b1d5, 0x57b334, and 4 times it at
- * 0x57b736, 0x57b255). The stage count is one more (0x57a949, 0x57a951). */
+/* The knockout stage index: 3 in the original (0x57b8fc, 0x57c2e5, 0x57b1d5, 0x57b334, and 4 times it at 0x57b736,
+ * 0x57b255). */
 uint32_t rt_intl_euro_ko(uint32_t self, uint32_t original)
 {
     return euro24(self) ? (uint32_t)KO : original;
 }
 
-/* start_new_season 0x57b750 deletes the stages (0x57b7b2..0x57b7c8) but keeps the stage array +0xc and the
- * count +0x2c of the ctor (0x57a958). After the step of the year (0x57b7ca) an edition of another size gets a
- * new array, here at 0x57b7cf. A save keeps the count: the League load reads +0x2c and makes the array from
- * it (0x688e11, 0x688e53). */
+/* start_new_season 0x57b750 deletes the stages (0x57b7b2..0x57b7c8) but keeps the stage array +0xc and the count
+ * +0x2c of the ctor (0x57a958). */
 void rt_intl_euro_stages(uint32_t self)
 {
     if (!season_intl_on() || !readable(self)) return;
@@ -185,11 +163,7 @@ static void slot(uint32_t rec, int round, int index, int weekday, int time, int 
     call_cdecl(ROUND_SLOT, 7, a);
 }
 
-/* The fields of a round record as the original writes them after the dates and slots (quarter-final
- * 0x57aff4..0x57b037, semi-final 0x57b0a2..0x57b0ff, final 0x57b137..0x57b1a6, World Cup round of 16
- * 0x92c95d..0x92c9a0). +7: a value per round (meaning unknown: 0x78, 0x82, 0x96 in the Euro, 0x14 for the
- * World Cup round of 16). +9: the round index (0 to 4 in the World Cup). +0xd: the rule flags (sweep section
- * 7). +0x18, +0x1a: teams and matches. +0x1c: the teams of the first round, 0 for later rounds. */
+/* The fields of a round record as the original writes them after the dates and slots. */
 static void round_fields(uint32_t rec, int round, int value, int teams, int first, int year, uint32_t flags)
 {
     uint32_t r = rec + (uint32_t)round * ROUND_SIZE;
@@ -211,12 +185,7 @@ static void round_fields(uint32_t rec, int round, int value, int teams, int firs
     wr32(g_mem, r + 0x64u, 0);
 }
 
-/* The knockout of 24 teams: 4 rounds. Dates (month from 0, 5 = June): the original's groups play from 9, 15
- * and 19 June (0x57ac35, 0x57ac60, 0x57ac8c) and its quarter-finals from 20 June (0x57af79). Here the round of
- * 16 plays from 23 to 27 June with the 8 kick-off slots of the World Cup round of 16 (0x92c8c0..0x92c958), and
- * the quarter-finals, semi-finals and final keep the original's slots and weekday flags 10 days later (final 7
- * to 10 July). Inference: the real Euro 2016 played 25 June to 10 July. The table's first day moves all dates
- * (the date shift of the caller). */
+/* The knockout of 24 teams: 4 rounds. */
 static uint32_t knockout_template(uint32_t self, uint32_t out_rounds, uint32_t out_id, uint32_t out_flag)
 {
     if (readable(out_flag)) wr32(g_mem, out_flag, 0);
@@ -260,15 +229,8 @@ static uint32_t knockout_template(uint32_t self, uint32_t out_rounds, uint32_t o
     return rt_unwinding ? 0 : rec;
 }
 
-/* The template function, thiscall (index as a byte, short *rounds, short *id, int *flag), ret 0x10 (0x57ab90
- * to 0x57b1b7). Called by the wrap of 0x57ab90 in season_intl.c inside its date shift, at the entry state
- * (cpu.esp at the return address, this in cpu.ecx). It always completes the call and gives the result.
- *
- * 24 teams: index -1 to 4 are the groups A to F. The original has 4 group templates (jump table 0x57b1bc,
- * cases -1 to 2, index 3 is its knockout at 0x57aba2), so groups E and F take the templates of A and B
- * (index ((i + 1) % 4) - 1). Their kick-off flags are then those of A and B (inference: the flags place the
- * matches of a matchday). The id that the original writes (index + 0x3e9 at 0x57abd0..0x57abe0) is written for
- * the real index: the texts of 0x3ec and 0x3ed are unknown. Index 5 is the knockout above. */
+/* The template function, thiscall (index as a byte, short *rounds, short *id, int *flag), ret 0x10 (0x57ab90 to
+ * 0x57b1b7). */
 uint32_t season_intl_euro_template(void (*original)(void))
 {
     uint32_t self = cpu.ecx, sp = cpu.esp;
@@ -316,15 +278,7 @@ static int random_below(int n)
     return r < 0 || r >= n ? 0 : r;
 }
 
-/* The draw of 24 teams in 4 pots of 6. The original's seeding 0x57c710 sorts the slots with 0x4b07b0
- * (0x57c7cd), puts the hosts of find_hosts (0x57c7f3) and the holder (place 0 of the history, 0x57c873) first
- * and gives pot i / 4 (0x57c9c4). Its draw 0x57c320 puts pot 1 in groups 1 to 4 in order (0x57c3b7..0x57c3e6)
- * and the others at random, one per group and pot (0x57c403..0x57c46b). Here the same rules with pot i / 6:
- * the first seed (the host) goes to group 1, the rest of pot 1 and every other pot at random, one team per
- * group and pot. The result is the original's: calloc(count, 5) of {club index, group 1 to 6}, freed by
- * run_group_draw (0x57c2f8). The seeding is done at the draw, because the pot array +0xee of the object holds
- * 16 entries only (the object has 0x142 bytes, 0x830cb3, and +0x13e follows the array) and the save writes 16
- * (0x57c492, 0x57c5d9). */
+/* The draw of 24 teams in 4 pots of 6. */
 static uint32_t draw24(uint32_t self)
 {
     int n = (int16_t)rd16(g_mem, self + 0x36u);
@@ -383,9 +337,8 @@ static uint32_t draw24(uint32_t self)
         }
         for (int i = 0, used = 0; i < GROUPS && pot * GROUPS + i < n; i++) {
             int k = pot * GROUPS + i, g = (pot == 0 && i == 0) ? 1 : groups[used++];
-            /* The entry holds the club's own +0 field, as the seeding writes its pots (0x57c9b8..0x57c9be):
-             * the group builders take the club as [0xae23b4] + that value * 0x245 (0x57b5e4..0x57b5fd). An
-             * empty slot (the fill found no team) gives no entry: its group stays one short. */
+            /* The entry holds the club's own +0 field, as the seeding writes its pots (0x57c9b8..0x57c9be): the group
+             * builders take the club as [0xae23b4] + that value * 0x245 (0x57b5e4..0x57b5fd). */
             if (!readable(order[k])) continue;
             wr32(g_mem, res + (uint32_t)k * 5u, rd32(g_mem, order[k]));
             wr8(g_mem, res + (uint32_t)k * 5u + 4u, (uint32_t)g);
@@ -414,8 +367,7 @@ RT_WRAP(0057c320, euro_pots)
 
 void o_0057c710(void);
 
-/* EuroChamp seeding, thiscall (), on the seeding day (0x57c698). With 24 teams it writes nothing: its pot array
- * +0xee holds 16 (see draw24), and the draw sorts the teams itself. */
+/* EuroChamp seeding, thiscall (), on the seeding day (0x57c698). */
 RT_WRAP(0057c710, euro_seeding)
 {
     uint32_t self = cpu.ecx;
@@ -431,19 +383,15 @@ RT_WRAP(0057c710, euro_seeding)
         o_0057c710();
         return;
     }
-    /* 24 teams: no pots here (the draw sorts the teams, draw24). The pot array of 16 entries of 5 bytes at
-     * +0xee, which the save writes (0x57c5d9) and the load reads (0x57c4a5), is cleared, so it keeps no clubs
-     * of an earlier 16-team edition. */
+    /* 24 teams: no pots here (the draw sorts the teams, draw24). */
     memset(g_mem + self + 0xeeu, 0, 16u * 5u);
     rt_ret_stdcall(cpu.eax, 0);
 }
 
 /* ---- Predicted positions (vtable +0x5c, 0x57c9f0) ---- */
 
-/* The original sorts the teams with 0x4b07d0 (0x57cb03) and gives 16 fixed positions 1, 2, 3, 3, 5 x 4, 9 x 4,
- * 13 x 4 (0x57cb10..0x57cbe5). With 24 teams the positions keep the scale of 16: 1, 2, 3, 3, 5 x 4, 9 x 8 (out
- * in the round of 16), 13 x 8 (out in the groups). So the thresholds 5 and 9 of 0x57cd30 and 0x57cd80 keep
- * their meaning (inference: they rank a nation's result against its predicted place). */
+/* The original sorts the teams with 0x4b07d0 (0x57cb03) and gives 16 fixed positions 1, 2, 3, 3, 5 x 4, 9 x 4, 13 x 4
+ * (0x57cb10..0x57cbe5). */
 static const int predicted24[TEAMS] = {1, 2, 3, 3, 5, 5, 5, 5, 9, 9, 9, 9, 9, 9, 9, 9,
                                        13, 13, 13, 13, 13, 13, 13, 13};
 
@@ -452,9 +400,7 @@ void o_0057c9f0(void);
 RT_WRAP(0057c9f0, euro_predicted)
 {
     uint32_t self = cpu.ecx, stats = readable(self) ? rd32(g_mem, self + 8u) : 0;
-    /* The original gives a position to each of its 16 slots (0x57cb10..0x57cbe5) and stops at the box
-     * "comp_stats.CPP 1664" for an empty one (0x4a2540, return 0x57cbea): a 2023 start with France met it on
-     * 9 February 2024 on a build without this file. The slots are filled first, on both paths. */
+    /* The original gives a position to each of its 16 slots. */
     season_intl_euro_fill(self);
     if (rt_unwinding) return;
     cpu.ecx = self;
@@ -500,10 +446,7 @@ RT_WRAP(0057c9f0, euro_predicted)
 
 void o_0057cc30(void);
 
-/* thiscall (club, stage as a byte, a, b, c), ret 0x14. The original maps the places of a group stage (stage
- * below 3, 0x57cc3e) to positions 1, 9, 13 and passes the knockout's on. It loses this at 0x57cc34, so the
- * stage test cannot be a site. With 24 teams the group stages 3 and 4 take the group branch and the knockout 5
- * takes the knockout branch. */
+/* thiscall (club, stage as a byte, a, b, c), ret 0x14. */
 RT_WRAP(0057cc30, euro_positions)
 {
     if (euro24(cpu.ecx)) {
@@ -516,9 +459,7 @@ RT_WRAP(0057cc30, euro_positions)
 
 /* ---- The knockout stage (0x57bb40) ---- */
 
-/* The third-placed teams against the group winners (Euro 2016 regulations, see the head of the file). Index:
- * the four groups whose thirds go through, as bits (A = 1). Values: the group of the third that meets the
- * winner of A, B, C and D. Groups 0 to 5 are A to F. */
+/* The third-placed teams against the group winners (Euro 2016 regulations, see the head of the file). */
 static const struct { unsigned mask; signed char vs[4]; } thirds_table[15] = {
     {0x0f, {2, 3, 0, 1}},   /* A B C D: 3C 3D 3A 3B */
     {0x17, {2, 0, 1, 4}},   /* A B C E: 3C 3A 3B 3E */
@@ -543,18 +484,7 @@ static uint32_t table_club(uint32_t stage, int pos)
     return readable(table) ? rd32(g_mem, table + (uint32_t)pos * ROW_SIZE) : 0;
 }
 
-/* The knockout of 24 teams. The 16-team original (0x57bb40) takes the top two of the 4 groups in fixed pairs
- * and makes a Cup_Stage of 8 at stage[3]. The best thirds follow copa_america::create_knockout_stage 0x5e18a0
- * (and the Asian Cup 0x40fa90): a League_Stage of the thirds with no fixtures (0x5e191e: stage index -2, no
- * team list), row 2 of each group table copied in (0x5e193b..0x5e19bb, rows of 0x3b bytes; the store at 0x5e19b3 is +0x44
- * from the start of the copied row i, so it clears +9 of row i + 1, inference: the original's own off-by-one),
- * sorted (0x5e19c7). Here +5 and +9 of each copy are cleared (the blocks stay with the group table). Then for each group vtable +0x94 (0x5e1ace) and the news of
- * vtable +0x40: code 6 and one more place (+0xbe) for a third that goes through, -2 for a third that is out and
- * for the fourth (0x5e1b27..0x5e1b6a). The comp's vtable +0x68 gives a third that is out its final position
- * (0x5e1aa6: -1, 3, 3, 3). Copa then draws the 8 at random (0x4afb40); here the pairs are the Euro 2016
- * bracket. The Cup_Stage pairs teams 0-1, 2-3 and so on, and the winners in the same order (inference from the
- * 16-team order B1-A2, C1-D2, A1-B2, D1-C2 at 0x57bbbf..0x57bc3e, which matches the real bracket of 1996 to
- * 2012). Round of 16 in match order: 2A-2C, 1D-3BEF, 1B-3ACD, 1F-2E, 1C-3ABF, 1E-2D, 1A-3CDE, 2B-2F. */
+/* The knockout of 24 teams. */
 static void knockout24(uint32_t self)
 {
     uint32_t a1[1] = {0};
@@ -592,10 +522,7 @@ static void knockout24(uint32_t self)
             uint32_t src = rd32(g_mem, g[i] + TABLE);
             if (!readable(src)) continue;
             memmove(g_mem + dst + (uint32_t)i * ROW_SIZE, g_mem + src + 2u * ROW_SIZE, ROW_SIZE);
-            /* The row's blocks at +5 and +9 stay with the group table: League::free_table 0x687970 frees both
-             * (0x6879b7, 0x6879e4) when the temporary stage is deleted below, and again at the season end
-             * (0x57b775), "free of ... not a heap block" in a 2015, 2019 and 2023 start. The sort 0x6827d0
-             * reads the points and goals of the row, not these blocks (inference). */
+            /* The row's blocks at +5 and +9 stay with the group table. */
             wr32(g_mem, dst + (uint32_t)i * ROW_SIZE + 5u, 0);
             wr32(g_mem, dst + (uint32_t)i * ROW_SIZE + 9u, 0);
         }
@@ -717,10 +644,8 @@ RT_WRAP(0057bb40, euro_knockout)
 
 void o_0076c120(void);
 
-/* NationalTeams::select_squad, thiscall (nation, flag, date, fixture, flag), ret 0x14 (from 0x76bc23 with the
- * home team's nation; 0x76c266 inside). Test log only (RECOMP_SEASON_INTL_LOG=1): with no nation it logs the
- * fixture and the clubs of each Euro group table, then calls the original. After the original, the test log of the
- * senior picks (squad_log_pick, RECOMP_SQUAD_LOG=1, open item 143) and the under-21 rule O304. */
+/* NationalTeams::select_squad, thiscall (nation, flag, date, fixture, flag), ret 0x14 (from 0x76bc23 with the home
+ * team's nation; 0x76c266 inside). */
 void season_national_after_pick(uint32_t nation, int slot);     /* season_national_fill.c (rule O304) */
 void squad_log_pick(uint32_t nation, int slot, uint32_t fixture, uint32_t teams); /* squad_log.c, item 143 */
 

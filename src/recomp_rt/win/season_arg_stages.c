@@ -1,36 +1,5 @@
-/* The title stages of the Argentine Primera in its zone seasons (0.7.2 league sizes, gap row 48; research notes of
- * 15 November 2026: LPF reglamentos 2025 and 2026, RSSSF arg2016, arg2025, arg2026, es and en Wikipedia; code notes
- * docs/research/2026-11-15-arg-zone-stages.md).
- *
- * Real life:
- * - 2025 and 2026 (rows 2024 and 2025): each half has two zone tables of 15. The first 8 of each zone play a knockout
- *   of one match a round: 1A v 8B, 4B v 5A, 2B v 7A, 3A v 6B (one side of the bracket), 1B v 8A, 4A v 5B, 2A v 7B,
- *   3B v 6A (the other), a fixed bracket, the better zone place at home, the final at a neutral ground. A level match
- *   goes to extra time and penalties, except the Apertura 2025 before its final: penalties at once. The winner is the
- *   champion of the half.
- * - 2016 (row 2015): two zone tables of 15, then a final of the zone winners and a match of the runners-up, one match
- *   each at a neutral ground. The final's winner is the champion.
- *
- * How (the model is BelThird, 0x4216f0..0x4242e0):
- * - The zone tables are League_Stages of 15 clubs with no dates (League_Stage::League_Stage 0x68b100, as the period
- *   tables of BelThird::find_or_create_period_stage 0x422e8d..0x422ed4). ArgPrm::add_result 0x405c50 gives each league
- *   match of a half to the zone tables of that half (League::add_result 0x685d30 with match +0x42 the stage index and
- *   no stats, as 0x422ca6); a table updates only the row of its own club (0x685faf..0x6864cf).
- * - The knockouts are Cup_Stages (Cup_Stage::Cup_Stage 0x522e00, tree mode 1: Cup_Stage::map_fixture_tree 0x5241e0
- *   puts entrant i in tie i / 2, home first, and the winner of tie t in tie t / 2 of the next round). The round table
- *   is made here (0x68 bytes a round, the fields of docs/research/2026-10-17-cup-round-record.md): codes 20, 120, 130,
- *   150, flags 0x200 (fixed bracket) and 0x3 (extra time and penalties) or 0x1 (penalties), the home rule bit 0x1 of
- *   +0xb, the final at venue 4 (the nation's ground, 0x85c727). Cup_Stage +0x90 0x522360 decides the home club of a
- *   tie: here the better seed (the zone place).
- * - The stage array (+0xc, +0x2c stages of the season, +0x30 the last one made): [0] the Clausura, [1] the aggregate
- *   table, then the zone tables, then the knockouts. Save, load, the destructor and start_new_season walk 0..+0x30
- *   (League save 0x6891c0, load 0x687b10, 0x404500, 0x4057b5), so a stage is in the array before +0x30 counts it.
- *   League::update_for_date 0x6847c0 closes the season only when +0x30 = +0x2c - 1 and every stage is complete
- *   (0x6849aa..0x6849e3); before that it calls advance_stage, the empty 0x5a8f60, where the last stages are made.
- *   The Apertura's knockout is made after the update of the day its table is complete.
- * - The champion of each half: League::record_season_honours 0x684640 reads the clubs of rows 0, 1 and 2
- *   (0x68464b..0x684663); for the call they are the winner, the finalist and the row 2 club of the table.
- * The base game and RECOMP_LEAGUE_SIZES=off: no stage is added and every wrap passes to the original. */
+/* The title stages of the Argentine Primera in its zone seasons (0.7.2 league sizes, gap row 48; research notes of 15
+ * November 2026. */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -172,17 +141,15 @@ static int plan_of(uint32_t obj, Plan *p)
     } else {
         p->count = FIRST_ZONE;
     }
-    /* 0.7.4 slice 20: the tie-break matches of the season, drawn after the knockout of the Apertura and before the last
-     * stages. The last stages take the slots that they leave. */
+    /* 0.7.4 slice 20: the tie-break matches of the season, drawn after the knockout of the Apertura and before the
+     * last stages. */
     if (p->kind != SEASON_ARG_KO_NONE) p->count += season_arg_po_slots(obj);
     return p->kind != SEASON_ARG_KO_NONE;
 }
 
 static uint32_t stage_at(uint32_t prm, int i);
 
-/* No zone tables: the 2027 form (two knockouts) or the promoción (two ties). The row's kind when the sizes give one
- * (with changing rules off a 2005 start keeps row 2005 in every edition, so not the year); else the stages made (a
- * game loaded with the sizes off); else, before any is made, the edition's year (edition Y plays row Y). */
+/* No zone tables: the 2027 form (two knockouts) or the promoción (two ties). */
 static int no_zones_kind(uint32_t obj, int last)
 {
     int k = season_arg_stage_kind(obj, NULL);
@@ -199,9 +166,7 @@ static int no_zones_kind(uint32_t obj, int last)
     return year <= SEASON_ARG_PROMO_LAST ? SEASON_ARG_KO_PROMO : year < 2026 ? SEASON_ARG_KO_TIEBREAK : SEASON_ARG_KO_TABLE;
 }
 
-/* The plan of a Primera whose stages exist, read from the stages alone (a loaded game, also with the sizes off: only
- * this code sets +0x2c above 2): the League_Stages from index 2 are the zone tables (4: two a half, 2: one
- * tournament, 0: the 2027 form), the knockouts come after them. +0x2c is the stages still planned. */
+/* The plan of a Primera whose stages exist, read from the stages alone. */
 static int plan_live(uint32_t obj, Plan *p)
 {
     if (!readable(obj) || g_mem[obj + STAGE_INDEX] != 0xff) return 0;
@@ -253,8 +218,8 @@ static uint32_t zone_stage(uint32_t self, const uint32_t *club, int z, int index
         season_sizes_game_free(list);
         return 0;
     }
-    /* As the period tables of BelThird (0x422e8d..0x422ed4), with the parent's rule bytes, tie-break codes and
-     * places (+0xc2..+0xc4, +0xc5, +0xbe) and the matches of a zone club. */
+    /* As the period tables of BelThird (0x422e8d..0x422ed4), with the parent's rule bytes, tie-break codes and places
+     * (+0xc2..+0xc4, +0xc5, +0xbe) and the matches of a zone club. */
     uint32_t a[22] = {self, (uint32_t)z, list, 1, rd32(g_mem, self + COMP_RECORD), 0, 0, g_mem[self + 0xc2],
                       g_mem[self + 0xc3], g_mem[self + 0xc4], self + 0xc5, self + 0xbe,
                       (uint32_t)(int16_t)rd16(g_mem, self + COMP_YEAR), (uint32_t)index, (uint32_t)name, 0, 1, 0, 2,
@@ -328,9 +293,7 @@ void season_arg_stages_made(uint32_t self)
                 p.count);
 }
 
-/* ArgPrm::add_result 0x405c50 (thiscall (match, update_stats), ret 8, returns 1): League::add_result for the match,
- * then again with match +0x42 = 1 and no stats for the aggregate table (0x405c65..0x405c8f). A knockout match goes to
- * its stage only; a league match of a zone season goes to the zone tables of its half too. */
+/* ArgPrm::add_result 0x405c50 (thiscall (match, update_stats), ret 8, returns 1). */
 void o_00405c50(void);
 RT_WRAP(00405c50, arg_add_result)
 {
@@ -581,16 +544,11 @@ static void log_ko(uint32_t self, const char *what, int index, const uint32_t *c
     fprintf(stderr, "\n");
 }
 
-/* The knockout of a half from its two zone tables: 1A v 8B, 4B v 5A, 2B v 7A, 3A v 6B, 1B v 8A, 4A v 5B, 2A v 7B,
- * 3B v 6A (LPF reglamento 2025 and 2026: ties 1 to 8 and quarter-finals 1 v 8, 2 v 7, 3 v 6, 4 v 5, semi-finals of
- * the first and fourth against the second and third). limit: the days it may take. */
+/* The knockout of a half from its two zone tables. */
 static int build_table_ko(uint32_t self, const Plan *p, int half, int limit);
 
 /* Art. 14.1.2 of the LPF reglamento 2025 and 2026: a club in the relegation zone does not play the Clausura's
- * knockout, and the next club of its zone (or table) takes its place. The game knows the clubs that go down when the
- * Clausura's tables are complete (season_arg_relegated: the averages and the annual table at their end). The rule is
- * not stated for the Apertura, nor yet for 2027 on: those seasons keep it from 2026, the last known (lead decision).
- * Drops them from an ordered list of n clubs; returns the count left. */
+ * knockout, and the next club of its zone (or table) takes its place. */
 static int bar_relegated(uint32_t self, uint32_t *club, int n, const char *what)
 {
     uint32_t down[8];
@@ -651,9 +609,7 @@ static int build_ko(uint32_t self, const Plan *p, int half, int limit)
     return 1;
 }
 
-/* 2027 on: the first 16 of the half's table, 1 v 16, 8 v 9, 4 v 13, 5 v 12, 2 v 15, 7 v 10, 3 v 14, 6 v 11 (the
- * sources give 1 v 16, 2 v 15 and so on, and no bracket: the bracket of the seeds), the better place at home in the
- * round of 16 and the quarter-finals, the semi-finals and the final at a neutral ground. */
+/* 2027 on. */
 static int build_table_ko(uint32_t self, const Plan *p, int half, int limit)
 {
     uint32_t t[TABLE_MAX];
@@ -723,12 +679,7 @@ static uint32_t second_obj(void)
     return readable(o) ? o : 0;
 }
 
-/* A tie of two legs as the second division's (ArgSecond +0x3c, 0x407b4f..0x407b84): fixed bracket 0x200, the second
- * leg 4 days after the first, and on a level aggregate the home club of the second leg goes through with no extra
- * time, penalties or away goals (+0xf 0x804: 0x800 home side through, 0x4 away goals off; OR'd into the second leg,
- * docs/research/2026-10-17-cup-round-record.md). The tree puts entry 0 at home in the first leg, so the second
- * division's club comes first and the Primera's club, which had the sporting advantage, plays the second leg at home
- * (EN 2010-11: "The Primera División team (Team 1) played the second leg at home"). */
+/* A tie of two legs as the second division's. */
 static uint32_t promo_tie(uint32_t self, int index, uint32_t second_club, uint32_t prm_club)
 {
     uint32_t year = (uint32_t)(int16_t)rd16(g_mem, self + COMP_YEAR);
@@ -763,12 +714,7 @@ static void no_promo(uint32_t self, const char *why)
     fewer(self, (int32_t)rd32(g_mem, self + STAGE_LAST) + 1, why);
 }
 
-/* The end of a season of rows 2002 to 2011: the 17th of the averages against the second division's first place after
- * its direct places but one (the 4th), the 18th against the 3rd: en and es.wikipedia 2007-08 to 2011-12, for example
- * 2010/11 River Plate (17th) v Belgrano (4th) and Gimnasia y Esgrima (18th) v San Martín de San Juan (3rd). In the
- * rows of halves the clubs come from the play-offs of the second division (season_arg_po.h). It waits, a day at a time (League::update_for_date calls
- * advance_stage each day while a stage is to come, 0x6849d1..0x6849e3), for the second division's table. A second
- * division that plays its class's stages (the 2001 edition, or the sizes off) plays its own ties (0x408910). */
+/* The end of a season of rows 2002 to 2011. */
 static int promo_advance(uint32_t self, int left)
 {
     uint32_t second = second_obj();
@@ -864,9 +810,9 @@ int season_arg_promo_results(uint32_t prm, uint32_t *down, uint32_t *up)
 #define VT_ARG_SECOND 0x009673d8u       /* ArgSecond's vtable (0x406e5e) */
 #define CLASS_STAGES_SECOND 6           /* ArgSecond::ArgSecond 0x406c61 */
 #define RULE_FLAGS 0xd9u
-#define FLAG_ZONE_LISTS 0x2000u         /* the edition's zones come from the lists (0.7.4 slice 20); a save of 0.7.3 in a
-                                         * zone season holds zones by the club ids and no derbies. The original tests no
-                                         * bit above 0x80 of the flags (0x684790, 0x684dc0, 0x68a081, 0x68a090) */
+#define FLAG_ZONE_LISTS 0x2000u         /* the edition's zones come from the lists (0.7.4 slice 20); a save of 0.7.3
+                                         * in a zone season holds zones by the
+                                         * club ids and no derbies. */
 #define KO_MIN_DAYS 13                  /* a knockout of four rounds every 3 days (build_ko) */
 #define DAYS_ONE_MATCH 5                /* the draw tomorrow, the match in 3 days, the next draw after it */
 #define DAYS_TWO_LEGS 9                 /* as PROMO_DAYS and one day for the next draw */
@@ -887,20 +833,18 @@ static int reducido_spec(uint32_t obj, SeasonArgReducido *s)
     return s->zone_last ? l->zones == 2 && !season_sizes_kept(obj) : l->po_up == s->places;
 }
 
-/* The class always holds 6 stages (0x406c61) and a table with no stage 0, so any other count of an ArgSecond object is an
- * edition with a Reducido. Read from the object, not from the rules: a save made during a Reducido can load with the sizes
- * off (the same reason as plan_live for the Primera). */
+/* The class always holds 6 stages (0x406c61) and a table with no stage 0, so any other count of an ArgSecond object
+ * is an edition with a Reducido. */
 int season_arg_reducido_marked(uint32_t obj)
 {
     if (!readable(obj) || rd32(g_mem, obj) != VT_ARG_SECOND) return 0;
     int32_t n = (int32_t)rd32(g_mem, obj + STAGE_COUNT);
-    /* The zone flag: a zone edition whose last tie left 6 stages (the tie-breaks of 2014, 0.7.4 slice 22b). set_up_rules
-     * 0x407e50 writes the flags again each season (3, 0x407ec0). */
+    /* The zone flag: a zone edition whose last tie left 6 stages (the tie-breaks of 2014, 0.7.4 slice 22b).
+     * set_up_rules 0x407e50 writes the flags again each season (3, 0x407ec0). */
     return n >= 1 && (n != CLASS_STAGES_SECOND || (rd16(g_mem, obj + RULE_FLAGS) & FLAG_ZONE_LISTS) || season_arg_halves_live(obj));
 }
 
-/* The champion goes up directly (+0xbe 1) and the Reducido's winner takes the row's second place. The class's array holds
- * 6 stages (0x406c55), so an edition gets one slot for each tie. Only before any stage of the edition is made. */
+/* The champion goes up directly (+0xbe 1) and the Reducido's winner takes the row's second place. */
 void season_arg_reducido_rules(uint32_t obj)
 {
     SeasonArgReducido s;
@@ -942,8 +886,7 @@ void season_arg_reducido_rules(uint32_t obj)
     if (third) season_shape_tiebreak(obj, row);
     if (halves || third) return;
     if (s.zone_last) wr16(g_mem, obj + RULE_FLAGS, (uint16_t)(rd16(g_mem, obj + RULE_FLAGS) | FLAG_ZONE_LISTS));
-    /* Zone rows: no place of the table moves by itself. The final and the Reducido send their winners up and
-     * season_arg_reducido_advance marks the clubs that go down, zone by zone. */
+    /* Zone rows: no place of the table moves by itself. */
     g_mem[obj + COMP_UP] = s.zone_last ? 0 : 1;
     g_mem[obj + COMP_UP_PLAYOFF] = s.zone_last ? 0 : (uint8_t)s.places;
     if (s.zone_last) g_mem[obj + COMP_DOWN_PLACES] = 0;
@@ -951,8 +894,8 @@ void season_arg_reducido_rules(uint32_t obj)
 
 /* ---- Two zones in one table (item 291) ---- */
 
-/* The zones of the row (0.7.4 slice 20, season_arg_second_table.c: en and es.wikipedia), and the clubs of no list by their
- * ids: the same clubs always make the same zones, also after a load. */
+/* The zones of the row (0.7.4 slice 20, season_arg_second_table.c: en and es.wikipedia), and the clubs of no list by
+ * their ids: the same clubs always make the same zones, also after a load. */
 int season_arg_second_zones(uint32_t obj, int n, int *a, int *b, int *derbies)
 {
     SeasonArgReducido s;
@@ -965,8 +908,7 @@ int season_arg_second_zones(uint32_t obj, int n, int *a, int *b, int *derbies)
     return 1;
 }
 
-/* The edition that is being played has its zones: its stage count says so, and that count is in the save. A save of 0.7.2
- * in a zone row, or an edition with no room for its dates, plays one table. */
+/* The edition that is being played has its zones: its stage count says so, and that count is in the save. */
 int season_arg_second_zones_live(uint32_t obj, int n, int *a, int *b, int *derbies)
 {
     if (!season_arg_reducido_marked(obj) || !season_arg_second_zones(obj, n, a, b, derbies)) return 0;
@@ -1118,17 +1060,15 @@ uint32_t season_arg_second_zone_fixtures(uint32_t league)
 
 void season_arg_second_zone_fixtures_end(void) { zone_list_on = 0; }
 
-/* An entry of the list with no match names one club twice (League::create_fixtures 0x683903 reads (clubs / 2) entries a
- * round): FIXTURE_MANAGER::add_fixture 0x5aa680 does not add it. The fixture holds the club ids at +0xc and +0x10
- * (0x6839b2, 0x6839c7). */
+/* An entry of the list with no match names one club twice (League::create_fixtures 0x683903 reads (clubs / 2) entries
+ * a round). */
 int season_arg_second_drop_fixture(uint32_t fixture)
 {
     return zone_list_on && readable(fixture) && rd32(g_mem, fixture + 0xc) == rd32(g_mem, fixture + 0x10);
 }
 
 /* League::check_complete 0x689ad0 (thiscall (a, b), ret 8) counts one number of matches for every club (+0xa7,
- * 0x689b47..0x689b58). Two zones of different sizes play different numbers, so the table is complete only when each club
- * has played its own zone's. */
+ * 0x689b47..0x689b58). */
 void o_00689ad0(void);
 RT_WRAP(00689ad0, league_check_complete)
 {
@@ -1150,12 +1090,7 @@ RT_WRAP(00689ad0, league_check_complete)
     o_00689ad0();
 }
 
-/* One tie at index (season_arg_po.h). One match: the better placed club at home (first in the tree), and it goes through on a level score
- * (+0xd 0x800: Cup::create_tie_fixtures 0x51cd91..0x51cdce gives the fixture 0x800, home through, when the home seed
- * number is the lower; 2017-18 and 2022 sources). Two legs:
- * the better placed club plays the second leg at home and goes through on a level aggregate (+0xf 0x804, as promo_tie;
- * 2018-19 and 2022 sources), except in a final that goes to penalties (+0xf 7: extra time and penalties, no away goals;
- * 2015 and 2018-19 finals) or to penalties with no extra time (+0xf 5; 2025 and 2026 finals). */
+/* One tie at index (season_arg_po.h). */
 uint32_t season_arg_tie(uint32_t self, int index, uint32_t better, uint32_t worse, int legs, int code, int level,
                         int neutral, int name)
 {
@@ -1238,8 +1173,8 @@ static void reducido_none(uint32_t self, const uint32_t *table, int n, const cha
 
 void season_arg_second_go_down(uint32_t second, uint32_t club) { reducido_send_down(second, club); }
 
-/* A club goes up: status 0 (the chain moves it, 0x406839) and the staff record, as ArgSecond's handler does for the winner
- * of its Reducido (0x408d54..0x408d66). */
+/* A club goes up: status 0 (the chain moves it, 0x406839) and the staff record, as ArgSecond's handler does for the
+ * winner of its Reducido (0x408d54..0x408d66). */
 void season_arg_second_go_up(uint32_t self, uint32_t club)
 {
     uint32_t rows = rd32(g_mem, self + COMP_TABLE);
@@ -1386,9 +1321,7 @@ void season_arg_reducido_advance(uint32_t self)
     }
 }
 
-/* Before the Primera's chain (0x4067f0 moves the rows of status 0 or 5 up, 0x406839): League::update_positions_and_status
- * 0x684cd0 gives the table's leader status 5, but in a season of two zones only the winners go up (status 0). A leader that
- * won nothing takes 0xfe, the mark of a club that stays (0x408e45). */
+/* Before the Primera's chain (0x4067f0 moves the rows of status 0 or 5 up, 0x406839). */
 void season_arg_reducido_chain(uint32_t second)
 {
     SeasonArgReducido s;
@@ -1588,8 +1521,7 @@ void season_arg_honours_restore(uint32_t league, const uint32_t *saved)
 }
 
 /* Cup_Stage +0x90 0x522360 (thiscall (home club, away club), ret 8): the club of the lower division record, else 0;
- * Cup::set_home_teams_for_round 0x51e870 puts the club it returns at home. In a knockout of the Primera: the better
- * seed (the zone place). */
+ * Cup::set_home_teams_for_round 0x51e870 puts the club it returns at home. */
 void o_00522360(void);
 RT_WRAP(00522360, arg_ko_home)
 {

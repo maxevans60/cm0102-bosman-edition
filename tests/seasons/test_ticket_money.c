@@ -1,5 +1,5 @@
-/* Season ticket money in the first season (0.8.0 slice 16; src/recomp_rt/win/ticket_money.c): with the rule
- * option on each sale passes the flag 1 to 0x599a20, with it off the original's flag. The stub of the original raises the holders and books the money as 0x599a20 does. */
+/* Season ticket money in the first season (0.8.0 slice 16; src/recomp_rt/win/ticket_money.c): with the rule option on
+ * each sale passes the flag 1 to 0x599a20, with it off the original's flag. */
 #include "win.h"
 #include "inflation.h"
 #include "rules.h"

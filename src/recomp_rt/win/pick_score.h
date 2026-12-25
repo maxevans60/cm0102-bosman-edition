@@ -1,11 +1,4 @@
-/* The score of a player in a slot, without game memory, so that tests/picker can test it (picker.c,
- * best_xi.c).
- *
- * A value is the sum of the key attributes the viewer sees, times the fit, times 60, divided by their
- * count: the score shown is value / 1200 (Q138 to Q140, Q156). An attribute that the game hides from the
- * viewer is 0 and does not count (Q111). With every key attribute hidden, the player has no score: the value
- * is PICK_UNSCORED, the screens show "-" in place of the number, and he ranks after every player with a
- * score (a score of 0 included). */
+/* The score of a player in a slot, without game memory, so that tests/picker can test it (picker.c, best_xi.c). */
 #ifndef RECOMP_PICK_SCORE_H
 #define RECOMP_PICK_SCORE_H
 

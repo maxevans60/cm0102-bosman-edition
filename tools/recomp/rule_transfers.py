@@ -1,5 +1,5 @@
 """The transfer and contract rule options (0.8.0 slice 26, GitHub issue 213; src/recomp_rt/win/rule_transfers.c,
-docs/research/2026-12-02-transfer-loan-rules-0.8.0.md). Each site is the original's when the rule option is off.
+the research notes). Each site is the original's when the rule option is off.
 
 YOUNG_ACCEPT: Shortlist_Manager::staff_interest_in_joining_club 0x846920 refuses (0x846c70) a player under 18 (0x847ef2)
     of another nation than the club's continent record when his pull is low. 0x847ef8 goes on as for 18 and over.

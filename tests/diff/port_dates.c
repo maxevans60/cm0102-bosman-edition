@@ -1,8 +1,5 @@
-/*
- * Commands of the port driver for the dates (tests/diff/cases_dates.py) and
- * the random numbers (tests/diff/cases_random.py). A date is sent and
- * printed as its day, year and leap.
- */
+/* Commands of the port driver for the dates (tests/diff/cases_dates.py) and the random numbers
+ * (tests/diff/cases_random.py). */
 #include "port_dates.h"
 #include "date.h"
 #include "port_helpers.h"

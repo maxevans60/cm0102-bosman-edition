@@ -1,7 +1,4 @@
-/* The size step at a season change (0.7.2 league sizes, slice 3, D13): season_size_step.c.
- *
- * Each case builds divisions and clubs after the promotion chain: the rows of a division are its last table, the
- * best place first; a club's division is where the chain left it. */
+/* The size step at a season change (0.7.2 league sizes, slice 3, D13): season_size_step.c. */
 #include "season_size_step.h"
 
 #include <stdio.h>
@@ -62,9 +59,7 @@ static int moved(int n, int c, int from, int to)
     return 0;
 }
 
-/* Serie A from 18 to 20 (2004/05): 2 down and 2 up by the places, then A takes the best two of B that stayed. B (the
- * lowest division here) then takes two clubs with no division of its nation, the best reputation first, and no
- * reserve side and no club of another nation. */
+/* Serie A from 18 to 20 (2004/05): 2 down and 2 up by the places, then A takes the best two of B that stayed. */
 static void grow(void)
 {
     reset();
@@ -85,9 +80,7 @@ static void grow(void)
     CHECK(div[0].short_by == 0 && div[1].short_by == 0, "grow: short %d %d", div[0].short_by, div[1].short_by);
 }
 
-/* Ligue 1 from 20 to 18: the places moved 2 and 2 in pairs, so A sends its worst two that stayed (17th and 18th:
- * 19th and 20th went down already) to B. B, the lowest, has 22 for a row of 20 and sends its worst two that stayed
- * to no division, but not a club with a human manager. */
+/* Ligue 1 from 20 to 18. */
 static void shrink(void)
 {
     reset();
@@ -132,8 +125,7 @@ static void started(void)
 }
 
 /* Two divisions below (Serie B over the two C1 groups): a short division takes by place, first of the first group
- * then of the second; a reserve side of the first is passed over. A division with too many sends a club to the
- * group below with the most need. */
+ * then of the second; a reserve side of the first is passed over. */
 static void two_below(void)
 {
     reset();
@@ -177,7 +169,7 @@ static void steady(void)
 }
 
 /* A club that joined a division outside the chain (the Conference club of League Two) is not in its last table, but
- * it counts: League Two at 24 takes nobody. Two lowest divisions of one nation share the clubs with no division. */
+ * it counts. */
 static void outsiders_and_pool(void)
 {
     reset();
@@ -195,9 +187,7 @@ static void outsiders_and_pool(void)
     CHECK(div[0].short_by == 0 && div[1].short_by == 1, "pool: short %d %d", div[0].short_by, div[1].short_by);
 }
 
-/* Gap row 8: the lowest division of the size table over a division outside it (want: the count that it holds). A
- * surplus goes down into that division, which sends as many of its own worst clubs to no division; a lack takes its
- * best clubs, which it replaces with clubs of its nation with no division. */
+/* Gap row 8: the lowest division of the size table over a division outside it (want: the count that it holds). */
 static void outside(void)
 {
     reset();
@@ -252,10 +242,7 @@ static int replaced(int n, int c, int to, int feeder)
 }
 
 /* The Veikkausliiga from 12 to 14 (2003; gap 37 of 0.7.2): its division below plays as now (D16), so it is a lowest
- * division of the step with two feeders, the Ykkonen groups (no row: want -1). After the chain (one down, one up)
- * it takes the best placed clubs of the groups that stayed, the places in turn (place 1 of each group, then place
- * 2), and the club with no division of the best reputation takes each one's place in its group. With no club of
- * no division for the group it takes nobody from it. */
+ * division of the step with two feeders, the Ykkonen groups (no row: want -1). */
 static void feeders(void)
 {
     reset();
@@ -293,8 +280,7 @@ static void feeders(void)
           div[0].short_by);
 }
 
-/* The Veikkausliiga from 14 to 13 (2006): AC Allianssi lost its licence. A club marked to leave goes to no division
- * before the worst placed club; with no such club the worst placed goes. */
+/* The Veikkausliiga from 14 to 13 (2006). */
 static void leavers(void)
 {
     reset();
@@ -321,7 +307,7 @@ static void lone_guard(void)
 }
 
 /* Lead decision of 15 November: a club with a human manager never goes to no division; the next worst club with no
- * human manager goes in its place. Rows are the best place first. */
+ * human manager goes in its place. */
 static void lone_human(void)
 {
     int out[16], kept[16], nk = -1;

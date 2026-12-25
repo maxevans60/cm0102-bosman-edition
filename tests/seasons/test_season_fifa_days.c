@@ -1,8 +1,4 @@
-/* The FIFA days after the table (0.6.2 slice 14, fault 16). season_fifa_day and season_fifa_meets
- * (season_fifa_days_table.c, season_uefa_days.c) used to step one year at a time from the last year of the table,
- * and season_fifa_meets asked season_fifa_day for each month and day: 4 ms a call in 2300. This test keeps those
- * steps as the reference and checks that every year from 2001 to 2300 gives the same days and the same answers,
- * and that a call of season_fifa_meets in 2300 takes less than 0.5 ms. */
+/* The FIFA days after the table. */
 #include "season_uefa_days.h"
 
 #include <stdio.h>

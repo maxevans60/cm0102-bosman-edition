@@ -57,8 +57,8 @@ static int cmp_double(const void *a, const void *b)
     return x < y ? -1 : x > y;
 }
 
-/* A scan line through the centre of each pixel row: the edges cross it at xs, and the pixels whose
- * centres lie between the first and second crossing, the third and fourth, and so on, are inside. */
+/* A scan line through the centre of each pixel row: the edges cross it at xs, and the pixels whose centres lie
+ * between the first and second crossing, the third and fourth, and so on, are inside. */
 void draw_polygon(const DrawTarget *t, const int *xy, int n, uint16_t colour, int alpha)
 {
     if (n < 3) return;

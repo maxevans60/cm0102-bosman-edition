@@ -1,20 +1,5 @@
 /* Finding players (0.8.12): age and ability filters (issue 262), shortlist groups (195), scouting many players at
- * once (265) and news of players linked with your club (264). Addresses are of cm0102.exe 3.9.68.
- *
- * The filters. The Filters screen 0x8133a0 gets a third tab, More (page 3 of its slot 2; the original's input
- * 0x818100 switches to it like to the other two). The values live in the runtime only, for this run. They filter the
- * list of the screen, in SearchFilters::player_matches_filter 0x807450, which only the list fill 0x7af160 calls:
- * scouts and computer clubs do not use it. The fill skips the call for the default filters (0x7af3fa), so
- * tools/recomp/scout_rating.py asks rt_finding_filtering there.
- *
- * Shortlist groups. A player of the manager can have group A, B or C, set in the Action menu of his profile and shown
- * alone by the Group button of the Short List tab. A group is a scout row of player_log.h with the manager id's top
- * bit set and the group as its ability: the row goes into the save and goes away with the player, and an older
- * program never matches it.
- *
- * Scouting. "Scout Squad" on another club's screen and "Scout These" on the search screen (the players of the page)
- * ask for the same report as Scout Player of the Action menu: get_scout_request_status 0x7f8ff0, then
- * add_scout_request 0x7f9290 for a status of 0 or 1. */
+ * once (265) and news of players linked with your club (264). */
 #include "win.h"
 #include "options.h"
 #include "player_log.h"
@@ -102,9 +87,7 @@ static uint32_t node_slot(uint32_t n) { return call_this(NODE_SLOT, SCREENS, 1, 
 
 static int zone_always(void) { return 1; }
 
-/* The text of a button or menu item that this file makes. Widget create copies it. The block comes from the zone
- * (heap.c), not the game heap: a block of the game heap moved the game's later blocks, and a new game gave another
- * "staff history.tmp" than 0.8.11 once the Scout Squad button was built (Q152, F549). */
+/* The text of a button or menu item that this file makes. */
 static uint32_t text(const char *s)
 {
     if (!scratch) {
@@ -261,9 +244,7 @@ RT_WRAP(00818100, finding_filters_input)
 
 /* ---- The search screen ---- */
 
-/* 1 when the manager can ask his scouts: he has a club. The original's get_scout_request_status 0x7f8ff0 stops with
- * the box "scout_manager.cpp 1643" (0x7f9064) for a manager with none: before Take Control of a new game, or after he
- * left his job. */
+/* 1 when the manager can ask his scouts: he has a club. */
 static int has_scouts(uint32_t m) { return m && rd32(g_mem, m + 0x39); }
 
 /* Called after the search screen's build (playersearch.c). */
@@ -411,8 +392,7 @@ RT_WRAP(00888260, finding_profile_input)
 }
 
 /* Test switch RECOMP_TEST_SHORTLIST_GROUP (tests/smoke/shortlist_group_run.py): at the first human turn the runtime
- * prints the group of the first player of the staff table. With =set it first gives him group B, as the Action menu
- * does (finding_profile_input). Only the environment switches it on. */
+ * prints the group of the first player of the staff table. */
 void finding_group_test_turn(void)
 {
     static int done;
@@ -439,8 +419,7 @@ void finding_group_test_turn(void)
 
 void o_00785d40(void);
 
-/* News::deliver_to_manager, thiscall (item, manager, flag), ret 0xc. Slot n of an item is at +5 + 4n: slot 4 the
- * player's club, slot 15 the count of the linked clubs, slots 16 and on their ids. */
+/* News::deliver_to_manager, thiscall (item, manager, flag), ret 0xc. */
 RT_WRAP(00785d40, finding_news)
 {
     uint32_t item = rt_arg(0), m = rt_arg(1), club = m ? rd32(g_mem, m + 0x39) : 0;

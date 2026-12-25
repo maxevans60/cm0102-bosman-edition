@@ -27,11 +27,7 @@ static const char *const data_files[] = {
 enum { FILE_COUNT = sizeof data_files / sizeof *data_files };
 
 /* The optional files of a season zip (tools/release/make_season_zips.py OPTIONAL_FILES), unpacked when the zip has
- * them. Without one the game reads the file of its own Data.
- * - euro.cfg: the first season's European entrants (UefaSeeding::apply_euro_cfg_order 0x9059e0; 0.6.2 open item
- *   100, season_uefa_seeding.c rt_euro_cfg_year).
- * - player_setup.cfg: the loans, injuries, bans, retirements and future transfers of the database
- *   (player_setup_apply_line 0x7a3a10; open item 229, player_setup.c moves its dates to the season). */
+ * them. */
 static const char *const optional_files[] = {"euro.cfg", "player_setup.cfg"};
 enum { OPTIONAL_COUNT = sizeof optional_files / sizeof *optional_files };
 
@@ -51,7 +47,7 @@ SeasonsDecade seasons_db_decade(int y)
 
 const char *seasons_db_decade_name(SeasonsDecade decade)
 {
-    static const char *const names[] = {"2000s", "2010s", "2020s"};   /* Q346 */
+    static const char *const names[] = {"2000s", "2010s", "2020s"};
     return (unsigned)decade < 3 ? names[decade] : "";
 }
 
@@ -70,7 +66,7 @@ const SeasonKnownDb *seasons_db_for_season(int y)
     return NULL;
 }
 
-/* ---- Recognition (Q264, Q271) ---- */
+/* ---- Recognition ---- */
 
 /* The path of the file with this name in dir, whatever its case. 0 when it is not there. */
 static int find_file(const char *dir, const char *name, char *out, size_t room)
@@ -97,17 +93,8 @@ typedef struct {
     const SeasonKnownDb *db;
 } IdentCache;
 
-/* The result per folder is kept in memory, and in the file .identify-cache in the Databases folder of the
- * save folder, so that the SHA-256 of a 45 MB database runs once for a folder and not at each start (it runs
- * at about 150 MB/s, so 49 folders would take about 13 seconds at each start).
- * - A row counts when the path, both sizes and both modification times are the same, and the hash ran at
- *   least 2 seconds after the last change of the files (a file that changes within a second of the hash with
- *   the same size could be missed otherwise).
- * - The first line holds a fingerprint of the signatures table. A release with another table ignores the old
- *   rows.
- * - A change of content that keeps both the size and the modification time is not seen. A tool that does
- *   that on purpose gets a wrong answer, which only matters for a database that the player edits.
- * The file is a help only: the game works without it. */
+/* The result per folder is kept in memory, and in the file .identify-cache in the Databases folder of the save
+ * folder, so that the SHA-256 of a 45 MB database runs once for a folder and not at each start. */
 enum { CACHE_ROWS = 256, CACHE_SETTLE = 2 };
 static IdentCache cache[CACHE_ROWS];
 static int cache_used, cache_next;
@@ -326,8 +313,8 @@ void seasons_db_scan_in(const char *game_dir, const char *save_dir, SeasonsList 
             }
             continue;
         }
-        /* An unknown database, or a known one that no season tile starts (an extra database, a copy of an
-         * official data set): the Custom tile lists it. */
+        /* An unknown database, or a known one that no season tile starts (an extra database, a copy of an official
+         * data set): the Custom tile lists it. */
         if (out->custom_count < DBFOLDER_MAX) {
             out->custom_db[out->custom_count] = k;
             snprintf(out->custom[out->custom_count++], DBFOLDER_NAME, "%s", names[i]);
@@ -415,8 +402,8 @@ static int safe_entry_name(const char *name, const char **base)
     return **base != 0;
 }
 
-/* Unpacks the zip into tmp (a new folder) and checks club.dat and staff.dat against the row. 0 on success,
- * else r->error is set. The caller removes tmp. */
+/* Unpacks the zip into tmp (a new folder) and checks club.dat and staff.dat against the row. 0 on success, else
+ * r->error is set. */
 static int unpack_zip(const char *zip, const char *tmp, const SeasonKnownDb *row, SeasonsPrepare *r)
 {
     SeasonsZip z;
@@ -485,8 +472,8 @@ static int unpack_zip(const char *zip, const char *tmp, const SeasonKnownDb *row
     return 0;
 }
 
-/* Removes the <name>.*.tmp files of a copy that stopped (a crash between the extract and the rename) when
- * nobody changed them for an hour. A fresh one may belong to a run that is writing it now. */
+/* Removes the <name>.*.tmp files of a copy that stopped (a crash between the extract and the rename) when nobody
+ * changed them for an hour. */
 static void remove_stale_parts(const char *folder, const char *name)
 {
     char names[8][260];
@@ -511,10 +498,7 @@ static void remove_stale_parts(const char *folder, const char *name)
 }
 
 /* A folder that a player unpacked from an older zip lacks an optional file: euro.cfg before 0.6.2 (open item 100),
- * player_setup.cfg before 0.7.2 (open item 229). When the folder lacks the file and the zip of the season has it,
- * copies it in. A file that is there is never replaced. The file is written under a temporary name and renamed, so
- * a stop leaves no half file under the real name. A failure changes nothing: the game then reads the file of its own
- * Data, as before. */
+ * player_setup.cfg before 0.7.2 (open item 229). */
 static void add_missing_optional(const char *game_dir, const SeasonKnownDb *row, const char *folder)
 {
     char zip[1100];
@@ -615,9 +599,8 @@ SeasonsPrepareStatus seasons_db_prepare_in(const char *game_dir, const char *sav
         return r->status;
     }
     if (!exists_dir(dbs)) host_mkdir(dbs);
-    /* Claim a free name with mkdir, which fails when the name exists: a folder of the player is never replaced,
-     * also not when another run takes the name at the same moment. The empty folder is then replaced by the
-     * rename (on Windows the rename needs the target to be gone, so it is removed first). */
+    /* Claim a free name with mkdir, which fails when the name exists: a folder of the player is never replaced, also
+     * not when another run takes the name at the same moment. */
     char dest[1300];
     r->name[0] = 0;
     for (int k = 1; k < 10; k++) {

@@ -1,5 +1,5 @@
 """A prefetch site for the speed of normal play (issue 76, speed track H9; src/recomp_rt/win/hot_memory.c), found by
-L1D miss samples per function (Instruments, CPU Counters, L1D Miss Sampling; docs/research/2026-12-05-memory-speed.md).
+L1D miss samples per function (Instruments, CPU Counters, L1D Miss Sampling; the research notes).
 A prefetch reads nothing into the game and writes nothing, so the game stays the same. Track C's sites are in
 shortlist_prefetch.py."""
 

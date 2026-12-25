@@ -1,27 +1,4 @@
-/* Domestic cups with a fixed number of entrants (0.6.0 gate fix O151). Many cup classes set their count (+0x3e)
- * to a constant and fill the list (+0xa7, 6 bytes a club) from the divisions of the original's data, for example
- * PolCup::collect_entrants 0x7c8550: 52 places (0x7c8569) from the Second Division clubs by their last place
- * (0x7c86d7..0x7c871a, 0x7c8759..0x7c87ae), Lower Division clubs up to 36 places (0x7c87b4..0x7c880a) and the top
- * division (0x7c8837..). With the divisions of another season (slice 15's club moves) a pool can be shorter, so a
- * place stays empty: in a 2003/04 game the Polish Cup drew a tie with away club 0xffff and the match engine
- * stopped at match_eng..cpp 652 (gate (a) run 6).
- *
- * Before Cup::map_fixture_tree 0x518790 maps the list into ties (its one wrap is in season_uefa_qual.c), each
- * empty place of a domestic cup gets a club of the cup's nation that is not in the list yet: from the divisions
- * at or below the lowest division of the clubs in the list (record +0x69, the level), by level, then by
- * reputation (+0x80); when none is left there (in the 2003/04 Polish Cup every Lower Division club was in it),
- * from the nearest division above. So the cup keeps its count and the class's round table. A domestic cup is one
- * whose entrants are all of one nation (club +0x53); the UEFA cups, whose empty places take clubs later
- * (season_uefa_qual.c put_club), are not, and a cup with no club yet (it takes its clubs later, for example the FA
- * Cup) is left. It writes a log line for each cup with empty places, except the UEFA Cup class (vtable 0x970790:
- * the UEFA Cup, the Europa League and, as a second object, the Conference League). Its empty places are those its
- * hand-overs fill later: the Champions League and Europa League losers (season_uefa_qual.c put_losers), the
- * play-off hand-over (0x585a02), the group thirds and, to 2008/09, the Intertoto Cup winners. In gate (b) on
- * eee3e71a the line came once a season in every start, and every edition then drew its group stage or league phase
- * full (40, 48, 32 or 36 clubs) and had a winner. A place that stays empty shows at the draw instead ("UEFA Cup
- * groups: N clubs, not M" and "league phase: N clubs, not 36" in season_uefa_cup.c) and in the report's
- * uefa rows, which uefa_access_run.py checks. The base game (2001/02, changing rules off)
- * and RECOMP_SEASON_CODE=off get none of it (Q152, Q342). */
+/* Domestic cups with a fixed number of entrants (0.6.0 gate fix O151). */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -60,9 +37,7 @@ static int level_of(uint32_t club)
     return readable(d) ? (int16_t)rd16(g_mem, d + RECORD_LEVEL) : -1000;
 }
 
-/* 1 when club a is a better pick than b for an empty place below division level `lowest`: a club at or below
- * that level before one above it; at or below, the higher level first; above, the lower level first (the
- * nearest division); then the higher reputation. */
+/* 1 when club a is a better pick than b for an empty place below division level `lowest`. */
 static int better(uint32_t a, uint32_t b, int lowest)
 {
     int la = level_of(a), lb = level_of(b), ba = la <= lowest, bb = lb <= lowest;
@@ -74,9 +49,7 @@ static int better(uint32_t a, uint32_t b, int lowest)
 void season_cup_fill_entrants(uint32_t cup)
 {
     if (!readable(cup) || !season_game_changes()) return;
-    /* A Cup_Stage (vtable 0x969468, set by its constructor at 0x522e80) is a stage of another competition, for
-     * example a promotion play-off: it takes only the clubs that qualified for it, so an empty place stays
-     * (O258; gate (a) run 7, 2024 start: a stage on the I liga record in May 2025). */
+    /* A Cup_Stage. */
     if (rd32(g_mem, cup) == CUP_STAGE_VTABLE) return;
     uint32_t list = rd32(g_mem, cup + CUP_TEAM_LIST), rec = rd32(g_mem, cup + 4);
     int count = (int16_t)rd16(g_mem, cup + CUP_TEAMS);

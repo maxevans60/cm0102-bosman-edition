@@ -1,5 +1,5 @@
-/* League table colours and lines for the European, promotion and relegation places (issue 230, option
- * table_colours, table_places.c). This part reads no game memory, so tests/screens/test_table_places.c checks it. */
+/* League table colours and lines for the European, promotion and relegation places (issue 230, option table_colours,
+ * table_places.c). */
 #ifndef RECOMP_TABLE_PLACES_H
 #define RECOMP_TABLE_PLACES_H
 
@@ -7,7 +7,8 @@ typedef struct {
     int clubs;                  /* the rows of the table (league +0x3e) */
     int top;                    /* 1: a top division (European places), 0: a division with one above (promotion) */
     int cl, el, ecl;            /* league places of the Champions League, Europa League (UEFA Cup) and Conference
-                                 * League, in that order from the top; 0 outside Europe */
+                                 * League, in that order from the top; 0 outside
+                                 * Europe. */
     int up, po_up;              /* promotion places and promotion play-off places (league +0xbe, +0xbf) */
     int po_down, down;          /* relegation play-off places and relegation places (league +0xc0, +0xc1) */
     int champion_line;          /* the original's line under the first row (+0xbe 0 and bit 1 of +0xd9) */

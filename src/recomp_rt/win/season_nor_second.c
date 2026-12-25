@@ -1,83 +1,4 @@
-/* Norway: a second team does not go up into the First Division (open item 111, 0.7.0).
- *
- * The real rule. NFF Kampreglement § 2-7 (1): a club's senior teams play in different divisions; (a) a second team
- * plays at most in the division below the club's higher team, and (b) the second team of a club in Eliteserien or
- * the 1. divisjon goes up no higher than the 2. divisjon. So no second team plays in the top two tiers, which are the
- * two divisions that the game plays. § 5-12 (5): the place of a team that may not go up goes to the best placed team
- * of the same group that may go up. The bar is older than the present text (example: Viking 2
- * won its group of the 2. divisjon in 2005 and FK Haugesund went up). Sources, read on 3 November 2026: the NFF
- * Kampreglement on Lovdata (https://lovdata.no/dokument/NFFF/nfffor/2014-03-09-1, amended to 24 February 2026; the
- * text of § 2-7 dates from 17 January 2023), and https://no.wikipedia.org/wiki/2._divisjon_fotball_for_menn (the
- * 2005 case, and the earlier rule: to 2014 the 2. divisjon team of an Eliteserien club went down to the 3. divisjon
- * when its club went down to the 1. divisjon). The wording of 2001 was not found.
- *
- * The original. The 2. divisjon is not played: its eight groups (keys 0x9cf6c4..0x9cf6e0) only hold clubs. At the
- * start of each season NorPrm::start_new_season 0x7927a0 calls nor_prm_swap_first_and_second_division_clubs
- * 0x792960 (at 0x7927bb). That function lists the Norwegian clubs (club +0x53 the nation [0x9cf408]) whose division
- * (club +0x57) is one of the eight groups (0x792a1b..0x792a7b; a club with no division is not listed, 0x792a1e),
- * sorts the list by reputation and shuffles the top 12 (comp_util_sort_and_shuffle_top_clubs 0x4afbd0 at
- * 0x792a9c), moves the first 4 into the First Division [0x9cf6c0] (League::move_club_to_division 0x6830b0 at
- * 0x792aca), then sends the relegated rows of the First Division (status 3) to group 1 (0x6831a0 at 0x792b1d).
- * The original links no Norwegian second team to its club: club_get_linked_b_team 0x540a50 holds key club pairs
- * of Spain, Germany and Portugal only (the nation test at 0x540af8..0x540b10). So a second team with a high
- * reputation goes up, and in a long game it can meet its own club.
- *
- * The fix. A Norwegian second or third team (season_clubs_reserve_name: a last word 2, II or B and the other
- * reserve forms; or a last word 3 or III) is no part of that list: for the call of 0x792960 its division reads as
- * none, then it gets its group back. This is the original's own rule for Spain (spa_first_exchange_second_division_
- * b_clubs drops a reserve side whose senior side plays in the tier from its list, 0x8504c9..0x8504ec), and the next
- * club of the list takes the place, as § 5-12 (5). The name is the only link the data gives: no field of the club
- * record names its club, and the real rule bars every second team from the top two tiers, so the test needs no
- * club.
- *
- * The club moves of a new game (season_clubs.c) put no Norwegian second or third team into Eliteserien or the First
- * Division either (season_nor_barred, through season_second_barred), in every fill group and for a club that the database has there.
- *
- * Old saves (Max, 3 November 2026: "do whatever real life does"). A game of 0.6.1 or earlier can hold second teams
- * in the First Division or in Eliteserien. The real rule bars them there, so each goes down at the next season
- * change and the next club stays up, as § 5-12 (5) fills a place. How the original sets the places: League::
- * update_positions_and_status 0x684cd0 (vtable +0x94) sorts the table (0x6827d0 at 0x684d18), gives each position
- * a zone from the places +0xbe..+0xc1 and sets a row's status (+0x37) when the row can no longer leave its zone:
- * 5 the title, 0 promotion, 1 the play-off, 3 relegation. A row of status 0xfc is no part of the zones from the
- * top (0x684dea..0x684df4, 0x684e46..0x684e53) and gets neither the title, promotion nor the play-off (0x68512e..
- * 0x685137, 0x68517f..0x68518b), so the next row takes its place; in the zone of relegation it gets 3 (0x68525e).
- * This is the original's own mark for a B side whose senior side plays above (set at 0x5dd942 for Germany, through
- * club_get_linked_b_team 0x540a50). The fix:
- * - Before each 0x684cd0 of the First Division, a second team gets status 0xfc (unless it has 3), so the next club
- *   takes the title, promotion and the play-off. NorFirst::create_play_off_stage 0x790e20 takes the row of
- *   status 1 (0x790e97); when a save comes from the days after the table was complete, the wrap of 0x790e20 first
- *   hands the places on to the next clubs (st_shift_up).
- * - At the season change, before the chain of NorPrm (vtable +0xb0, 0x689c20, called at 0x7927b3; it calls
- *   league_promote_and_relegate 0x689c80 in pairs, 0x689c60), each second team of the First Division gets status 3,
- *   and the best placed club of status 3 gets 0xff and stays up. 0x792960 sends every row of status 3 to group 1
- *   (0x792aef..0x792b1d). When the second teams outnumber the clubs that go down, the extra places of the First
- *   Division go to the clubs of the groups with the highest reputation (League::move_club_to_division 0x6830b0, as
- *   0x792aca), after the original's four, but never to a club that the original just sent down.
- * - A second team of Eliteserien gets status 3 in the same way, but only in exchange for a club of status 3 that
- *   stays up: the chain moves a row down only with a partner that goes up (pairwise), so a second team beyond the
- *   places that go down stays one more season (logged). Each one that reaches the First Division so goes on to group
- *   1 in the wrap of 0x792960 (League::relegate_club_to_division 0x6831a0, as 0x792b1d), so before the chain one
- *   more club of status 3 of the First Division stays up for it (or, with none left, one more club of the groups
- *   goes up). Such a club gets two relegation rows in its history (0x4cd030 in 0x689c80 and in 0x6831a0), as it
- *   goes down two divisions. 0x792b40 (at 0x7927c2) then shares the groups out by latitude, as for every club that
- *   goes down.
- * A club that stays up or takes a place keeps the news and the history row of its earlier status (0x684cd0 sends
- * them through vtable +0x40 when it sets a status).
- * Eliteserien gets no 0xfc: its play-off takes the row of status 2 (NorFirst 0x790e20), which a row of 0xfc never
- * gets (0x685274..0x68527f).
- *
- * Season games only (season_game_changes, as the other season code): the base game (3.9.68, which has no Norwegian
- * second team) keeps the original. The test switch RECOMP_NOR_SECOND=off lists and moves the second teams as the
- * original does (the log and the test switch below still work). RECOMP_NOR_SECOND_LOG=1 writes the clubs that stay
- * out, with the group they keep, the clubs that go up and down, and a count of the second teams before and after
- * each season change. RECOMP_TEST_NOR_SECOND_REP=1 (tests only) gives each second team of the eight groups the
- * highest reputation before the call, so that the original would take them first. RECOMP_TEST_NOR_SECOND_OLD=<n>
- * (tests only) plays as the original until n Norwegian season changes are done, as a game of an older build.
- * RECOMP_TEST_NOR_SECOND_NO_MARK=1 (tests only) gives no 0xfc before 0x684cd0, as a save of an older build made
- * after the table was complete, so that the wraps of 0x790e20 and the season change hand the places on.
- *
- * The wraps of 0x684cd0 and 0x689c20, the mark st_mark and the hand-on st_shift_up live in season_second_teams.c,
- * which the other nations share (open items 114 to 122). */
+/* Norway: a second team does not go up into the First Division (open item 111, 0.7.0). */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -126,8 +47,8 @@ static int in_group(uint32_t div)
 
 static int norwegian(uint32_t club) { return st_nation_is(club, KEY_NORWAY); }
 
-/* 1 for a second or third team: the reserve names of season_clubs_reserve_name, or a last word 3 or III (the data
- * has "Odds BK 3" and "Rosenborg 3"; § 2-7 places every lower team of a club below its higher team). */
+/* 1 for a second or third team: the reserve names of season_clubs_reserve_name, or a last word 3 or III (the data has
+ * "Odds BK 3" and "Rosenborg 3"; § 2-7 places every lower team of a club below its higher team). */
 static int lower_team(const char *name)
 {
     if (season_clubs_reserve_name(name)) return 1;
@@ -186,9 +107,7 @@ static int stay_up(uint32_t league, int k, const char *what)
     return done;
 }
 
-/* At the season change: each second team of the league goes down (status 3), and the best placed club of status 3
- * stays up (0xff) in its place. limit 1 (Eliteserien): a second team goes down only in exchange for such a club.
- * *down gets the second teams that go down. Returns those with no club staying up in exchange. */
+/* At the season change. */
 static int season_down(uint32_t league, int limit, const char *what, int *down)
 {
     int n;
@@ -247,47 +166,8 @@ static void log_census(const char *when)
             "%d second teams\n", when, c1, s1, c2, s2);
 }
 
-/* Item 232 (0.7.2, forum report of 13 November 2026): a second team in the Second Division whose club does not
- * allow it there.
- *
- * The real rule by season. Sources, read on 13 November 2026 (notes: run-logs/0.7.2-nor-b/research-nor.md):
- * the NFF Tinghefte of the Forbundsting of 7 to 9 March 2014, Forslag 17, pages 27 and 28 (https://www.fotball.no/
- * globalassets/nff-org/forbundstinget/tinghefte2014_materieorig_3_rev4.pdf), which prints the Kampreglement then in
- * force, and the NFF Kampreglement on Lovdata (above). no.wikipedia "2. divisjon fotball for menn" gives 2015 as
- * the first season of the new text.
- * - To the season 2014, Kampreglement § 2-10 (1): (a) a second team plays at most in the division below the club's
- *   higher team; (b) the second team of a tier 1 club goes no higher than the 2. divisjon; (c) the second team of a
- *   tier 2 club goes no higher than the 3. divisjon. So only the second team of an Eliteserien club plays the
- *   Second Division, and it goes down when its club goes down (the Tinghefte: "2. lag har blitt flyttet ned en
- *   divisjon"). Cases (no.wikipedia tables): Stabæk 2 in 2004, Molde 2 and HamKam 2 in 2006, Odd Grenland 2 and
- *   Start 2 in 2007, Fredrikstad 2 in 2009, Tromsø 2 in 2013. The text of 2001 to 2012 was not found; the cases of
- *   2004 to 2013 show the same rule, so it runs in every season to 2014.
- * - From the season 2015, § 2-7 (1): (b) the second team of a tier 1 or tier 2 club goes no higher than the
- *   2. divisjon; (a) as before. So the second team of an Eliteserien or First Division club may play the Second
- *   Division, and goes down when its club comes down into the Second Division (Vålerenga 2 stayed in the 2. divisjon
- *   in 2024 after its club went down from Eliteserien).
- * Who takes the place: the cases show a club of the same group (2004 to 2007) or the best twelfth (2009, 2013) that
- * stays up. The game does not play the Second Division and sends no club down from it, and 0x792b40 (at 0x7927c2)
- * shares its clubs out into the eight groups again, so no club needs to take the place.
- *
- * The fix (season games, season_game_changes as the rest of this file, after the call of 0x792960 in its wrap). The
- * rule is that of the season that starts (Eliteserien's year +0x40 still holds the season played, 0x7927f8 adds 1
- * after 0x792960 and 0x792b40), through season_rule_year: with changing rules off, the rule of the start year holds
- * in every season. The 3.9.68 base data has no club of nation Norway with a second-team name (its B sides have no
- * nation), so a base game is unchanged with changing rules on too.
- * each second team of the groups whose first team plays below Eliteserien (to 2014) or below the First Division
- * (from 2015) goes to the Third Division [0x9cf738], which the game does not play, through League::
- * relegate_club_to_division 0x6831a0 (as the original sends a club down at 0x792b1d). So does a third team (last
- * word 3 or III), which (a) places below the club's second team. A second team with no first team found stays.
- * Accepted effect: the game moves no club out of the Third Division (the original's 0x792960 takes only the groups),
- * so a second team sent there stays there when its club goes back up. The original treats every club of the Third
- * Division so.
- *
- * The first team of a second team: a pair of PARENTS, else the Norwegian club named as the second team less its last
- * word (case aside), else the one whose plain form is the same (plain_form: the letters folded to a to z, "-" and
- * "/" as spaces, the club-form words FK, SK, IF, IL, BK, IK, FF, TF, FC and Fotball left out). Over the 46 season
- * databases every second team of the groups finds its first team this way, except Gjøvik-Lyn 2 of Autumn 2013 and
- * March 2014 (its club there is Gjøvik FotballForening: the tie in those years, I don't know). */
+/* Item 232 (0.7.2, forum report of 13 November 2026): a second team in the Second Division whose club does not allow
+ * it there. */
 static const char *const PARENTS[][4] = {
     {"\xc5lesund IF B", "Aalesunds FK"},
     {"\xc5lesund IF 2", "Aalesunds FK"},
@@ -534,8 +414,7 @@ RT_WRAP(00792960, nor_second_exchange)
     }
     if (on && !rt_unwinding) {
         uint32_t group1 = comp_of(KEY_GROUP1);
-        /* A second team in the First Division now came down from Eliteserien: it goes on to group 1. Its place went
-         * to a club of status 3 that stayed up before the chain (wrap of 0x689c20). */
+        /* A second team in the First Division now came down from Eliteserien: it goes on to group 1. */
         int arrived = 0;
         for (int i = 0; i < count && !rt_unwinding; i++) {
             uint32_t club = table + (uint32_t)i * CLUB_SIZE;
@@ -547,9 +426,7 @@ RT_WRAP(00792960, nor_second_exchange)
                              win_str(club + CLUB_NAME));
         }
         if (arrived > prm_down) first_extra += arrived - prm_down;
-        /* Places left over go to the clubs of the groups with the highest reputation. The original sorts its list
-         * by reputation and shuffles the top 12 (0x4afbd0 at 0x792a9c), this takes no random number. A club that
-         * the original just sent down from the First Division is not one of them. */
+        /* Places left over go to the clubs of the groups with the highest reputation. */
         for (; first_extra > 0 && !rt_unwinding; first_extra--) {
             int best = -1, best_rep = -1;
             for (int i = 0; i < count; i++) {
@@ -594,9 +471,7 @@ static void nor_before_status(uint32_t league)
         st_mark(league, barred_club, "nor second", "the First Division", log_on());
 }
 
-/* RECOMP_TEST_NOR_SECOND_UP=1 (tests only, the old-save runs): the best placed second team of the First Division
- * that has no row of the status takes the status from the lowest placed club that has it, which takes the second
- * team's status. So an old save holds a second team in a promotion or play-off place with any results. */
+/* RECOMP_TEST_NOR_SECOND_UP=1. */
 static void test_up(uint32_t league, uint8_t status)
 {
     static int on = -1;
@@ -631,8 +506,7 @@ RT_WRAP(00790e20, nor_second_playoff)
     o_00790e20();
 }
 
-/* Before and after the promotion chain 0x689c20 (season_second_teams.c): NorPrm::start_new_season calls it first
- * (0x7927b3). For Eliteserien the second teams go down before it. */
+/* Before and after the promotion chain 0x689c20 (season_second_teams.c). */
 /* RECOMP_TEST_NOR_SECOND_DOWN="<club>,<club>" (tests only): the rows of these First Division clubs get status 3
  * before the chain, so 0x792960 sends them down into the groups. */
 static void test_down(void)
@@ -680,8 +554,8 @@ static void nor_before_chain(uint32_t self)
         int down;
         first_extra = season_down(first, 0, "the First Division", &down);
         season_down(self, 1, "Eliteserien", &prm_down);
-        /* Each Eliteserien second team that goes down leaves the First Division again (wrap of 0x792960), so one
-         * more club of status 3 stays up there. */
+        /* Each Eliteserien second team that goes down leaves the First Division again (wrap of 0x792960), so one more
+         * club of status 3 stays up there. */
         first_extra += prm_down - stay_up(first, prm_down, "the First Division");
     }
 }

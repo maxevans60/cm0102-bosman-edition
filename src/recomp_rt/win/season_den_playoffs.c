@@ -1,48 +1,4 @@
-/* The Superliga's play-offs after its split (0.7.4 slice 15: P28, P34 and P35). The ties: season_den_plan.c.
- *
- * Real life. Sources read on 2 December 2026: the "European play-offs" and "Relegation play-offs" sections of
- * en.wikipedia.org "2016-17 Danish Superliga" to "2026-27 Danish Superliga", and of da.wikipedia.org "Superligaen
- * 2016-17" to "Superligaen 2026-27" (the rule texts, the dates and grounds of each match).
- * - 2016/17 to 2019/20, Europe. The winner of each group of 4 plays the runner-up of the other, two legs, the
- *   runner-up at home first (Odense v Silkeborg, AaB v Randers, 2017). The two winners play two legs; the club with the
- *   most points has the second leg at home (en.wikipedia 2018-19). The winner plays one match at the ground of the lowest
- *   championship-round club with a European place (da.wikipedia: "den lavest placerede indehaver af en europæisk
- *   billet", "på udebane"). Away goals: SønderjyskE v Hobro 3-3 in 2018. The cup winner has its own place and
- *   leaves the play-offs; its opponent goes on (en.wikipedia 2018-19; SønderjyskE v Horsens in 2020).
- * - 2016/17 and 2017/18, relegation. The 4th of each group v the 3rd of the other, the 3rd with the second leg at home.
- *   The winners meet: the winner stays, the loser plays the 1st Division's 3rd, with the second leg at home. The losers
- *   meet: the loser goes down, the winner plays the 1st Division's 2nd, which has the second leg at home. In both the
- *   better club has the second leg at home (AGF, Horsens 2017; Randers, Silkeborg 2018). Away goals count after extra
- *   time (Viborg v Helsingør 3-3 in 2017: Helsingør up). 2018/19: no first round, the two 3rds and the two 4ths meet.
- * - 2019/20: the two 4ths go down, and the two 3rds meet (Hobro v Lyngby, the better club at home second); the loser
- *   goes down. The season was played in full to July 2020, so L22 cuts nothing here.
- * - From 2020/21: the 7th v the lowest championship-round club with a European place, one match at that club's ground,
- *   extra time and penalties (AGF v AaB 2021, AaB v Viborg 2022). The 8th plays when the 7th won the cup (da.wikipedia
- *   2025-26; for 2020/21 to 2024/25 an inference). 2027/28: no page yet, as 2026/27 (inference).
- * No source: the away goals rule of 2018/19 and 2019/20 (no tie level on aggregate); the rule of 2016/17 and 2017/18 is
- * held.
- *
- * The game. DenPrm (vtable 0x9696e4) is a plain league: advance_stage +0x28 0x5a8f60, result handler +0x44 0x686940,
- * final places +0xa4 0x68aa30. DenPrm::set_up_rules 0x553a00 and DenFirst::set_up_rules 0x5523b0 write all four places
- * (+0xbe to +0xc1 at 0x553a49..0x553a5b and 0x5523f8..0x55240a), so a season with no play-off needs no reset of them.
- * Each tie is a Cup_Stage of two clubs in the Superliga's stage array (season_po_knockout_make), also a tie with a 1st
- * Division club (as season_playoffs.c does for its ties between divisions). +0x2c is the count of the ties, +0x30 the
- * last one made. The day's update (after League::update_for_date 0x6847c0) makes each tie whose clubs are known:
- * the first ties start when the two groups are complete, while the championship round still plays, as in real life (a
- * stage beside a live table: season_arg_stages.c). +0x2c comes down to the made stages once no tie is left
- * to make. Nothing is kept outside the save: season_den_walk reads the stages and their clubs again each time.
- *
- * The places of 2016/17 to 2019/20: +0xc1 is 0, because the last rows of the table are not the clubs that go down, and
- * 0x684cd0 would send them down by the table. When the table is complete the clubs that the ties (and in 2019/20 the two
- * 4th places) send down get status 3, and a 1st Division club that won its tie status 0, so the chain 0x689c80 moves
- * them. The 1st Division gets 2 play-off places (+0xbf). A 1st Division club that may not go up gives its place to the
- * next club (season_playoffs_rows).
- *
- * The European place: after record_final_positions 0x68aa30 the last tie's winner takes the place (club +0x5f) of the
- * championship-round club, as season_europe_po.c. The shape europe:N of slice 3 does not fit here: the ties of the two
- * groups and the relegation ties share the stage array, and the 7th of 2020/21 on meets a place that moves.
- *
- * Only in a season game with changing rules and the league sizes on. RECOMP_DEN_PLAYOFFS=off (tests) turns it off. */
+/* The Superliga's play-offs after its split (0.7.4 slice 15. */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -204,8 +160,7 @@ typedef struct {
     uint32_t order[TABLE_MAX], cup;
 } Den;
 
-/* What is known today. The clubs in table order have the groups in their sections (season_split.c): the group clubs
- * are complete at 26 and 6 matches. */
+/* What is known today. */
 static void den_begin(Den *d, uint32_t obj)
 {
     memset(d, 0, sizeof *d);
@@ -232,9 +187,7 @@ static void den_begin(Den *d, uint32_t obj)
     d->cup_ready = final != 0 || season_playoffs_days_left(obj) <= CUP_WAIT;
 }
 
-/* The row (from 0) of the lowest championship-round club with a European league place, or -1: the place after the
- * direct ones of the coming access list, the cup winner's counted out (season_europe_po.c build with a first place of
- * 0). */
+/* The row. */
 static int europe_row(const Den *d)
 {
     uint32_t nation = readable(d->order[0]) ? rd32(g_mem, d->order[0] + CLUB_NATION) : 0, w = 0, ru = 0;

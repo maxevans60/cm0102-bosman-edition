@@ -1,5 +1,5 @@
-/* Attribute groups (#43): the layout of the attribute table of the player profile, without game memory,
- * so that tests/groups/test_groups.c can test it (spec 2026-10-15-features-0.4.0, Q122 to Q129). */
+/* Attribute groups (#43): the layout of the attribute table of the player profile, without game memory, so that
+ * tests/groups/test_groups.c can test it. */
 #ifndef RECOMP_GROUPS_LAYOUT_H
 #define RECOMP_GROUPS_LAYOUT_H
 
@@ -20,10 +20,10 @@ enum {
     CELL_FOOT = 32, CELL_FORM, CELL_MORALE, CELL_CONDITION, CELL_ON_LOAN,
     /* Heading rows. */
     CELL_HEAD_GOALKEEPING, CELL_HEAD_TECHNICAL, CELL_HEAD_MENTAL, CELL_HEAD_PHYSICAL,
-    /* Goalkeeper attributes of the player data that the original does not show (Max, 2026-10-21). */
+    /* Goalkeeper attributes of the player data that the original does not show. */
     CELL_ONE_ON_ONES, CELL_CONSISTENCY,
     /* The hidden attributes of the option hidden_attributes (0.8.0 slice 21, issue 122), as the groups_layout_hidden
-     * list holds them. Consistency (above) is one of them for an outfield player. */
+     * list holds them. */
     CELL_INJURY_PRONENESS, CELL_ADAPTABILITY, CELL_AMBITION, CELL_LOYALTY, CELL_IMPORTANT_MATCHES,
     CELL_NATURAL_FITNESS, CELL_PROFESSIONALISM, CELL_PRESSURE, CELL_TEMPERAMENT, CELL_SPORTSMANSHIP,
     CELL_VERSATILITY, CELL_DIRTINESS, CELL_HEAD_HIDDEN, CELL_HEAD_PERSONALITY,
@@ -33,8 +33,7 @@ enum {
     CELL_BUTTON_PERSONALITY, CELL_BUTTON_COLUMN_HIDDEN,
     /* Two more hidden attributes of the player data, for the fourth column (issue 232). */
     CELL_CORNERS, CELL_PENALTIES,
-    /* The game's own cells in its table order (issue 227): CELL_TABLE + i is cell i of the build's table, which holds
-     * the 31 attributes sorted by name in the chosen language, then the five rows. */
+    /* The game's own cells in its table order (issue 227). */
     CELL_TABLE
 };
 
@@ -46,42 +45,33 @@ typedef struct {
     int fourth;                                /* 1 when the fourth column is in use (groups_layout_column) */
 } GroupLayout;
 
-/* Fills out for a goalkeeper (keeper 1) or an outfield player. Every column has its heading rows, in
- * classic mode too (Q125). With hidden 0 the goalkeeper's group leaves out One On Ones and Consistency. */
+/* Fills out for a goalkeeper (keeper 1) or an outfield player. */
 void groups_layout(int keeper, int hidden, GroupLayout *out);
 
 /* The original's layout (issue 227): the game's 36 cells in table order, 12 in each column, and the last row of each
  * column blank. */
 void groups_layout_original(GroupLayout *out);
 
-/* The two pages of the option hidden_attributes. Page 0 is the base layout with a button in the last cell of the
- * first column, which is free. Page 1 has the hidden attributes in the first two columns (Hidden and Personality), the
- * button back in the same cell, and the third column of the base layout. The base layout is groups_layout when
- * grouped (the option attribute_groups), else groups_layout_original (issue 227). */
+/* The two pages of the option hidden_attributes. */
 void groups_layout_hidden(int keeper, int page, int grouped, GroupLayout *out);
 
 /* The option hidden_attributes = column (issue 232): the base layout (groups_layout when grouped, else
- * groups_layout_original) and a fourth column. Page 0 shows the Hidden part of the one list of hidden attributes,
- * page 1 the Personality part (issue 301), each with a button in the third row from the end to the other page (On Loan is in the last or the second last row of the third column). When
- * grouped the column starts with its heading, and a goalkeeper's Hidden part leaves out One On Ones and Consistency,
- * which his Goalkeeping group shows. The last row of the fourth column stays blank: On Loan, the last cell of the
- * third column, draws its text over it. */
+ * groups_layout_original) and a fourth column. */
 void groups_layout_column(int keeper, int page, int grouped, GroupLayout *out);
 
 /* The text of a button cell, or NULL for any other cell. */
 const char *groups_button(int cell);
 
-/* Where the value of a hidden attribute cell is: *where 0 the player data (the byte at +*offset), 1 the staff
- * record (+*offset), 2 the player data and converted to a rating as One On Ones. Returns 0 for any other cell. */
+/* Where the value of a hidden attribute cell is: *where 0 the player data (the byte at +*offset), 1 the staff record
+ * (+*offset), 2 the player data and converted to a rating as One On Ones. */
 int groups_hidden_source(int cell, int *where, int *offset);
 
-/* The position ratings of the player data that the positions text reads, +0x0f to +0x15 (1 to 20):
- * goalkeeper, sweeper, defender, defensive midfielder, midfielder, attacking midfielder, attacker. */
+/* The position ratings of the player data that the positions text reads, +0x0f to +0x15 (1 to 20): goalkeeper,
+ * sweeper, defender, defensive midfielder, midfielder, attacking midfielder, attacker. */
 #define GROUP_RATINGS 7
 
-/* 1 when the positions text of the player data starts with the goalkeeper, as the profile and the squad list
- * show it, in every language (database_format_player_positions 0x53ee50, style 1). ratings holds the bytes
- * +0x0f to +0x15 of the player data. */
+/* 1 when the positions text of the player data starts with the goalkeeper, as the profile and the squad list show it,
+ * in every language. */
 int groups_is_keeper(const signed char ratings[GROUP_RATINGS]);
 
 /* The text of a heading cell, or NULL for any other cell. */

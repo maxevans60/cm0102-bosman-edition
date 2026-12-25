@@ -6,12 +6,11 @@
 
 /* 1 when the object is the Finnish First Division in an edition of one table. */
 int season_fin_first_one_table(uint32_t obj);
-/* Around FinFirst::set_up_rules (season_sizes_fin.c): the clubs of the division before it, the rules after it. Each
- * gives 1 in an edition of one table. */
+/* Around FinFirst::set_up_rules (season_sizes_fin.c): the clubs of the division before it, the rules after it. */
 int season_fin_first_before_rules(uint32_t obj);
 int season_fin_first_after_rules(uint32_t obj);
-/* At the season change: the statuses of the sections and the ties, then the chain and the moves to and from the Second
- * Division in place of 0x596110 and 0x595f00 (season_fin_second.c). */
+/* At the season change: the statuses of the sections and the ties, then the chain and the moves to and from the
+ * Second Division in place of 0x596110 and 0x595f00 (season_fin_second.c). */
 void season_fin_first_settle(uint32_t first);
 void season_fin_first_chain(uint32_t prm);
 void season_fin_first_refresh(void);

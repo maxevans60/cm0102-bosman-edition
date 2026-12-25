@@ -33,11 +33,7 @@ static s32 key_mode(SDL_Keycode key)
     }
 }
 
-/*
- * The Windows virtual key code of an SDL key, for the US keyboard layout.
- * 0 for a key that the port does not map: Alt and F10 give WM_SYSKEYDOWN in
- * Windows, which the window procedure does not read.
- */
+/* The Windows virtual key code of an SDL key, for the US keyboard layout. 0 for a key that the port does not map. */
 static s32 virtual_key(SDL_Keycode key)
 {
     static const struct {
@@ -72,11 +68,7 @@ static s32 virtual_key(SDL_Keycode key)
     return 0;
 }
 
-/*
- * The character of an SDL text event. Windows gives one WM_CHAR for each
- * character, so the last one wins. A character above U+00FF has no byte in
- * the Latin-1 set, and the port drops it.
- */
+/* The character of an SDL text event. */
 static void set_char(const char *text)
 {
     const u8 *c = (const u8 *)text;
@@ -96,16 +88,9 @@ static void set_char(const char *text)
     }
 }
 
-/*
- * Sets the mouse globals of the original as its window procedure does for
- * WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_RBUTTONDOWN, WM_RBUTTONUP,
- * WM_MOUSEWHEEL, WM_KEYDOWN and WM_CHAR. While a click of the keys or the
- * wheel lasts (g_click_frames), the mouse and the wheel do nothing.
- *
- * A key gives its Windows key code (g_key_code). SDL gives no text for
- * Backspace, Tab, Enter and Escape, where Windows gives a WM_CHAR, so the
- * port sets their character from the key.
- */
+/* Sets the mouse globals of the original as its window procedure does for WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP,
+ * WM_RBUTTONDOWN, WM_RBUTTONUP, WM_MOUSEWHEEL, WM_KEYDOWN and WM_CHAR. While a click of the keys or the wheel lasts.
+ * */
 void input_poll(SDL_Event *e)
 {
     bool mouse_free = g_click_frames == 0;

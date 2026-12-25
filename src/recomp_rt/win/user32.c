@@ -1,22 +1,5 @@
-/* USER32 over SDL: the window, the message queue fed from SDL events, the window procedure call
- * (DispatchMessageA calls the original's 0x68d630), cursors and the message box. Also the screen:
- * the SDL window shows the primary DirectDraw surface (ddraw.c) as an RGB565 texture of the screen size
- * (rt_screen_w x rt_screen_h). The picture keeps its shape in a window of any size.
- *
- * For runs without a person: RECOMP_SCRIPT holds steps "<ms> <action> [args]" separated by ';', with
- * the time since the window opened. Actions: move x y, down x y, up x y, click x y (down, then up 100 ms
- * later), rclick x y, key <virtual key>, char <code>, type <text> (one character each 100 ms),
- * press <key> (an SDL key press, as from the keyboard, for the keys of the options: for example
- * space, escape, gui+[, ctrl+[, gui+f, f11, or mouseback for the back button of a mouse),
- * resize w h (the window size), dump <file.bmp>, shot <file.bmp> (the window as shown, after the
- * scaling), quit. RECOMP_DUMP names a file to save the screen to when the program ends.
- *
- * The keys of the options (options.h): Space presses Continue Game (space_to_continue). Cmd+[ on a
- * Mac, Ctrl+[ on Windows and the back button of a mouse press the Back arrow, Escape closes an open
- * popup, and Cmd+F on a Mac or F11 on Windows switch full screen on and off (shortcuts). N presses
- * "Next Unread" on the news screen and "You Have News" on another screen (shortcuts, issue 209). A key
- * that presses something on the screen of the game becomes a click of the left button there
- * (click_for_key), so the game's own input code runs, as for a click with the mouse. */
+/* USER32 over SDL: the window, the message queue fed from SDL events, the window procedure call (DispatchMessageA
+ * calls the original's 0x68d630), cursors and the message box. */
 #include "win.h"
 #include <ctype.h>
 #include "turkish.h"
@@ -93,8 +76,7 @@ static int press_x, press_y;       /* where the press went down */
 /* 1 when the mouse is within 3 pixels of where the last press went down: a click, not a drag (tactics_pick.c). */
 int win_press_still(void) { return abs(mouse_x - press_x) <= 3 && abs(mouse_y - press_y) <= 3; }
 
-/* The modifier keys that a click has now (issue 210: shift and cmd or ctrl on the training screen). A script holds
- * them with the step "mod shift", "mod gui", "mod ctrl", "mod shift+gui" or "mod none"; else the keyboard. */
+/* The modifier keys that a click has now (issue 210: shift and cmd or ctrl on the training screen). */
 static int script_mod_set;
 static Uint16 script_mod;
 static void script_modifiers(const char *text)
@@ -122,12 +104,7 @@ static void post_mouse(uint32_t msg, int x, int y)
     post(msg, (uint32_t)buttons, mouse_lparam());
 }
 
-/* The scaling of the picture to the window (winscale.h). SDL_RenderSetLogicalSize keeps the shape, with
- * bars at the sides or at the top and bottom only where the shape of the window differs, and maps the
- * mouse back to the picture. The picture fills the window at any size, up or down. With the option
- * sharp_picture, a fit above 1 goes through the work texture: the picture is drawn into it with nearest
- * pixels at a whole number of times its size (work_k), and the work texture goes to the window with
- * linear filtering. Otherwise the picture goes to the window with linear filtering. */
+/* The scaling of the picture to the window (winscale.h). */
 static SDL_Texture *work;
 static int work_k = 1, work_failed_k;             /* work_failed_k: a size that SDL could not make */
 
@@ -173,8 +150,7 @@ void win_sharp_picture_changed(void)
     win_screen_dirty = 1;
 }
 
-/* The usable part of the window's screen, less the window's borders. 0 when SDL does not know it. When the
- * title bar size is unknown (SDL gives it on Windows and Linux), 32 rows are kept for it. */
+/* The usable part of the window's screen, less the window's borders. 0 when SDL does not know it. */
 static int usable_area(SDL_Rect *r, int *left, int *top, int *right, int *bottom)
 {
     int d = SDL_GetWindowDisplayIndex(window);
@@ -184,9 +160,8 @@ static int usable_area(SDL_Rect *r, int *left, int *top, int *right, int *bottom
     return 1;
 }
 
-/* The size of a new window, which is also the smallest size (winfit.h): the picture's size, in real pixels
- * on Windows (with display scaling at 125 % or 150 % the window then shows it at scale 1), in points on a
- * Mac and on Linux. Never larger than the usable part of the screen, with the same shape. */
+/* The size of a new window, which is also the smallest size (winfit.h): the picture's size, in real pixels on Windows
+ * (with display scaling at 125 % or 150 % the window then shows it at scale 1), in points on a Mac and on Linux. */
 static void picture_window_size(int *out_w, int *out_h)
 {
     int w = (int)rt_screen_w, h = (int)rt_screen_h;
@@ -207,8 +182,7 @@ static void picture_window_size(int *out_w, int *out_h)
         winfit_size(w, h, r.w - left - right, r.h - top - bottom, out_w, out_h);
 }
 
-/* The smallest window (Max, 2026-10-21): the size of a new window. A smaller window, for example a
- * remembered one, grows to it. Set again when the window moves to another screen. */
+/* The smallest window: the size of a new window. */
 static void set_smallest_window(void)
 {
     int w, h;
@@ -234,9 +208,8 @@ static int screen_has_800x600(SDL_DisplayMode *mode)
     return 0;
 }
 
-/* Full screen on: in classic mode a change of the screen to 800x600 when the screen lists that mode, as
- * the original does; the monitor or the graphics chip then scales it. Otherwise the desktop size, with the
- * picture filled as in a window. Returns the SDL result. */
+/* Full screen on: in classic mode a change of the screen to 800x600 when the screen lists that mode, as the original
+ * does; the monitor or the graphics chip then scales it. */
 static int full_screen_on(void)
 {
     SDL_DisplayMode m;
@@ -250,8 +223,8 @@ static int full_screen_on(void)
     return SDL_SetWindowFullscreen(window, SDL_WINDOW_FULLSCREEN_DESKTOP);
 }
 
-/* The Screen Mode row of the Preferences screen: bit 0x8 (Full) or 0x10 (Windowed) of the preference word
- * at +4 of the game options object [0xae3138] (Config::set_option 0x5d7c60 cases 8 and 0x10). */
+/* The Screen Mode row of the Preferences screen: bit 0x8 (Full) or 0x10 (Windowed) of the preference word at +4 of
+ * the game options object [0xae3138] (Config::set_option 0x5d7c60 cases 8 and 0x10). */
 #define GAME_OPTIONS 0xae3138u
 #define PREF_FULL 0x8u
 #define PREF_WINDOWED 0x10u
@@ -262,10 +235,7 @@ static int window_is_full(void)
     return window && (SDL_GetWindowFlags(window) & (SDL_WINDOW_FULLSCREEN | SDL_WINDOW_FULLSCREEN_DESKTOP)) != 0;
 }
 
-/* Sets the row and the full screen flag of the display code to the real state of the window. Ok on the Preferences
- * screen (Config::apply_and_save 0x5d8480) starts the display init 0x5e2620 only when the row and the flag (0x5e2ea0)
- * disagree, so without this a change of the F11 key, or a window that the start left in a window while the row said
- * Full, would not match the row. Writes the same bits as 0x5d7c60, only when they differ. */
+/* Sets the row and the full screen flag of the display code to the real state of the window. */
 static void sync_screen_mode_row(void)
 {
     uint32_t obj = rd32(g_mem, GAME_OPTIONS);
@@ -312,11 +282,7 @@ static int prefs_saved(void)
 static int remembered_known, remembered_full;
 static int screen_mode_started;
 
-/* The original asks for the mode through IDirectDraw::SetCooperativeLevel in its display init 0x5e2620
- * (DDSCL_FULLSCREEN 0x13 or DDSCL_NORMAL 8, from bit 0x8 of the preferences) at start and again after Ok on
- * the Preferences screen when the Screen Mode row changed (0x5d8480 calls 0x5e2620). ddraw.c calls this at
- * the SetDisplayMode that follows, so the 8 that 0x5e2620 sets first on a re-init does not show. The
- * first call is the start of the game. */
+/* The original asks for the mode through IDirectDraw. */
 static int start_pending, start_level;
 
 void win_screen_mode(int pref_full)
@@ -325,7 +291,7 @@ void win_screen_mode(int pref_full)
     int want = pref_full;
     if (!screen_mode_started) {
         /* The first call comes from the constructor of the game options 0x5d72c0, which stores its object in
-         * [0xae3138] only after it returns. The start waits for the object (win_screen_mode_poll). */
+         * [0xae3138] only after it returns. */
         if (!rd32(g_mem, GAME_OPTIONS)) { start_pending = 1; start_level = pref_full; return; }
         screen_mode_started = 1;
         want = winscale_start_full(pref_full, prefs_saved(), options_bool(OPT_REMEMBER_WINDOW), remembered_known,
@@ -347,9 +313,8 @@ static void win_screen_mode_poll(void)
     win_screen_mode(start_level);
 }
 
-/* Remember the window (option remember_window): window.txt in the user folder, beside settings.txt,
- * holds "x y w h full". The size and place are those of the window, not of full screen: the last
- * windowed values are kept while the window is full screen. */
+/* Remember the window (option remember_window): window.txt in the user folder, beside settings.txt, holds "x y w h
+ * full". */
 #define FALLBACK_W 1280
 #define FALLBACK_H 800
 static int win_x, win_y, win_w, win_h;          /* the last windowed geometry */
@@ -395,9 +360,8 @@ static int window_on_screen(int x, int y, int w, int h)
     return 0;
 }
 
-/* A new window (not a remembered one) gets the size of picture_window_size: for example a 1280x800 window
- * on a small laptop screen gets smaller with the same shape and goes to the middle. The window opens
- * hidden and shows after this. */
+/* A new window (not a remembered one) gets the size of picture_window_size: for example a 1280x800 window on a small
+ * laptop screen gets smaller with the same shape and goes to the middle. */
 static void fit_new_window(int made_w, int made_h)
 {
     int fw, fh;
@@ -414,10 +378,8 @@ static void fit_new_window(int made_w, int made_h)
     SDL_ShowWindow(window);
 }
 
-/* The widescreen hint (Max, 2026-10-21): on a screen less than 800 real pixels high, widescreen shows
- * smaller than its own size and classic suits the screen better. The height is that of the desktop mode
- * of the window's screen (real pixels on Windows, points on a Mac). RECOMP_TEST_SCREEN_H gives a height
- * for tests. */
+/* The widescreen hint: on a screen less than 800 real pixels high, widescreen shows smaller than
+ * its own size and classic suits the screen better. */
 int win_short_screen(void)
 {
     const char *test = getenv("RECOMP_TEST_SCREEN_H");
@@ -430,8 +392,7 @@ int win_short_screen(void)
     return winscale_short_screen((int)rt_screen_w, h);
 }
 
-/* The hint box shows once: hints.txt in the user folder, beside window.txt, keeps that it showed. It is
- * not an option, so it is not in settings.txt. */
+/* The hint box shows once: hints.txt in the user folder, beside window.txt, keeps that it showed. */
 static void short_screen_hint(void)
 {
     if (!win_short_screen()) return;
@@ -565,8 +526,7 @@ void win_dump_screen(const char *path)
     SDL_FreeSurface(rgb);
 }
 
-/* The window as shown, after the scaling, to a BMP file. The read comes before the present: after it, the
- * back buffer can be empty (Metal on a Mac). */
+/* The window as shown, after the scaling, to a BMP file. */
 static void shot_window(const char *path)
 {
     int w = 0, h = 0;
@@ -583,11 +543,7 @@ static void shot_window(const char *path)
     present_now();
 }
 
-/* A click of the left button for a key (click_for_key). The key posts a move to the place and a
- * button down. The button goes up after the input poll 0x55f620 has run once with the down in the
- * game (or after CLICK_LONGEST ms), then the pointer goes back to the place of the mouse. So the
- * game sees one click, as from the mouse, and the repeat pacing of input_poll below gives it one
- * result. While the click runs, moves of the mouse wait. */
+/* A click of the left button for a key (click_for_key). */
 #define CLICK_LONGEST 500u
 static struct {
     int on, x, y, real_x, real_y;
@@ -597,15 +553,7 @@ static struct {
 } key_click;
 
 /* A like rule for a click of RECOMP_SCRIPT (test runs only): its up step waits until the input poll has run
- * SCRIPT_CLICK_POLLS times with the down in the game, or SCRIPT_CLICK_LONGEST ms. Under a slow emulation (the
- * Windows build under wine in an emulated container) one frame took longer than the 100 ms from the down to the
- * up, the game took both in one poll and the button did not react. Two polls, not one: the input function
- * 0x560490 first gives each text entry to 0x5617c0. For a button down outside an entry that has the cursor,
- * 0x5617c0 ends the entry (cursor field +0xba9a2 to -1) and returns non-zero when its text changed (+0xbaade).
- * 0x560490 then returns the entry's widget at once, and only the next poll gives the down to the button under
- * the pointer. At a load of 15 to 18 one poll took about 1 s, the up came after the first poll, and Next of
- * the name screen 0x820f50 never acted (item 154; tests/smoke/slow_machine_run.py). On a normal machine dozens
- * of polls run in the 100 ms, so the up keeps its time. */
+ * SCRIPT_CLICK_POLLS times with the down in the game, or SCRIPT_CLICK_LONGEST ms. */
 #define SCRIPT_CLICK_LONGEST 10000u
 #define SCRIPT_CLICK_POLLS 2
 static struct {
@@ -615,13 +563,8 @@ static struct {
     uint64_t at;
 } script_click;
 
-/* A character of the script (the steps of "type") and a key (the step "key") wait until the input poll has run once with the character
- * before it in the game, or SCRIPT_CLICK_LONGEST ms. The window procedure 0x68d630 keeps only the last WM_CHAR
- * (0xb67a24), and the text entry 0x5617c0 takes it at the next input poll, so two characters in one frame lost
- * the first: under load the name "Test Smoke" became "st Sme" (item 154). One loss stays, in the original too:
- * at the start of each poll 0x569610 redraws a blinking widget (the cursor of a text entry every 1000 ms) with
- * 0x55f300, which clears 0xb67a24, so a character that comes in the frame of that redraw is lost. A key is kept
- * the same way, one in each frame: 18 Backspace steps 50 ms apart under load left "ArTest1.sav" (save_folder_run.py). */
+/* A character of the script (the steps of "type") and a key (the step "key") wait until the input poll has run once
+ * with the character before it in the game, or SCRIPT_CLICK_LONGEST ms. */
 static struct {
     int on;
     uint32_t sent_at;
@@ -656,9 +599,7 @@ static void end_click_for_key(void)
     post_mouse(WM_MOUSEMOVE, key_click.real_x, key_click.real_y);
 }
 
-/* The keys of the options. Returns 1 when the key did its work; the game then does not get it, nor its repeats
- * and release. Returns 2 for the display report key and the
- * Turkish report key: the game does not get the press, and nothing is swallowed. */
+/* The keys of the options. */
 static int shortcut_key(SDL_Keycode k, Uint16 mod)
 {
     int x, y;
@@ -775,9 +716,7 @@ static uint32_t virtual_key(SDL_Keycode k)
     }
 }
 
-/* The script of a run without a person. A wait step ends a part of the script. The steps of each part
- * run in time order, with their times from the start of the part: the window opening for the first
- * part, the moment its wait was reached for each later part. A step may leave out its time (0). */
+/* The script of a run without a person. */
 #define WAIT_DEFAULT_MS 120000
 typedef struct {
     uint64_t at;
@@ -841,8 +780,7 @@ static void load_script(void)
         }
         if (!strcmp(st.action, "input")) {
             /* Test runs only: as "type", but each character (UTF-8) goes in as SDL's text event, the way of the
-             * keyboard, one every 100 ms. A byte may be written %XX: the Windows build reads the script in its
-             * ANSI code page, which has no Turkish letters. */
+             * keyboard, one every 100 ms. */
             char *out = st.text;
             for (const char *in = st.text; *in; ) {
                 unsigned byte;
@@ -926,8 +864,8 @@ static int wait_done(Step *s, uint64_t now)
         char state[256];
         waits_describe(state, sizeof state);
         fprintf(stderr, "recomp: script: wait %s timed out after %d ms. Now: %s\n", s->text, s->a, state);
-        /* RECOMP_SCRIPT_SOFT_WAIT=1 (test runs only, quick_click_run.py): a wait that times out goes on, so one
-         * run can count the clicks that did not act. */
+        /* RECOMP_SCRIPT_SOFT_WAIT=1 (test runs only, quick_click_run.py): a wait that times out goes on, so one run
+         * can count the clicks that did not act. */
         const char *soft = getenv("RECOMP_SCRIPT_SOFT_WAIT");
         if (soft && !strcmp(soft, "1")) {
             fprintf(stderr, "recomp: script missed %s\n", s->text);
@@ -949,8 +887,7 @@ static void release_press(uint32_t bit)
     post(bit == 1 ? WM_LBUTTONUP : WM_RBUTTONUP, (uint32_t)buttons, mouse_lparam());
 }
 
-/* 1 while the left button of the mouse is really down: a waiting up counts as up. The repeat waits below end at
- * the up, so a short press gives one step, as before the hold. */
+/* 1 while the left button of the mouse is really down: a waiting up counts as up. */
 static int left_down(void) { return (buttons & 1) && !real_press[0].up_waits; }
 
 static void release_due_presses(void)
@@ -1054,8 +991,7 @@ static void handle_event(SDL_Event *e)
         const unsigned char *t = (const unsigned char *)e->text.text;
         if (swallow_key == SDLK_SPACE && !strcmp(e->text.text, " ")) break;
         if (swallow_key == SDLK_n && (!strcmp(e->text.text, "n") || !strcmp(e->text.text, "N"))) break;
-        /* UTF-8 to code page 1252 for the Latin-1 range. A Turkish game takes the six Turkish letters as
-         * their byte slots (turkish_text.h); the currency sign, whose byte is one of them, is left out there. */
+        /* UTF-8 to code page 1252 for the Latin-1 range. */
         int turkish = turkish_on();
         for (; *t; t++) {
             uint32_t c = *t;
@@ -1091,8 +1027,8 @@ static void handle_event(SDL_Event *e)
     }
 }
 
-/* A key press of the script, through the event code of the keyboard (handle_event): for example
- * "space", "gui+[", "ctrl+[" or "mouseback". A space also gives its character, as the keyboard does. */
+/* A key press of the script, through the event code of the keyboard (handle_event): for example "space", "gui+[",
+ * "ctrl+[" or "mouseback". */
 static void press_key(const char *name)
 {
     SDL_Event e;
@@ -1141,20 +1077,7 @@ static void press_key(const char *name)
     handle_event(&e);
 }
 
-/* Script input waits for the background matches. Between clicks, and while a line of a watched
- * match waits, the game plays the matches of the day that the human does not watch, one engine step per pass of
- * the screen loop (match_numbers.c). The script times its steps in real milliseconds, so on a slow or busy machine
- * fewer steps run before a click. Then the click (or the kick off) comes while a background match plays where it
- * comes after the last match ends on a fast machine. The game then ends the rest of those matches later, in another
- * order with the human match and the screens, and gives them other heap blocks and other match records: the match
- * check under load saw other heap pointers in transfer.dat and other record slots in
- * match_stats_matches.tmp, and RECOMP_TEST_BG_SLOW=300 gives the same parts every time. Item 155 gives the
- * background matches their own random numbers, but not their own memory.
- * So a step that gives input (all but up, rup, wait, shot, dump, report, resize and quit) waits while a background
- * match is in progress. Every run then gives its input at the same state of the day, as a person who waits for the
- * day's matches. The wait ends early, with a line, when no background step comes for BG_HOLD_STALL ms (a screen
- * where the game does not step them); then the run is open to timing again. RECOMP_SCRIPT_BG_HOLD=0 turns the wait
- * off. After a wait the later steps keep their spacing. */
+/* Script input waits for the background matches. */
 #define BG_HOLD_STALL 5000u
 
 static int bg_hold(const Step *s, uint64_t now)
@@ -1280,11 +1203,11 @@ static void run_script(void)
             SDL_PushEvent(&ev);
         }
         else if (!strcmp(s->action, "tap") || !strcmp(s->action, "sdldown") || !strcmp(s->action, "sdlup")) {
-            /* Test runs only (quick_click_run.py): left button events through SDL, as from a mouse or a trackpad,
-             * so they take the path of a real click (handle_event). tap gives the down and the up in one batch. */
+            /* Test runs only (quick_click_run.py): left button events through SDL, as from a mouse or a trackpad, so
+             * they take the path of a real click (handle_event). tap gives the down and the up in one
+             * batch. */
             /* The position is in the picture; SDL maps window points to the picture (logical size), so the events
-             * carry window points. A move comes first, as from a real mouse: the window procedure takes the pointer
-             * only from WM_MOUSEMOVE (0x68d922), not from the button messages. */
+             * carry window points. */
             SDL_Event ev;
             int wx = s->a, wy = s->b;
             if (renderer) SDL_RenderLogicalToWindow(renderer, (float)s->a + 0.5f, (float)s->b + 0.5f, &wx, &wy);
@@ -1327,24 +1250,7 @@ static void run_script(void)
 }
 
 /* The window while the game works (0.8.0 slice 22, issue 84; docs/research/2026-12-02-window-while-working-0.8.0.md).
- * The game takes its messages only where it calls its pump 0x68d520. A long day, a new game, a load or a save calls
- * it seldom, and then the system calls the window "Not responding". So functions that such work calls often tick
- * (win_work_tick, win.h), and at most every WORK_PUMP_MS ms the runtime takes the SDL events itself:
- *   - the events of the window (moved, resized, minimised, shown again, focus) are handled at once, and the last
- *     frame is painted again when the window needs it;
- *   - input, quit and links go to a list. win_poll_events gives them to the game in their order at the game's next
- *     own poll, where they came before. So no click or key runs while a function of the game is half done, a quit
- *     in a save still waits for the end of the save, and the game's queue does not change.
- * The pump reads the primary surface to paint it and writes no game memory, changes no register, calls no game
- * function and draws no number. The Screen Mode row of the preferences, which a resize can change, waits for the
- * next poll (sync_later).
- *
- * While the player holds the title bar or an edge on Windows, or an edge on a Mac, the system keeps the thread in
- * SDL_PollEvent; the event watch paints the frame there.
- *
- * Off with the dummy or offscreen video driver (the test runs): win_work_limit is then so high that a tick is one
- * count. Test runs only: RECOMP_WORK_PUMP=0 is off, 1 is on with any driver, log is on with any driver and prints each
- * gap of more than 1 s between two takes of events, and the count at the exit. */
+ * */
 uint32_t win_work_ticks, win_work_limit = 0xffffffffu;
 static int work_log, in_poll, work_paint;
 static WorkList work_list;
@@ -1359,8 +1265,7 @@ static int SDLCALL work_watch(void *ctx, SDL_Event *e)
     return 0;
 }
 
-/* SDL_PollEvent. in_poll: the system can hold the thread here, and the watch paints only here. Inside the watch's
- * paint it is still set: painting keeps a window event of that paint from a second one. */
+/* SDL_PollEvent. in_poll: the system can hold the thread here, and the watch paints only here. */
 static int take_event(SDL_Event *e)
 {
     in_poll = 1;
@@ -1487,93 +1392,23 @@ RT_IMPORT(GetMessageA)
     rt_ret_stdcall(q->msg != WM_QUIT, 4);
 }
 
-/* Repeat of a held button. The screen loop 0x7fc7e0 runs a pass: the pump 0x68d520, the input poll
- * 0x55f620, the input function of the screen. While the left button flag 0xb67a34 is set, the hit
- * test 0x560490 gives the widget under the pointer in every pass, so a held button acts once per pass.
- * The +/- buttons (for example the Offer Contract input 0x4e2280, cases 4/5, 9/10, 0x17/0x18) change
- * the value, redraw the screen and return 0, which keeps the flag. The original has no timer for this
- * (its only clock read for input is the pump tick 0xb67a08, which no button code reads). Its pass took
- * the time of two full screen draws on a PC of 2001. Here a pass takes about 1 ms, so one click gave
- * a hundred steps.
- *
- * So the runtime paces a repeat: the same widget again from the poll in the same press. It is given to
- * the game REPEAT_DELAY ms after the press, then every REPEAT_INTERVAL ms. If the button goes up before
- * that, the poll gives -1 (nothing). The first result of each press, and a result for another widget
- * (a click that ends a text entry and then hits the button under the pointer), go through at once. */
+/* Repeat of a held button. */
 #define REPEAT_DELAY 400u
 #define REPEAT_INTERVAL 100u
 
-/* A joining game in a network game (0.7.0, #45, Q34, research note 2026-10-27-network-code-reading.md,
- * section 11). Its client loop run_network_client 0x7fdc00 calls the poll at 0x7fdf17 (return address 0x7fdf1c)
- * and sends the widget to the host as a click (opcode 6, Display::send_widget_click 0x568560, call at 0x7fe1df)
- * when it differs from the last one (0x7fdf2c). Each new screen from the host clears the Display, so while the
- * button stays down the same press went to every screen that arrived: on a LAN a normal click acted on two or
- * more host screens, and the press of the join click (the game list's Next, before the loop runs) reached the
- * host's Enter Name as Next ("Names Are Blank"). The original's WinSock hid this behind the peer's delayed
- * acknowledgement (up to 200 ms), so its next screen came after a normal click had ended.
- *
- * So the poll at 0x7fdf17 gives -1 (nothing) for a held press that already gave a widget, unless the widget is
- * another one and no new host screen came since: no packet with opcode 0, which resets the Display
- * (Display::process_command_packet 0x564080, case 0 at 0x564131 calls Display::reset 0x55f7c0, counted by
- * nc_resets_in). Other packets do not count: the host sent 5 bytes within 2 ms of each click (logged
- * 2026-10-27), before the next poll of the same press. The loop then clears its last widget at 0x7fe1e8, as
- * for a pointer over no widget, and the next press clicks as before. A widget from a poll outside the client
- * loop counts too: the join click. The exception keeps a click that ends a text entry: the hit test 0x560490
- * gives the field in one poll and the widget under the pointer in the next poll of the same press (logged
- * 2026-10-27: field 0xb, then Next 0x15 on Enter Name), both on the same host screen, and the loop sends both.
- * Only the poll at 0x7fdf17 changes. A screen loop of the joining game and every single-player poll are as
- * before.
- *
- * Through the relay (0.7.0 slice 5) the client loop polls again only after the host's answer to the click
- * (opcode 9, 5 bytes), about 130 ms later through the deployed relay (2026-10-28). A press is shorter than that,
- * so the field came and the button under the pointer never did: Next on Enter Name was lost. So when the press
- * that gave the last widget at this poll is up by its next poll, no new host screen came, and the pointer is
- * still exactly where the press went down, that poll runs once more with the button flag 0xb67a34 set. The rule
- * above then applies to it as to a held press: the same widget gives nothing. A new host screen before the poll
- * stops the replay before the poll, because the poll acts on the screen with the flag set (lists, entries). */
+/* A joining game in a network game.
+ * */
 #define CLIENT_LOOP_POLL 0x7fdf1cu
 static uint32_t replay_press;               /* the press that the client loop's poll ran once more */
-/* The poll of the screen loop ScreenManager::monitor 0x7fc7e0 (call at 0x7fcc14): the game waits for input there,
- * as when the original handles a click and its Auto Save. A host's quit saves there (net_session.c). */
+/* The poll of the screen loop ScreenManager::monitor 0x7fc7e0 (call at 0x7fcc14): the game waits for input there, as
+ * when the original handles a click and its Auto Save. */
 #define SCREEN_LOOP_POLL 0x7fcc19u
 static uint32_t click_press, click_widget;  /* the press that last gave a widget, and that widget */
 static uint64_t click_resets;               /* nc_resets_in at that poll */
 static uint32_t last_press, last_widget = 0xffffu, last_top;
 static uint64_t next_repeat_at;
 
-/* Idle CPU (#58). The original has no Sleep: a screen that waits for input runs the screen loop
- * 0x7fc7e0 without a stop, so the game used one full core (99.6% on the transfer status screen in
- * 25 s, ps, 2026-10-16). So when a pass of the screen loop gives no input (the poll gives -1, no
- * button is down, the queue is empty), no message came for IDLE_AFTER ms and no game work ran for
- * WORK_HOLD ms, the runtime sleeps 1 ms after the poll. The sleep touches no game memory. It changes
- * only the real time of a pass and so the count of passes in a stretch of real time.
- *
- * The game work rule keeps match results. While a commentary line waits, each pass runs one step of
- * a background match (0x6b5ce0 from the commentary step 0x6b55c0), and that step draws from the
- * game's random function 0x90cfc0 (docs/research/2026-10-15-commentary-speed-inventory.md, section
- * 3). In the original the human match takes its numbers from the same table, so the count of passes
- * changes the match. Since item 155 the background matches of each match day take numbers from a
- * second stream (match_numbers.c), and the count of passes no longer changes the watched match. The
- * work rule stays for the test switch RECOMP_ORIGINAL_FAULTS=keep:match_numbers: a call of the
- * commentary step or of the random function counts as game work, and no pass sleeps until WORK_HOLD
- * ms after the last poll that saw one. Evidence: with RECOMP_IDLE_SLEEP=force (no IDLE_AFTER and no
- * WORK_HOLD rule) and keep:match_numbers the match check fails (tests/smoke/smoke_run.py --match
- * --sleep-danger). An idle screen draws no number
- * (docs/research/2026-10-14-assistant-and-days-inventory.md: no draw under the screen loop in a 10 s
- * sample).
- *
- * Paths that measure real time and can see the sleep, each at most 1 ms later than without it:
- *   - The holiday hold: the side bar input 0x7615d0 reads the clock 0x90c510 at 0x762252 in each pass
- *     until 2000 ms passed. The day's work draws numbers, so the sleep runs only in the last part of
- *     each hold, after WORK_HOLD.
- *   - The screen timeout at 0x7fcc54..0x7fccbf in the screen loop: it reads time() in each pass.
- *   - The commentary line delay (0x6d8c70): it reads 0x90c510, but WORK_HOLD keeps the sleep off
- *     while the commentary step runs.
- *
- * Test runs only: RECOMP_IDLE_SLEEP=0 turns the sleep off, and the same-save checks compare the two.
- * RECOMP_IDLE_SLEEP=force drops the IDLE_AFTER and WORK_HOLD rules, to show that the match check
- * catches a sleep in the wrong place. RECOMP_IDLE_COUNT=1 prints the count of sleeps at the exit, so
- * the checks can see that the sleep ran. */
+/* Idle CPU (#58). */
 #define IDLE_AFTER 100u
 #define WORK_HOLD 1000u
 enum { SLEEP_OFF, SLEEP_ON, SLEEP_FORCE };
@@ -1587,8 +1422,7 @@ void o_0090cfc0(void);
 
 uint32_t (*win_random_hook)(uint32_t esp, uint32_t edi, uint32_t result);
 
-/* The game's random function random(n), 0x90cfc0: noted as game work for idle_rest only. The hook (win.h) can
- * replace the result of a call from one place of the game's code; it is NULL in the base game. */
+/* The game's random function random(n), 0x90cfc0: noted as game work for idle_rest only. */
 RT_WRAP(0090cfc0, game_random)
 {
     win_game_work();
@@ -1626,10 +1460,7 @@ static void idle_rest(uint32_t widget)
 
 void o_0055f620(void);
 
-/* RECOMP_CLICK_LOG=1 (test runs only, 0.7.2 tactics click): for each press, at the first poll that sees the held
- * flag 0xb67a34, the game's pointer (0xb67a20, 0xb67a14) and the widget of the hit test 0x560490 with its hit
- * rectangle: widget i at Display+0xba95e+i*0x18c, x1 +0x10, y1 +0x14, x2 +0x18, y2 +0x1c, inclusive (0x56050e..
- * 0x56052c). */
+/* RECOMP_CLICK_LOG=1. */
 static void click_log(uint32_t display, uint32_t widget)
 {
     static int on = -1;
@@ -1646,8 +1477,8 @@ static void click_log(uint32_t display, uint32_t widget)
             fprintf(stderr, "recomp: widget %u rect %d %d %d %d\n", i, (int32_t)rd32(g_mem, w + 0x10),
                     (int32_t)rd32(g_mem, w + 0x14), (int32_t)rd32(g_mem, w + 0x18), (int32_t)rd32(g_mem, w + 0x1c));
         }
-        /* the rows of open top-level areas (0x5605ba..0x560633): area a at Display+a*0xbf1, open +0xbed, owner
-         * +0x212 (-1: top level), count +0xb78, first +0xb7a, widget list +0x216 */
+        /* the rows of open top-level areas (0x5605ba..0x560633): area a at Display+a*0xbf1, open +0xbed, owner +0x212
+         * (-1: top level), count +0xb78, first +0xb7a, widget list +0x216. */
         uint32_t na = rd16(g_mem, display + 0x12f4f6u);
         for (uint32_t k = 0; k < na && k < 500; k++) {
             uint32_t a = display + rd16(g_mem, display + 0x12e9a2u + k * 2) * 0xbf1u;
@@ -1716,8 +1547,8 @@ RT_WRAP(0055f620, input_poll)
         next_repeat_at = press_at + REPEAT_DELAY;
         return;
     }
-    /* A press that opened or closed a screen does not repeat on the next screen: the same widget number
-     * there is another widget (the options box, options_screen.c). */
+    /* A press that opened or closed a screen does not repeat on the next screen: the same widget number there is
+     * another widget (the options box, options_screen.c). */
     if (top != last_top) { cpu.eax |= 0xffffu; return; }
     while (left_down() && SDL_GetTicks64() < next_repeat_at) {
         win_poll_events();
@@ -1727,14 +1558,7 @@ RT_WRAP(0055f620, input_poll)
     next_repeat_at = SDL_GetTicks64() + REPEAT_INTERVAL;
 }
 
-/* The same pacing for the scrollbars. The hit test calls the scrollbar test 0x561f10 for each area
- * with a scrollbar in every pass. While 0xb67a34 is set and the pointer is on an arrow or on the track,
- * it moves the list one row or one page and returns 1, so one click moved a list to its end. Here the
- * first move of a press goes through at once. Later moves of the same area in the same press wait as
- * above. If the button goes up during the wait, the test runs with the button flag clear for that call:
- * it then draws the arrow up and moves nothing. The wheel and the keys hold the button for a count of
- * passes (0xb67a3c), one row each; they do not wait. A click on the thumb starts a drag (display mode
- * 2), which does not call this test. */
+/* The same pacing for the scrollbars. */
 static uint32_t scroll_press, scroll_this, scroll_area = 0xffffffffu;
 static uint64_t next_scroll_at;
 

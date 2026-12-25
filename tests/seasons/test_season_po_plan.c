@@ -78,9 +78,7 @@ int main(void)
     same("group of 3, one meeting", season_po_group_rounds(3, 1), 3);
     same("group of 8, two meetings", season_po_group_rounds(8, 2), 14);
 
-    /* The days of a knockout (draw, play) from today. A final is drawn the day after the semi-finals' last match and
-     * played 3 days after its draw. Before 0.7.4 slice 12b a knockout of 4 with two-leg semi-finals drew its final on
-     * day 5 and played it on day 8, the day of the semi-finals' second leg. */
+    /* The days of a knockout (draw, play) from today. */
     int draw, play;
     same("ko4 1-leg semis", season_po_knockout_round_days(4, 1, 2, 0, &draw, &play), 1);
     same("ko4 1-leg semis days", draw * 100 + play, 104);
@@ -98,18 +96,15 @@ int main(void)
     same("round past the last", season_po_knockout_round_days(2, 1, 1, 1, &draw, &play), 0);
     same("K League days (one-leg semis, two-leg final)", season_po_knockout_days(4, 1, 2), SEASON_PO_KNOCKOUT_DAYS);
 
-    /* The K League championships of 2004 to 2006 (en.wikipedia.org season pages and their Championship pages). Clubs:
-     * 1 Suwon, 2 Ulsan, 3 Jeonnam, 4 Pohang, 5 Incheon, 6 Seongnam, 7 Busan, 8 FC Seoul, 9 others. */
-    /* 2004: Pohang won stage 1, Suwon stage 2 and the aggregate table; Ulsan and Jeonnam came next. Semi-finals Pohang v
-     * Ulsan at Pohang, Suwon v Jeonnam at Suwon; the final's first leg at Pohang. */
+    /* The K League championships of 2004 to 2006 (en.wikipedia.org season pages and their Championship pages). */
+    /* 2004. */
     int y2004[6] = {1, 2, 3, 9, 4, 10};
     four("2004", y2004, 6, 4, 1, (const int[4]){4, 2, 1, 3});
     /* 2005: Busan won stage 1, Seongnam stage 2; aggregate Incheon, Seongnam, Ulsan. Semi-finals Busan v Incheon,
      * Seongnam v Ulsan. */
     int y2005[6] = {5, 6, 2, 9, 10, 7};
     four("2005", y2005, 6, 7, 6, (const int[4]){7, 5, 6, 2});
-    /* 2006: Seongnam won stage 1 and the aggregate table, Suwon stage 2; aggregate Seongnam, Pohang, Suwon, FC Seoul.
-     * Semi-finals Seongnam v FC Seoul, Suwon v Pohang. */
+    /* 2006. */
     int y2006[6] = {6, 4, 1, 8, 9, 10};
     four("2006", y2006, 6, 6, 1, (const int[4]){6, 8, 1, 4});
     /* One club wins both stages: the best other club of the aggregate table takes the second stage's place. */
@@ -118,9 +113,7 @@ int main(void)
     int out[4];
     same("too few clubs", season_po_stage_four(both, 3, 1, 2, out), 0);
 
-    /* F327: the J2 play-off of 2022 (0.8.1 full-detail chain). Round 2 holds the J1 club (list slot 4) and a side that
-     * waits for the winner of the final (tie 0 of round 1). On the day of its draw the final was still to play: the
-     * round waits. Once the winner is in the side (slot 2), or once the round is drawn, it does not. */
+    /* F327: the J2 play-off of 2022 (0.8.1 full-detail chain). */
     unsigned char ties[2 * SEASON_PO_TIE_SIZE];
     tie_set(ties, (const int[2]){-1, 4}, (const int[2]){0, -1}, (const int[2]){1, -1}, 0);
     same("F327: round 2 waits for the final", season_po_open_tie(ties, 1), 0);

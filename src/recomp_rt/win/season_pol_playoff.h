@@ -3,7 +3,7 @@
 #define RECOMP_SEASON_POL_PLAYOFF_H
 
 /* For season_playoffs_hold: the I liga of league table entry e with an edition before year. 0: none; 1: its play-off
- * is complete; 2: it is not, and *file is "pol_second". Read only. */
+ * is complete; 2: it is not, and *file is "pol_second". */
 int season_pol_playoff_unfinished(int e, int year, const char **file);
 
 #endif

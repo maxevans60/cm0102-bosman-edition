@@ -1,5 +1,4 @@
-/* The play-offs of Wales and the two Irelands (0.7.4 slice 18): season_uk_po_plan.c. The worked checks are real seasons
- * (the pages are named in season_uk_po_plan.c); the forms are compared with play_off_forms.tsv. */
+/* The play-offs of Wales and the two Irelands (0.7.4 slice 18): season_uk_po_plan.c. */
 #include "season_uk_po_plan.h"
 
 #include <stdio.h>
@@ -54,8 +53,7 @@ int main(int argc, char **argv)
     same("2024", uk_prm_no_tie("11th: play-off with Championship runner-up; 3rd to 7th: European play-off"), 0);
     same("2002", uk_prm_no_tie("pos 12: promotion/relegation play-off"), 0);
     same("2027", uk_prm_no_tie("unknown"), 0);
-    /* Wales. 2010/11: Llanelli (4th) had the cup's place. 2011/12: the taker was outside the table (Neath, 3rd, had no
-     * licence, which the game does not play). 2012/13: Prestatyn 5th. 2013/14: Aberystwyth 7th. 2014/15: the champion. */
+    /* Wales. 2010/11. */
     entrants("wel_first", 2009, 3, 0, "");
     entrants("wel_first", 2010, 3, 4, "3,5,6,7,8");
     entrants("wel_first", 2011, 3, 0, "3,4,5,6,7,8");

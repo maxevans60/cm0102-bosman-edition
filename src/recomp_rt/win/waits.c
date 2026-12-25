@@ -1,49 +1,5 @@
-/* The wait step of RECOMP_SCRIPT (user32.c): "wait <state> [timeout ms]" holds the later steps until the
- * game reaches a named state. The runtime reads the state from the memory of the game, not from the
- * picture. Only test runs with a script read the states. Two parts run in every game: waits_poll (at
- * each input poll it counts the poll, notes the screen node and the date of the first news screen, and
- * prints the screen log when RECOMP_SCREEN_LOG is set) and the wrap of the message box (it counts open
- * boxes). Both only record. They do not change what the game does. The wrap also skips the box "CD Not
- * Required" (cd_box) and the box "Database..cpp 7784" of a .lng file that does not fit the database
- * (lng_count_box).
- *
- * A state of a screen counts only after an input poll 0x55f620 has run on that screen after the wait
- * started. The screen is then built and drawn and takes input (main loop 0x7fc7e0: build, draw, pump,
- * input poll; docs/research/2026-10-13-screen-stack-inventory.md, item 3).
- *
- * The screen stack S is at 0xb74450. The record of the local player is at S + 0x7d4. Its current node
- * (the screen on top) is at record + 0x0e. The build function of a node is at node + 0, its input
- * function at node + 8 (inventory, items 1b and 1c). The titles of the nodes are all "\", so the build
- * function names the screen.
- *
- * States:
- *   setup       the start screen (Setup Game), build 0x81bab0
- *   leagues     Select League(s), build 0x81d010
- *   loaded      the game is made: the database load and the days before the start are done
- *               (0xdd711c = 1, set at the end of game creation 0x828110).
- *   first-news  the first news screen (build 0x7881e0) of this run: a news screen on the date and part
- *               of the day of the first news screen that took input
- *   news        any news screen
- *   popup       a popup is open (input mode, the dword at the screen manager + 0, is 1; keys.c)
- *   box         a message box of 0x5e8290 is open. The box "CD Not Required" of a new game and a
- *               load never shows (cd_box). The box runs its own loop without the input poll, so
- *               this state needs no poll.
- *   typing      a text entry takes keys (keys.c)
- *   match       the match screen of the player's club, build MATCH_BUILD
- *   continue    Continue Game can take a click (keys.c)
- *   day:D.M.YY  the game date is D.M.YY or later (s16 day of the year from 0, s16 year at 0xae2c90)
- *   screen:ADDR the screen with this build function on top, for example screen:0x6b2d80
- *   options     the Bosman Edition Options box on top (options_screen.c)
- *   seasons     the Choose Season screen on top (season_screen.c)
- *   extras      the Extras screen of Setup Game on top (database.c)
- *   update      the update notice on top of the start screen (update_notice.c)
- *   label:TEXT  a clickable button of the left bar with a text that starts with TEXT (keys.c), for
- *               example label:Re-start for the button of the match screen at half time. The match
- *               screen changes the text of one button: Kick Off, Pause, Re-start. The log names the
- *               texts of the left bar buttons.
- *
- * RECOMP_SCREEN_LOG=1 prints each change of the state, with the build function of the top screen.
- * Use it to find the address for screen:ADDR. */
+/* The wait step of RECOMP_SCRIPT (user32.c): "wait <state> [timeout ms]" holds the later steps until the game reaches
+ * a named state. */
 #include "win.h"
 #include "season_screen.h"
 #include "editor_parts.h"
@@ -203,34 +159,17 @@ void waits_poll(void)
 void o_005e8290(void);
 extern const uint32_t rt_site_cd_box_new, rt_site_cd_box_load, rt_site_lng_count_box;
 
-/* The box "CD Not Required" at the end of a new game (call 0x82a98b) and of a load (call 0x82e400). The
- * build uses no CD, so the box never shows. Both callers drop the return value of the box. Each call
- * shows only this box: its title is langlib_sprintf 0x66f4e0 of the text 0xa81384 just before the call
- * (0x82a95a, 0x82e3d1), so the return address alone finds it. The title is in the language of the game,
- * "CD Non Richiesto" in Italian, so a check of the English title missed the other languages. */
+/* The box "CD Not Required" at the end of a new game (call 0x82a98b) and of a load (call 0x82e400). */
 static int cd_box(void)
 {
     uint32_t back = rd32(g_mem, cpu.esp);
     return back == rt_site_cd_box_new || back == rt_site_cd_box_load;
 }
 
-/* The box "Database..cpp 7784" (call 0x5358b7 in database_load_language_names 0x5339a0). In a language
- * other than English, the function reads the names of CM3_TEMP\<lang>.lng and first compares the counts
- * in its header with the database (0x533e6a..0x533ec5). The .lng files of the game are those of 3.9.68,
- * so every other database, and a save that holds 3.9.68 .lng copies, gave the box at each new game and
- * load. On a difference the function closes the file, shows the box, sets 0xb67a34 to 0 and returns
- * with no names loaded, so the names stay English. The skip keeps all of that except the box. The same
- * call also shows "Database..cpp 7752" when the .lng file does not open (0x533c74, jump 0x533caa to
- * 0x535897). That box still shows: the skip tests the line number, the last argument of 0x90d130 (0x1e68
- * pushed at 0x535890, 0x1e48 at 0x533ca4), which is still on the stack at the call (argument 8). */
+/* The box "Database..cpp 7784" (call 0x5358b7 in database_load_language_names 0x5339a0). */
 static int lng_count_box(void) { return rd32(g_mem, cpu.esp) == rt_site_lng_count_box && rt_arg(8) == 0x1e68; }
 
-/* The error box of the original's checks (its error report): the title "Error" at 0x9870e0 and a text such as
- * "v3.9.68 match_pl.cpp 21030" that the checks write into the buffer 0xae24d0 with "v%s %s.%s %d" (0x9870e8), for
- * example at 0x7148c5..0x71491b. In a game from a save that Bosman Editor changed, the box text gets the mark of the
- * edited part (editor_parts.c), so a report of the box shows that the save is edited. The new text lives in runtime
- * memory: only the argument on the stack points to it during the box, and then points back. A game that is not
- * edited shows the box as before. */
+/* The error box of the original's checks. */
 #define ERROR_TITLE 0x009870e0u
 #define ERROR_BOX_ROOM 600u
 #define ERROR_BOX_DEPTH 4u         /* a box inside a box gets its own text, up to this depth */
@@ -288,15 +227,13 @@ RT_WRAP(005e8290, message_box)
     }
     uint32_t caller_text = rt_arg(1), slot = edited_box_text();
     if (getenv("RECOMP_SCREEN_LOG")) {     /* the box waits for a click: say which box (test runs) */
-        /* Every 32-bit address lies inside g_mem (rt_init maps 4 GB and a page), so the reads stay inside;
-         * the precision stops at 200 bytes when a text has no end. */
+        /* Every 32-bit address lies inside g_mem (rt_init maps 4 GB and a page), so the reads stay inside; the
+         * precision stops at 200 bytes when a text has no end. */
         uint32_t title = rt_arg(0), text = rt_arg(1);
         fprintf(stderr, "recomp: message box from %#x: %.200s: %.200s\n", rd32(g_mem, cpu.esp),
                 title ? (const char *)(g_mem + title) : "", text ? (const char *)(g_mem + text) : "");
-        /* The values on the stack that look like return addresses of the game's code, so that a test log
-         * names the callers of an error box. A value is only a guess: the scan does not follow the frames.
-         * The upper bound 0x944000 is the end of the game's code: it leaves out the C runtime part of .text
-         * (0x944000 to 0x967000). */
+        /* The values on the stack that look like return addresses of the game's code, so that a test log names the
+         * callers of an error box. */
         fprintf(stderr, "recomp: message box stack:");
         for (uint32_t k = 0; k < 400; k++) {
             uint32_t v = rd32(g_mem, cpu.esp + 4 * k);

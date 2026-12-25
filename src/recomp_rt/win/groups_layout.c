@@ -4,8 +4,7 @@
 #include <stddef.h>
 #include <string.h>
 
-/* The groups of each column, as cells ended by -1. Inside a group the attributes are in alphabetical
- * order, the five rows of the original stay in its order after Physical (Q122, Q124). */
+/* The groups of each column, as cells ended by -1. */
 static const int outfield[GROUP_COLUMNS][GROUP_ROWS + 1] = {
     {CELL_HEAD_TECHNICAL, ATTR_CROSSING, ATTR_DRIBBLING, ATTR_FINISHING, ATTR_HEADING, ATTR_LONG_SHOTS,
      ATTR_MARKING, ATTR_PASSING, ATTR_SET_PIECES, ATTR_TACKLING, ATTR_TECHNIQUE, -1},
@@ -16,10 +15,8 @@ static const int outfield[GROUP_COLUMNS][GROUP_ROWS + 1] = {
      ATTR_STRENGTH, CELL_FOOT, CELL_FORM, CELL_MORALE, CELL_CONDITION, CELL_ON_LOAN, -1},
 };
 
-/* A goalkeeper: one Goalkeeping group that also holds Set Pieces and Technique (Max, 2026-10-21: no
- * Technical group). Crossing, Dribbling, Finishing, Heading, Long Shots, Marking and Tackling are not shown
- * (Q129). One On Ones and Consistency are hidden attributes of the player data, so the group holds them only
- * when the option hidden_attributes is on (issue 301). */
+/* A goalkeeper: one Goalkeeping group that also holds Set Pieces and Technique.
+ * */
 static const int keeper_first[GROUP_ROWS + 1] = {CELL_HEAD_GOALKEEPING, ATTR_HANDLING, ATTR_REFLEXES,
     CELL_ONE_ON_ONES, CELL_CONSISTENCY, ATTR_PASSING, ATTR_SET_PIECES, ATTR_TECHNIQUE, -1};
 
@@ -66,11 +63,7 @@ const char *groups_hidden_name(int cell)
     }
 }
 
-/* The bytes: the player data (record +0x61 of the staff) at the offsets of the editor's field order, and the staff
- * record's eight personality bytes, which follow the order of the editor's fields (Adaptability +0x56, Ambition
- * +0x57, Determination +0x58 as the getter 0x543540 reads it, Loyalty +0x59, Pressure +0x5a, Professionalism +0x5b,
- * Sportsmanship +0x5c, Temperament +0x5d; the daily AWOL pass 0x4190d0 reads +0x5b and +0x57 as the training
- * attitude). docs/research/2026-12-02-hidden-attributes-0.8.0.md. */
+/* The bytes. */
 int groups_hidden_source(int cell, int *where, int *offset)
 {
     static const struct { int cell, where, offset; } t[] = {
@@ -88,14 +81,7 @@ int groups_hidden_source(int cell, int *where, int *offset)
     return 0;
 }
 
-/* The positions text 0x53ee50 adds a position when its rating is at least a threshold. The threshold starts at
- * 15 (0x53ef62). The goalkeeper (+0x0f) comes first (0x53ef9e). The others that add text are the sweeper
- * (+0x10, 0x53f0b0), the defender (+0x11, 0x53f1c2), the defensive midfielder (+0x12, 0x53f2d4), the midfielder
- * (+0x13, alone or with the attacking midfielder, 0x53f3af and 0x53f496) and the attacker (+0x15, 0x53f5a8).
- * The attacking midfielder alone adds no text. When the goalkeeper rating is below the threshold (0x53f7b1),
- * the text is empty and the threshold is 10 or more, the threshold goes down by 1 and the text is made again
- * (0x53f7b9..0x53f7da). So the text starts with the goalkeeper when his rating is 15 or more, or when it is
- * 10 or more and no other position of the text has a higher rating. */
+/* The positions text 0x53ee50 adds a position when its rating is at least a threshold. */
 int groups_is_keeper(const signed char ratings[GROUP_RATINGS])
 {
     int keeper = ratings[0];
@@ -126,8 +112,7 @@ void groups_layout_original(GroupLayout *out)
         for (int r = 0; r < GROUP_TABLE_ROWS; r++) out->cell[c][r] = CELL_TABLE + c * GROUP_TABLE_ROWS + r;
 }
 
-/* A part of the hidden list into column c from row r, after its heading when heading is not 0. A goalkeeper's
- * grouped profile leaves out what his Goalkeeping group shows. */
+/* A part of the hidden list into column c from row r, after its heading when heading is not 0. */
 static void put_part(GroupLayout *out, int c, int heading, const int *part, int skip_keeper)
 {
     int r = 0;

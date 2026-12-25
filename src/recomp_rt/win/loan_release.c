@@ -1,43 +1,4 @@
-/* A loan club takes a staff job from a staff member on loan (O358, box contract_manager..cpp 5941).
- *
- * Each staff has a row of 79 bytes at [0xae2d0c] + id * 79: +0 the index of his main contract, +4 the index of his
- * loan contract, -1 for none. A contract is 80 bytes in the table at [CONTRACT_MANAGER] ([0xae1050]): +0x4 the club
- * id, +0x2d and +0x2f the end day and year, +0x35 the type. Clubs are 0x245 bytes from [0xae23b4].
- *
- * The cause. MANAGER_MANAGER::remove_staff_from_club 0x690890 (staff, club) takes a staff member out of a job at the
- * club. It always removes his main contract first (CONTRACT_MANAGER::remove_contract 0x4d0b50, called at 0x69089e),
- * whichever club holds it. Then, when staff +0x39 is the club (0x6908ac), it clears the job by +0x3d (jump table at
- * 0x690af8): a player/manager, player/coach or player/physio (12, 13, 15) becomes a player (+0x3d 11) and keeps +0x39
- * (0x6908f6, 0x69092d, 0x69094a); a plain staff job clears its slot and +0x39; a player (11) and the jobs 3, 4, 7 and
- * 14 take the default at 0x6909c7, which keeps +0x39 unless the low byte of the staff pointer is 0 (0x6909c7 compares
- * that byte with 0). For a staff on loan at the club, the main contract is the one with his parent club, so it goes
- * and the loan contract stays. On the loan's last day CONTRACT_MANAGER::daily_update 0x4c7ac0 calls end_loan 0x4d07e0
- * (0x4c8114), or at a transfer TRANSFER_MANAGER::move_player_to_club 0x8c9720 calls it (0x8c9d5d); end_loan needs the
- * main contract (0x4d0857..0x4d088b) and shows the box at 0x4d08e3.
- *
- * The call that was seen: Shortlist_Manager::assess_club_squad 0x83cb40 lists the club's staff slots (club +0xd3, then
- * the slots from +0x19f, 0x83ec1f..0x83ec64), takes the first coach or player/coach (+0x3d 6 or 13, 0x83edac) and,
- * when his rating (0x69d1b0) is below the slot's need and he has no contract offer from the club (0x4cc9e0), calls
- * remove_staff_from_club at 0x83ee72; the other staff jobs do the same at 0x83ef82 (7, 14), 0x83f092 (8, 15),
- * 0x83f19b and 0x83f2b1. Cases: soak-2021 leg 1, Brown de Adrogue and Alfredo Grelak, a player/coach on loan from
- * Platense (0x83ee72); soak-tip leg 0, Francisco Beltrao and Juliano Cesar de Moraes Tobias, on loan from Joinville
- * (0x83f092); gate-2015 leg 1, Larne and Matthew Kerr. The other callers of remove_staff_from_club
- * (MANAGER_MANAGER::daily_update 0x68f9c0, remove_club_manager 0x69b790, appoint_manager_to_club 0x69ebc0) pass a
- * staff with non-player data (+0x69) and a club of his, so they reach the same state for a loanee in a staff job.
- *
- * The fix, in a season game (season_game_changes, Q152), for every caller: when the club is the club of the staff's
- * loan contract and not the club of his main contract, remove_staff_from_club runs without the main contract's
- * removal (the wrap of 0x4d0b50 below passes over the call from 0x69089e). The job is cleared as in the original, so
- * a player/coach stays a player at the loan club, on loan, with his parent club's contract. Logged once a staff. The
- * base game keeps the original. Test switch RECOMP_TEST_LOAN_RELEASE=original: a season game takes the original too,
- * so that the net below acts.
- *
- * The net, a box fix in all games, the base game too, where the original would show the box (the test switch
- * RECOMP_BOX_FIXES=off turns it off): end_loan of a staff with no main contract does not call the original. It calls
- * remove_staff_from_club (staff, loan club), then CONTRACT_MANAGER::remove_loan_contract 0x4d0bd0. A released
- * player/coach is a player (+0x3d 11) by then, so remove_staff_from_club takes its default case: he stays at the loan
- * club and in its squad (+0x39 kept) with no contract, the state the original gives a released player/coach who is not
- * on loan. Logged. */
+/* A loan club takes a staff job from a staff member on loan (O358, box contract_manager..cpp 5941). */
 #include "win.h"
 #include "season_names.h"
 

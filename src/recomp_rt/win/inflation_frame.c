@@ -1,16 +1,4 @@
-/* Inflation (0.8.0 slice 13, RULE_INFLATION, GitHub issue 65): the factors of the game date, and the frames.
- *
- * The factors follow from the game date and the start season alone, so the save holds nothing of them. They step on
- * 1 July, with changing rules on or off.
- *
- * The original's money routines mix hundreds of fixed 2001 sums with sums of the game: balances, wages, clauses and
- * fees. Each of them is, but for rounding, a formula of which every term is money. So a frame runs the original's own
- * code in 2001 pounds. It divides the game's sums that the routine reads by the factor, calls the original, and
- * multiplies the result and what the routine wrote. Every fixed sum counts at today's level in that way. A sum that
- * the routine did not change comes back exactly as it was, so an agreed sum never scales. A change
- * of a held sum comes back as that change at today's level.
- * Frames nest: a wrapped routine inside a frame works in 2001 pounds too, and gives its result in them.
- * With the option off, or in 2001/02, no frame opens and the constants are the original's. */
+/* Inflation (0.8.0 slice 13, RULE_INFLATION, GitHub issue 65): the factors of the game date, and the frames. */
 #include "win.h"
 #include "inflation.h"
 #include "rules.h"
@@ -130,10 +118,7 @@ void infl_hold_finance(uint32_t fin, int kind)
 
 void infl_hold_contract(uint32_t contract)
 {
-    /* -1 in a bonus: none. +0x08 is the signing-on fee: set_to_desired_contract 0x85fc50 sets it to a fifth of the
-     * value (0x85ffc8..0x85ffe2) and steps it by reputation (0x86003d); sign_contract's callers pay it
-     * (pay_sign_on_fee 0x5998e0 from 0x8c39c4 and 0x8ca758). Issue 240: before 0.8.3 the frame did not hold it, so it
-     * stayed in 2001 pounds. */
+    /* -1 in a bonus. */
     static const struct { uint32_t at; int kind; } sums[] = {
         { 0x08u, INFL_FEE }, { 0x0cu, INFL_WAGE }, { 0x10u, INFL_WAGE }, { 0x14u, INFL_WAGE }, { 0x18u, INFL_WAGE },
         { 0x21u, INFL_FEE },
@@ -165,8 +150,7 @@ void infl_hold_staff(uint32_t staff)
     }
 }
 
-/* A sum in 2001 pounds that a frame gives out. A sum that is one of those the frame holds (a wage that the club pays
- * already, a release clause that caps a value) is that sum itself, and not its rounded product. */
+/* A sum in 2001 pounds that a frame gives out. */
 static int64_t out(int mark, int kind, int64_t v, int wide)
 {
     if (!v) return 0;

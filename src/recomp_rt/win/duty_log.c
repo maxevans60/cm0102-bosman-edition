@@ -1,13 +1,4 @@
-/* Test log of the original's call-up move (0.6.2 open items 157 to 162). RECOMP_DUTY_LOG=1 logs and only reads memory.
- *
- * NationalTeams::reschedule_clashing_club_fixtures 0x7777e0 (thiscall (Date *), ret 4; called by
- * NationalTeams::daily_update at 0x76b579 and at 0x77a070) counts, for each club, the players of its squad that a
- * national side holds on the date (0x7778b1..0x77793b), and for a count over 2 (0x77793d) calls
- * FIXTURE_MANAGER::reschedule_club_fixtures_near_date 0x5abb10 (thiscall (club, Date *), ret 8; 0x77795c). That one
- * takes the club's fixtures from the day before the date to the day after (0x54c8e0, 0x54c5b0, 0x5acbe0 at 0x5abb8f)
- * and for each removes it (0x5abc30), finds a new date (0x5ab510), adds it again (0x5aa680, flag 1) and queues the
- * news (0x5aac70 at 0x5abbeb). The log prints each call of 0x7777e0 and 0x5abb10 and, inside 0x5abb10, each removal and
- * each move with its old and new date. */
+/* Test log of the original's call-up move (0.6.2 open items 157 to 162). */
 #include "win.h"
 #include "../rt.h"
 #include "duty_log.h"
@@ -48,9 +39,7 @@ static void fixture_text(uint32_t fix, char *out, size_t n)
              (int8_t)g_mem[fix + FIX_PRIORITY]);
 }
 
-/* RECOMP_DUTY_LOG_CLUB=<name>: after each call-up check, the mark of that club in the list of
- * NationalTeams::mark_clubs_with_fixtures 0x7775c0 (this +0x24, a byte per club: 0 no match within a day, 1 its own
- * league, 2 another competition of its nation, 3 a competition with no nation; 0x77770f, 0x777734, 0x777779). */
+/* RECOMP_DUTY_LOG_CLUB=<name>. */
 #define CLUBS 0xae23b4u
 #define CLUB_COUNT 0xae235cu
 #define CLUB_SIZE 0x245u
@@ -64,8 +53,8 @@ static void log_mark(uint32_t self)
     for (int i = 0; i < count; i++) {
         if (strcmp(win_str(table + (uint32_t)i * CLUB_SIZE + 4u), name)) continue;
         fprintf(stderr, "recomp: duty: %s has mark %d\n", name, g_mem[marks + (uint32_t)i]);
-        /* Its call-up records, as 0x7777e0 counts them (0x7778c3..0x77793b): this +0x20 + 6 x club, +0 the
-         * records of 9 bytes (+0 s16 day, +2 s16 year, +8 count), +5 their number. */
+        /* Its call-up records, as 0x7777e0 counts them (0x7778c3..0x77793b): this +0x20 + 6 x club, +0 the records of
+         * 9 bytes (+0 s16 day, +2 s16 year, +8 count), +5 their number. */
         uint32_t lists = rd32(g_mem, self + 0x20u);
         if (!readable(lists)) return;
         uint32_t e = lists + (uint32_t)i * 6u, recs = rd32(g_mem, e);

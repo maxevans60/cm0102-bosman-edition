@@ -1,12 +1,4 @@
-/* The rule options of a game (0.8.0 slice 5).
- *
- * A rule option is off by default. The settings file holds the default of a new game, and the Rules tab of the
- * Options box sets it before the game starts. A new game takes the values of that moment and keeps them. The save
- * holds them in the part bosman_rules.dat (rules.c), which is there only when a rule option is on. A save without
- * the part has every rule option off.
- * Online games: the host runs the game, so the host's game holds the rule options. A joiner's own program runs no
- * game (ScreenManager::run_network_client 0x7fdc00), and there every rule option reads as off.
- * RECOMP_SEASON_CODE=off (season.c) leaves every rule option off. */
+/* The rule options of a game (0.8.0 slice 5). */
 #ifndef RECOMP_RULES_H
 #define RECOMP_RULES_H
 
@@ -24,19 +16,17 @@ enum {
 int rule_on(int id);      /* 1 when the rule option of the running game is on; 0 with no game */
 int rule_value(int id);   /* 0 = off/original; else the value of the row as listed in rules_list.h */
 
-/* For code at the load of the database, which runs before the new game is made: the value of the game that runs
- * or loads, or with no game the value that the next new game gets. */
+/* For code at the load of the database, which runs before the new game is made: the value of the game that runs or
+ * loads, or with no game the value that the next new game gets. */
 int rule_data_value(int id);
 
 /* Marks of the running game: bytes of the part that have no row, so they are never a rule option and an older build
- * keeps them as an id that it does not know. RULE_MARK_STYLE_REFILL: the Repair button refilled the style of every
- * computer club's manager (issue 289 slice 3, Q689). A new game has none. */
+ * keeps them as an id that it does not know. */
 #define RULE_MARK_STYLE_REFILL 126
 int rules_mark(int id);       /* 1 when the mark is set in the running game */
 int rules_set_mark(int id);   /* 1 when it was set now: a game runs, id is a mark, and it was not set */
 
-/* The rule options that can go on in a running game: RULE_FILL_SMALL_SQUADS (issue 290), RULE_LONG_GAME_REPAIR and
- * RULE_MANAGER_STYLE_FIX (Q687 of issue 289), from the Rules tab (options_screen.c). 1 when it went on. The game's next save holds it. */
+/* The rule options that can go on in a running game. */
 int rules_switch_on(int id);
 
 /* ---- The Rules tab ---- */
@@ -67,8 +57,7 @@ typedef struct {
 } RuleSet;
 
 void rules_reset(void);                                /* no game: every rule option off */
-void rules_new_game(int data_loaded);                  /* the values of the options. With the database in memory, the
-                                                          values that act at its load are those of that load */
+void rules_new_game(int data_loaded);                  /* the values of the options. */
 int rules_read(const char *host, RuleSet *out);        /* 1 read, 0 no part (all off), -1 damaged */
 void rules_take(RuleSet *set);                         /* the values of a loaded game; takes the tail over */
 void rules_free(RuleSet *set);

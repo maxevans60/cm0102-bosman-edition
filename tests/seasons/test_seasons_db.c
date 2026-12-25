@@ -1,11 +1,4 @@
-/* Test of the season databases (src/recomp_rt/win/seasons_db.c, seasons_zip.c, seasons_table.c).
- *
- * Usage:
- *   seasons_db_test                                  unit checks (ctest). It makes and removes its own folder.
- *   seasons_db_test prepare <game> <save> <year>     calls seasons_db_prepare_in and prints the result
- *   seasons_db_test scan <game> <save>               calls seasons_db_scan_in and prints the list
- *   seasons_db_test identify <folder>                prints the known database of a folder or "custom"
- * The commands are for tests/seasons/seasons_db_run.py, which tests the real zips. */
+/* Test of the season databases (src/recomp_rt/win/seasons_db.c, seasons_zip.c, seasons_table.c). */
 #include "seasons_db.h"
 #include "seasons_zip.h"
 #include "../../src/recomp_rt/host.h"
@@ -199,12 +192,7 @@ static void test_table(void)
     fclose(f);
     CHECK(rows == seasons_known_count && rows == 55);
 #endif
-    /* 25 season databases, none for 2001 (the official data); every signature is unique. Summer 2002, Summer 2004
-     * and Summer 2006 are our own (Q351; Summer 2002 spec, slice 4: the 2002/03 tile starts Summer 2002). Every
-     * season from 2002/03 on has one, so the screen's "No database" tile cannot appear with these tables (this
-     * loop fails first). Summer 2002 has the club.dat size of 3.9.68, Summer 2004 that of September 2005 and
-     * Summer 2006 that of November 2007 (the template keeps every club), with other staff.dat sizes, so the check
-     * also compares the hashes. */
+    /* 25 season databases, none for 2001 (the official data); every signature is unique. */
     int have = 0;
     for (int y = SEASONS_FIRST; y < SEASONS_FIRST + SEASONS_COUNT; y++) {
         const SeasonKnownDb *k = seasons_db_for_season(y);
@@ -228,8 +216,7 @@ static void test_table(void)
 }
 
 /* The data sets that the game ships, Data-3.9.60 and Data-3.9.65 (tools/clean_files/make_clean_files.py and its
- * manifests): each is known by the table, under its own name, as an official version (open item 230). The manifest
- * gives the sha256 and size of each file. The name lookup gives the shipped row first. */
+ * manifests): each is known by the table, under its own name, as an official version (open item 230). */
 static void test_shipped_data_sets(void)
 {
 #ifdef MANIFEST_DIR

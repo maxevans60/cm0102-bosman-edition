@@ -1,10 +1,4 @@
-/* Inflation (0.8.0 slice 13, RULE_INFLATION, GitHub issue 65): the money routines of the original.
- *
- * Each wrap opens a frame (inflation_frame.c) when the rule option is on and the season's level is above 2001/02, and
- * else only calls the original. docs/research/2026-12-02-inflation-0.8.0.md lists the routines. The wraps of
- * get_transfer_budget 0x598800 (original_faults.c), sell_season_tickets 0x599a20 (ticket_money.c) and
- * upgrade_stadium_for_league 0x599e00 (season_sizes_eng.c) hold the frames of those three. The yearly level, the
- * first balance, the month end and the running cost are the sites of tools/recomp/inflation.py. */
+/* Inflation (0.8.0 slice 13, RULE_INFLATION, GitHub issue 65): the money routines of the original. */
 #include "win.h"
 #include "native.h"
 #include "inflation.h"
@@ -53,8 +47,7 @@ static void hold_club(uint32_t table, uint32_t club, int kind)
 void o_004d0c60(void);
 
 /* contract_manager_calc_player_value 0x4d0c60, (staff, club, ...), ret 0x14: the value from the fixed bases 6,000,000
- * to 13,000,000, at most an active release clause. A person with no player record gets 0x8d0780, the compensation
- * from the wage, which already is at today's level. */
+ * to 13,000,000, at most an active release clause. */
 RT_WRAP(004d0c60, infl_player_value)
 {
     uint32_t staff = rt_arg(0);
@@ -95,8 +88,7 @@ RT_WRAP(0084b230, infl_max_fee)
 
 void o_004d1600(void);
 
-/* contract_manager_calc_asking_price 0x4d1600, (club, buyer, staff, ...), ret 0x18. The balance of the club is
- * compared with fixed bands (0x9a7f48): it counts at the club factor, so a rich club is rich as it was. */
+/* contract_manager_calc_asking_price 0x4d1600, (club, buyer, staff, ...), ret 0x18. */
 RT_WRAP(004d1600, infl_asking_price)
 {
     uint32_t club = rt_arg(0), staff = rt_arg(2);
@@ -173,8 +165,7 @@ RT_WRAP(0085fc50, infl_desired_contract)
     infl_hold_contract(contract);
     hold_wage_club(club);
     o_0085fc50();
-    /* The cap of a demand: the wage +0xc, and the same amount off the worth a week. Before the frame closes, both are
-     * in 2001 pounds, whether this frame holds the contract or one around it does. */
+    /* The cap of a demand: the wage +0xc, and the same amount off the worth a week. */
     int32_t wage = (int32_t)rd32(g_mem, contract + 0xcu);
     int32_t over = infl_demand_over(wage, infl_wage_now());
     if (over) {
@@ -187,9 +178,7 @@ RT_WRAP(0085fc50, infl_desired_contract)
 
 void o_0085e960(void);
 
-/* STAFF_CONTRACT::generate_initial_contract 0x85e960, (this, staff, value), ret 8. The wage at +0x4e is at today's
- * level (0x4c7560 below), and the test against 15 x the rating (0x85eb84) sees it in 2001 pounds. A wage that it keeps
- * comes out unchanged, or with the original's caps of some nations at today's level. */
+/* STAFF_CONTRACT::generate_initial_contract 0x85e960, (this, staff, value), ret 8. */
 RT_WRAP(0085e960, infl_initial_contract)
 {
     if (!infl_on() || !rt_arg(0) || !rd32(g_mem, rt_arg(0) + STAFF_CLUB)) {     /* no club: no sum (0x85eaa4) */
@@ -213,10 +202,7 @@ static double wages_at = 1.0;
 void infl_data_forget(void) { wages_at = 1.0; }
 
 /* CONTRACT_MANAGER::initialise_all_staff_contracts 0x4c7560: the first contract of each person of a new game, its one
- * caller is create_game (0x829809). The database wages of every season are near the level of 2001, so they first go to
- * the level of the start season, each person's once, players and staff. Every reader of +0x4e in the game is
- * 0x85e960, and sign_contract writes today's wages there, so the field has one level. A new game that fails later (no
- * disk space, 0x82981a) keeps the tables, so the next one sees which level they hold. */
+ * caller is create_game (0x829809). */
 RT_WRAP(004c7560, infl_first_contracts)
 {
     double now = infl_wage_now();
@@ -298,8 +284,7 @@ void o_0048e3e0(void);
 void o_0048ea40(void);
 
 /* Finance::add_tv_revenue 0x5987c0 and add_prize_money 0x5999a0 (this, sum): every caller gives a sum fixed in the
- * code. Their news carries the same sum: send_prize_money_news 0x48e3e0 (club, low, high, ...) and
- * send_tv_rights_news 0x48ea40 (club, sum). */
+ * code. */
 RT_WRAP(005987c0, infl_tv)
 {
     scale_arg(cpu.esp + 4u);
@@ -338,8 +323,7 @@ RT_WRAP(0059af40, infl_gate)
 
 void o_0059a5d0(void);
 
-/* FinanceTable::process_match_income 0x59a5d0, (this, match, record), ret 8. The gate of the record (+0x38) is at
- * today's level; the costs, the TV sums and the rest are fixed sums. */
+/* FinanceTable::process_match_income 0x59a5d0, (this, match, record), ret 8. */
 RT_WRAP(0059a5d0, infl_match_income)
 {
     uint32_t table = cpu.ecx, match = rt_arg(0), record = rt_arg(1);
@@ -400,8 +384,8 @@ RT_WRAP(0059cfa0, infl_season_end)
     infl_close(mark);
 }
 
-/* The board's money: try_board_debt_payment 0x59dd40, try_finance_boost_event 0x59e050, try_cash_injection 0x59e5a0 and
- * try_board_takeover 0x59e940, each (club, finance), ret 8. */
+/* The board's money: try_board_debt_payment 0x59dd40, try_finance_boost_event 0x59e050, try_cash_injection 0x59e5a0
+ * and try_board_takeover 0x59e940, each (club, finance), ret 8. */
 static void board_event(void (*original)(void))
 {
     uint32_t fin = rt_arg(1);
@@ -463,9 +447,7 @@ RT_WRAP(004c0720, infl_strength)
 }
 
 /* MANAGER_MANAGER::handle_board_request 0x6a8810, (this, club, request), and decide_ultimatum_response 0x6aca50,
- * (this, ultimatum, club, ...): the balance and the budget against fixed sums. The board amount that they store
- * (manager table +0x28) stays in 2001 pounds, and 0x598800, its only reader, adds it inside its frame. So it follows the level of 1 July
- * until set_season_expectations 0x6a3770 clears it for the season. */
+ * (this, ultimatum, club, ...): the balance and the budget against fixed sums. */
 static void board_answer(void (*original)(void), uint32_t club)
 {
     uint32_t table = rd32(g_mem, FINANCES);
@@ -499,8 +481,7 @@ void o_0043f620(void);
 void o_0043f720(void);
 
 /* Cash::set_from_preset_index 0x43f620 (the value search) and set_from_amount_table 0x43f720, (this, ...): the Cash
- * gets the amount, and eax too. Of the callers of 0x43f720, the release clause list (0x4dfd9a), the bid list
- * (0x8ec2c7) and the price list (0x8f7587) are fixed sums. The others make their lists from the terms on the screen. */
+ * gets the amount, and eax too. */
 RT_WRAP(0043f620, infl_preset)
 {
     uint32_t cash = cpu.ecx;

@@ -44,8 +44,7 @@ static Wide *add(Store *s, uint32_t id)
     return w;
 }
 
-/* The new byte after n more for the player id with this byte. A byte that stays below 255 or reaches exactly 255
- * from below keeps no stored count (one left there belongs to an earlier player with this id). */
+/* The new byte after n more for the player id with this byte. */
 static uint32_t store_add(Store *s, uint32_t id, uint32_t byte, uint32_t n)
 {
     byte &= 0xffu;

@@ -66,10 +66,7 @@ static void handle_event(SDL_Event *e)
     }
 }
 
-/*
- * The message pump of the screen stack: SDL events set the mouse globals,
- * and the tick of the original is the SDL tick. Returns false on quit.
- */
+/* The message pump of the screen stack. */
 static bool pump(void)
 {
     SDL_Event e;
@@ -78,10 +75,7 @@ static bool pump(void)
     while (SDL_PollEvent(&e)) {
         handle_event(&e);
         input_poll(&e);
-        /*
-         * A quick tap gives the press and the release in one pass. The poll
-         * must see the button held once, so the release waits for the next pass.
-         */
+        /* A quick tap gives the press and the release in one pass. */
         if (e.type == SDL_MOUSEBUTTONDOWN) break;
     }
     g_tick = (s32)SDL_GetTicks();
@@ -89,11 +83,8 @@ static bool pump(void)
     return g_running;
 }
 
-/*
- * The data folder when --data is missing: "Data" in the current folder, else
- * the first "Data" folder that holds the fonts, looking upwards from the
- * folder of the app. The original takes its folder from the registry.
- */
+/* The data folder when --data is missing: "Data" in the current folder, else the first "Data" folder that holds the
+ * fonts, looking upwards from the folder of the app. */
 static const char *find_data_dir(const char *argv0)
 {
     static char path[1024];

@@ -1,30 +1,4 @@
-/* The history sort when one row joins rows in strict order (item 151b).
- *
- * PlayerStats::add_language 0x7c6a30 adds a row to a list and sorts the whole list again with qsort 0x945333
- * (qsort6.c has the steps). With Max's December 2025 data set the list holds about 59,000 rows at each of
- * 28,339 sorts in "Player histories", and the sorts took about 32 s of the step. The rows before the new row
- * are the output of the sort before, so they are in order, and the new row lands anywhere.
- *
- * When the rows before the new one are in strict order and the new row compares strictly with its neighbours
- * at its place (qsort6_strict, the caller's test), the compare is a strict order of all the rows. Then:
- *  - The rows after the sort are the old rows with the new row at its place, whatever the steps were.
- *  - The game sees the rest of the sort only through the stack words it leaves (each the last value written
- *    to it) and eax. This code finds them by a walk of the steps backwards in time: the part the sort does
- *    last first. A part is skipped when it can write no word that is still open: the fixed words are written
- *    by every partition or short sort, so they close on the first steps of the walk; a word of the stack of
- *    ranges at depth d can be written only by a part of size s at depth t with t <= d < t + depth_bound(s),
- *    since the sort goes on with the smaller part (at most (s - 1) / 2 rows) one depth deeper and keeps the
- *    larger part at its own depth. The word at q - 0x140 is written only by a short sort that swaps two other
- *    rows, which a part in order never does.
- *  - The steps of the parts that the walk does visit are the steps of qsort6 (the same writes, in the same
- *    order), done on the rows. A part with no break (each row below the next) needs no compare: its middle
- *    row goes to lo and back, the scans stop next to the middle, and its short sort takes the last row each
- *    time. A part with breaks scans by runs: inside a run of rising rows the compare with the pivot only
- *    rises, so a binary search finds where each scan stops. The breaks are kept in a bit map, set at the
- *    start (only the place before the new row can break) and after each swap.
- * A random test of 20,000 sorts of 2 to 70,000 rows against the full steps (run-logs/0.6.2-s151/sortexp,
- * rev9.c) gave the same words and eax, with about 24 parts visited in place of about 15,000. qsort6_self_test
- * and RECOMP_QSORT=check compare it with the recompiled qsort. */
+/* The history sort when one row joins rows in strict order (item 151b). */
 #include "qsort6.h"
 
 #include <stdlib.h>
@@ -309,8 +283,8 @@ static int worth(const Ins *s, uint8_t *lo, uint8_t *hi, int t)
 
 static void walk(Ins *s, uint8_t *lo, uint8_t *hi, int t);
 
-/* A part in order, when only words of the stack of ranges are open: only its pushes matter, and its splits
- * are known (the middle row ends at the middle). */
+/* A part in order, when only words of the stack of ranges are open: only its pushes matter, and its splits are known
+ * (the middle row ends at the middle). */
 static void walk_in_order(Ins *s, uint8_t *lo, uint8_t *hi, int t)
 {
     uint32_t w = s->width, size = (uint32_t)(hi - lo) / w + 1;
@@ -367,8 +341,8 @@ static void walk(Ins *s, uint8_t *lo, uint8_t *hi, int t)
         if (lo + w < down) yl = lo, yh = down - w;
         else eax = lo + w;
     }
-    /* Latest first: the kept part (after the pop to depth t), the pop, the part done at once, the push, an eax
-     * that an empty part sets, the partition. The partition's writes stay in rec[mark .. node_end). */
+    /* Latest first: the kept part (after the pop to depth t), the pop, the part done at once, the push, an eax that
+     * an empty part sets, the partition. */
     s->nest++;
     if (xl) {
         walk(s, xl, xh, t);

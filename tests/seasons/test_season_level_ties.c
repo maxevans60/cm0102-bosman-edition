@@ -1,10 +1,5 @@
-/* Test of the open order of level clubs under head-to-head (0.6.2 open item 167, src/recomp_rt/win/season_level_ties.c).
- *
- * The case of the run set (pass 3, a2026s3, I liga 2074/75): places 2 and 3 ended level on 52 points. On day 144 of
- * 2075 the champion was on 52 too with a match left, the head-to-head table of the level clubs held three clubs, and
- * its order of the two finished clubs was not the order of the two alone (day 147). The original took the order of
- * two finished level clubs as final (0x684fc9..0x684fd5, 0x6850a0..0x6850ae) and gave both the promotion status in
- * turn. A save cannot replay that tie: a load changes the later match results. So the days' real tables are here. */
+/* Test of the open order of level clubs under head-to-head (0.6.2 open item 167,
+ * src/recomp_rt/win/season_level_ties.c). */
 #include "season_level_ties.h"
 
 #include <stdio.h>
@@ -17,9 +12,7 @@ static int failures;
 
 int main(void)
 {
-    /* The I liga 2074/75 of the run set (pass 3, a2026s3), all 18 rows (played, points) after the matches of day 144
-     * of 2075, read by a probe of a replay from leg003's save: the champion on 52 with a match left, places 2 and 3
-     * finished on 52. The original gave the second of the three-club head-to-head table promotion that day. */
+    /* The I liga 2074/75 of the run set. */
     LevelRow d144[] = {{33, 52}, {34, 52}, {34, 52}, {34, 50}, {34, 48}, {34, 48}, {34, 48}, {34, 48}, {34, 47},
                        {34, 47}, {34, 46}, {34, 46}, {34, 46}, {34, 43}, {34, 42}, {33, 41}, {34, 40}, {34, 33}};
     CHECK(level_ties_open(d144, 18, 34, 3) == 1, "day 144 of 2075: the champion can still leave 52: open");

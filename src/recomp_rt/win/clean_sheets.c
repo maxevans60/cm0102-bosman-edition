@@ -1,22 +1,4 @@
-/* Clean sheets in a goalkeeper's statistics (0.8.0 slice 21, issue 104; option clean_sheets, off).
- *
- * The original keeps no count: its 32-byte record of a player and category (PlayerStats::record_match 0x7c0d70) has
- * goals conceded (+3) and the sum of the opponents' goals (+8), not the matches with none. So the runtime counts, in
- * the save part of player_log.h. The count starts when the option is on; it changes no game data.
- *
- * Count: tools/recomp/clean_sheets.py at 0x7c118a, inside record_match, once for each category record that the match
- * goes to. A clean sheet: a goalkeeper (position rating 20, the test of the original's goalkeeper columns, 0x8757c2)
- * who starts (entry 0 to 10), stays on to the end (the minutes +0x30 and +0x34 of his entry are not set, as the
- * minutes sum 0x7c1212..0x7c1226 tests them) and whose opponents score no goal (the byte that goes to +8).
- * A goalkeeper who is substituted or sent off, or who comes on, gets none. Every match of a goalkeeper counts one
- * appearance of his row, also one as a substitute: a cell, a history row and a total with fewer counted than played
- * appearances show "-".
- *
- * Display: the Profile tab 0x870700 and the career history 0x885820 take the columns of a goalkeeper from a list of
- * field codes (0xa84a90: 1 3 5 c d e f 10 11; 0xa84a9c is the second page, and stays). With the option on the five reads of that
- * list get 1 3 12 5 c d e f 11: CS after Con, and the percentage of shots on target (0x10) goes. The code 0x12 is not
- * one of the original, so only these screens send it: label 0x7c1b20, cell 0x7c25b0, history row 0x7c2750 and history
- * total 0x7c3060. A cell is formatted as Con (3), so it is blank or "-" when Con is, and its number is replaced. */
+/* Clean sheets in a goalkeeper's statistics (0.8.0 slice 21, issue 104; option clean_sheets, off). */
 #include "win.h"
 #include "options.h"
 #include "real_players.h"
@@ -79,7 +61,7 @@ static void put_count(uint32_t text, int32_t count)
 }
 
 /* The clean sheets of a row of the career history of 0x2b bytes: the season +0, the club +2, the record +6, the
- * category * 8 at +0x2a (0x7c3e40). A row without an appearance has 0. */
+ * category * 8 at +0x2a (0x7c3e40). */
 static int32_t row_count(uint32_t staff, uint32_t row)
 {
     uint32_t data = staff ? rd32(g_mem, staff + 0x61) : 0, record = row + 6, apps = rd8(g_mem, record);
@@ -147,9 +129,7 @@ RT_WRAP(007c2750, stats_record)
     if (!rt_unwinding) put_count(text, count);
 }
 
-/* thiscall (totals, field, text, ...), ret 0x1c: the total of the history. Only 0x885820 calls it: the staff record
- * at [esp+0x1c], the table at [esp+0x54], its count of rows at [esp+0x20] (0x886911..0x886929, 6 rows a block, the
- * sixth is category 6). A row that was not counted makes the total "-". */
+/* thiscall (totals, field, text, ...), ret 0x1c: the total of the history. */
 RT_WRAP(007c3060, stats_totals)
 {
     if ((rt_arg(1) & 0xff) != CS) {
@@ -169,7 +149,7 @@ RT_WRAP(007c3060, stats_totals)
 }
 
 /* PlayerStats::archive_player_stats, thiscall (staff, ...), ret 0x18: the records of the running season go to the
- * history, and so do our counts. Nothing happens here for a player who was not counted. */
+ * history, and so do our counts. */
 RT_WRAP(007c5fe0, stats_archive)
 {
     uint32_t staff = rt_arg(0), data = staff ? rd32(g_mem, staff + 0x61) : 0;

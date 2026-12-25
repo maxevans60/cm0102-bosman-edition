@@ -1,7 +1,5 @@
-/* DirectDraw (version 1) over SDL: IDirectDraw, IDirectDrawSurface and IDirectDrawClipper as the
- * display code of the original uses them (inventory 2.1). Every surface is RGB565 in flat memory, and
- * the primary and the back buffer have the size of the screen (rt_screen_w x rt_screen_h), so Lock gives the original a pointer it can write. The primary surface is what the window
- * shows: a Blt or BltFast to it, or an Unlock of it, marks the screen changed, and user32.c presents it. */
+/* DirectDraw (version 1) over SDL: IDirectDraw, IDirectDrawSurface and IDirectDrawClipper as the display code of the
+ * original uses them (inventory 2.1). */
 #include "win.h"
 
 /* A surface: vtable, count, width +8, height +0xc, pitch +0x10, pixels +0x14, primary +0x18, caps +0x1c. */
@@ -73,8 +71,8 @@ static void surf_Blt(void)
             for (int32_t x = d.l; x < d.r; x++) wr16(g_mem, px + (uint32_t)y * pitch + (uint32_t)x * 2, colour);
         if (self == primary) win_screen_dirty = 1;
     } else if (src) {
-        /* The windowed flip passes the target in screen coordinates; the window has no frame here, so
-         * the picture keeps the place it has in the source. */
+        /* The windowed flip passes the target in screen coordinates; the window has no frame here, so the picture
+         * keeps the place it has in the source. */
         Rect s = rect_of(src_rect, src);
         if (self == primary || !dst_rect) copy_rect(self, s.l, s.t, src, s);
         else copy_rect(self, (int32_t)rd32(g_mem, dst_rect), (int32_t)rd32(g_mem, dst_rect + 4), src, s);
@@ -91,8 +89,8 @@ static void surf_BltFast(void)
     rt_ret_stdcall(0, 6);
 }
 
-/* DDSURFACEDESC: size 0, flags 4, height 8, width 0xc, pitch 0x10, surface 0x24, pixel format 0x48
- * (size, flags, fourcc, bit count 0x54, masks 0x58 0x5c 0x60 0x64), caps 0x68. */
+/* DDSURFACEDESC: size 0, flags 4, height 8, width 0xc, pitch 0x10, surface 0x24, pixel format 0x48 (size, flags,
+ * fourcc, bit count 0x54, masks 0x58 0x5c 0x60 0x64), caps 0x68. */
 static void fill_desc(uint32_t self, uint32_t desc, uint32_t pixels)
 {
     memset(g_mem + desc + 4, 0, 0x68);
@@ -159,8 +157,7 @@ static void dd_CreateClipper(void)
     rt_ret_stdcall(0, 4);
 }
 
-/* CreateSurface(desc, &surface, outer). The primary (caps 0x200) has the size of the screen; another
- * surface has the size in its desc, else the size of the screen. */
+/* CreateSurface(desc, &surface, outer). */
 static void dd_CreateSurface(void)
 {
     uint32_t desc = rt_arg(1), out = rt_arg(2);
@@ -184,8 +181,7 @@ static void dd_CreateSurface(void)
 }
 
 static void dd_RestoreDisplayMode(void) { rt_ret_stdcall(0, 1); }
-/* SetCooperativeLevel(hwnd, level): DDSCL_FULLSCREEN (1, in the 0x13 of the full screen call) or DDSCL_NORMAL (8).
- * The mode is set at the SetDisplayMode that follows in both paths of the display init 0x5e2620 (0x5e2a2c, 0x5e2a7e). */
+/* SetCooperativeLevel(hwnd, level). */
 static int level_full;
 static void dd_SetCooperativeLevel(void)
 {

@@ -1,29 +1,5 @@
 /* The Irish calendar move of 2003 in the game (season_calendar.h has the rules and the dates; gap row 2 of the 0.7.2
- * league sizes).
- *
- * The league table entry. key_nation_build_table 0x667150 writes entry 20 (0xb64300) from fixed code
- * (0x66834b..0x668443), with no field for the calendar: +0x15 the update day (day of Date(20 June, 2001)), +0x17 the
- * two-years flag (1, 0x668424; 0 in the calendar-year blocks, Japan 0x6685ff), +0x2a the start and +0x39 the end
- * (Date::Date 0x549f70: +0 s16 day of the year, +2 s16 year, +4 the leap flag, 0x54a06c..0x54a0e7). The creator
- * 0x834e60 writes the parts: +0x32 u16 day, +0x34 u8 month from 0, +0x35 u16 year, +0x37 u16 weekday, and +0x41..
- * +0x46 of the end (0x834eff..0x834f36). key_nation_create_all_comps 0x669180 calls the creator of each selected
- * nation and builds +0x2a and +0x39 again from the parts (0x6691b0..0x6691ff). game_season_update_pass 0x5d5ae0, on
- * the update day, steps +0x35 and +0x44 by +0x1d when +0x35 is not the game year (0x5d5bef..0x5d5c0f) and builds both
- * dates from the parts (0x5d5c0e..0x5d5c56); it then starts each complete competition (0x5d5ccb..0x5d5d1c).
- *
- * Nothing of the entry is in the save: a load builds it again with 0x667150 (0x82b845) and 0x669180 (0x82c5aa). So the
- * entry's state comes from the start year, changing rules and IrePrm's edition +0x40, which the save holds, and is
- * written after every 0x669180 (a new game and a load) and after each start_new_season of IrePrm (the rule kind
- * below). No save field (decision 9).
- *
- * The leagues: season_sizes.c asks season_calendar_template for the dates of IrePrm (0x639e90) and IreFirst
- * (0x634f40), and season_calendar_stage for the play-off of IreFirst (create_promotion_playoff_stage 0x635dc0 calls
- * create_schedule for stage 0, whose draw 24 April and match 27 April of the next year come from 0x63588a..0x6358af).
- * The cups: the wraps below move the round dates of the FAI Cup (IreChalCup::create_round_table 0x634360), the Munster
- * Cup (0x638a60), the President's Cup (0x639530) and the Leinster Cup (0x636760). The League Cup plays in September
- * (IreLgeCup::create_schedule 0x637120), inside both seasons. The awards: rt_ire_award_day and rt_ire_award_month
- * (tools/recomp/league_sizes.py PATCHES). The labels: the wraps of key_nation_format_club_season 0x669630 and
- * key_nation_format_comp_season 0x6697c0, and season_calendar_history_label for season_history.c. */
+ * league sizes). */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -53,8 +29,10 @@
 #define COMP_YEAR 0x40u             /* s16 the edition (start_new_season adds 1, 0x574c10) */
 #define GAME_DATE 0xae2c90u         /* s16 day of the year, s16 year */
 #define ROUND_SIZE 0x68u            /* a round of a cup round table (cup_set_round_draw_date 0x521e60: table + round x
-                                     * 0x68; +0 s16 draw day, +2 s8 draw year from the year argument, +3 s16 match
-                                     * day, +5 s8 match year, cup_set_round_match_date 0x521eb0) */
+                                     * 0x68; +0 s16 draw day, +2 s8 draw year from
+                                     * the year argument, +3 s16 match day, +5 s8
+                                     * match year, cup_set_round_match_date
+                                     * 0x521eb0). */
 #define MAX_DATES 64
 
 static int readable(uint32_t p) { return p >= 0x10000u && p < 0xfff00000u; }
@@ -149,9 +127,7 @@ RT_WRAP(00669180, create_all_comps)
 }
 
 /* setup_set_game_start_date, cdecl (): create_game 0x828110 calls it (0x828474) before the creators (0x8295f5); it
- * takes the start of the main nation's entry (+0x2a, 0x830565). A game that starts in 2003 or later with Ireland as the
- * main nation starts on the start of its calendar season, as a Japanese start takes the entry's March (decision 7). The
- * entry is set back after the call: the creator's wrap above writes it for a selected Ireland. */
+ * takes the start of the main nation's entry (+0x2a, 0x830565). */
 #define MAIN_NATION 0xae2d08u       /* the first selected nation of Select League(s) (0x81dd54..0x81e487) */
 #define START_DATE 0xdd6ec8u        /* the game's start date, set from the main nation's entry (0x83056e..0x830573) */
 
@@ -190,8 +166,7 @@ RT_WRAP(00830520, set_game_start_date)
     if (!rt_unwinding) log_start();
 }
 
-/* The rule kind: after IrePrm's start_new_season (the change of 20 June 2002 and of each February from 2003). The
- * original's pass has already stepped the dates. */
+/* The rule kind: after IrePrm's start_new_season (the change of 20 June 2002 and of each February from 2003). */
 static void calendar_after(const SeasonChange *c)
 {
     if (c->entry != SEASON_CAL_ENTRY || !c->started || !c->comp || strcmp(c->file, "ire_prm")) return;
@@ -209,9 +184,7 @@ int season_calendar_template(uint32_t obj, const char *file, int base, int *days
     if (!season_calendar_league(file)) return 0;
     int state = state_of((int16_t)rd16(g_mem, obj + COMP_YEAR));
     if (state == SEASON_CAL_MOVE) {
-        /* F460: the format-row check (season_shape.h): the short season is the transition row of the table (calendar
-         * "transition", rows wal-nir-irl-41 and 42), as a long season of the Russian move notes it
-         * (season_calendar_move_game.c note_transition). */
+        /* F460. */
         season_shape_transition(obj, (int16_t)rd16(g_mem, obj + COMP_YEAR));
         *cut = season_calendar_move_cut(base);
         if (logging()) fprintf(stderr, "recomp: calendar: %s %d: the short season plans from the dates before day %d\n",
@@ -295,8 +268,8 @@ RT_WRAP(00634360, fai_cup_rounds)
 {
     uint32_t self = cpu.ecx, stage = rt_arg(0) & 0xffu, count_at = rt_arg(1);
     o_00634360();
-    /* 0.8.3 G7 (issue 142): an engine row of the season first (season_kind_cups.c; the function returns no table for a
-     * stage other than 0xff, 0x63436a), then the dates of the table that the caller gets */
+    /* 0.8.3 G7 (issue 142): an engine row of the season first (season_kind_cups.c; the function returns no table for
+     * a stage other than 0xff, 0x63436a), then the dates of the table that the caller gets. */
     if (!rt_unwinding) season_kind_cups_table(self, stage, count_at);
     if (!rt_unwinding) cup_dates(self, count_at);
 }
@@ -348,10 +321,7 @@ uint32_t rt_ire_award_month(uint32_t original)
 
 /* ---- The labels ---- */
 
-/* key_nation_format_club_season 0x669630 and key_nation_format_comp_season 0x6697c0, cdecl (year, club or record,
- * text, size): "%d/%d" when the entry of the club's or competition's nation has the two-years flag (0x669684,
- * 0x669813), else "%d". After the move the seasons up to 2002/03 keep two years (decision 6): for such a year the
- * call sees Ireland's flag set. The flag of another nation's entry is not read, so the call is the same for it. */
+/* key_nation_format_club_season 0x669630 and key_nation_format_comp_season 0x6697c0, cdecl. */
 static void with_two_years(void (*original)(void))
 {
     int year = (int)(rt_arg(0) & 0xffffu);

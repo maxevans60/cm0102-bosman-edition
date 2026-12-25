@@ -58,8 +58,8 @@ static int count(const Repair *p, const int *from)
     return season_protect_clashes(p->side, from, p->ties);
 }
 
-/* Single swaps: each tie with a clash changes one side with a side of the same key in another tie of its group,
- * so that neither tie then has a clash. The other ties are tried from a random one. Returns the clashes left. */
+/* Single swaps: each tie with a clash changes one side with a side of the same key in another tie of its group, so
+ * that neither tie then has a clash. */
 static int swaps(Repair *p, int *from)
 {
     for (int pass = 0; pass < p->ties && !p->stop; pass++) {

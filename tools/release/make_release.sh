@@ -244,7 +244,7 @@ python3 -I "$REPO/tools/real_players/check_list.py"
 for t in real_players real_player_clubs real_player_nations; do
     cp "$REPO/docs/research/real-players-0.8.0/$t.tsv" "$STAGE/Seasons/$t.tsv"
 done
-# The schema file of Bosman Editor (GLOSSARY.md "Schema file", tools/schema/make_schema.c): in the game folder of all
+# The schema file of Bosman Editor (the glossary "Schema file", tools/schema/make_schema.c): in the game folder of all
 # three downloads. It must match the record tables of this checkout and keep the promises of its version.
 cmake --build "$REPO/build" --target make_schema >/dev/null
 rc=0

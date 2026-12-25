@@ -1,15 +1,5 @@
 /* The connection test (0.7.0 slice 7, #45, docs/specs/2026-10-27-online-play-0.7.0-spec.md): the Test button on the
- * Network tab of the Options box (options_screen.c). It checks, in order, on a thread of its own so that the game
- * never waits:
- * 1. GET /v1/health: the Worker answers (server/README.md, "Endpoints"). It uses no Durable Object.
- * 2. GET /v1/games: the lobby answers with its list.
- * 3. The relay: a WebSocket request (GET with Upgrade: websocket) for the relay of a game code that no game has.
- *    The Worker passes it to the relay object only when the Upgrade header came through (server/src/index.ts,
- *    case "relay"), and the relay answers unknown_game (no key stored, server/src/relay.ts) or, for a game that
- *    has the code, bad_ticket. Either answer says that the relay works. upgrade_required says that something on
- *    the way took the Upgrade header off: a proxy or a firewall that would stop every relay connection. The
- *    request stores nothing on the server.
- * Each step uses lobby_http (lobby_http.h), so it goes over the same connection as the game's own lobby calls. */
+ * Network tab of the Options box (options_screen.c). */
 #include "net_errors.h"
 #include "lobby_http.h"
 #include "../host_net.h"

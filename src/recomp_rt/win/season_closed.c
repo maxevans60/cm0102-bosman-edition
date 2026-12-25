@@ -1,12 +1,4 @@
-/* Closed leagues: the clubs that fold and join in their real seasons (season_closed.h).
- *
- * MLS: docs/research/rules-0.6.0/arg-usa.tsv (rows arg-usa-217 and on, the notes of each season name the clubs that
- * join and fold) and docs/research/club-records-0.6.0/closed-leagues.tsv (one source for each new club). San Jose
- * Earthquakes stopped after 2005, when the club's players and staff moved to Houston, and came back in 2008.
- *
- * A-League: docs/research/rules-0.6.0/aus-jap-kor.tsv (rows aus-jap-kor-28 to -49, the notes of each season name the
- * clubs that join and leave). Edition Y is the season Y/Y+1. Football Kingz became New Zealand Knights in 2004, and
- * Newcastle United became Newcastle Jets, so the clubs of the older databases keep their place. */
+/* Closed leagues: the clubs that fold and join in their real seasons (season_closed.h). */
 #include <stdlib.h>
 #include <string.h>
 #include "season_closed.h"
@@ -108,7 +100,7 @@ int season_closed_row(const char *league, const char *name)
 }
 
 /* The short names of the update databases that hold no name part of their club (one has the spelling "Philadephia").
- * They count only for a record that the table names: "Toronto" is also the short name of Toronto Lynx. */
+ * */
 static const struct {
     const char *league, *short_name, *real;
 } SHORTS[] = {
@@ -226,8 +218,8 @@ void season_closed_plan(const char *league, int season, int want, const ClosedCl
         *result = r;
         return;
     }
-    /* Each club of the season that the league lacks: the club of the data with the highest reputation that has one
-     * of its names. A reserve side never joins. */
+    /* Each club of the season that the league lacks: the club of the data with the highest reputation that has one of
+     * its names. */
     for (int k = 0; k < NROWS; k++) {
         const ClosedRow *row = &ROWS[k];
         if (strcmp(row->league, league) || !row_plays(row, season)) continue;
@@ -259,8 +251,7 @@ void season_closed_plan(const char *league, int season, int want, const ClosedCl
         r.cut++;
         r.count--;
     }
-    /* A human manager can keep a club beside the real clubs. The class makes no table row past its count, so a club
-     * that would join waits a season, and then the club with the lowest reputation leaves. */
+    /* A human manager can keep a club beside the real clubs. */
     int cap = strcmp(league, "aus_nsl") ? 0 : A_LEAGUE_CAP;
     while (cap > 0 && r.count > cap) {
         int drop = -1, joining = 0;

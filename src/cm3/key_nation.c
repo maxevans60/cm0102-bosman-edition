@@ -16,11 +16,8 @@ league_t g_leagues[LEAGUE_COUNT];
 static u8 g_league_order[LEAGUE_COUNT];   /* 0xb63d38 */
 static s32 g_order_by_second_name;        /* DAT_00b63d5c */
 
-/*
- * What FUN_00667150 writes into each entry: the key nation, the key
- * continent, the function pointer (+0x08) and the word at +0x17. Entries
- * 0..2 have neither nation nor continent (inference: world competitions).
- */
+/* What FUN_00667150 writes into each entry: the key nation, the key continent, the function pointer (+0x08) and the
+ * word at +0x17. */
 static const struct {
     s32 nation;      /* enum key_nation, or NO_KEY */
     s32 continent;   /* enum key_continent, or NO_KEY */
@@ -82,10 +79,7 @@ bool league_table_build(void)
     return true;
 }
 
-/*
- * The comparator 0x66a100. Each element is one signed byte, a row of
- * g_leagues. A NULL element pointer, which qsort never passes, sorts last.
- */
+/* The comparator 0x66a100. */
 static int compare_leagues(const void *pa, const void *pb)
 {
     s8 a, b;
@@ -123,11 +117,7 @@ static int compare_leagues(const void *pa, const void *pb)
     return utils_name_compare(an->name, bn->name, 1, 0);
 }
 
-/*
- * The original sorts with the qsort of MSVC (FUN_00945333). The comparator
- * gives no two rows as equal unless two key records share a name, so the
- * host qsort gives the same order.
- */
+/* The original sorts with the qsort of MSVC (FUN_00945333). */
 const u8 *league_order(s32 by_second_name)
 {
     for (s32 i = 0; i < LEAGUE_COUNT; i++) g_league_order[i] = (u8)i;

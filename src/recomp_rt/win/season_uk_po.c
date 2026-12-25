@@ -1,32 +1,5 @@
-/* The play-offs of Northern Ireland, the Republic of Ireland and Wales in the game (0.7.4 slice 18; season_uk_po.h, the
- * forms and their sources season_uk_po_plan.c). The ties are knockouts of two clubs, one stage each
- * (season_finals_build, season_finals.h), so every tie is at its real ground and the save holds each one.
- *
- * The European play-offs (wel_first, nir_prm). Plain leagues: vtables 0x970f80 and 0x96dccc, advance_stage (+0x28) the
- * empty 0x5a8f60, result handler (+0x44) 0x686940, record_final_positions (+0xa4) 0x68aa30. As the European play-off
- * shape (season_europe_po.c): League::update_for_date 0x6847c0 calls advance_stage each day after the table is complete
- * while +0x30 < +0x2c - 1 (0x6849aa..0x6849e3). The shape has no form with a number of clubs that depends on the cup, so
- * these nations play their own (L7). The rules step gives EURO_SLOTS stages; once the cup final is played the entrants
- * are known and +0x2c becomes the ties of their plan. After record_final_positions 0x68aa30 the winner takes the +0x5f
- * of the best placed entrant (0x68aa6d writes it, collect_european_clubs 0x904040 sorts by it), so Uefa_Seeding gives
- * the winner the nation's last league place. A form with no prize (2021/22 in Wales) leaves the places as they are.
- *
- * The ties between the divisions (ire_first, nir_first). IreFirst (vtable 0x96bccc) and NirFirst (0x96db64) wait for the
- * upper division and build one tie of two drawn legs (advance_stage 0x635cf0 and 0x78bfd0, create_promotion_playoff_stage
- * 0x635dc0 and create_playoff_stage 0x78c0a0: the row of status 1 v the upper row of status 2). In a season of
- * uk_tie_plan these wraps build the plan's ties instead, with the clubs in the order: the upper division's play-off club,
- * then the play-off places. The last tie's winner: a club of the lower division gets row status 0 by the English handler
- * 0x576c50 (0x576d9e), as season_playoffs.c cross_result, and the upper club status 3; the chain 0x689c80 moves them. The
- * stages are made from a fresh array of the season's ties (the constructors give one slot, 0x634cb4 and 0x78b084, and
- * only when League::load 0x687b10 did not load: 0x634c95 and 0x78b065 come first; a load makes +0x2c slots, 0x688e4b);
- * start_new_season frees the stages up to +0x30 and sets +0x30 -1 before set_up_rules (0x635b6c..0x635b9d).
- *
- * The play-out of the Premier Division (ire_prm, vtable 0x96c014, a plain league as above) in 2009 and 2010: both places
- * have status 2, one match at the better one; the loser is the upper club of the tie above.
- *
- * Only in a season game with the league sizes on; the ties between the divisions and the play-out only with changing rules
- * on (with them off the chain moves pairs and the game keeps the class's tie, as season_playoffs.c tie_form).
- * RECOMP_UK_PO=off turns the kind off (tests). */
+/* The play-offs of Northern Ireland, the Republic of Ireland and Wales in the game (0.7.4 slice 18; season_uk_po.h,
+ * the forms and their sources season_uk_po_plan.c). */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -197,8 +170,8 @@ void season_uk_po_rules(uint32_t obj)
     if (!euro && !prm && strcmp(file, "ire_first") && strcmp(file, "nir_first")) return;
     int season = -1, k = kind_of(obj, &season), places = 0;
     FinPlan p;
-    /* set_up_rules again in the middle of an edition (the new_game pass of season_sizes.c): the stages made stay, and the
-     * places that the class wrote again get the plan's. */
+    /* set_up_rules again in the middle of an edition (the new_game pass of season_sizes.c): the stages made stay, and
+     * the places that the class wrote again get the plan's. */
     uint32_t s0 = k && stage_now(obj) >= 0 ? season_po_stage_at(obj, 0) : 0;
     if (s0 && rd32(g_mem, s0) == CUP_STAGE_VTABLE && rd32(g_mem, s0 + COMP_RECORD) == rd32(g_mem, obj + COMP_RECORD) &&
         rd16(g_mem, s0 + COMP_YEAR) == rd16(g_mem, obj + COMP_YEAR)) {
@@ -274,15 +247,14 @@ static void form_none(uint32_t obj, int season, const char *why)
     fprintf(stderr, "recomp: uk po: %s %d: no European play-off: %s\n", season_change_file(obj), season, why);
 }
 
-/* The clubs and the plan for a number of league places. ticket: the row of the League Cup winner that takes part, or -1.
- * Returns the clubs (seed order, the table's). */
+/* The clubs and the plan for a number of league places. ticket: the row of the League Cup winner that takes part, or
+ * -1. */
 static int euro_plan(uint32_t obj, const UkEuroForm *f, int places, int cup_row, int lc_row, uint32_t club[], FinPlan *p)
 {
     int row[UK_EURO_MAX + 1], n = uk_euro_pick(f, places, cup_row, row_count(obj), row), ticket = -1;
     if (n < 2) return 0;
     int bye = uk_euro_bye(f, places, row, n);
-    /* The League Cup winner: one of the places, or a club below them (it then joins at the end). A club with a European
-     * place has no ticket: the places are played as without it (no rule found, an inference). */
+    /* The League Cup winner: one of the places, or a club below them (it then joins at the end). */
     if (f->ticket && lc_row >= 0 && lc_row != cup_row) {
         for (int i = 0; i < n; i++)
             if (row[i] == lc_row) ticket = i;
@@ -345,7 +317,7 @@ static int euro_state(uint32_t obj, int season, uint32_t club[], int *n, FinPlan
         return *n > 0;
     }
     /* Later batches: the plan that the stages made show, whatever the ranks and the cup say now (a cup final that was
-     * played after the draw). Today's values first, then every other. */
+     * played after the draw). */
     for (int t = 0; t < 2; t++)
         for (int c = -2; c < f.last; c++)
             for (int k = -1; k <= 5; k++) {
@@ -412,8 +384,8 @@ static int upper_row(uint32_t up)
     return -2;
 }
 
-/* 1 when the upper division's places are final, as IreFirst::advance_stage asks (0x635d6f..0x635da0): its check_complete
- * (0, 1), then update_positions_and_status. */
+/* 1 when the upper division's places are final, as IreFirst::advance_stage asks (0x635d6f..0x635da0): its
+ * check_complete (0, 1), then update_positions_and_status. */
 static int upper_done(uint32_t up)
 {
     uint32_t a[2] = {0, 1};
@@ -491,8 +463,7 @@ int season_uk_po_tie_result(uint32_t obj, uint32_t club, int code, int stage)
     return 2;
 }
 
-/* NirFirst's advance_stage 0x78bfd0 (thiscall, no argument) and result handler 0x78c300 (ret 0x18). IreFirst's are
- * wrapped in season_playoffs.c. */
+/* NirFirst's advance_stage 0x78bfd0 (thiscall, no argument) and result handler 0x78c300 (ret 0x18). */
 void o_0078bfd0(void);
 RT_WRAP(0078bfd0, nir_first_advance)
 {

@@ -1,7 +1,4 @@
-/* A sampling profile of the main thread for speed work (track F, 5 December 2026). RECOMP_PCPROF=<file>: a CPU
- * timer of 1 ms records the program counter of the main thread, and at exit the file gets one line per program
- * counter: the address relative to the load address of the program, and the count. With a build that has line
- * tables, atos maps each address to a line of the generated C. Off by default; the game is the same either way. */
+/* A sampling profile of the main thread for speed work (track F, 5 December 2026). */
 #if defined(__APPLE__) && defined(__aarch64__)
 #include <mach-o/dyld.h>
 #include <pthread.h>

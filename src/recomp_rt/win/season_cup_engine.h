@@ -1,5 +1,4 @@
-/* The parts of the cup engine (season_cup_engine.c) that its phases (season_cup_phases.c, 0.7.4 slice 23) share.
- * Game code: these read and write the game's memory. The row format: docs/research/2026-12-01-format-shapes.md. */
+/* The parts of the cup engine (season_cup_engine.c) that its phases (season_cup_phases.c, 0.7.4 slice 23) share. */
 #ifndef RECOMP_SEASON_CUP_ENGINE_H
 #define RECOMP_SEASON_CUP_ENGINE_H
 
@@ -25,7 +24,7 @@ typedef struct {
 int season_cup_engine_readable(uint32_t p);
 int season_cup_engine_on(void);
 /* season_cups_row, but an engine row gives NULL when the game has no rules table: nothing is known then, and the base
- * game stays the original (L2). A type row (0.7.3) is as it was. */
+ * game stays the original (L2). */
 const SeasonCupRow *season_cup_engine_lookup(const char *file, int season);
 /* The engine row of the cup's season (its +0x40 year with changing rules on), or NULL. */
 const SeasonCupRow *season_cup_engine_row_of(uint32_t cup);
@@ -36,14 +35,14 @@ void season_cup_engine_free(uint32_t p);
 /* Below 0 when club a is weaker than b: the lower division level, then the lower reputation. */
 int season_cup_engine_strength(uint32_t a, uint32_t b);
 void season_cup_engine_sort(uint32_t *clubs, int n, int strongest_first);
-/* clubs[0..n-1] (no duplicate is added), then the strongest clubs of the nation of clubs[0] that are no
- * second team, the highest division first, up to want (a short squad plays, season_cup_engine.c). Returns the count. */
+/* clubs[0..n-1] (no duplicate is added), then the strongest clubs of the nation of clubs[0] that are no second team,
+ * the highest division first, up to want (a short squad plays, season_cup_engine.c). */
 int season_cup_engine_more(uint32_t *clubs, int n, int want);
-/* The real field of a cup of the field table (L33, season_cup_engine.c "The field"): clubs[0..n-1] is the class's list,
- * and gets at most `want` clubs, the strongest first. Returns the clubs, or 0 for a cup with no field. */
+/* The real field of a cup of the field table (L33, season_cup_engine.c "The field"): clubs[0..n-1] is the class's
+ * list, and gets at most `want` clubs, the strongest first. */
 int season_cup_engine_field(uint32_t cup, uint32_t *clubs, int n, int want);
-/* The field of n clubs that season_cup_engine_field gave, cut to `total` clubs: its places go by the same order, so a fill
- * goes out before a named club. */
+/* The field of n clubs that season_cup_engine_field gave, cut to `total` clubs: its places go by the same order, so a
+ * fill goes out before a named club. */
 int season_cup_engine_field_fit(uint32_t cup, uint32_t *clubs, int n, int total);
 int season_cup_engine_has_field(uint32_t cup);
 int season_cup_engine_report_clubs(uint32_t obj);
@@ -58,7 +57,7 @@ extern int season_cup_engine_template;
 /* ---- The phases (season_cup_phases.c) ---- */
 
 /* A Cup class: after its create_round_table of stage -1 (season_cup_engine_table, the class table in cpu.eax): an
- * engine row with group stages. Returns 1 when it gave the own table of the season (cpu.eax, *count_ptr). */
+ * engine row with group stages. */
 int season_cup_phases_table(uint32_t cup, uint32_t count_ptr, const SeasonCupRow *row);
 /* A League class: in place of its own first group (the object's own group). Returns 1 when it built the season. */
 int season_cup_phases_league_start(uint32_t self, const SeasonLeagueCup *k);

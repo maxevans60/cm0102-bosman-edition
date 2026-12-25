@@ -4,13 +4,7 @@
 #include "cm_types.h"
 #include <SDL2/SDL.h>
 
-/*
- * Display subsystem.
- *
- * Replaces the original DirectDraw rendering path (display.cpp / Guio.cpp).
- * The game draws to an internal 800x600 16-bit surface. SDL2 scales that
- * surface to whatever window or fullscreen resolution the user picks.
- */
+/* Display subsystem. */
 
 typedef struct {
     SDL_Window   *window;

@@ -1,11 +1,4 @@
-/* The Croatian and Greek places of a rules row (0.7.3 slice 3, open items 281 and 282).
- *
- * CroA2a::set_up_rules 0x515de0 writes 0 promotion places (+0xbe at 0x515e33), and set_places (season_sizes.c) leaves a
- * class with no places in a direction. The champion still goes up through its status 5 (League::
- * update_positions_and_status 0x684cd0, moved by 0x689c80 at 0x689d47), so one place from the row moves the same club.
- * CroA2b::set_up_rules 0x516f00 and GreSecond::set_up_rules 0x5ebde0 write 2 relegation places. Neither has a division
- * of the size table below it, so set_places leaves them too. The exchanges that follow move every row of status 3:
- * CroA1 0x514ed0 (0x515097..0x5150c5) and GrePrm 0x5eb120 (0x5eb25d..0x5eb28a). */
+/* The Croatian and Greek places of a rules row (0.7.3 slice 3, open items 281 and 282). */
 #include "season_cro_gre_places.h"
 
 #include <string.h>

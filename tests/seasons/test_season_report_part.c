@@ -1,5 +1,4 @@
-/* ctest season_report_part: the parts of the rules report (season_report_part.h), with no game.
- * F389: a chain leg loads the save of a later season and must not write parts of earlier seasons. */
+/* ctest season_report_part: the parts of the rules report (season_report_part.h), with no game. */
 #include <stdio.h>
 #include <string.h>
 #include "season_report_part.h"

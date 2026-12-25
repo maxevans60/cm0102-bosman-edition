@@ -1,5 +1,5 @@
-/* The code page imports that the CRT start uses to build its character tables (_setmbcp and the
- * ctype setup): code page 1252, with characters 0x00..0xFF taken as Latin-1. */
+/* The code page imports that the CRT start uses to build its character tables (_setmbcp and the ctype setup): code
+ * page 1252, with characters 0x00..0xFF taken as Latin-1. */
 #include "win.h"
 #include "turkish.h"
 #include "turkish_text.h"

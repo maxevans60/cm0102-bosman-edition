@@ -7,7 +7,7 @@ Usage:
     python3 tools/save/edit_names.py <in.sav> <out.sav> --set <staff row> <first|second|common> "<name>" [--set ...]
         [--bad-id] [--short-part]
 
-A research tool of the names-in-a-save research (docs/research/2026-12-23-names-in-a-save.md). It never changes the
+A research tool of the names-in-a-save research. It never changes the
 input file, and it stops if the output file exists. The name is windows-1252 text of at most 50 bytes.
 
 What it does (cm0102.exe 3.9.68):

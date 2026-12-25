@@ -35,27 +35,13 @@ typedef struct {
  */
 extern pics_section_t g_pics[PICS_SECTIONS];
 
-/*
- * FUN_0041b3d0. Reads pics.cfg of g_pictures_dir into g_pics, after what an
- * earlier call read. A name stays only when its file opens: "name", then
- * "stadium\name", then "old\name", then the same three with "_name" when the
- * name does not start with "_". The kept name is the form that opened.
- * The file opens in text mode, as in the original, so CR LF reads as LF.
- * The original ends the program when it runs out of memory. The port stops
- * reading.
- */
+/* FUN_0041b3d0. */
 void pics_load(void);
 
 /* Frees g_pics and empties it. Not in the original, which loads it once. */
 void pics_free(void);
 
-/*
- * FUN_0041bfb0. When the title of the current screen is "\" or empty, makes
- * it the path of a random picture of sections 0 to 5, except stadiums. With
- * no picture, the title becomes ":". Any other title stays, so a rebuild
- * keeps its picture. The random numbers come from random_number, as in the
- * original. The first call loads pics.cfg when no pics_load came before.
- */
+/* FUN_0041bfb0. */
 void pick_background(void);
 
 #endif

@@ -1,14 +1,4 @@
-/* A check of every league table (0.8.10, F535 follow-up). The French First Division of one reported game had a blank
- * table row from round 1 (see league_blank_row.c); the cause is not found. This check runs at the end of new-game
- * setup and on the first day of each season (the first human turns after the edition of a league changes). For each
- * league (comp +0x43 2) with a table (+0xb1, +0x3e rows of 0x3b bytes) it looks for a row with no club (or a club of
- * another division, or the same club twice) and for a club of the division (club +0x57 is the league's record, +4)
- * with no row. A problem goes to league-table-check.txt in the save folder, with the division, the club ids, the
- * database size, the nations selected, the rule options and the settings of the game. A game with no problem writes
- * nothing.
- *
- * It only reads game memory: it allocates nothing there, calls nothing of the game and changes no byte (rule Q152, no
- * memory block moves). RECOMP_TABLE_CHECK=off turns it off. */
+/* A check of every league table (0.8.10, F535 follow-up). */
 #include "win.h"
 #include "league_table_check.h"
 #include "options.h"
@@ -130,8 +120,7 @@ static int check_league(uint32_t league, const char *when)
         for (int r = 0; r < rows; r++) found |= rd32(g_mem, table + ROW * (uint32_t)r) == club;
         if (!found && nmiss < MAX_ROWS) missing[nmiss++] = (int)i;
     }
-    /* Tables of national sides (qualifiers) hold no club of the record. A division that several tables share (groups)
-     * holds more clubs than one table has rows, so a club with no row is no sign of a fault there. */
+    /* Tables of national sides (qualifiers) hold no club of the record. */
     if (!members) return 0;
     if (members > rows) nmiss = 0;
     if (!nbad && !nmiss) return 0;

@@ -1,28 +1,4 @@
-/* Full play test runs (speed track H2, issue 76). Test only, never a game option. Read once, off by default.
- *
- * RECOMP_FULL_PLAY=1: the season jump (RECOMP_SEASON_JUMP, season_report.c) keeps the match engine. Without it
- * the jump writes 0 to the byte 0xa5a390, and every match is played by quick_simulate_match 0x6beeb0. With it the
- * byte stays 1, so match_day_can_quick_simulate 0x6b66a0 decides as in normal play which match the full engine
- * plays. Off, the jump is as before.
- *
- * RECOMP_FULL_PLAY=2 (a turbo step: not the same game): the full engine plays only the matches that count, and the
- * quick engine the rest. A match that 0x6b66a0 sends to the full engine keeps it when a side is a human's club
- * (human_manager_is_human_club 0x600a50 with (club, 1, 1, 0, 0), as 0x6b66a0 asks at 0x6b66fc), or its competition
- * is not a club league (a cup, a continental or a national team competition), or the league is a top division
- * (object +0x1c, the id of the division above, is -1: EngPrm stores -1 at 0x574bd0). A lower division of a nation
- * goes to the quick engine. The object of a club competition is g_comp_object_table [0xadadfc] at its record id
- * (fixture +0; [0xadadf8] slots), the record table [0xae23d0] with records of 0x6b bytes and [0xae2378] of them.
- *
- * RECOMP_FULL_PLAY=3 (a turbo step: not the same game): every competition keeps the full engine, but for one match in
- * SAMPLE_EVERY of those that 0x6b66a0 sends to it, counted per competition record; the others get the quick engine.
- * A match of a human's club always keeps it. So each competition's rules (extra time, penalties, substitutes) still
- * meet the engine every match day or so, at a quarter of the cost. The counts live in this program only: a load
- * starts them again.
- *
- * At the end the program writes, for each competition record (fixture +0x14: 0x48dd70 reads its id +0 at 0x48ddb6
- * and compares fixture +0 with the same key ids at 0x6b679f; the long name at record +4), how many of its matches
- * the full engine and the quick engine played: lines "recomp: full play: <full> <quick> <name>", and a total line.
- * Research: docs/research/2026-12-05-full-play.md. */
+/* Full play test runs (speed track H2, issue 76). */
 #include "win.h"
 #include "fullplay.h"
 #include "season_rules.h"

@@ -1,30 +1,5 @@
-/* World Cup qualifying from the 2026 cycle (0.6.0 slice 29): the places of each confederation for a World Cup of
- * 48 teams and the play-off tournament of six. Research and evidence: docs/research/2026-10-19-world-cup-48.md,
- * section "Qualifying" (the sites, read in 3.9.68).
- *
- * Gate (wcq26): season_intl_on(), the World Cup year y = campaign +0x40 + 2 is 2026 or later, and the rule
- * edition of that year has 48 teams (with changing rules off a game that starts before 2025/26 keeps the
- * original's shape, Q232). Outside the gate each site gives the original's value, so the base game does not
- * change. Slice 27's sites (season_intl_qual.c) act for 2006 to 2022 only.
- *
- * Places of 2026 (int-world-268 to int-world-297): UEFA 16, CONMEBOL 6 + 1, CONCACAF 3 + 2 (the three hosts
- * qualify as hosts), CAF 9 + 1, AFC 8 + 1, OFC 1 + 1; the play-off tournament of the six gives 2. The shapes:
- * - UEFA (wc_europe_league): 12 groups (pool of 50, capped at 0x919e41 / 0x91a04a: the last two groups of 5,
- *   the others of 4), the winners qualify; 4 single-match paths of 4 in March 2026 from the 12 runners-up and
- *   the 4 best 2024-25 Nations League group winners that were not in the top two of their group. The real 2025
- *   matchdays (groups of 5 from March, of 4 from September). Built on slice 28's 2022 code (season_nl_wc.c).
- * - CONMEBOL: one league of 10, the top 6 qualify, the 7th to the tournament.
- * - CONCACAF: the original's rounds with the three hosts left out (the third through the holder's place of the
- *   pool, 0x916394); the final group of 6 gives 3 direct places and 2 to the tournament.
- * - CAF: a first round of the weakest (2 x (pool - 45) teams), then 9 groups of 5 (8 in 2030: O265); the winners
- * qualify, the best
- *   runner-up goes to the tournament (real: 9 groups of 6 and a play-off of 4 runners-up, left out).
- * - AFC: the original's rounds; the two final groups of 5 give 4 direct places each, their fifths play the
- *   original's play-off (stage 11), its winner to the tournament; no tie with Europe (stage 12). With hosts
- *   8 less its hosts, group A the odd one; the row after them plays stage 11.
- * - OFC: the final's winner qualifies, its loser goes to the tournament. With a host the winner goes to the
- *   tournament.
- * - The tournament: Oceania stages 2 (semi-finals) and 3 (finals), single matches on 26 and 31 March. */
+/* World Cup qualifying from the 2026 cycle (0.6.0 slice 29): the places of each confederation for a World Cup of 48
+ * teams and the play-off tournament of six. */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -185,18 +160,7 @@ static const char *team_name(uint32_t club)
 
 /* ---- The places with hosts (O265, O259 A11; 0.6.2 decision A) ---- */
 
-/* A World Cup with more than three hosts (2030: Morocco, Portugal, Spain, Argentina, Paraguay, Uruguay). The
- * sections take their hosts through find_hosts 0x5fa730, which gives two (pair 1 of the host row: 0x91630c,
- * 0x920eea, 0x919ee3), so the South American hosts played their league and the European paths took Portugal (a
- * December 2025 to 2030 run: 47 qualified and 1 filled). Decision O265: each confederation keeps its 2026 total
- * with its hosts counted in it: UEFA 14 + 2 hosts (12 group winners, 2 paths), CONMEBOL 3 + 3 hosts + 1 to the
- * tournament, CAF 8 + Morocco (8 groups), CONCACAF 6 + 2 to the tournament, AFC 8 + 1, OFC 1 + 1, the tournament
- * 2: 48 in all. Every site below takes all the hosts from season_intl_host_ids.
- * The editions after the table (0.6.2 decision A, fault 32) keep 48 teams and the same rule: each confederation's
- * 2026 total (UEFA 16, CONMEBOL 6, CONCACAF 6, CAF 9, AFC 8, OFC 1) less its hosts in that edition
- * (season_wcq26_places; the AFC and OFC from 0.6.2 slice 5, open item 59: Saudi Arabia 2034). 2026 (three
- * CONCACAF hosts) and 2030 give the shapes above; an edition with no host gives UEFA 12 + 4 paths, CONMEBOL 6,
- * CONCACAF 6 and CAF 9 groups: 48 with the AFC 8, the OFC 1 and the tournament 2. */
+/* A World Cup with more than three hosts (2030. */
 static int hosts_in(uint32_t self, uint32_t continent_key);
 
 static int conf_hosts(uint32_t self, uint32_t continent_key)
@@ -234,17 +198,14 @@ static int host_id(uint32_t self, int id)
 #define CONTINENT_ASIA 0x9cfa0cu
 #define CONTINENT_OCEANIA 0x9cfa18u
 
-/* The continent key of each confederation (WCQ_UEFA to WCQ_OFC), as the sections compare them (Europe 0x919ee3,
- * South America 0x920eea, North America 0x91630c, Africa 0x9108aa, Asia 0x914041, Oceania 0x91fb62). */
+/* The continent key of each confederation (WCQ_UEFA to WCQ_OFC), as the sections compare them (Europe 0x919ee3, South
+ * America 0x920eea, North America 0x91630c, Africa 0x9108aa, Asia 0x914041, Oceania 0x91fb62). */
 static const uint32_t conf_continent[WCQ_CONFS] = {0x9cfa10u, 0x9cfa1cu, 0x9cfa14u, 0x9cfa08u, CONTINENT_ASIA,
                                                    CONTINENT_OCEANIA};
 static const char *const conf_name[WCQ_CONFS] = {"UEFA", "CONMEBOL", "CONCACAF", "CAF", "AFC", "OFC"};
 
-/* The direct places of confederation `conf` (hosts not counted) in the campaign's World Cup, from the hosts of
- * every confederation (season_wcq26_places: the AFC loses a place to a second OFC host). The test log names each
- * new count of a campaign with the game date, so a run shows that a section reads its hosts after their draw
- * (the rows after the table are drawn 5 years before the finals, each section reads them from its campaign's
- * start, 4 years before). */
+/* The direct places of confederation `conf` (hosts not counted) in the campaign's World Cup, from the hosts of every
+ * confederation (season_wcq26_places: the AFC loses a place to a second OFC host). */
 static int places_of(uint32_t self, int conf, int *hosts_out)
 {
     int h[WCQ_CONFS], direct[WCQ_CONFS];
@@ -268,22 +229,14 @@ int season_wcq26_concacaf_places(uint32_t self) { return places_of(self, WCQ_CON
 
 /* ---- South America ---- */
 
-/* 0x921098 `mov cl, 4` in set_up_rules 0x921040 (this in esi): the direct places +0xbe before the hosts are
- * taken off (0x92109a, 0x9210a2). 6 in the gate; +0xbf = 1 (0x9210e9) gives the 7th status 1. */
+/* 0x921098 `mov cl, 4` in set_up_rules 0x921040 (this in esi): the direct places +0xbe before the hosts are taken off
+ * (0x92109a, 0x9210a2). 6 in the gate; +0xbf = 1 (0x9210e9) gives the 7th status 1. */
 uint32_t rt_wcq26_south_america_direct(uint32_t self, uint32_t original)
 {
     return season_wcq26(self) ? 6u : original;
 }
 
-/* The FA's verdict on a South American campaign (issue 282). get_qualification_status 0x921630 (vtable +0x70, the
- * expectation that set_season_expectations 0x6a3770 stores) and get_qualification_status_change 0x921670 (vtable
- * +0x74, the grade that review_national_team_performance 0x6a5610 reads when the section ends, through
- * clear_competition_for_comp_clubs 0x775420 from record_season_honours 0x90fbe0) count a table place (Comp_Stats
- * 0x12 predicted, 0x13 final) below 6 - +0xee as qualified: `mov edx, 6` at 0x92164e and `mov ecx, 6` at 0x9216a2,
- * this in esi. 6 is the original's 4 direct places (0x921098) plus 2, so the play-off place counts too. In the gate
- * the direct places are 6, so the bound is 8: the 6th qualifies and the 7th goes to the tournament, as the 5th went
- * to the play-off. With the original's 6 the 6th of a 2026 campaign was graded as out and its manager's FA
- * confidence fell to 3500 or less. */
+/* The FA's verdict on a South American campaign. */
 uint32_t rt_wcq26_south_america_bound(uint32_t self, uint32_t original)
 {
     return fa_south_america_bound(season_wcq26(self), original);
@@ -296,9 +249,8 @@ uint32_t rt_wcq26_south_america_bound(uint32_t self, uint32_t original)
 void o_00920d10(void);
 void o_00920eb0(void);
 
-/* count_exempt_nations 0x920d10, thiscall (): the South American hosts and holder into +0xee, from find_hosts
- * (two). In the gate every South American host counts (2030: three), so set_up_rules 0x921040 gives 6 - 3 = 3
- * direct places (0x92109a, 0x9210a2) and the play-off place to the 4th (0x9210e9). */
+/* count_exempt_nations 0x920d10, thiscall (): the South American hosts and holder into +0xee, from find_hosts (two).
+ * */
 RT_WRAP(00920d10, wcq26_conmebol_exempt)
 {
     uint32_t self = cpu.ecx;
@@ -314,9 +266,8 @@ RT_WRAP(00920d10, wcq26_conmebol_exempt)
     }
 }
 
-/* build_team_slots 0x920eb0, thiscall (): the table of 10 - +0xee South American nations, leaving out the two
- * hosts of find_hosts (0x920eea). In the gate every South American host is left out (2030: the third too): their
- * continent pointer is cleared while the original runs, so its continent test passes them over. */
+/* build_team_slots 0x920eb0, thiscall (): the table of 10 - +0xee South American nations, leaving out the two hosts
+ * of find_hosts (0x920eea). */
 RT_WRAP(00920eb0, wcq26_conmebol_slots)
 {
     uint32_t self = cpu.ecx, hosts[6], saved[6];
@@ -332,10 +283,7 @@ RT_WRAP(00920eb0, wcq26_conmebol_slots)
 
 /* ---- CONCACAF ---- */
 
-/* 0x916394 (after the holder of the pool builder 0x916250, this in esi): the team that the pool counts as
- * exempt in the holder's place (0x9163a1..0x9163ea, compared with the two hosts of find_hosts at 0x9163c1 and
- * 0x9163c5, left out of the fill at 0x9169eb). In the gate: the national team of the third host of the World
- * Cup (find_hosts gives two, 0x91630c), else the holder that slice 27 gives (none in a season game). */
+/* 0x916394. */
 uint32_t rt_wcq26_concacaf_exempt(uint32_t self, uint32_t holder)
 {
     if (!season_wcq26(self)) return holder;
@@ -352,10 +300,7 @@ uint32_t rt_wcq26_concacaf_exempt(uint32_t self, uint32_t holder)
     return team;
 }
 
-/* 0x91785c `sub al, cl` in the final group 0x917830 (this in esi): the direct places 3 - exempt +0xba. In the
- * gate the hosts qualify as hosts and CONCACAF keeps 6 places with its hosts: 6 - hosts direct places of the
- * final group of 6 (2026, three hosts: 3; 2030 and an edition with no host: all six, 3 - 0xfd = 6 in a byte).
- * Gives the count that is taken off. */
+/* 0x91785c `sub al, cl` in the final group 0x917830 (this in esi): the direct places 3 - exempt +0xba. */
 uint32_t rt_wcq26_concacaf_hosts(uint32_t self, uint32_t exempt)
 {
     if (!season_wcq26(self)) return exempt;
@@ -366,8 +311,7 @@ uint32_t rt_wcq26_concacaf_hosts(uint32_t self, uint32_t exempt)
 /* ---- Africa ---- */
 
 /* The first round takes 2 x (pool - 45) of the weakest: its winners and the others make 45, 9 groups of 5 (in the
- * 2030 shape 2 x (pool - 40) and 8 groups). A
- * pool below 47 keeps the original's shape (no first round would remain). */
+ * 2030 shape 2 x (pool - 40) and 8 groups). */
 static int africa_groups(uint32_t self)       /* O265: 9 places less the African hosts (8 in 2030) */
 {
     return places_of(self, WCQ_CAF, NULL);
@@ -378,10 +322,8 @@ static int africa_on(uint32_t self)
     if (!season_wcq26(self)) return 0;
     int pool = (int)rd32(g_mem, self + 0xb6u);
     if (pool >= 5 * africa_groups(self) + 2 && pool <= 10 * africa_groups(self)) return 1;
-    /* The pool holds every African nation less the hosts (item 199, season_caf_pool.c; the original's builder
-     * stopped at 52, 0x910896). A first round can take at most twice the group places, and below 47 no first
-     * round is left: the original's shape and its 5 places
-     * stay, and the fill gives the World Cup's open places (Q388). Logged once a campaign (review 2). */
+    /* The pool holds every African nation less the hosts (item 199, season_caf_pool.c; the original's builder stopped
+     * at 52, 0x910896). */
     static int logged;
     if (logging() && logged != year_of(self)) {
         logged = year_of(self);
@@ -397,8 +339,8 @@ uint32_t rt_wcq26_africa_first(uint32_t self, uint32_t original)
     return africa_on(self) ? 2u * ((uint32_t)rd32(g_mem, self + 0xb6u) - 5u * (uint32_t)africa_groups(self)) : original;
 }
 
-/* 0x90f357, 0x91058a (the stage count, this in esi), 0x90f768 (template, edi), 0x90fc24 (slot 17, ecx), 0x910a4a
- * (the group count of the group builder 0x9109e0, esi): 5 groups in the original, 9 in the gate. */
+/* 0x90f357, 0x91058a (the stage count, this in esi), 0x90f768 (template, edi), 0x90fc24 (slot 17, ecx), 0x910a4a (the
+ * group count of the group builder 0x9109e0, esi): 5 groups in the original, 9 in the gate. */
 uint32_t rt_wcq26_africa_groups(uint32_t self, uint32_t original)
 {
     return africa_on(self) ? (uint32_t)africa_groups(self) : original;
@@ -414,12 +356,8 @@ void rt_wcq26_africa_format(uint32_t self)
 
 /* ---- Asia ---- */
 
-/* The AFC places (8 less its hosts, season_wcq26_places) go to its two final groups of 5, group A (stage 9) the
- * odd one: no host 4 and 4, Saudi Arabia (2034) 4 and 3. The final groups 0x913740 (this in esi) pass one array
- * of four status counts at [esp + 0x10] to both League ctors 0x68b100 (0x91389d, 0x913a5b), which copy it to
- * +0xbe (0x68b1b5..0x68b1cc): 1 direct place, 2 in the original with no host (0x91377f). 0x91377f writes the
- * count of group A; 0x9139c0, after group A is made (0x9138d4) and before group B (0x913a8e), the count of
- * group B. */
+/* The AFC places (8 less its hosts, season_wcq26_places) go to its two final groups of 5, group A (stage 9) the odd
+ * one: no host 4 and 4, Saudi Arabia (2034) 4 and 3. */
 static uint32_t asia_group_places(uint32_t self, int g)
 {
     return (uint32_t)season_wcq26_asia_group(places_of(self, WCQ_AFC, NULL), g);
@@ -435,17 +373,14 @@ uint32_t rt_wcq26_asia_direct_b(uint32_t self, uint32_t current)
     return season_wcq26(self) ? asia_group_places(self, 1) : current;
 }
 
-/* 0x913bce (group A, stage 9 at +0x24), 0x913bda (group B, stage 10 at +0x28) in the play-off 0x913b60 (this in
- * esi): the row of each final group that plays stage 11, 2 (the third) in the original. In the gate the row after
- * the group's direct places (the fifth with 4 places). */
+/* 0x913bce (group A, stage 9 at +0x24), 0x913bda (group B, stage 10 at +0x28) in the play-off 0x913b60 (this in esi):
+ * the row of each final group that plays stage 11, 2 (the third) in the original. */
 uint32_t rt_wcq26_asia_playoff_row(uint32_t self, int g, uint32_t original)
 {
     return season_wcq26(self) ? asia_group_places(self, g) : original;
 }
 
-/* 0x911cf6 (ctor) and after each pool (slice 27's A1 site 0x9141ea): the stage count, 13 in the original
- * (stage 12 is the tie with Europe). 12 in the gate, so League::update_for_date 0x6847c0 ends the section after
- * stage 11 (0x6849aa..0x6849e8). The array holds 13 (malloc at 0x911cf1). */
+/* 0x911cf6. */
 uint32_t rt_wcq26_asia_stages(uint32_t self, uint32_t original)
 {
     return season_wcq26(self) ? 12u : original;
@@ -458,9 +393,7 @@ void rt_wcq26_asia_format(uint32_t self)
     if (rd8(g_mem, self + 0xeeu)) wr8(g_mem, self + 0xeeu, 0);     /* the shape of no host, as slice 27's A1 */
 }
 
-/* Issue 282 (original_faults.c, group fa_verdicts): 1 when the team ends within the direct places of an Asian
- * final group (stage 9 or 10; the first status count, League +0xbe, which 0x91377f and 0x9139c0 write), 0 when it
- * ends below them, -1 when it played in neither. Any shape: the original's and the gate's. */
+/* Issue 282. */
 int season_wcq26_asia_final_direct(uint32_t comp, uint32_t team)
 {
     for (int g = 9; g <= 10; g++) {
@@ -475,14 +408,7 @@ int season_wcq26_asia_final_direct(uint32_t comp, uint32_t team)
 
 /* ---- The AFC and OFC pools: every host out ---- */
 
-/* The pool builders of Asia 0x913f60 and Oceania 0x91fa80 (thiscall (), from the ctor and start_new_season) count
- * into +0xee the hosts of find_hosts (two, pair 1 of the host row: 0x914013, 0x91fb34) of their continent
- * (0x91404b, 0x91fb6c) and the holder (0x9140ac, 0x91fbcd), make the pool 44 (Asia) or 10 (Oceania) less +0xee
- * (0x9140b2, 0x91fbd3), and take nations of their continent in nation order, less those two hosts and the holder
- * (0x91417d..0x91418b, 0x91fcb2..0x91fcc0). In the gate every host of the continent is out, as the CONMEBOL wrap
- * does: their continent pointer is cleared while the original runs, so neither the host count nor the pool takes
- * them, and the sites 0x9140b2 and 0x91fbd3 add them to the count. The pool builders return 0 when they find fewer
- * nations than the pool (0x9141ab, 0x91fce0), which the callers do not read (0x91e06c, 0x91eff6): logged. */
+/* The pool builders of Asia 0x913f60 and Oceania 0x91fa80. */
 static int pool_hosts;                  /* the hosts the running pool builder leaves out */
 
 static void pool_build(uint32_t self, uint32_t continent_key, int conf, void (*original)(void))
@@ -526,10 +452,7 @@ RT_WRAP(0091fa80, wcq26_oceania_pool)
     if (!rt_unwinding) cpu.eax = eax;
 }
 
-/* 0x9140b2 (Asia) and 0x91fbd3 (Oceania), this in esi: the count that the pool size takes off, +0xee. In the
- * gate the hosts that pool_build left out are added. Oceania keeps at most one of them in the count: its second
- * group has 4 teams for a count of 1 and 5 for any other (0x91f1c3..0x91f1d8) and the first always 5
- * (0x91ec0e), so a pool of 9 or 10. Two Oceania hosts (no host row names one) then need 9 others in the data. */
+/* 0x9140b2 (Asia) and 0x91fbd3 (Oceania), this in esi: the count that the pool size takes off, +0xee. */
 uint32_t rt_wcq26_pool_exempt(uint32_t self, uint32_t exempt)
 {
     int n = pool_hosts;
@@ -542,8 +465,8 @@ uint32_t rt_wcq26_pool_exempt(uint32_t self, uint32_t exempt)
 
 /* ---- Oceania: the stage count of the tournament ---- */
 
-/* 0x91e076 (ctor), 0x91f004 and 0x91f002 (start_new_season, this in esi): 3 stages in the original (groups,
- * final, tie with South America); 4 in the gate (groups, final, the tournament's semi-finals and finals). */
+/* 0x91e076 (ctor), 0x91f004 and 0x91f002 (start_new_season, this in esi): 3 stages in the original (groups, final,
+ * tie with South America); 4 in the gate (groups, final, the tournament's semi-finals and finals). */
 uint32_t rt_wcq26_oceania_stages(uint32_t self, uint32_t original)
 {
     return season_wcq26(self) ? 4u : original;
@@ -553,47 +476,27 @@ uint32_t rt_wcq26_oceania_stages(uint32_t self, uint32_t original)
 
 static int europe_on(uint32_t self) { return is(self, VT_EUROPE) && season_wcq26(self); }
 
-/* 1 when the object holds the 12-group shape (13 stages: groups -1 to 10, the runners-up table, the paths; the
- * sites 0x918348 and 0x91950c set it at the ctor and at start_new_season). A campaign that a save made in the
- * old shape (10 groups and the runners-up table, 11 stages: a save of a build before slice 29, the gate 2023 leg
- * loaded in July 2024) keeps the original's code, else its runners-up table 0x91a240 read stage 9 (that table) and
- * stage 10 (none) as groups and passed clubs with no nation to slot +0x68 0x91b510 (box Database.cpp 13126 on day
- * 243 of 2024). The wraps test this; the sites that make the shape test europe_on. */
+/* 1 when the object holds the 12-group shape (13 stages: groups -1 to 10, the runners-up table, the paths; the sites
+ * 0x918348 and 0x91950c set it at the ctor and at start_new_season). */
 static int europe_shape(uint32_t self)
 {
     return europe_on(self) && (int)rd32(g_mem, self + F_STAGE_COUNT) == EU_GROUPS + 1;
 }
 
-/* 0x919f90 (build_entry_pool 0x919e30, after the pool size +0xf2, this in esi): in the gate the shape of no
- * exempt nation (+0xf6 0), so every switch on +0xf6 takes its first branch. */
+/* 0x919f90 (build_entry_pool 0x919e30, after the pool size +0xf2, this in esi): in the gate the shape of no exempt
+ * nation (+0xf6 0), so every switch on +0xf6 takes its first branch. */
 void rt_wcq26_europe_format(uint32_t self)
 {
     if (europe_on(self) && rd8(g_mem, self + EU_EXEMPT)) wr8(g_mem, self + EU_EXEMPT, 0);
 }
 
-/* The European pool. build_entry_pool 0x919e30 (from the ctor 0x918339 and start_new_season 0x9194cf; it
- * returns 1, or 0 when it finds fewer nations than its size, 0x91a08c) leaves out the European hosts that
- * find_hosts gives (two at most, 0x919ee3) and takes European nations in nation order until 50 (pool size 0x32
- * less the exempt at 0x919e41, `cmp ebx, 0x32` at 0x91a04a; an array of 50 at 0x919fa9), then sorts them by
- * reputation (0x4b07d0, 0x91a0b0). The pool is not in the save: the ctor builds it at a load too. In the gate
- * this wrap makes the pool again after the original: every European nation whose national team names it, less
- * Russia (suspended, Q288 and Q365: the 2026 qualifying had 54 entrants, int-world-279, and after the table the
- * rule stays, Q248), less an old record that a record with a later name replaces (superseded), and less every
- * host of the World Cup of the table (season_intl_host_ids: the three of 2026 are not European; Spain and Portugal
- * of 2030), sorted by the original's compare. 54 nations give 6 groups of 4
- * and 6 of 5 (europe_group_size), as the real 2026 draw. The fields that the original sets after its sort get
- * the gate's values: +0xf6 0, +0xff 10, +0x100 11, +0x101 12. */
+/* The European pool. build_entry_pool 0x919e30. */
 #define POOL_MAX 60                     /* 12 groups of 5 (europe_group_size) */
 #define CLUB_COMPARE 0x004b07d0u        /* compare_clubs_by_reputation_desc_nulls_last (0x91a0b0) */
 #define GAME_QSORT 0x00945333u
 
-/* Old names of a nation and their later names (slice 27's renames, season_intl.c nation_renames, int-world
- * "nation rules" rows). A season database keeps the old record beside a record with a later name: the October
- * 2023 nation.dat holds Yugoslavia, Serbia and Montenegro; the December 2025 one holds "FYR of Macedonia" (nation
- * 66, no clubs and no players) and "North Macedonia" (229). Slice 27 renames an old record only where no later
- * record exists, so an old record that a later one replaces stays out of the pool (the latest-name rule of slice
- * 15b's e7d8869 for the Nations League: an empty national team stops its first match at virtual_staff.cpp 195,
- * 0x90d4bc). */
+/* Old names of a nation and their later names (slice 27's renames, season_intl.c nation_renames, int-world "nation
+ * rules" rows). */
 static const char *const renamed[][2] = {
     {"Yugoslavia", "Serbia and Montenegro"}, {"Serbia and Montenegro", "Serbia"}, {"Czech Republic", "Czechia"},
     {"Swaziland", "Eswatini"}, {"FYR of Macedonia", "North Macedonia"}, {"Turkey", "T\xfcrkiye"},
@@ -623,13 +526,7 @@ static int superseded(uint32_t nations, int count, const char *name)
 
 void o_00919e30(void);
 
-/* The European nations of a campaign's pool, in nation order (out may be NULL to count): every European nation
- * whose national team names it, less Russia from the 2026 cycle (it played the qualifying groups of 2022), less an
- * old record that a later one replaces, less the hosts of the World Cup of the campaign. It reads only the
- * nation, club and host tables, which a load restores in full, so the group sizes of the draw and of a loaded game
- * agree (europe_group_size): the pool size +0xf2 is not in the save
- * (League::load 0x687b10 succeeds at a load, and the ctor then skips build_entry_pool, 0x918328..0x918339), so
- * the group builders 0x9190db and 0x919722 of a loaded game read 0 there. log: 1 for the lines of the pool. */
+/* The European nations of a campaign's pool, in nation order. */
 static int europe_nations(uint32_t self, uint32_t *out, int max, int log)
 {
     uint32_t nations = rd32(g_mem, NATIONS);
@@ -686,18 +583,7 @@ void season_wcq26_log_pool(uint32_t self, const char *what)
             (int16_t)rd16(g_mem, self + F_YEAR), n, kosovo ? "in" : "out", len ? odd : " no odd nation");
 }
 
-/* The campaigns of 2006 to 2022 (open item 57 of 0.6.2). build_entry_pool 0x919e30 takes at most 50 less the
- * exempt nations (above), and get_group_size 0x918dd0 gives groups of 5, with one or two exempt nations groups of
- * 6 at the stages 2, 4 and 6, or 2, 4 and 7 (0x918de9..0x918e13). A 2001 game on 0.6.0 played the 2006
- * qualifying with 49 nations, without Liechtenstein, and the 2010 one with 50, without Serbia (the forum save of
- * 2041 and long game seed 5; real: 51 and 53 entrants). In a season game the pool of these campaigns is every
- * European nation (europe_nations, Russia in), sorted by the original's compare, in the original's group count
- * (+0xff, set by build_entry_pool from the exempt count: 10 groups with no exempt nation, 9 with one or two, 8
- * with three, 0x91a0c2..0x91a114). The exempt nations are the European hosts, as a season game has no holder
- * (rt_intl_wc_holder). Each group then holds 5 or 6 (wide_size): the grid of the draw 0x918ec0 holds 6 a group
- * (0x918ef1) and every group stage of the template 0x9185c0 has 10 rounds (0x91860e), which a group of 5 or 6
- * plays. A pool above 6 a group keeps its best by reputation. A data with fewer than 5 a group keeps the
- * original's pool and sizes. */
+/* The campaigns of 2006 to 2022. */
 #define WIDE_FIRST 2006
 #define WIDE_LAST 2022
 #define WIDE_ROOM 6                     /* nations a group: the grid's row (0x918ef1) */
@@ -711,10 +597,7 @@ static int europe_wide(uint32_t self)
 
 static int wide_groups(uint32_t self) { return (int8_t)rd8(g_mem, self + EU_LAST_GROUP) + 2; }
 
-/* 1 when the groups of a 2006 to 2022 campaign take the sizes of wide_size: its pool holds 5 to 6 a group. The
- * draw 0x91a5db and the group builders 0x91a5e2 and 0x9196d0 run in one call (0x91a5db..0x91a6f9), before the pool
- * size +0xf2 goes to 0 (0x91a73d). The save writes the pool and its size (0x91b109..0x91b154) and the load reads
- * them back (0x91ad13..0x91adb8), so a load before the draw keeps the wide pool and its sizes. */
+/* 1 when the groups of a 2006 to 2022 campaign take the sizes of wide_size: its pool holds 5 to 6 a group. */
 static int wide_sized(uint32_t self)
 {
     int groups = wide_groups(self), n = (int)rd32(g_mem, self + EU_POOL_SIZE);
@@ -731,8 +614,7 @@ static int wide_size(uint32_t self, int g)
 #define NATIONS_MAX 128                 /* europe_nations of any data (55 European nations in 2025) */
 
 /* The pool +0xee of a campaign made again: its European nations (europe_nations), sorted by the original's compare
- * (0x91a0b0), the best `room` of them; the pool size +0xf2 the count. The original's pool block is freed. Returns
- * the count, or -1 when no pool was made. */
+ * (0x91a0b0), the best `room` of them; the pool size +0xf2 the count. */
 static int pool_again(uint32_t self, int room, int log)
 {
     uint32_t teams[NATIONS_MAX];
@@ -773,9 +655,7 @@ static void wide_pool(uint32_t self)
  * 0x9194cf. */
 #define POOL_CTOR_RET 0x0091833eu
 
-/* 1 when the wide pool waits for start_new_season: a ctor's campaign whose World Cup before it lies after the game
- * year (a 2001 game makes the 2006 campaign at the new game, and start_new_season 0x9194cf makes its pool again
- * after the 2002 World Cup, before the draw). So a new game of 2001 keeps the original's memory to that point. */
+/* 1 when the wide pool waits for start_new_season. */
 static int wide_waits(uint32_t self, uint32_t ret)
 {
     return ret == POOL_CTOR_RET && year_of(self) > (int16_t)rd16(g_mem, GAME_DATE + 2u) + 2;
@@ -807,9 +687,7 @@ RT_WRAP(00919e30, wcq26_europe_pool)
     cpu.eax = 1;
 }
 
-/* 0x91a0c2, 0x91a0c9, 0x91a0d0 (pool, esi; at a load see the ctor wrap below): the last group
- * stage +0xff, the runners-up stage +0x100 and the play-off stage +0x101 (8, 9, 10: ten groups). +2 in the gate:
- * twelve groups. 0x918348, 0x91950c: the stage count (0xb), 0x91a6cf: the group count of the draw (0xa). */
+/* 0x91a0c2, 0x91a0c9, 0x91a0d0. */
 uint32_t rt_wcq26_europe_index(uint32_t self, uint32_t original)
 {
     return europe_on(self) ? original + 2u : original;
@@ -817,13 +695,7 @@ uint32_t rt_wcq26_europe_index(uint32_t self, uint32_t original)
 
 void o_00918200(void);
 
-/* The ctor 0x918200 (thiscall (year, record), ret 8), at a load: League::load 0x687b10 (0x918321) reads the
- * three at load_extra_data 0x91a9f0 (vtable +0x20, called at 0x687ccd; 8, 9, 10 at 0x91aa96..0x91aaa4) before it
- * reads the stage count +0x2c (0x688e19), so they cannot depend on the shape there. After the ctor the stage
- * count is the save's: an object of the 12-group shape gets 10, 11, 12. Else a loaded 2030 campaign drew its
- * pool into 10 groups (0x918ec0) and the group builder 0x919722 read groups 11 and 12 past the grid: an empty
- * slot to the group draw news (0x9198f0, 0x684298) and box Database.cpp 13126 at 0x53b4ac on day 84 of 2028.
- * An old-shape campaign (11 stages) keeps the original's 8, 9, 10. */
+/* The ctor 0x918200 (thiscall (year, record), ret 8), at a load. */
 RT_WRAP(00918200, wcq26_europe_ctor)
 {
     uint32_t self = cpu.ecx;
@@ -834,9 +706,8 @@ RT_WRAP(00918200, wcq26_europe_ctor)
     wr8(g_mem, self + EU_PLAYOFF, EU_GROUPS);
 }
 
-/* The size of group g (0 = A): the last (nations - 48) groups of 5, the others of 4 (the real 2026 groups G to L
- * of 5, A to F of 4; 50 nations give K and L of 5). The count is europe_nations, not the pool size +0xf2, which a
- * load does not restore. */
+/* The size of group g (0 = A): the last (nations - 48) groups of 5, the others of 4 (the real 2026 groups G to L of
+ * 5, A to F of 4; 50 nations give K and L of 5). */
 static int europe_group_size(uint32_t self, int g)
 {
     int pool = europe_nations(self, NULL, POOL_MAX, 0), five = pool - 4 * EU_GROUPS;
@@ -847,8 +718,8 @@ static int europe_group_size(uint32_t self, int g)
 
 void o_00918dd0(void);
 
-/* get_group_size, thiscall (stage as a byte), ret 4 (0x918ea8): 5 for every group with no exempt nation
- * (0x918e9e). A wide campaign of 2006 to 2022 takes wide_size. */
+/* get_group_size, thiscall (stage as a byte), ret 4 (0x918ea8): 5 for every group with no exempt nation (0x918e9e).
+ * */
 RT_WRAP(00918dd0, wcq26_europe_group_size)
 {
     uint32_t self = cpu.ecx;
@@ -874,10 +745,7 @@ static int random_below(int n)
 void o_00918ec0(void);
 
 /* The draw 0x918ec0 (thiscall (), from 0x91a5db): its order list and its fill counts are 10 bytes on the stack
- * (0x918f18..0x918f45, 0x918ecc..0x918f13), too few for 12 groups. The same draw for any group count: the grid
- * +0xf7 of groups * 6 dwords (0x918ef1..0x918f57), then 6 pots: the order of the groups shuffled by 20 swaps of
- * two random groups (0x918ff3..0x91901d), and each group in that order takes the next nation of the sorted pool
- * while it has room (0x919035..0x9190a3), until the pool size +0xf2 is dealt (0x918fdf). */
+ * (0x918f18..0x918f45, 0x918ecc..0x918f13), too few for 12 groups. */
 RT_WRAP(00918ec0, wcq26_europe_draw)
 {
     uint32_t self = cpu.ecx;
@@ -922,18 +790,15 @@ RT_WRAP(00918ec0, wcq26_europe_draw)
     rt_ret_stdcall(0, 0);
 }
 
-/* The real 2025 matchdays (FIFA World Cup 2026 qualification (UEFA), schedule, read 2026-10-19 from Wikipedia,
- * after the UEFA calendar it cites): groups of 5 play all ten, groups of 4 the last six (from September). The
- * paths: semi-finals 26 March, finals 31 March 2026. Year: offset from the campaign year. */
+/* The real 2025 matchdays (FIFA World Cup 2026 qualification (UEFA), schedule, read 2026-10-19 from Wikipedia, after
+ * the UEFA calendar it cites): groups of 5 play all ten, groups of 4 the last six (from September). */
 static const SeasonNlDate europe_md[10] = {
     {21, 3, 1}, {24, 3, 1}, {6, 6, 1}, {9, 6, 1}, {4, 9, 1}, {7, 9, 1}, {9, 10, 1}, {12, 10, 1}, {13, 11, 1},
     {16, 11, 1},
 };
 static const SeasonNlDate europe_sf = {26, 3, 2}, europe_final = {31, 3, 2};
 
-/* The template of wc_europe_league (slot 15, 0x9185c0), from slice 28's wrap (season_nl_wc.c) at its entry
- * state. Gives 1 when it completed the call. A group stage: 10 rounds for a group of 5, 6 for a group of 4 (a
- * league of n plays n + n % 2 - 1 rounds a leg, twice); the play-off: two single-match rounds of 16 and 8. */
+/* The template of wc_europe_league (slot 15, 0x9185c0), from slice 28's wrap (season_nl_wc.c) at its entry state. */
 /* The paths of a campaign: 4 (UEFA 16 places) less the European hosts (2030: 14 places and its two hosts, O265). */
 static int europe_paths(uint32_t self)
 {
@@ -967,13 +832,7 @@ int season_wcq26_europe_template(void)
     return 1;
 }
 
-/* The paths (create_play_off_stage 0x919910), from slice 28's wrap at its entry state. Gives 1 when it handled
- * the call. The 12 runners-up in the order of the runners-up table stage[+0x100] (0x91a140: a SubLeague of the
- * top four of each group, so a group of 5 leaves out the results against its fifth, as the real rule) make pots
- * 1 to 3; pot 4 holds the four best 2024-25 Nations League group winners by the overall ranking that were not in
- * the top two of their group (without the Nations League tables, the best thirds by points). Path p: pot 1 [p] v
- * pot 4 [3 - p] and pot 2 [p] v pot 3 [3 - p], the first at home; the winners meet in the final (decision Q564:
- * the real draw of the pairs is not made). */
+/* The paths (create_play_off_stage 0x919910), from slice 28's wrap at its entry state. */
 int season_wcq26_europe_paths(void)
 {
     uint32_t self = cpu.ecx;
@@ -1132,8 +991,8 @@ static uint32_t cup_row(uint32_t cup, int want)
     return 0;
 }
 
-/* The best runner-up of the African groups (Cup stages 0 to 8): points (+0x19 of the row), then the reputation
- * of the nation (decision Q565: the real play-off of the four best runners-up is left out). */
+/* The best runner-up of the African groups (Cup stages 0 to 8): points (+0x19 of the row), then the reputation of the
+ * nation. */
 static uint32_t africa_runner_up(void)
 {
     uint32_t af = comp_of(KEY_AFRICA), best = 0, z[1] = {0};
@@ -1157,12 +1016,7 @@ static uint32_t africa_runner_up(void)
     return best;
 }
 
-/* The place of a team that a section has not given (a game that starts after the qualifying began, Q388): the
- * strongest nation of the continent (key continent global) that is not in the World Cup slots and not in
- * taken[], after the nations that the confederation's direct places would take. direct counts the hosts and
- * qualifiers of the continent already in the slots, so the first (direct - in slots) free nations by
- * reputation are passed over: a December 2025 start put Brazil, which the draw fill takes into the finals,
- * into the tournament before this. */
+/* The place of a team that a section has not given. */
 static uint32_t strongest_free(uint32_t continent_key, int direct, const uint32_t *taken, int n_taken)
 {
     uint32_t nations = rd32(g_mem, NATIONS), wc = comp_of(KEY_WORLD_CUP);
@@ -1257,12 +1111,8 @@ static int cup_status(uint32_t cup, uint32_t team)
     return -1;
 }
 
-/* The six of the tournament, best first by nation reputation (the real seeding used the FIFA ranking of
- * November 2025: decision Q565): the first two are the seeds. The sections keep their tables until their
- * start_new_season of 25 July, so the finals take the same six again (no state of this file goes into a save). */
-/* CONCACAF with no host (2030, O265, and after the table): its two places in the tournament go to the two best
- * thirds of its semi-final groups (stages 3 to 5, 0x917320), by points, then goal difference, as the original's
- * tables sort (0x6827d0). */
+/* The six of the tournament, best first by nation reputation: the first two are the seeds. */
+/* CONCACAF with no host. */
 static void concacaf_thirds(uint32_t out[2])
 {
     uint32_t cc = comp_of(KEY_CONCACAF), z[1] = {0}, team[3] = {0, 0, 0};
@@ -1301,8 +1151,7 @@ static int tournament_six(uint32_t self, uint32_t six[6])
         }
     if (real == 6) return 1;
     static const int of[6] = {WCQ_OFC, WCQ_CONMEBOL, WCQ_CONCACAF, WCQ_CONCACAF, WCQ_CAF, WCQ_AFC};
-    /* strongest_free passes over the nations of a confederation that its direct places and its hosts take
-     * (2026: CONCACAF 3 places and its 3 hosts). */
+    /* strongest_free passes over the nations of a confederation that its direct places and its hosts take (2026. */
     int direct[6];
     for (int k = 0; k < 6; k++) {
         int h = 0;
@@ -1314,8 +1163,8 @@ static int tournament_six(uint32_t self, uint32_t six[6])
     t[1] = table_status(comp_of(KEY_SOUTH_AMERICA), 0);                      /* CONMEBOL 7th */
     t[2] = table_status(stage_of(comp_of(KEY_CONCACAF), 6), 0);              /* CONCACAF 4th and 5th */
     t[3] = table_status(stage_of(comp_of(KEY_CONCACAF), 6), 1);
-    /* CONCACAF with no host (2030, after the table): all six of the final group qualify, its two places go to
-     * the best thirds of the semi-final groups. With one host the sixth and the best third. */
+    /* CONCACAF with no host (2030, after the table): all six of the final group qualify, its two places go to the
+     * best thirds of the semi-final groups. */
     int cc_hosts = conf_hosts(self, CONTINENT_NORTH_AMERICA);
     if (season_cc26_tournament(comp_of(KEY_CONCACAF), t + 2)) {
         /* item 214: the 2026 shape, the best two after the direct places of the third round */
@@ -1381,10 +1230,7 @@ static uint32_t tie_winner(uint32_t cup, int k)
     return 0;
 }
 
-/* The finals: seed 1 v the winner of semi-final 1, seed 2 v the winner of semi-final 2, the seed at home. The
- * seeds are the two of the six that did not play the semi-finals (the rows of stage 2), so a reputation that
- * changes between 26 and 31 March does not take a semi-finalist into the seeds (review 2). The two seeds keep
- * the order of the day's sort (the pairing of a seed with a semi-final was a draw in 2026). */
+/* The finals: seed 1 v the winner of semi-final 1, seed 2 v the winner of semi-final 2, the seed at home. */
 static void build_finals(uint32_t self)
 {
     uint32_t six[6], semis = stage_of(self, 2), seeds[2] = {0, 0};
@@ -1415,11 +1261,8 @@ static int on_or_after(int day, int month1, int year)
 
 void o_0091f0d0(void);
 
-/* advance_stage of the Oceania section, thiscall () (vtable +0x28, 0x91f0d0), called by
- * League::update_for_date 0x6847c0 when the stages up to +0x30 are complete. The original waits at +0x30 = 1
- * for the South American section (0x91f0d9..0x91f0f8), then builds the tie with South America (0x91f800). In the
- * gate: at +0x30 = 1 it waits for 1 March of the World Cup year (every section ends in 2025: doc), then builds
- * the semi-finals as stage 2; at +0x30 = 2 the finals as stage 3. The other steps: the original. */
+/* advance_stage of the Oceania section, thiscall () (vtable +0x28, 0x91f0d0), called by League::update_for_date
+ * 0x6847c0 when the stages up to +0x30 are complete. */
 RT_WRAP(0091f0d0, wcq26_oceania_advance)
 {
     uint32_t self = cpu.ecx;
@@ -1451,9 +1294,8 @@ RT_WRAP(0091f0d0, wcq26_oceania_advance)
 
 void o_0091e2e0(void);
 
-/* create_schedule of the Oceania section, thiscall (stage as a byte, short *rounds, short *code, int *is_league),
- * ret 0x10. In the gate stages 2 and 3 are one single-match round of 4 teams (slice 28's path round: extra time
- * and penalties, bit 0x200 for the list's pairs) on 26 and 31 March of the World Cup year. */
+/* create_schedule of the Oceania section, thiscall (stage as a byte, short *rounds, short *code, int *is_league), ret
+ * 0x10. */
 RT_WRAP(0091e2e0, wcq26_oceania_template)
 {
     uint32_t self = cpu.ecx, sp = cpu.esp;
@@ -1477,12 +1319,8 @@ RT_WRAP(0091e2e0, wcq26_oceania_template)
 
 void o_0091e840(void);
 
-/* The status records of the Oceania section (vtable +0x44, slot 17, 0x91e840), thiscall (team, status, stage,
- * ...), ret 0x18. Stage 1 status 1 gives a record only (0x91e8b2..0x91e8d6); stage 2 status 1 adds the team to
- * the World Cup (0x91e937, add_qualified_team 0x92e740). In the gate the OFC final's winner qualifies (stage 1
- * as 2), a semi-final winner of the tournament gets a record only (stage 2 as 1) and a final winner qualifies
- * (stage 3 as 2). With an OFC host the OFC has no direct place (open item 59): the final's winner keeps its
- * record of stage 1 and plays the tournament (tournament_six). */
+/* The status records of the Oceania section (vtable +0x44, slot 17, 0x91e840), thiscall (team, status, stage, ...),
+ * ret 0x18. */
 RT_WRAP(0091e840, wcq26_oceania_status)
 {
     if (oceania_on(cpu.ecx)) {
@@ -1496,17 +1334,8 @@ RT_WRAP(0091e840, wcq26_oceania_status)
     o_0091e840();
 }
 
-/* The semi-final groups 0x917320 (from advance 0x9170f8, this in esi) make three groups of four. Each takes as
- * its first team the first central seed of the pool slots 25 to 34 (0x917425..0x91744e; it clears the slot), into
- * a block of 16 bytes from malloc (0x917382) that it does not clear: with no seed left it keeps what the block
- * held, the seed of the group before. The central part of the pool holds 10 - +0xbc nations (0x916a47); with the
- * three hosts out (+0xbc 3, all of them in region 7) its two groups of two (0x916d5b, 0x916e86) and the round
- * 0x917110 leave two seeds for three groups, and a 2023 start with changing rules off put Costa Rica into two
- * groups. In the gate the empty seed slots take the strongest nations of North America (continent 0x9cfa14) that
- * are out of the early rounds (concacaf_in_play). */
-/* 1 when a team still plays in the section or is in the World Cup: a pool slot that has not played (not in the
- * first round's rows, or a first round winner), the leader of a central group of stage 0 or 1, a winner of the
- * round of stage 2, a World Cup slot. The losers of the early rounds are free. */
+/* The semi-final groups 0x917320 (from advance 0x9170f8, this in esi) make three groups of four. */
+/* 1 when a team still plays in the section or is in the World Cup. */
 static int concacaf_in_play(uint32_t self, uint32_t team)
 {
     uint32_t list = rd32(g_mem, self + 0xb2u), wc = comp_of(KEY_WORLD_CUP);

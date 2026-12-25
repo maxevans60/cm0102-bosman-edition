@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Names in a save against the game (editor research GE2, docs/research/2026-12-23-names-in-a-save.md).
+"""Names in a save against the game (editor research GE2, the research notes).
 
 Usage:
     python3 tests/schema/save_names_check.py <cm0102_recomp> <game folder> <save> --keep <folder> [--year 2008]

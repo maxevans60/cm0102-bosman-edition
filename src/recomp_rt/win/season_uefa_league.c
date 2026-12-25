@@ -1,24 +1,4 @@
-/* The league phase in the game (season_uefa_league.h), 0.6.0 slice 25. Evidence:
- * docs/research/2026-10-19-uefa-league-phase.md.
- *
- * A league phase is one League_Stage of 36 clubs (League_Stage::League_Stage 0x68b100, thiscall, 22 arguments,
- * ret 0x58 at 0x68b4c1), as the group stages of the original's cups are (draw_phase1_groups 0x5858b6). Its
- * constructor calls League::create_fixtures 0x6835c0 (0x68b3b9) when it has a round table (+0xba). That
- * function has two paths: a round robin (0x683ac9), or a fixed list at +0xea when the year word +2 of its first
- * entry equals the league's year +0x40 (0x68382e..0x68383d). The fixed list is an array of 16-byte entries made
- * with new[] (the count before the first entry, deleted at 0x683aa1..0x683abe with the empty destructor
- * 0x5a53c0): entry d * (clubs / 2) + i is match i of match day d (0x6838ef..0x683906), +8 the home club id and
- * +0xc the away club id (compared with the club id of each table row, +0xb1 rows of 0x3b bytes, 0x68392f..
- * 0x68395a), +2 the year. The date of each match is the date of its match day in the round table (0x6839f8..
- * 0x683a10). The Italian lists of the original are made so (fixed_fixture_set_by_club_names 0x68aff0 writes the
- * ids at +8 and +0xc). So the league phase gives its constructor a round table of 8 (or 6) match days and puts
- * the matches of the draw (season_uefa_league_draw.c) into +0xea: the wrap of 0x6835c0 below writes the list
- * into the one object that is being made, just before the original reads it.
- *
- * The end of the stage. League::check_complete 0x689ad0 wants each table row's played count (row +0x11) to reach
- * +0xa7 (0x689b47..0x689b58). The constructor sets +0xa7 from its twentieth argument (0x68b215, 0x68b228); -1
- * there means (clubs - 1) * meetings (0x689b1d..0x689b36), 35 for 36 clubs. The league phase passes its match
- * count, 8 or 6. */
+/* The league phase in the game (season_uefa_league.h), 0.6.0 slice 25. */
 #include "win.h"
 #include "season_sizes_arg.h"
 #include "season_nl.h"
@@ -135,11 +115,7 @@ void season_fifa_stage_end(void);
 uint32_t season_fixtures_league_begin(uint32_t league);  /* fixture_season_end.c */
 void season_fixtures_league_end(uint32_t outer);
 
-/* League::create_fixtures, thiscall () returning 1 or 0. Only the league phase stage that is being made gets the
- * list; every other league runs as it is. The one wrap of 0x6835c0: slice 21b's cup that waits for ever makes no
- * fixture (season_cup_breaks_no_fixtures, season_cups.h), nor does slice 20b's group C until the regroup
- * (season_ita_no_fixtures, season_divisions_ita.h), nor the own group with no club of a Coppa Italia or KNVB Cup that
- * plays the cup engine's knockout (season_cup_engine_no_fixtures, 0.7.4 slice 5). */
+/* League::create_fixtures, thiscall () returning 1 or 0. */
 RT_WRAP(006835c0, league_create_fixtures)
 {
     if (season_cup_breaks_no_fixtures() || season_ita_no_fixtures(cpu.ecx) || season_cup_engine_no_fixtures(cpu.ecx)) {
@@ -234,8 +210,7 @@ uint32_t season_uefa_league_make(uint32_t parent, uint32_t *clubs, int days, int
     if (!season_uefa_league_sort(clubs, SEASON_LEAGUE_CLUBS)) return 0;
     for (int i = 0; i < SEASON_LEAGUE_CLUBS; i++) nation[i] = (int)rd32(g_mem, clubs[i] + 0x53);
     /* Decision L8 of the 0.7.3 spec, with changing rules on: the pots follow reputation (+0x80), and the seed order
-     * of 0x586f60 above breaks a tie. A pot that holds too many clubs of one nation has no draw under the nation
-     * rules, so its surplus clubs then change pots. With changing rules off the seed order stays. */
+     * of 0x586f60 above breaks a tie. */
     if (season_changing_rules()) {
         int rep[SEASON_LEAGUE_CLUBS], by_rep[SEASON_LEAGUE_CLUBS], pot_order[SEASON_LEAGUE_CLUBS], moved = 0;
         uint32_t seeded[SEASON_LEAGUE_CLUBS];
@@ -279,20 +254,14 @@ uint32_t season_uefa_league_make(uint32_t parent, uint32_t *clubs, int days, int
         return 0;
     }
     for (int i = 0; i < SEASON_LEAGUE_CLUBS; i++) wr32(g_mem, members + 4u * (uint32_t)i, clubs[i]);
-    /* Two small byte tables on the game stack, as the group draws give them (0x5852b9..0x5852dc): the order of
-     * the table and the places that go on (+0xbe: the first 8, who go to the round of 16). The groups pass 4, 1,
-     * 2, 0: code 4 starts a head-to-head pass before the sort (0x682850..0x682877), code 1 is goal difference
-     * (row +0x15 - +0x17) and 2 goals scored (+0x15) for clubs level on points (0x68a535..0x68a556). The league
-     * phase ranks level clubs by goal difference, then goals scored, with no head-to-head (regulations
-     * 2024/25, Art. 18), so it passes 1, 2, 0, 0. The later criteria (away goals, wins) are not in the game. */
+    /* Two small byte tables on the game stack, as the group draws give them (0x5852b9..0x5852dc): the order of the
+     * table and the places that go on (+0xbe: the first 8, who go to the round of 16). */
     uint32_t saved_esp = cpu.esp;
     cpu.esp -= 16;
     uint32_t order = cpu.esp, places = cpu.esp + 8;
     g_mem[order] = 1, g_mem[order + 1] = 2, g_mem[order + 2] = 0, g_mem[order + 3] = 0;
     g_mem[places] = 8, g_mem[places + 1] = 0, g_mem[places + 2] = 0, g_mem[places + 3] = 0;
-    /* The arguments of the group draws (0x58587f..0x5858b6): parent, clubs, list, meetings, record, round table,
-     * match days, 3, 1, 8, order, places, year, stage, name, 0xf, 2, 0, 8; then +0xa7 the matches of a club
-     * (-1 in the groups), 0, 2. */
+    /* The arguments of the group draws. */
     uint32_t a[22] = {parent, SEASON_LEAGUE_CLUBS, members, 1, rd32(g_mem, parent + 4), table, (uint32_t)days, 3, 1, 8,
                       order, places, year, (uint32_t)stage, name, 0xf, 2, 0, 8, (uint32_t)days, 0, 2};
     pending_stage = obj, pending_list = list;
@@ -336,8 +305,8 @@ int season_uefa_league_knockout_list(uint32_t stage, uint32_t list, uint32_t tie
         if (rt_unwinding || !readable(row)) return 0;
         by_place[p] = rd32(g_mem, row);
         if (!readable(by_place[p])) return 0;
-        /* The test seam of the order: clubs level on points (+0x19) with the goal difference and goals of the
-         * row (+0x15 scored, +0x17 conceded, as 0x68a53f..0x68a55a read them). */
+        /* The test seam of the order: clubs level on points (+0x19) with the goal difference and goals of the row
+         * (+0x15 scored, +0x17 conceded, as 0x68a53f..0x68a55a read them). */
         int pts = (int16_t)rd16(g_mem, row + 0x19), gf = (int8_t)g_mem[row + 0x15], gd = gf - (int8_t)g_mem[row + 0x17];
         if (p > 1 && pts == pts0) {
             level++;
@@ -345,8 +314,8 @@ int season_uefa_league_knockout_list(uint32_t stage, uint32_t list, uint32_t tie
         }
         pts0 = pts, gd0 = gd, gf0 = gf;
     }
-    /* The test seam: the matches each table row has played (row +0x11, the count check_complete reads at
-     * 0x689b51; rows at +0xb1, 0x3b bytes each), and the places of the knockout clubs. */
+    /* The test seam: the matches each table row has played (row +0x11, the count check_complete reads at 0x689b51;
+     * rows at +0xb1, 0x3b bytes each), and the places of the knockout clubs. */
     uint32_t rows = rd32(g_mem, stage + 0xb1);
     int lo = 99, hi = -1, clubs = (int16_t)rd16(g_mem, stage + 0x3e);
     for (int i = 0; readable(rows) && i < clubs; i++) {
@@ -362,8 +331,7 @@ int season_uefa_league_knockout_list(uint32_t stage, uint32_t list, uint32_t tie
             ties);
     fprintf(stderr, "recomp: uefa: league phase order: %d level pairs, %d not by goal difference and goals\n", level,
             wrong);
-    /* Slots 0 to 15: the 8 play-off ties, the unseeded club first (it plays the first leg at home), tier 1.
-     * Slots 16 to 23: places 1 to 8, tier 2 (the seeded draw of the round of 16 pairs them with the winners). */
+    /* Slots 0 to 15: the 8 play-off ties, the unseeded club first (it plays the first leg at home), tier 1. */
     for (int k = 0; k < 16; k++) {
         wr32(g_mem, list + 4u * (uint32_t)k, by_place[po[k]]);
         g_mem[tiers + (uint32_t)k] = 1;

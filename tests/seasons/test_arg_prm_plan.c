@@ -1,9 +1,4 @@
-/* The fixture plans of the Argentine Primera (0.7.2 league sizes, slice 15, D9): season_arg_plan.c.
- *
- * Two zones of 15 (the 2025 and 2026 form): 16 rounds of 15 matches; each club meets each club of its zone once, its
- * rival of the other zone once (in the round where both rest in their zone) and its drawn opponent once (in the drawn
- * round); no club plays twice in a round. One table of 30 with a derby round (2015, 2016/17): 30 rounds; each pair
- * meets once, the derby pairs twice (once in the derby round). Odd zones of other sizes and other counts too. */
+/* The fixture plans of the Argentine Primera (0.7.2 league sizes, slice 15, D9): season_arg_plan.c. */
 #include "season_sizes_arg.h"
 
 #include <stdio.h>
@@ -128,8 +123,7 @@ static void rival_twice(int z, int draw_at)
 /* The derby partners: the real pairs, then a club of no list takes the partner of the club it replaced. */
 static void derby_pairs(void)
 {
-    /* 8 clubs. Real pairs 0-1, 2-3. Club 4's partner and club 6's partner are not in the division. Clubs 5 and 7 are of
-     * no list (5 has the better reputation). */
+    /* 8 clubs. */
     int listed[8] = {1, 0, 3, 2, -2, -1, -2, -1}, rep[8] = {50, 50, 50, 50, 40, 90, 70, 30}, derby[8];
     int made = season_arg_derby_pairs(8, listed, rep, derby);
     CHECK(made == 2, "derby pairs: %d by replacement, want 2", made);

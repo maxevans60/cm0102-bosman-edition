@@ -1,27 +1,5 @@
-/* Host copies of the date helpers of the shortlist search (issue 76, docs/research/2026-12-05-native-shortlist.md).
- * The shortlist search calls them some 5 million times a game day with all nations. The copies save 2 to 3 % of the
- * cycles of 60 game days from July 2002 (a profile of a 60 s window had put days_since at 13.8 %; it was wrong).
- * Each copy gives the same registers, stack bytes and static memory as the recompiled code. RECOMP_HOT=original
- * runs the recompiled code; RECOMP_HOT=check runs both on each call and stops at the first difference. The
- * self-test (RECOMP_QSORT_TEST, crt.c) calls hot_dates_self_test.
- *
- * 0x54cdb0 Date::days_since, thiscall (Date arg by value, 8 bytes), ret 8: this - arg in days. A Date holds the
- * day of the year (int16) at +0, the year (uint16) at +2 and a word at +4. The first call (bit 0 of [0xae2418]
- * clear) sets up the static date 0xae2470 and registers its destructor with atexit (0x54cdc6..0x54cdf7): the copy
- * runs the recompiled code then. The code (0x54cdb0..0x54cf57): sub esp, 0xc; push ebx, ebp, esi, edi; stores
- * this at [esp0 - 0xc]. Years equal (0x54ce05..0x54ce29): ecx = (arg.day > this.day, signed), no more writes.
- * Years differ: it calls 0x417c10 with ecx = 0xae2470, (out = esp0 - 8, src = this) (0x54ce2f or 0x54cebd), which
- * copies this to the static date and the static date to out, and leaves ecx = 0 (its push ecx at esp0 - 0x2c is
- * overwritten with 0 at 0x417c15). Arg year above (0x54ce4f..0x54cead): for si from this.year up to arg.year - 1,
- * edi -= the days of year si - 1. Arg year below (0x54ced9..0x54cf34): for si from this.year - 1 down to arg.year,
- * edi += the days of year si. A year y has 366 days when y is even, y % 4 == 0 and (y % 100 != 0 or y % 400 == 0);
- * ecx ends as the last y, or 0x190 when the last y reached the % 400 test. The static year [0xae2472] ends as
- * arg.year (0x54cf3a). The loop is long: a contract with no end date has year 0, so the original counts some 2000
- * years one by one for each of those calls. The copy adds them in one step, from the count of leap years. The end
- * (0x54cf41..0x54cf57): edx = this.day - arg.day (signed words), eax = edi + edx.
- *
- * 0x85fa00 STAFF_CONTRACT::days_to_end_date, thiscall: pushes [0xae2c94] and [0xae2c90] (today) and calls
- * 0x54cdb0 with ecx = this + 0x2d (the contract end), return address 0x85fa15. */
+/* Host copies of the date helpers of the shortlist search (issue 76, the research notes).
+ * */
 #include "win.h"
 
 #include <stdio.h>
@@ -52,8 +30,7 @@ static void dates_mode_read(void)
 
 static void print_dates_checked(void) { fprintf(stderr, "recomp: hot check: %llu date calls equal\n", dates_checked); }
 
-/* Leap years in [0, n): y % 4 == 0 and (y % 100 != 0 or y % 400 == 0). The code's test of an odd year first
- * (and edx, 0x80000001) gives the same answer. */
+/* Leap years in [0, n): y % 4 == 0 and (y % 100 != 0 or y % 400 == 0). */
 static inline uint32_t leaps_below(uint32_t n) { return (n + 3u) / 4u - (n + 99u) / 100u + (n + 399u) / 400u; }
 
 /* The days of the years [a, b), b >= a, as the loop adds them one by one. */
@@ -62,9 +39,7 @@ static inline uint32_t days_of_years(uint32_t a, uint32_t b) { return 365u * (b 
 /* The ecx that the loop leaves after its last year y: y, or 0x190 when y reached the % 400 test (y % 100 == 0). */
 static inline uint32_t last_year_ecx(uint32_t y) { return y % 100u ? y : 0x190u; }
 
-/* Date::days_since from esp0 (the return address at [esp0]) and this; the caller has checked the static flag.
- * Writes the stack and the static date as the code does; sets eax, ecx, edx and esp. 0 (nothing written) when
- * this lies in the stack bytes the call writes. */
+/* Date::days_since from esp0 (the return address at [esp0]) and this; the caller has checked the static flag. */
 static int days_since_at(uint32_t esp0, uint32_t thisp)
 {
     if (thisp + 8u > esp0 - 0x2cu && thisp < esp0 + 12u) return 0;
@@ -196,8 +171,8 @@ RT_WRAP(0085fa00, contract_days_to_end)
     if (!days_to_end_host()) o_0085fa00();
 }
 
-/* The self-test: dates of years 0 to 65535 and the usual ones, both orders, equal years, negative days; the
- * static date set up (flag 1) and not (flag 0, the copy must give way to the recompiled code). */
+/* The self-test: dates of years 0 to 65535 and the usual ones, both orders, equal years, negative days; the static
+ * date set up (flag 1) and not (flag 0, the copy must give way to the recompiled code). */
 int hot_dates_self_test(void)
 {
     uint32_t a = rt_alloc(16), contract = rt_alloc(0x40), seed = 4242;
@@ -306,16 +281,7 @@ int hot_dates_self_test(void)
     return dates_test_fails;
 }
 
-/* The candidate loop of fill_shortlist_slot 0x83f3a0 (tools/recomp/shortlist_prefetch.py at 0x83fa25). Each pass
- * reads the row [rows + row * 12] (0x83fa30), the staff record [0xae23bc] + id * 0x6e (0x83fa37..0x83fa47, 110 bytes,
- * fields up to +0x69), the contract link [[0xae2d0c] + id * 0x4f] (0x83fb44..0x83fb53, and get_contract 0x4cf5a0 at
- * 0x4cf5bc..0x4cf5c9) and the contract [[0xae1050]] + link * 0x50 (0x4cf5d5..0x4cf5dd). The rows end at
- * [esp + 0x8c] (0x83f9fc..0x83fa07). These reads miss the cache: a probe of 60 days found 181 s of the loop's own
- * code for 749 million passes. The prefetch loads the link and the staff record of the row 8 on, and for the row
- * 4 on the contract and the records that the staff record points to (+0x61, +0x39, +0x1a). 60 game days took 29 %
- * fewer cycles with the first version (link 8 on, staff record and contract 4 on), with the same end save.
- * RECOMP_PREFETCH=off turns it off (for a measure in the same program); RECOMP_PREFETCH=<near>,<far> sets the two
- * distances in rows (a test aid). */
+/* The candidate loop of fill_shortlist_slot 0x83f3a0 (tools/recomp/shortlist_prefetch.py at 0x83fa25). */
 static int prefetch_mode = -1;
 static uint32_t pf_near = 4, pf_far = 8;
 
@@ -365,10 +331,7 @@ void rt_shortlist_prefetch(uint32_t rows, uint32_t row, uint32_t esp)
 }
 
 /* add_player_to_club_shortlists 0x842c00: the loop over all clubs (0x842d97..0x842df5). ebp walks the club ids at
- * [0xae2d1c], [esp + 0x10] counts to [0xae235c]. Each pass takes the club record [0xae23b4] + id * 0x245
- * (0x842d9a..0x842db0) and try_add_player_to_club_shortlist 0x842e10 reads its manager at +0xcf (through
- * human_manager_is_human_club 0x600a50). The prefetch loads the club record of the club 8 on (the four lines up to
- * +0xcf) and the manager record of the club 4 on. */
+ * [0xae2d1c], [esp + 0x10] counts to [0xae235c]. */
 void rt_club_loop_prefetch(uint32_t next, uint32_t esp)
 {
     if (__builtin_expect(prefetch_mode != 1, 0)) {

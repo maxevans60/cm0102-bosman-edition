@@ -1,7 +1,4 @@
-/* ctest season_ofc_first (item 198): the plan of the OFC preliminary round and its days (season_ofc_first_plan.c).
- * The plan: pools of 9 to 25 for 9 and 10 places. The days: a group draw on 15 January of every year from 2005 to
- * 2302, from a day 200 days before it (both legs on FIFA days of one window, 3 to 6 days apart, after the lead day
- * and OFC_FIRST_MARGIN days or more before the draw), and none from 5 days before the draw. */
+/* ctest season_ofc_first (item 198): the plan of the OFC preliminary round and its days (season_ofc_first_plan.c). */
 #include "season_ofc_first.h"
 #include "season_uefa_days.h"
 

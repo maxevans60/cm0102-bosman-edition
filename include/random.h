@@ -5,11 +5,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-/*
- * The random numbers of utils.cpp (si\code). The main generator draws from a
- * table of 51,000 numbers in the data of cm0102.exe (0xaa2454). The repo
- * holds none of it: random_load_table reads it from the player's own exe.
- */
+/* The random numbers of utils.cpp (si\code). */
 #define RANDOM_TABLE_SIZE 51000
 
 /* The state. A differential test sets and compares all four. */
@@ -28,11 +24,7 @@ void cm_srand(u32 seed);
 /* 0x946a04, rand of MSVC: 0 to 0x7fff. */
 s32 cm_rand(void);
 
-/*
- * FUN_0090cfc0. A number from 0 to n - 1, or from n + 1 to 0 for a negative
- * n. 0 for n 0. Each call takes the next table number. A count past 0xffff
- * takes two or more, and uses a double.
- */
+/* FUN_0090cfc0. */
 s32 random_number(s32 n);
 
 /*
@@ -44,11 +36,7 @@ void random_seed(s32 seed);
 /* Copies the table from the loaded image (exe_image_load). False if none. */
 bool random_use_image(void);
 
-/*
- * Loads the image of cm0102.exe at `exe_path` (exe_image.h), then copies the
- * table from it. The file must have the SHA256 of the 3.9.68 exe. On
- * failure, writes a message for the player to `error` and returns false.
- */
+/* Loads the image of cm0102.exe at `exe_path` (exe_image.h), then copies the table from it. */
 bool random_load_table(const char *exe_path, char *error, size_t error_size);
 
 #endif

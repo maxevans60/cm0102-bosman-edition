@@ -1,10 +1,4 @@
-/* host_link_handler (host.h): the cm0102:// link of invite links (0.7.0 slice 8, #45).
- *
- * The handler lets a web page start this program, so it stays small: one key or one file, for the current
- * user, with no administrator rights. The game writes it at each start while Online play is on, so that it
- * follows the program when the player moves it or installs a new version, and removes it when Online play is
- * off. Where each one is and how a player removes it: the spec's slice 8, "As built"
- * (docs/specs/2026-10-27-online-play-0.7.0-spec.md). */
+/* host_link_handler (host.h): the cm0102:// link of invite links (0.7.0 slice 8, #45). */
 #include "../host.h"
 
 #include <stdio.h>
@@ -90,8 +84,8 @@ int host_link_handler(int on)
 
 extern char **environ;
 
-/* The folder of the user's desktop files: $XDG_DATA_HOME/applications, else ~/.local/share/applications.
- * make 1 creates the missing folders. 0 when there is no home folder. */
+/* The folder of the user's desktop files: $XDG_DATA_HOME/applications, else ~/.local/share/applications. make 1
+ * creates the missing folders. 0 when there is no home folder. */
 static int apps_dir(char *out, size_t room, int make)
 {
     const char *data = getenv("XDG_DATA_HOME");
@@ -111,9 +105,7 @@ static int apps_dir(char *out, size_t room, int make)
     return 1;
 }
 
-/* The Exec value for the AppImage at path (Desktop Entry Specification, "The Exec key"): the path in double
- * quotes, with \ " ` $ escaped, then each \ doubled for the string value, and % as %%. 0 when it does not fit
- * or the path holds a line break. */
+/* The Exec value for the AppImage at path. */
 static int exec_value(const char *path, char *out, size_t room)
 {
     size_t n = 0;
@@ -132,8 +124,7 @@ static int exec_value(const char *path, char *out, size_t room)
     return 1;
 }
 
-/* update-desktop-database refreshes mimeinfo.cache in the folder, which some desktops read. It is not on
- * every system, and the handler works without it on GNOME and KDE. */
+/* update-desktop-database refreshes mimeinfo.cache in the folder, which some desktops read. */
 static void refresh(const char *dir)
 {
     char *argv[] = {"update-desktop-database", (char *)dir, NULL};

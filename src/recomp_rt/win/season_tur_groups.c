@@ -1,69 +1,4 @@
-/* The Turkish Category B in three groups with the Summer 2002 database (spec
- * docs/specs/2026-10-24-summer-2002-db-spec.md, slice 5, Q16, Q19, Q29). Evidence and design:
- * docs/research/2026-10-24-summer-2002-turkish-groups.md.
- *
- * The original. TurSecondB (vtable 0x970694, record [0x9cf8e0] "Turkish 2. Division Category B") plays five
- * regional groups of 10: its own table takes the clubs of the division whose group (club +0x60) is G1
- * (create_table 0x9002c0: 10 at 0x9002d2, 10 rows at 0x9002cd), and create_group_stage 0x900780 builds slots 0 to 3
- * for G2 to G5 (keys 0x9cf8e8..0x9cf8f4 at 0x9007e1..0x900808; 10 clubs: push 0x28 at 0x900812, cmp at 0x90089d
- * and 0x900932, League_Stage of push 0xa at 0x9009e4). The constructor 0x8ff4c0 sets 11 stage slots (+0x2c 0xb) for
- * the promotion group (slot 4), five classification groups and a play-off, built by advance_stage 0x9006c0. The
- * clubs come from the five database divisions G1 to G5: TurFirst::create_table 0x8fddc0 moves them into the
- * division in the first season (club +0x60 = the old division, +0x57 = Category B; the 2001 compare 0x8fddce is
- * the start year, tools/recomp/seasons.py). TurFirst::start_new_season 0x8fe040 runs the chain 0x8fe250 (vcall
- * +0xb0), the exchange with the Lower Division 0x8fe3a0 (10 up by 0x4afbd0, the relegated rows down) and the deal
- * 0x8fe580 (all clubs of the division sorted by 0x53fe50, ten to each group).
- *
- * The data. Summer 2002 keeps the five groups of 10 in the divisions G1 to G5 (Q39: every division keeps its 3.9.68
- * club count, so the original game still loads it). Its three rows "Turkish 2. Division Category B Group A", "B" and
- * "C" (from the Xbox data, Q16) are the group tag (club +0x60) of the 52 real clubs of 2002/03
- * (tools/seasons/own_db/xbox0203/build_2002.py, step 6). The original game never reads that tag for a Turkish club:
- * its first-season merge overwrites +0x60 of the clubs of G1 to G5.
- *
- * The game. With those three rows each holding clubs at +0x60 (and the season code on; RECOMP_TURKISH_GROUPS=off is
- * the test switch), the first-season merge first puts each tagged club into G1, G2 or G3 and each untagged club of
- * G1 to G5 into the Lower Division. From then on TurSecondB plays its "three-group form", known from the clubs (no
- * club of the division in G4 or G5) at construction and from +0x2c == 2 after it:
- * - create_table takes the G1 clubs (Group A) and slots 0 and 1 the G2 and G3 clubs (Groups B and C), at most 18 a
- *   group (MAX_GROUP); slots 2 and 3 are not built and +0x2c is 2, so League::update_for_date 0x6847c0 calls no
- *   advance_stage (it calls it while +0x30 is below +0x2c - 1, 0x6849d1..0x6849e3; +0x30 is the last slot built,
- *   0x900a8e); League::load and the save keep the places (+0xbe..+0xc1: 0x6886d7, 0x689589; League_Stage 0x68c113,
- *   0x68cc27);
- * - each group: the winner up, the last two down (Q19: 2002/03, tr.wikipedia "2002-03 2. Futbol Ligi B
- *   Kategorisi"; the 2003/04 rule is the same), a double round robin on 2 (n - 1) dates for n clubs (2 n for an odd
- *   n: one club rests each round), made of the class's autumn dates (stage -1) and its spring dates (stage 4);
- * - the slots of the class that read five groups use the three-table code of the classes that have an own table and
- *   two group stages (PorSecondB, BelThird): positions 0x7d2cd0, progress 0x4241b0, and the base League honours
- *   0x684640, staff records 0x686940, news 0x48c6d0; the club array and the final positions read the three tables;
- * - the season change: the chain moves the three group winners up and Category A's relegated clubs down (the
- *   original's calls less slots 2 and 3), the exchange sends the relegated rows to the Lower Division and fills the
- *   division back to its size from the Lower Division (0x4afbd0), and the deal keeps each club in its group and
- *   gives the new clubs the places left (18, 17, 17 for 52).
- * Any other database (no such rows) runs the original.
- *
- * 0.7.4 slice 17b, item S11: with changing rules on, the division plays the real form of each season
- * (season_tur_b_plan.c; docs/research/2026-12-02-turkish-third-tier.md). How:
- * - The object is made, or starts a season, with +0x30 -1 (0x8ff52a, 0x900566). At that set_up_rules 0x900460 the row's
- *   form gives +0x2c: 2 for the zones (2002/03 to 2004/05), TUR_B_LIVE for a form with later stages, 11 for the class's
- *   own form. So +0x2c, which the save holds, tells the form that the object plays, and a save of an earlier build (11, or 2
- *   with Summer 2002) plays its form to the end of its season.
- * - A form of g groups fills its own table (G1) and slots 0 to g - 2 (G2 on). Later stages fill the slots after them.
- * - advance_stage 0x9006c0 builds the next phase when every table and stage is complete (League::update_for_date 0x6847c0
- *   calls it while +0x30 is below +0x2c - 1, 0x6849d1..0x6849e0). After the last phase it settles: the statuses of the
- *   group tables, which the chain reads, and +0x2c = +0x30 + 1, so that the season closes. The stages stay in the array.
- * - STAGES (2005/06, 2008/09, 2009/10): the promotion group and the classification groups as the class makes its own
- *   (0x900ab0: the 18 spring dates of stage 4, places, flags 3; 0x900d00: a classification group's rows take 42 bytes of the
- *   group's rows at +0xd, matches played 0 at +0x11, +0x1f and +0x2d, flags 2), then a drawn knockout of one match a tie,
- *   the final at a neutral ground (make_draw; the class's create_schedule of stage 10, 0x900054..0x9002a3: flags 3, +0x17 5, with no legs).
- * - PLAYOFF (from 2010/11): the same knockout of 8 with a draw (2010/11 to 2012/13), or the ties of each group
- *   (season_po_shapes.h) and the final.
- * - The results of the later stages reach no original handler (0x9012d0 reads fixed slots and tags): the settle reads the
- *   stages. The away goals rule of the two-leg ties is in tools/seasons/tie_rules.tsv (tur_second_b).
- * - The season change: the chain with the tables of the old form, then the exchange to the next form's count from the
- *   Lower Division, then the deal: a club of the coming season's real list goes to its real group while it has room, the
- *   others by the original's compare. At a new game in a season with a list only the clubs of the list play (L28), from any
- *   division below Category A; a real club that the database lacks leaves its group smaller.
- * - The class's readers of the five tables (0x901800, 0x901950, 0x901ac0, 0x901ba0) are done here for g tables. */
+/* The Turkish Category B in three groups with the Summer 2002 database. */
 #include "win.h"
 #include "season_english.h"
 #include "../rt_host.h"
@@ -125,7 +60,7 @@
 #define TABLES 5                        /* the group tables of any form, the class's five the most */
 #define MIN_GROUP 2
 #define MAX_GROUP 18                /* 2 (n - 1) dates fit in the 36 of stages -1 and 4 up to 18 clubs */
-#define TIER_CLUBS 52               /* the division's size in every season: the 18, 17 and 17 of 2002/03 (Q16) */
+#define TIER_CLUBS 52               /* the division's size in every season: the 18, 17 and 17 of 2002/03 */
 
 #define F_MALLOC 0x00944e46u
 #define F_FREE 0x009452cau
@@ -170,11 +105,7 @@ static const char *const GROUP_NAMES[GROUPS] = {
     "Turkish 2. Division Category B Group C",
 };
 
-/* The real groups of 2003/04 and 2004/05 (0 A, 1 B, 2 C) by the club's database name, from two public sources each
- * (docs/research/2026-10-25-turkish-b-groups-2003-2005.tsv: tr.wikipedia with RSSSF tur04, tr.wikipedia with the
- * TFF tables; the rows of clubs that the data has). A club new to the division takes its real group of the coming
- * season when that group has room. By name: the club id at +0 is not the database id in a running game (Adana
- * Demirspor, 37 in the data, held 19 in a 2004 run). */
+/* The real groups of 2003/04 and 2004/05. */
 typedef struct { int16_t season; int8_t group; const char *name; } RealGroup;
 static const RealGroup REAL_GROUPS[] = {
     {2003, 0, "Fatih Karag\374mr\374k"}, {2003, 0, "Bucaspor"}, {2003, 0, "UMPAS Usakspor A.S."},
@@ -308,8 +239,7 @@ static void group_counts(int counts[5])
     }
 }
 
-/* The three group rows of the data (Summer 2002), by name, or 0 (Q16: the form needs them). Read each time: the
- * loader frees and allocates the record table again for each database, so a kept pointer could name another row. */
+/* The three group rows of the data (Summer 2002), by name, or 0. */
 static int group_rows(uint32_t tag[GROUPS])
 {
     uint32_t comps = rd32(g_mem, COMPS), count = rd32(g_mem, COMP_COUNT);
@@ -349,8 +279,8 @@ static int clubs_form(void)
     return 1;
 }
 
-/* 1 when the TurSecondB object plays the three-group form: the data has the three group rows, and the object has
- * its two stage slots or (at construction) the clubs make three groups. */
+/* 1 when the TurSecondB object plays the three-group form: the data has the three group rows, and the object has its
+ * two stage slots or (at construction) the clubs make three groups. */
 static int form(uint32_t obj)
 {
     uint32_t tag[GROUPS];
@@ -391,9 +321,7 @@ static int settled_slots(const TurBForm *f)
     return n ? last[n - 1] + 1 : f->groups - 1;
 }
 
-/* The form that the object plays now, or NULL (the class's form, or the three groups of Summer 2002). +0x2c tells it: 11
- * is the class's (or the settled count of five groups and their stages, whose tables are the class's five), 2 the zones'
- * (or Summer 2002's in a save of an earlier build). */
+/* The form that the object plays now, or NULL. */
 static const TurBForm *engine(uint32_t obj)
 {
     if (!readable(obj) || rd32(g_mem, obj) != TSB_VTABLE) return NULL;
@@ -404,8 +332,8 @@ static const TurBForm *engine(uint32_t obj)
         (settled_slots(f) != (int)CLASS_SLOTS || (int16_t)rd16(g_mem, obj + OBJ_CLUBS) == 10))
         return NULL;                    /* also a save of an earlier build in 2005/06 or 2008/09: groups of 10 */
     if (slots == FORM_SLOTS && f->kind != TUR_B_ZONES) {
-        /* Also the settled count of the drawn knockout (slot 1, a Cup_Stage), or of a first phase that stopped after one
-         * tie. In Summer 2002's three groups slot 1 is Group C, a League_Stage. */
+        /* Also the settled count of the drawn knockout (slot 1, a Cup_Stage), or of a first phase that stopped after
+         * one tie. */
         uint32_t arr = rd32(g_mem, obj + OBJ_STAGES);
         uint32_t st = (int32_t)rd32(g_mem, obj + OBJ_STAGE_NOW) == 1 && readable(arr) ? rd32(g_mem, arr + 4u) : 0;
         if (!readable(st) || g_mem[st + STAGE_TYPE] != 1) return NULL;
@@ -468,8 +396,7 @@ static uint32_t row_club(uint32_t t, int i)
     return rd32(g_mem, rd32(g_mem, t + OBJ_TABLE) + (uint32_t)i * ROW_SIZE);
 }
 
-/* The places of group k (0 the own table): one up and two down in the three groups of Summer 2002. STAGES: the class's
- * places to the promotion group (+0xbf, status 1) and none down before the classification groups. */
+/* The places of group k (0 the own table): one up and two down in the three groups of Summer 2002. */
 static void set_places(uint32_t obj, uint32_t t, int k)
 {
     const TurBForm *f = engine(obj);
@@ -498,17 +425,8 @@ static void log_groups(uint32_t obj)
 
 /* ---- the first season: the Summer 2002 tags to G1 to G3 */
 
-/* TurFirst::create_table 0x8fddc0 (thiscall, the wrap below): in the first season (+0x40 is the start year, the compare at
- * 0x8fddce) the original moves the clubs of G1 to G5 into Category B. Before it, with the three tag rows in the
- * data, each tagged club in G1 to G5, the Lower Division, Category B or no division goes to G1, G2 or G3. The club
- * moves of a season game keep no tagged club in another division (season_tur_groups_tagged in season_clubs.c). A
- * tagged club that is still in another division stays, its tag cleared, and untagged clubs of G1 to G5 fill its
- * place (a net, logged; turkish_groups_run.py fails when it acts); the other untagged clubs of G1 to G5 go to the
- * Lower Division (+0x60 cleared). */
-/* 0.7.4 slice 17b: a new game in a season with a form. Each club of the season's list, outside the Premier Division and
- * Category A, goes to the division of its real group, and every other club of the third tier to the Lower Division (L28:
- * no club that did not play there). A season with no list (from 2027/28) keeps the clubs of the data, the first of each
- * group, up to the form's size. */
+/* TurFirst. */
+/* 0.7.4 slice 17b: a new game in a season with a form. */
 static int start_groups(int year)
 {
     const TurBForm *f = form_of_year(year);
@@ -594,8 +512,7 @@ RT_WRAP(008fddc0, tur_first_table)
                 wr32(g_mem, club + CLUB_DIVISION, g[k]);
                 in[k]++;
             } else {
-                /* A full group (MAX_GROUP) or another division. No object plays a group row, and a club left in G4
-                 * or G5 would end the form (clubs_form), so such a club goes to the Lower Division. */
+                /* A full group (MAX_GROUP) or another division. */
                 if (in_row >= 0 || in_groups) wr32(g_mem, club + CLUB_DIVISION, lower);
                 kept++;
             }
@@ -642,8 +559,9 @@ static int group_size(int k)
 uint32_t rt_tur_table_clubs(uint32_t obj, uint32_t original)
 {
     if (!other_form(obj)) {
-        /* The class's own form after a form with other groups: 2006/07 kept the 20 matches of the 11 clubs of 2005/06, so its
-         * own group of 10 was never complete, no later stage came and no club went up or down. 0x687453 counts it again. */
+        /* The class's own form after a form with other groups: 2006/07 kept the 20 matches of the 11 clubs of
+         * 2005/06, so its own group of 10 was never complete, no later stage came and no club went up or
+         * down. 0x687453 counts it again. */
         if (rules_on()) wr16(g_mem, obj + OBJ_MATCHES, 0xffffu);
         return original;
     }
@@ -673,9 +591,7 @@ uint32_t rt_tur_stage_bytes(uint32_t obj, uint32_t original)
     return stage_size > 0 ? 4u * (uint32_t)stage_size : original;
 }
 
-/* create_group_stage 0x900780 (thiscall (slot), ret 4): slot 0 is Group B (G2), slot 1 Group C (G3). Slots 2 and 3
- * are not built; after a load the array holds only the saved slots (League::load 0x688e3a..0x688e5b), so a slot past
- * the block is not written. After slot 1 the stage count is 2. */
+/* create_group_stage 0x900780 (thiscall (slot), ret 4): slot 0 is Group B (G2), slot 1 Group C (G3). */
 void o_00900780(void);
 RT_WRAP(00900780, tur_group_stage)
 {
@@ -706,7 +622,7 @@ RT_WRAP(00900780, tur_group_stage)
 }
 
 /* set_up_rules 0x900460 (thiscall): the class sets 0 up, 2 to the promotion group (+0xbf) and 0 down
- * (0x9004a0..0x9004b4). A group of the form: the winner up, two down. */
+ * (0x9004a0..0x9004b4). */
 void o_00900460(void);
 static void note_shape(uint32_t self);
 
@@ -727,8 +643,8 @@ static void prepare(uint32_t obj)
     const TurBForm *f = form_of_year(year_of(obj));
     int ok = f && groups_ok(f);
     if (f && !ok) {
-        /* The deal and the new game give each club a group of the form, so this must never act: the clubs go to the groups
-         * in turn, and the log names it. */
+        /* The deal and the new game give each club a group of the form, so this must never act: the clubs go to the
+         * groups in turn, and the log names it. */
         int c[5], n = 0;
         group_counts(c);
         fprintf(stderr, "recomp: turkish groups: FAULT: %d: groups of %d, %d, %d, %d and %d clubs do not make the season's "
@@ -757,15 +673,8 @@ RT_WRAP(00900460, tur_group_rules)
     set_places(self, self, 0);
 }
 
-/* 0.7.4 slice 17, item X09: the notes of the format-row check (season_shape.h) where the class plays the season's real
- * kind, in a season game with changing rules on. The class's form is the real one of the rows of five groups of 10 and
- * a promotion group (2001/02, 2006/07, 2007/08): first-stage groups, a promotion group and classification groups, and a
- * knockout play-off of 8 for one more place, which TurSecondB::create_play_off_stage 0x901040 makes of the promotion
- * group's rows of status 1 (at most 8, 0x901095) and the first row of each of the five classification groups (slots 5
- * to 9, 0x901115..0x9011a4): a Cup_Stage of 8 (push 8 at 0x901202) in slot 10 (+0x28 at 0x90121e). Its +0xbf of 2 is the
- * two clubs of each group that go to the promotion group (0x9004a0..0x9004b4), not a play-off, so the ladder note
- * replaces it. The three-group form plays the rows of three regional groups (2002/03 to 2004/05: the group winners go
- * up, no play-off): zones. Any other season keeps no note: the class's form is not the real one (item S11). */
+/* 0.7.4 slice 17, item X09: the notes of the format-row check (season_shape.h) where the class plays the season's
+ * real kind, in a season game with changing rules on. */
 static void note_shape(uint32_t self)
 {
     if (!season_shape_on() || !season_changing_rules() || !readable(self) || rd32(g_mem, self) != TSB_VTABLE) return;
@@ -788,21 +697,16 @@ static void note_shape(uint32_t self)
         if (strstr(f, "group winners promoted") && !strstr(f, "play-off")) season_shape_structure(self, s, "zones");
         return;
     }
-    /* The class's five groups of 10: 2001/02, 2006/07, 2007/08. 2005/06 (51 clubs, a knockout of 16), 2008/09 (54 clubs)
-     * and 2009/10 (four groups) are other forms (item S11). */
+    /* The class's five groups of 10: 2001/02, 2006/07, 2007/08. 2005/06 (51 clubs, a knockout of 16), 2008/09 (54
+     * clubs) and 2009/10 (four groups) are other forms (item S11). */
     if (!strstr(f, "promotion group") || !r->split_text || strncmp(r->split_text, "5 groups of 10", 14)) return;
-    /* The object plays the class form: its 11 stage slots (+0x2c 0xb, set at 0x8ff52d before the constructor's
-     * set_up_rules call at 0x8ff541; start_new_season 0x900500 keeps it), whose create_group_stage 0x900780 stops
-     * (tur_second_b.cpp 695, 0x900961) unless each of the five groups holds 10 clubs. */
+    /* The object plays the class form. */
     if ((int32_t)rd32(g_mem, self + OBJ_STAGE_COUNT) != (int32_t)CLASS_SLOTS) return;
     season_shape_structure(self, s, "groups");
     season_shape_ladder(self, s, 8);
 }
 
-/* create_schedule 0x8ff7e0 (thiscall (stage, &count, &code, &flag), ret 0x10): stage -1 (the own table, 18 dates
- * from 13 August), slots 0 to 3 (stage 0 has 22) and the later stages (stage 4, the promotion group: 18 dates in
- * the spring). A group of n clubs of the form plays 2 (n - 1) rounds (2 n for an odd n): the dates of stage -1,
- * then those of stage 4, up to that count. The other outputs stay those of the call for the stage. */
+/* create_schedule 0x8ff7e0. */
 static int in_schedule;
 
 void o_008ff7e0(void);
@@ -820,8 +724,8 @@ RT_WRAP(008ff7e0, tur_group_schedule)
     int n = group_size(stage + 1);
     int need = season_tur_b_rounds(n);
     const TurBForm *f = engine(self);
-    /* The first stage of STAGES plays in the autumn: 18 dates, or stage 0's 22 (the same weeks with midweek dates) for a
-     * group of 11 or 12. The others play on to the spring, from stage 0's 22 for a group of 19 or 20 (38 rounds). */
+    /* The first stage of STAGES plays in the autumn: 18 dates, or stage 0's 22 (the same weeks with midweek dates)
+     * for a group of 11 or 12. */
     int stages_kind = f && f->kind == TUR_B_STAGES, long_autumn = need > 36 || (stages_kind && need > 18);
     uint32_t scratch = game_malloc(16);
     if (!scratch || !readable(count_at)) {
@@ -858,9 +762,7 @@ RT_WRAP(008ff7e0, tur_group_schedule)
     cpu.eax = dates ? dates : saved_eax;
 }
 
-/* set_predicted_positions 0x901950 (thiscall): the class reads slots 0 to 3 (five tables of 10). Another form: each table
- * sorted by strength, its club i (0 the best) gets position g i + 1 of g tables (as the class with 5, and PorSecondB's
- * 0x7d2cd0 with 3, which the three groups of Summer 2002 use). */
+/* set_predicted_positions 0x901950 (thiscall): the class reads slots 0 to 3 (five tables of 10). */
 void o_00901950(void);
 RT_WRAP(00901950, tur_group_positions)
 {
@@ -895,8 +797,7 @@ RT_WRAP(00901950, tur_group_positions)
     rt_ret_stdcall(0, 0);
 }
 
-/* get_club_array 0x901800 (thiscall (&clubs, &count), ret 8): the class gives 50 clubs of five tables. Another form: the
- * clubs of its tables in that order. */
+/* get_club_array 0x901800 (thiscall (&clubs, &count), ret 8): the class gives 50 clubs of five tables. */
 void o_00901800(void);
 RT_WRAP(00901800, tur_group_club_array)
 {
@@ -918,8 +819,8 @@ RT_WRAP(00901800, tur_group_club_array)
     rt_ret_stdcall(list, 2);
 }
 
-/* record_final_positions 0x901ba0 (thiscall): as League's 0x68aa30 for each group table: a club of the division takes it as
- * its last division (+0x5b) and its place in its group (+0x5f). */
+/* record_final_positions 0x901ba0 (thiscall): as League's 0x68aa30 for each group table: a club of the division takes
+ * it as its last division (+0x5b) and its place in its group (+0x5f). */
 void o_00901ba0(void);
 RT_WRAP(00901ba0, tur_group_final)
 {
@@ -940,9 +841,7 @@ RT_WRAP(00901ba0, tur_group_final)
     rt_ret_stdcall(0, 0);
 }
 
-/* record_season_honours 0x901c60 (thiscall, a jump to slot 4's +0x30: the promotion group's table). Another form with a
- * promotion group: that group's +0x30, in the slot after the group tables. With none: League's 0x684640, as PorSecondB
- * (its North zone, the own table, is the record's table). */
+/* record_season_honours 0x901c60 (thiscall, a jump to slot 4's +0x30: the promotion group's table). */
 void o_00901c60(void);
 RT_WRAP(00901c60, tur_group_honours)
 {
@@ -969,9 +868,9 @@ static void forward(uint32_t fn, int nargs)
     rt_ret_stdcall(r, nargs);
 }
 
-/* update_staff_records_for_status 0x9012d0 (thiscall (club, status, stage, ...), ret 0x18): the class marks the qualifiers
- * of the group stages (0x9012e2..0x901307, event 0x458) and reads fixed slots and tags for the later ones. A form with
- * no promotion group: League's for the groups. The later stages of any other form: nothing (the settle reads them). */
+/* update_staff_records_for_status 0x9012d0 (thiscall (club, status, stage, ...), ret 0x18): the class marks the
+ * qualifiers of the group stages (0x9012e2..0x901307, event 0x458) and reads fixed slots and tags for the later ones.
+ * */
 void o_009012d0(void);
 RT_WRAP(009012d0, tur_group_staff)
 {
@@ -993,8 +892,7 @@ RT_WRAP(009012d0, tur_group_staff)
     forward(F_STAFF, 6);
 }
 
-/* build_fate_news_text 0x9015f0 (ret 0x28): the promotion group and play-off texts of the class's stages. Another form:
- * Comp's. The group stages of a form with a promotion group keep the class's (below stage 4, 0x9017c2). */
+/* build_fate_news_text 0x9015f0 (ret 0x28): the promotion group and play-off texts of the class's stages. */
 void o_009015f0(void);
 RT_WRAP(009015f0, tur_group_news)
 {
@@ -1008,9 +906,8 @@ RT_WRAP(009015f0, tur_group_news)
     forward(F_NEWS, 10);
 }
 
-/* set_club_progress 0x901ac0 (thiscall (club, stage, three places), ret 0x14): the class's five groups (places p become
- * 5 p - 4, 0x901ad9..0x901af8) and its later stages. Another form of g groups: g p - (g - 1) for the group stages, the
- * places as they are for the later stages. Summer 2002's three groups: BelThird's (codes x 3 in stages -1 to 1). */
+/* set_club_progress 0x901ac0 (thiscall (club, stage, three places), ret 0x14): the class's five groups (places p
+ * become 5 p - 4, 0x901ad9..0x901af8) and its later stages. */
 void o_00901ac0(void);
 RT_WRAP(00901ac0, tur_group_progress)
 {
@@ -1075,9 +972,7 @@ static uint32_t spring_dates(uint32_t obj, int n, int stage, int *code)
     return rt_unwinding ? 0 : dates;
 }
 
-/* A promotion group (places up and play-off, flags 3) or a classification group (one first place, the last `down` down,
- * flags 2) in a slot, as the class makes them (0x900bd5..0x900cd1, 0x900e28..0x900ed5). from is the table whose record the
- * clubs keep (0: none). class_stage gives the name code of the class's stage. */
+/* A promotion group. */
 static int make_group(uint32_t obj, int slot, const uint32_t *club, int n, int up, int po, int down, uint32_t from,
                       int class_stage)
 {
@@ -1117,15 +1012,7 @@ static int make_group(uint32_t obj, int slot, const uint32_t *club, int n, int u
     return 1;
 }
 
-/* A drawn knockout of n clubs (8 or 16), one match a tie, extra time and penalties. The records are those of the
- * class's knockout (0x900112..0x90029d), with the dates from today. Only the final is at a neutral ground: the neutral
- * venue is the nation's national stadium (Stadium::set_fixture_venue 0x85c260, flag 4, with no check that it is free),
- * so the 8 ties of a first round at that venue were one stadium's 8 matches of one day. resolve_same_day_clash 0x5ae380
- * spread them over days 143 to 148 of 2006, past the draw of the next round on day 146. That draw waited for its
- * winners (Cup::draw_round 0x51c4e9) and kept the later rounds after it, so the rounds went a week on and the final
- * came on day 171, after the Turkish update day 170. The season change started 2006/07 with the final still in the
- * fixtures, and its result stopped at the box "league..cpp 3214" (F550; fan-out leg 2005 of the 0.8.12 release check).
- * The rounds before the final are at the home ground of the first club drawn in each tie. */
+/* A drawn knockout of n clubs (8 or 16), one match a tie, extra time and penalties. */
 static int make_draw(uint32_t obj, int slot, const uint32_t *club, int n)
 {
     int rounds = n == 16 ? 4 : n == 8 ? 3 : 0;
@@ -1277,8 +1164,8 @@ static int build_phase(uint32_t obj, const TurBForm *f, int phase, int phases, c
                 home = away;
                 away = y;
             }
-            /* Several ties of one phase share a day: at the one neutral venue (make_draw) they would spread past
-             * the season change, so each is at the ground of its home side. */
+            /* Several ties of one phase share a day: at the one neutral venue (make_draw) they would spread past the
+             * season change, so each is at the ground of its home side. */
             int neutral = x->neutral && ties * f->groups == 1;
             if (!make_tie(obj, first[phase] + g * ties + i, home, away, x->legs, neutral)) return 0;
         }
@@ -1295,8 +1182,7 @@ static void set_status(uint32_t obj, uint32_t club, int status)
         g_mem[rd32(g_mem, t[k] + OBJ_TABLE) + (uint32_t)at * ROW_SIZE + ROW_STATUS] = (uint8_t)status;
         fprintf(stderr, "recomp: turkish groups: %d: %.40s goes %s\n", year_of(obj), win_str(club + 4u),
                 status == ST_UP ? "up" : "down");
-        /* The records that the class's handler gives for the later stages (0x901551, 0x90146f). The direct places of two
-         * groups get theirs from the base handler, as they go up by their group's table. */
+        /* The records that the class's handler gives for the later stages (0x901551, 0x90146f). */
         uint32_t a[3] = {club, rd32(g_mem, obj + OBJ_RECORD), 0x64};
         call_this(status == ST_UP ? F_PROMOTED_RECORD : F_RELEGATED_RECORD, rd32(g_mem, STAFF_RECORDS),
                   status == ST_UP ? 3 : 2, a);
@@ -1304,8 +1190,8 @@ static void set_status(uint32_t obj, uint32_t club, int status)
     }
 }
 
-/* The season's end: the statuses of the group tables (0 up, 3 down), which the chain 0x8fe250 and the exchange 0x8fe3a0
- * read. Where a stage was not played the nearest form: the next place goes up. */
+/* The season's end: the statuses of the group tables (0 up, 3 down), which the chain 0x8fe250 and the exchange
+ * 0x8fe3a0 read. */
 static void settle(uint32_t obj, const TurBForm *f, int phases, const int *last, const char *why)
 {
     uint32_t t[TABLES], c[TUR_B_MAX_GROUP], d[TUR_B_MAX_GROUP], up[4] = {0, 0, 0, 0}, win = 0, second = 0;
@@ -1369,8 +1255,7 @@ static void advance(uint32_t obj, const TurBForm *f)
         settle(obj, f, phases, last, "no time or no clubs for the next stage");
 }
 
-/* advance_stage 0x9006c0 (thiscall). Not reached in the zones and in Summer 2002's three groups (create_group_stage stores
- * the slot in +0x30 at 0x900a8e, so +0x30 is +0x2c - 1); a call builds nothing. */
+/* advance_stage 0x9006c0 (thiscall). */
 void o_009006c0(void);
 RT_WRAP(009006c0, tur_group_advance)
 {
@@ -1419,9 +1304,7 @@ static int next_total(uint32_t obj)
     return season_tur_b_total(s ? s : year_of(obj) + 1);
 }
 
-/* TurFirst::process_promotion_relegation_chain 0x8fe250 (thiscall (arg), ret 4): the positions of the three
- * leagues, the Premier Division with Category A, then Category A with Category B's own table and slots 0 to 3
- * (0x8fe2e0..0x8fe38c, read with no test). The form: the same less slots 2 and 3. */
+/* TurFirst. */
 void o_008fe250(void);
 RT_WRAP(008fe250, tur_chain)
 {
@@ -1477,12 +1360,8 @@ static int division_clubs(uint32_t rec)
     return n;
 }
 
-/* tur_first_promote_lower_clubs_to_third_tier 0x8fe3a0 (thiscall): 10 clubs of the Lower Division (club +0x53 set)
- * up by 0x4afbd0, then the relegated rows of the five tables down with +0x60 cleared. The form: the pool of the Lower
- * Division first, as the original (0x8fe3a6..0x8fe474: every club, before any club goes down), so no club that goes
- * down here comes back up; then the relegated rows of the three tables down (+0x60 cleared); at more clubs than the
- * size of the season played (the sum of the three tables), the lowest places go down too, the groups in turn; then
- * the pool fills the division to that size. */
+/* tur_first_promote_lower_clubs_to_third_tier 0x8fe3a0 (thiscall): 10 clubs of the Lower Division (club +0x53 set) up
+ * by 0x4afbd0, then the relegated rows of the five tables down with +0x60 cleared. */
 void o_008fe3a0(void);
 RT_WRAP(008fe3a0, tur_exchange)
 {
@@ -1507,9 +1386,7 @@ RT_WRAP(008fe3a0, tur_exchange)
         if (rd32(g_mem, club + CLUB_DIVISION) == lower && rd32(g_mem, club + CLUB_NATION))
             wr32(g_mem, pool + 4u * (uint32_t)npool++, club);
     }
-    /* A Lower Division too small for the free places: the Turkish clubs with no division join the pool (as Q523's
-     * pools of the new tiers), so the division keeps its size; a reserve side whose senior side plays in the division
-     * stays out, as there (season_divisions.c group_pool_club, after 0x8504c9..0x8504ec). */
+    /* A Lower Division too small for the free places. */
     uint32_t nation = table_clubs(t[0]) ? rd32(g_mem, row_club(t[0], 0) + CLUB_NATION) : 0;
     int relegated = 0;
     for (int k = 0; k < g; k++)
@@ -1573,15 +1450,9 @@ RT_WRAP(008fe3a0, tur_exchange)
     rt_ret_stdcall(0, 0);
 }
 
-/* tur_first_assign_third_tier_groups 0x8fe580 (thiscall): up to 50 clubs of the division sorted by 0x53fe50, ten to
- * each of G1 to G5 (the sort is not regional: a 2003/04 run of this deal mixed Igdir, Istanbul and Bursa in one
- * group). The form keeps the real 2002/03 regions: the sizes are three parts (18, 17, 17 for 52; the first groups
- * one more when the count does not divide); a club whose group (+0x60) is G1, G2 or G3 keeps it while the group has
- * room, in the order of the club table (a club back from Category A keeps its old group too); a new club with a
- * real group of the coming season (REAL_GROUPS, 2003/04 and 2004/05) takes it while it has room; the other clubs,
- * sorted by 0x53fe50 as the original, take the places left, Group A first. */
-/* 0.7.4 slice 17b: the sizes of the next edition's groups for n clubs: the form's, less one at a time from the last of
- * the largest groups when clubs lack, more to the first of the smallest when there are too many. */
+/* tur_first_assign_third_tier_groups 0x8fe580. */
+/* 0.7.4 slice 17b: the sizes of the next edition's groups for n clubs: the form's, less one at a time from the last
+ * of the largest groups when clubs lack, more to the first of the smallest when there are too many. */
 static int next_sizes(uint32_t obj, int n, int size[TABLES])
 {
     const TurBForm *f = form_of_year(year_of(obj) + 1);
@@ -1622,8 +1493,8 @@ RT_WRAP(008fe580, tur_deal)
         if (rd32(g_mem, club_at(i) + CLUB_DIVISION) == b) wr32(g_mem, list + 4u * (uint32_t)n++, club_at(i));
     int size[TABLES], have[TABLES] = {0}, rest = n, kept = 0, real = 0;
     int ng = next_sizes(obj, n, size), season = year_of(obj) + 1, by_rows = rules_on();
-    /* With the rows: the real group of the coming season first, then a club of three groups keeps its group in the next
-     * three. Summer 2002 with changing rules off: a club keeps its group first (as 0.7.0), then the real group. */
+    /* With the rows: the real group of the coming season first, then a club of three groups keeps its group in the
+     * next three. */
     int keeps = ng == GROUPS && groups_now(obj) == GROUPS;
     for (int pass = 0; list && pass < 2; pass++) {
         int keep_pass = pass == (by_rows ? 1 : 0), left = 0;

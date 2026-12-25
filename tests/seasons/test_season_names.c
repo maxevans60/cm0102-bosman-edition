@@ -1,10 +1,4 @@
-/* Test of the names lookup after the table (0.6.2 open item 71, src/recomp_rt/win/season_names.c).
- *
- * Usage: season_names_test <names.tsv of the build> <scratch folder>
- * After the table's last season each file keeps the names of its last season with a name (the after-table rule), and
- * up to the last season nothing changes. A small table of the test checks a file named in the last season, a file
- * whose names end earlier, a gap inside the table, a second load and a load that fails. The names table of the
- * build checks every file and object to 2301. */
+/* Test of the names lookup after the table (0.6.2 open item 71, src/recomp_rt/win/season_names.c). */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"

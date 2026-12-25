@@ -1,7 +1,4 @@
-/* ctest net_scale (0.7.0 item 212): every coordinate on the network is a classic one. ds_classic must undo
- * display.c's scale exactly, for left and top edges and for right and bottom edges, so that a widescreen host sends
- * the values of the original and a widescreen joiner gets its own screen back after it widens them. In classic mode
- * both are the identity. Zero and negative values keep their meaning. */
+/* ctest net_scale. */
 #include "display_scale.h"
 
 #include <stdio.h>

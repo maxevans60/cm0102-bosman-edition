@@ -1,10 +1,4 @@
-/* Clear errors, connection test and ping (0.7.0 slice 7, docs/specs/2026-10-27-online-play-0.7.0-spec.md):
- * - the control packets of net_core.c: the game reads only its own bytes, the host learns the ping, and the joiner
- *   tells a Kick, a broken connection and a host quit apart;
- * - the reasons of failed connects and binds;
- * - every text of net_errors.c;
- * - the ping and the "lobby does not answer" row of the game list, and pingMs in the lobby's JSON;
- * - the connection test against a fake lobby, one run for each result. */
+/* Clear errors, connection test and ping. */
 #include "net_core.h"
 #include "net_errors.h"
 #include "lobby.h"
@@ -32,9 +26,7 @@ static const uint8_t game2[] = {3, 0, 0, 0, 3, 'a', 'b'};                    /* 
 static const uint8_t from_joiner[] = {2, 0, 0, 0, 1, 'c'};                    /* a click */
 enum { END_QUIT, END_KICK, END_CLOSE, END_EXIT };
 
-/* The host: sends game1 with a PING before it, game2 one byte at a time (as Network::send_packet 0x77ac30 sends the
- * length, 0x77ad10..0x77ad46) with PINGs that must wait for the packet's end, reads the joiner's click with no
- * control bytes, waits for a ping, then ends the way that end says. Exit 0 when all of it held. */
+/* The host. */
 static pid_t host(uint32_t me, uint16_t port, int end)
 {
     pid_t pid = fork();
@@ -95,9 +87,7 @@ static int read_packet(uint32_t c, uint8_t *out, unsigned n)
 }
 
 /* A control packet that arrives between the runtime's look for one and the game's read (slice 9's quit leg of
- * 2026-10-29: the host's game read a PONG as a packet of opcode 0xbe & 31 = 30). The host sends a PING at every call
- * for RACE_MS and no game bytes; the joiner reads as receive_packet 0x77af20 does, one byte at a time. Every byte
- * that the joiner's game gets is a control packet that reached it. */
+ * 2026-10-29: the host's game read a PONG as a packet of opcode 0xbe & 31 = 30). */
 #define RACE_MS 3000
 static void test_control_race(void)
 {
@@ -464,8 +454,8 @@ static void test_connection_test(void)
         {RELAY_FAILS, NT_RELAY_DOWN, "the relay fails"},
         {RELAY_STRIPPED, NT_RELAY_BLOCKED, "a proxy takes the Upgrade header off"},
         {RELAY_ANSWERS_101, NT_RELAY_DOWN, "an answer that is not the relay's"},
-        /* Item 213: each step may take as long as the game's own lobby calls (LH_TIMEOUT_MS), so a list that
-         * answers after 7 s on a slow line passes, as it does in play. */
+        /* Item 213: each step may take as long as the game's own lobby calls (LH_TIMEOUT_MS), so a list that answers
+         * after 7 s on a slow line passes, as it does in play. */
         {LOBBY_LIST_SLOW, NT_WORKS, "the lobby's list answers after 7 s"},
     };
     for (unsigned i = 0; i < sizeof cases / sizeof cases[0]; i++) {

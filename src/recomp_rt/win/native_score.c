@@ -1,33 +1,4 @@
-/* Native manager_manager.cpp and player_stats.cpp parts of the AI transfer search (native.h, slice N-score):
- * score_staff_for_job 0x69d1b0, MANAGER_MANAGER::is_vacancy_candidate 0x69fc60 and PlayerStats::get_language_fluency
- * 0x7c6830. Plan: docs/research/2026-12-06-native-shortlist-plan.md; method and checks:
- * docs/research/2026-12-06-native-score.md.
- *
- * 0x69d1b0 score_staff_for_job, stdcall (staff, club, viewer, job) ret 0x10. A Staff record is 0x6e bytes (the
- * staff table [0xae23bc]); viewer is a Staff (the chairman or manager who judges), or 0.
- *   Reads: staff +0x00 id, +0x18 age, +0x1a nation, +0x24 and +0x39 clubs, +0x28 and +0x3d job bytes, +0x58..+0x5b
- *   staff attributes, +0x59, +0x69 the non-player record (+0x04 ability, +0x06 potential, +0x0c reputation,
- *   +0x0e..+0x22 attribute bytes, +0x1d, +0x1e); viewer +0x69 and its non-player bytes +0x0e..+0x22 and +0x1d;
- *   club +0x53 nation, +0x57, +0x80 reputation, +0x9b..+0xaf likes and dislikes, +0xbf; a club of the staff +0x53,
- *   +0x57, +0x80; nation +0x77 language, +0x7e, +0x85; [club +0x57] +0x69; [0xae2364] the staff count; the game
- *   date [0xae2c90] and [0xae2c92]; the month table 0x9b8448; [0xb74350] the PlayerStats object. The callees
- *   0x5407e0, 0x53b900, 0x53d980, 0x7c6830 and the pow call 0x945ff0 read their own.
- *   Writes (stack only): its argument 3 (sp + 0xc) when it takes the club's [club +0xbf] as the viewer (0x69d202,
- *   0x69d214), and a stand-in Staff record at esp + 0x2c of its frame (sp - 0x7c) for 0x5407e0 when there is no
- *   viewer (0x69d25b..0x69d2d9). The SEH frame at fs:[0] is put back before each return, so it is left out.
- *   The other locals ([esp + 0x10], [esp + 0x14], [esp + 0x1a..0x28]) are C variables. [esp + 0x10] holds the
- *   nation read at 0x69ea71: the code stores it at 0x69e5e2 only when it finds a nation, else the last scratch
- *   value stays there; s10 below follows that (see the comment at 0x69e5b9).
- *   x87: the pow call 0x945ff0 (0x69d737) runs recompiled with the two operands on the x87 stack as the original
- *   has them; every other x87 step is in double in the original's order.
- * 0x69fc60 is_vacancy_candidate, thiscall (int *id) ret 4. Reads [this +8] the list (+0 count, +2 first node, +0xa
- *   cursor), each node (+0 data, +6 next) and data +6, and [id]. Writes the cursor [list +0xa] while it walks and
- *   puts it back at each exit, so the native walk leaves it alone; the error box path (a node or data of 0) runs the
- *   original's calls 0x944cff, 0x90d130, 0x944c9f and 0x5e8290 recompiled and writes [0xb67a34] = 0.
- * 0x7c6830 get_language_fluency, thiscall (staff, club, language, use_contract) ret 0x10. Reads staff +0x00, +0x1a,
- *   +0x1e, +0x39, the nations +0x77, club +0x53, [0xae2364], the contract of 0x4cf5f0 +0x4f, this +0x3c and +0x44
- *   (a sorted table of 6-byte rows: staff id, language, fluency) and [0xae1050]. Writes nothing outside its stack:
- *   the bsearch key at sp - 8 is a local here (the comparator 0x7c6d40 is pure and native below). */
+/* Native manager_manager.cpp and player_stats.cpp parts of the AI transfer search. */
 #include "native.h"
 
 #pragma clang fp contract(off)
@@ -76,9 +47,7 @@ static inline int32_t mul_near_div(int32_t v, int32_t e, double d)
     return ft((double)v * t);
 }
 
-/* 0x547790 club_likes_staff (staff, club) and 0x5477d0 club_dislikes_staff: club +0x9b/+0x9f/+0xa3 or
- * +0xa7/+0xab/+0xaf holds the staff. 0x547810 and 0x547840 (staff, viewer): the viewer's [+0x65] +0x1c/+0x20/+0x24
- * or +0x28/+0x2c/+0x30. Pure reads with stack writes below esp only, so they run here. */
+/* 0x547790 club_likes_staff. */
 static int club_lists(uint32_t staff, uint32_t club, uint32_t off)
 {
     if (!staff || !club) return 0;
@@ -92,17 +61,8 @@ static int viewer_lists(uint32_t staff, uint32_t viewer, uint32_t off)
     return NR32(l + off) == staff || NR32(l + off + 4) == staff || NR32(l + off + 8) == staff;
 }
 
-/* _CIpow 0x945ff0 with y = 2.0 and x an integer, as the recompiled code computes it (the x87 of the runtime:
- * fyl2x is y * log2(x), frndint rounds by the control word, f2xm1 is exp2 - 1, fscale is ldexp by the truncated
- * power). P is the esp at its entry; the stack words of the original are written (later game code reads leftover
- * stack bytes, open item 85).
- * 0x945ff0: sub esp, 0x10; x at [esp], y at [esp + 8]; call 0x946012 (return 0x946005). 0x946012: push eax (the
- * high word of y), fnstcw over its low half (0x27f: no call of 0x94bbe5); y's exponent is not 0x7ff; 0x94bc15
- * (return 0x946041) loads x. x = 0 (0x946148..0x94619a): the result is +0.0 (y even, 0x9461e5 returns cl 2,
- * return 0x94616d). x < 0 (0x9461c0): 0x9461e5 (return 0x9461c7) finds y even, x becomes -x and the path of x > 0
- * follows with no sign change (0x946066). x > 0 (0x94605f): fyl2x; 0x94bbd0 (return 0x946066) takes 2 to that
- * power; [0xde2f84] = 0 goes on to 0x94bcb9, which stores the result at its esp - 8 and returns it as it is for a
- * normal result (exponent not 0 nor 0x7ff). Another control word than 0x27f runs the recompiled code. */
+/* _CIpow 0x945ff0 with y = 2.0 and x an integer, as the recompiled code computes it (the x87 of the runtime: fyl2x is
+ * y * log2(x), frndint rounds by the control word, f2xm1 is exp2 - 1, fscale is ldexp by the truncated power). */
 static double pow_int_sq(uint32_t P, int32_t xi, uint32_t ecx)
 {
     if (__builtin_expect(fpu.cw != 0x27f, 0)) {
@@ -150,7 +110,7 @@ static inline int is_human(uint32_t staff) { return (int32_t)NR32(staff) >= (int
 static inline double above_or(double a, double b) { return a > b ? a : b; }
 
 /* The kept registers at each call as the original has them: ebx the club (0x69d1e8), esi the staff (0x69d1ce), edi
- * and ebp as given. Native leaves write their pushes from them (open item 85: the game reads leftover stack bytes). */
+ * and ebp as given. */
 #define KEEP(d, p) (cpu.ebx = club, cpu.esi = staff, cpu.edi = (uint32_t)(d), cpu.ebp = (p))
 
 static uint32_t score_staff_for_job(uint32_t sp, uint32_t staff, uint32_t club, uint32_t viewer, uint32_t a4,
@@ -188,8 +148,8 @@ static uint32_t score_staff_for_job(uint32_t sp, uint32_t staff, uint32_t club, 
         KEEP(edi0, rbp);
         edi = (int16_t)c_005407e0(body - 0x10u, 0x69d24cu, 0, staff, ebp, 1);
     } else {
-        /* 0x69d25b..0x69d2e8: a stand-in Staff at esp + 0x2c with five dates (0x54a110: day 0x28, year 0x7b4,
-         * flag 1), id 0, nation = the club's, second nation 0, club +0x39 = club, +0x61 and +0x69 0. */
+        /* 0x69d25b..0x69d2e8: a stand-in Staff at esp + 0x2c with five dates (0x54a110: day 0x28, year 0x7b4, flag
+         * 1), id 0, nation = the club's, second nation 0, club +0x39 = club, +0x61 and +0x69 0. */
         static const uint32_t dates[5] = {0x3c, 0x55, 0x5d, 0x6a, 0x72};
         for (int i = 0; i < 5; i++) {
             NW16(body + dates[i], 0x28);
@@ -476,8 +436,8 @@ static uint32_t score_staff_for_job(uint32_t sp, uint32_t staff, uint32_t club, 
     default:                                            /* 11 (0x69d5fc) and outside 5..15 (0x69d434) */
         return NEG_SCORE;
     }
-    /* [esp + 0x10] at 0x69e5b9: every path through the job blocks ends with the store of staff +0x5b - 10
-     * (0x69db26, 0x69dea3, 0x69e220, 0x69e4d4, 0x69e598); the human path (0x69d44e) stores nothing to it. */
+    /* [esp + 0x10] at 0x69e5b9: every path through the job blocks ends with the store of staff +0x5b - 10 (0x69db26,
+     * 0x69dea3, 0x69e220, 0x69e4d4, 0x69e598); the human path (0x69d44e) stores nothing to it. */
     if (!human_path) s10 = (uint32_t)(s8(staff + 0x5b) - 10);
     /* 0x69e5b9..0x69e5e2: the nation of a club of his of the club's nation, else his own. */
     const uint32_t cn0 = NR32(club + 0x53);
@@ -556,9 +516,7 @@ static uint32_t score_staff_for_job(uint32_t sp, uint32_t staff, uint32_t club, 
             else if (bp < 0x1a5e)
                 edi = s14 = ft((double)s14 * 0.75);
             if (bp < 0x1c52) {
-                /* 0x69e84b..0x69e891: Date::set 0x549f70 (23, 6, 2003, -1) at esp + 0x1c: day of the year
-                 * [0x9b8448 + 6 * 2] + 23, not a leap year; no error box for these values. The game date
-                 * before it: the year above, or the same year and a day above. */
+                /* 0x69e84b..0x69e891. */
                 uint16_t day = (uint16_t)(NR16(MONTH_DAYS + 12u) + 0x17u), year = 0x7d3;
                 uint16_t gy = NR16(GAME_YEAR);
                 if (year > gy || (year == gy && (int16_t)day > (int16_t)NR16(GAME_DAY)))

@@ -1,9 +1,4 @@
-/* The periods of a league of any size (0.7.2 league sizes, slice 10, D6): season_periods.c.
- *
- * The class periods here are the original's: HolFirst::add_result 0x5f65b0 starts periods 1, 2 and 3 at rounds 8, 16
- * and 26 (0x5f65ce, 0x5f65da, 0x5f65e6) of 34, and HolFirst::create_period_stage 0x5f6ad0 gives them 8, 8, 10 and 8
- * matches (0x5f6be2, 0x5f6bd6). BelSecond::add_result 0x420110 starts periods 1 and 2 at rounds 10 and 22 (0x42012e,
- * 0x42013a) of 34, and BelSecond::create_period_stage 0x4204d0 gives them 10, 12 and 12 (0x4205b9, 0x4205cb). */
+/* The periods of a league of any size (0.7.2 league sizes, slice 10, D6): season_periods.c. */
 #include "season_periods.h"
 
 #include <stdio.h>
@@ -34,8 +29,7 @@ static void check_parts(const char *name, const int *starts, int parts, int roun
 
 int main(void)
 {
-    /* Gap 33: a row's own count of periods, R / P rounds each from round 0, the rest in no period (-1). The Eerste
-     * Divisie 2005/06: six periods of six matches in 38 rounds; First Division B 2016/17: two periods of 14 in 28. */
+    /* Gap 33: a row's own count of periods, R / P rounds each from round 0, the rest in no period (-1). */
     CHECK(season_period_own_length(38, 6) == 6 && season_period_own_length(28, 2) == 14, "own lengths");
     CHECK(season_period_own_length(5, 6) == 0 && season_period_own_length(28, 1) == 0, "own: no length");
     CHECK(season_period_own_of(38, 6, 0) == 0 && season_period_own_of(38, 6, 5) == 0 &&
@@ -82,7 +76,8 @@ int main(void)
     CHECK(!season_period_stage_done(19, 0, 0), "a stage of no rounds is not a period");
 
     /* The fifth and sixth periods of the Eerste Divisie 2005/06 to 2008/09 (gap 33): the original's words ("Fourth
-     * Period" long and plural, "Period 4" short: 0x4b9a44, 0x4ba0d0, 0x4ba758 at id 0x43c) with the next number. */
+     * Period" long and plural, "Period 4" short: 0x4b9a44, 0x4ba0d0, 0x4ba758 at id 0x43c) with the next number.
+     * */
     CHECK(!strcmp(season_period_name(5, 0), "Fifth Period") && !strcmp(season_period_name(6, 0), "Sixth Period"),
           "long names of periods 5 and 6");
     CHECK(!strcmp(season_period_name(5, 1), "Period 5") && !strcmp(season_period_name(6, 1), "Period 6"),

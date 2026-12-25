@@ -1,5 +1,4 @@
-/* The plan of the European play-off shape (season_europe_po.h): which clubs play and in which order. Pure C, no game
- * memory, so the ctest season_europe_po links it alone (tests/seasons/test_season_europe_po.c). */
+/* The plan of the European play-off shape (season_europe_po.h): which clubs play and in which order. */
 #include "season_europe_po.h"
 
 #include <string.h>

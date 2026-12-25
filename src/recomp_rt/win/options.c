@@ -66,7 +66,7 @@ static const OptionDef defs[OPT_COUNT] = {
     /* 0.7.0 slice 4: read at each lobby request (net_lobby.c). */
     [OPT_ONLINE_PLAY] = {"online_play", KIND_SWITCH, "on", NULL, 3, "Online play",
         "Shows online games in the game list and lists a network game that you host online. Off shows LAN games only and never contacts the online service."},
-    /* 0.7.0 slice 6 (Q38): the Network tab of the Options box sets it; the join check reads it (net_lobby.c). */
+    /* 0.7.0 slice 6: the Network tab of the Options box sets it; the join check reads it (net_lobby.c). */
     [OPT_GAME_PASSWORD] = {"game_password", KIND_TEXT, "", NULL, 3, "Game password",
         "The password that a human manager types to join a network game that you host. Empty means no password."},
     /* 0.7.3 slice 13 (issue 140): read at each new number (squad_numbers.c). */
@@ -166,8 +166,7 @@ static const char *shown_values(int id)
     return id == OPT_SAVE_FOLDER ? "<folder>" : id == OPT_GAME_PASSWORD ? "<password>" : "<version>";
 }
 
-/* The comment line of an option in settings.txt: its values, its label and its description. A rule option adds that
- * a game keeps it, and long_game_repair that its line does nothing (a new game always starts with it off). */
+/* The comment line of an option in settings.txt: its values, its label and its description. */
 static const char *comment_of(int id)
 {
     static char comments[OPT_COUNT][TEXT_MAX];
@@ -227,9 +226,7 @@ static int parse_enum(const char *list, const char *v)
     }
 }
 
-/* A word of an option that was a switch before and is a choice now: on gives the old look. attribute_colours
- * was a switch up to 0.7.x, so its on, yes and true read as bosman and its off, no and false as off. hidden_attributes
- * was a switch up to 0.8.3: its on reads as page, the second page of 0.8.0. */
+/* A word of an option that was a switch before and is a choice now. */
 static void legacy_word(int id, char *word)
 {
     if (id != OPT_ATTRIBUTE_COLOURS && id != OPT_HIDDEN_ATTRIBUTES) return;
@@ -358,8 +355,8 @@ void options_load(const char *path)
         refresh_comments(path);
     }
 
-    /* The test switch RECOMP_SEASON_CODE=off (Q342, season.c) writes no season line: the file stays as a
-     * build without the season code leaves it. */
+    /* The test switch RECOMP_SEASON_CODE=off writes no season line: the file stays as a build
+     * without the season code leaves it. */
     const char *season_code = getenv("RECOMP_SEASON_CODE");
     int no_season_line = season_code && !strcmp(season_code, "off") && !present[OPT_SEASON];
     if (no_season_line) present[OPT_SEASON] = 1;
@@ -419,8 +416,8 @@ static void option_key(const char *line, char *key, size_t room)
     key[*p == '=' ? n : 0] = 0;
 }
 
-/* The value to write for option id, from the word that the caller gives: switches become on or off,
- * enums become lower case, text loses the spaces at its ends. Returns 0 when the word does not fit. */
+/* The value to write for option id, from the word that the caller gives: switches become on or off, enums become
+ * lower case, text loses the spaces at its ends. */
 static int normalise(int id, const char *value, char *out)
 {
     const OptionDef *d = &defs[id];
@@ -448,8 +445,8 @@ static int normalise(int id, const char *value, char *out)
     return parse_enum(d->values, out) >= 0;
 }
 
-/* The whole file at path in one block (NUL at the end), or NULL with *missing set to 1 when the file
- * does not exist, or NULL with *missing 0 when it cannot be read. */
+/* The whole file at path in one block (NUL at the end), or NULL with *missing set to 1 when the file does not exist,
+ * or NULL with *missing 0 when it cannot be read. */
 static char *read_whole(const char *path, size_t *size, int *missing)
 {
     *missing = 0;
@@ -492,9 +489,7 @@ static int replace_file(const char *tmp_path, const char *path)
 }
 
 /* An option line whose comment line above it is an older text of its own comment ("# <name> = ..."): that comment
- * gets the text of this version, so the file keeps saying what each option does. Every other line, comment and line
- * end stays. Comments that the player wrote stay too: only a comment that starts with "# <name> = " is replaced. The
- * file is written only when a comment changed, through a temporary file as options_set does. */
+ * gets the text of this version, so the file keeps saying what each option does. */
 static void refresh_comments(const char *path)
 {
     size_t size = 0;

@@ -1,7 +1,5 @@
 /* Which fixtures take the day of a qualifier (open item 168, season_friendly_dates.c side_busy): the fixture of a
- * side of the qualifier, or of a national side of its nation, takes it. A league match of a club of that nation
- * does not: a league club has its nation at +0x53 too (0x90db33), and the call-up move moves its league fixtures
- * when more than 2 of its players are called up (0x7777e0 at 0x77795c, the count at 0x77793d). Before item 168 every club of the nation took the day. ctest season_side_busy. */
+ * side of the qualifier, or of a national side of its nation, takes it. */
 #include "win.h"
 #include "season.h"
 #include "season_uefa_days.h"
@@ -64,9 +62,7 @@ int main(void)
     put32(CLUBS, BASE);
     put32(CLUB_COUNT, N_CLUBS);
     put32(NATION_COUNT, N_NATIONS);
-    /* Nations 0x500000 (Argentina), 0x500100 (Paraguay), 0x500200 (Brazil). League clubs: 0 and 1 of Argentina,
-     * 2 of Paraguay, 3 of Argentina (the last league row, before the national sides). National sides: 4 Argentina, 5 Paraguay, 6 Brazil, 7 Argentina Under 21,
-     * 8 Paraguay Under 21, 9 Brazil Under 21. */
+    /* Nations 0x500000 (Argentina), 0x500100 (Paraguay), 0x500200 (Brazil). */
     static const uint32_t nation[N_CLUBS] = {0x500000, 0x500000, 0x500100, 0x500000, 0x500000,
                                              0x500100, 0x500200, 0x500000, 0x500100, 0x500200};
     for (int i = 0; i < N_CLUBS; i++) put32(club(i) + 0x53, nation[i]);

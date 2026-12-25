@@ -1,4 +1,4 @@
-/* New competitions (0.6.0; season_comps.h, design docs/research/2026-10-18-new-comps.md). */
+/* New competitions (0.6.0; season_comps.h, design the research notes). */
 #include "rules.h"
 #include "win.h"
 #include "inflation.h"
@@ -39,12 +39,7 @@ extern const SeasonCompDef season_goldcup_qual_comp, season_ofc_qual_comp;
 /* 0.7.4 slice 29c: the qualifying of the Africa Cup of Nations and of the Asian Cup. */
 extern const SeasonCompDef season_acn_qual_comp, season_asian_qual_comp;
 
-/* Test only (RECOMP_SEASON_COMPS_TEST=1, tests/seasons/season_comps_check.py): a new record "Test New Cup" with an
- * object of the Inter-American Cup class (Inter_Amer_Cup 0x632080, thiscall (year, record), ret 8, new 0xb2,
- * sweep-europe 2.1) in entry 2. It takes the rows of the Intercontinental Cup, so it is made in 2001/02 to
- * 2004/05. Without the variable the module skips it. With RECOMP_SEASON_COMPS_TEST=runtime the module skips this
- * compiled def and takes a copy of it from the runtime list instead (test_runtime_def), which proves that a runtime
- * def plays as a compiled one. */
+/* Test only. */
 static uint32_t test_make(const SeasonCompDef *d, uint32_t rec, int year, int loading);
 static const SeasonCompDef test_new_cup = {"intercontinental_cup", "test_new_cup", "Test New Cup", 2, test_make,
                                            "UEFA Cup", "Test Cup", 10};
@@ -69,24 +64,19 @@ extern const SeasonCompDef season_cup_sudamericana, season_cup_recopa, season_cu
 /* Slice 20d (season_divisions.c): the second group of the Greek second tier, a GreSecond object. */
 extern const SeasonCompDef season_div_gre_group;
 
-/* Slice 24, part b (U8, Q364): the Conference League from 2021/22, a new record with a second object of the
- * Uefa_Cup class in the Europe entry 3 (docs/research/2026-10-18-conference-league-object.md). Its record copies
- * the UEFA Cup's continent, nation and colours, and its level (+0x69) is the UEFA Cup's 18: the fixture order
- * (0x48da90), the team pick (MATCH_MAN::pick_team 0x6dc154) and the referee order (0x79d410) read it, so the
- * cup counts as much as the Europa League (doc, decision 5). season_uefa_cup_kind tells it from the Europa League by
- * its record, so the wraps of season_uefa_cup.c and season_uefa_qual.c give it its own rules. */
+/* Slice 24, part b: the Conference League from 2021/22, a new record with a second object of the Uefa_Cup
+ * class in the Europe entry 3. */
 static uint32_t ecl_make(const SeasonCompDef *d, uint32_t rec, int year, int loading);
 static const SeasonCompDef conference_league = {"Conference League", SEASON_UEFA_ECL_FILE, SEASON_UEFA_ECL_RECORD, 3,
                                                 ecl_make, "UEFA Cup", "Conference League", 18};
 
-/* Slice 20e: the state championships of 12 states of the North, Northeast and Central regions of Brazil, objects
- * of the North class (season_bra_states.c, Q332). */
+/* Slice 20e: the state championships of 12 states of the North, Northeast and Central regions of Brazil, objects of
+ * the North class. */
 extern const SeasonCompDef season_bra_state_ma, season_bra_state_am, season_bra_state_pi, season_bra_state_ac,
     season_bra_state_rn, season_bra_state_pb, season_bra_state_al, season_bra_state_se, season_bra_state_df,
     season_bra_state_es, season_bra_state_ms, season_bra_state_to;
 
-/* Slice 20b: group C of the single Serie C (2014/15 on) on the C2/A object (season_divisions_ita.c). The original
- * makes C2/A only with the extra division flag; without it the module makes the object. */
+/* Slice 20b: group C of the single Serie C (2014/15 on) on the C2/A object (season_divisions_ita.c). */
 extern const SeasonCompDef season_ita_group_c;
 
 static const SeasonCompDef *const compiled_defs[] = {
@@ -135,17 +125,14 @@ static uint32_t test_make(const SeasonCompDef *d, uint32_t rec, int year, int lo
     rt_callback(0x632080u, 2, args);
     if (rt_unwinding) return 0;
     cpu = saved;
-    /* A vtable copy, as each real def's object has one (season_club_cups.c): with the original's vtable the names
-     * kind of slice 15 sees a second Inter-American Cup (class_of in season_names.c) and gives the record that
-     * class's name ("Copa Interamericana"), not the name of the def's rows. */
+    /* A vtable copy, as each real def's object has one. */
     uint32_t vt = season_comps_vtable(d, rd32(g_mem, obj), 40);
     if (vt) wr32(g_mem, obj, vt);
     return obj;
 }
 
-/* operator new 0x944cf1 with the class size 0xb3 (as 0x8314bf), then Uefa_Cup::Uefa_Cup 0x9022e0, thiscall
- * (year, record) ret 8. It writes the vtable 0x970790 (0x90232d), runs the seeding of the year (0x902377) and
- * takes its entrants (0x90237e); at a load it reads its state from its saved file (0x90235f). */
+/* operator new 0x944cf1 with the class size 0xb3 (as 0x8314bf), then Uefa_Cup::Uefa_Cup 0x9022e0, thiscall (year,
+ * record) ret 8. */
 static uint32_t ecl_make(const SeasonCompDef *d, uint32_t rec, int year, int loading)
 {
     (void)d;
@@ -173,12 +160,7 @@ static int test_mode(void)
     return mode;
 }
 
-/* ---- The def list: the compiled defs, then the runtime defs ----
- *
- * Index i of every state array below is the def's place in this list: the compiled defs first, in the order of
- * compiled_defs, then the runtime defs in the order that season_comps_add_def took them. A runtime def keeps its
- * index for the whole run, so its state and its vtable copy stay with it. The arrays hold every compiled def and
- * SEASON_COMPS_MAX_RUNTIME runtime defs (72 with the 56 compiled defs of December 2026). */
+/* ---- The def list. */
 
 #define MAX_DEFS (COMPILED_COUNT + SEASON_COMPS_MAX_RUNTIME)
 
@@ -412,9 +394,8 @@ uint32_t season_comps_top_club(uint32_t continent_key, const uint32_t *skip, int
     return best;
 }
 
-/* One copy per def for the whole run (runtime memory from win_static_alloc, never freed): a later call for the
- * same def gives the same copy, made again from the class's vtable. Slice 28: each copy and the class of its
- * original are kept for the rules report (season_comps_class). */
+/* One copy per def for the whole run (runtime memory from win_static_alloc, never freed): a later call for the same
+ * def gives the same copy, made again from the class's vtable. */
 #define MAX_COPIES MAX_DEFS
 static struct { uint32_t copy, original; } copies[MAX_COPIES];
 static int copy_count;
@@ -440,8 +421,8 @@ uint32_t season_comps_vtable(const SeasonCompDef *d, uint32_t vtable, int slots)
     return made[i];
 }
 
-/* Slice 28: the class of a vtable copy for the rules report and the season change: the original's class and
- * kind, with the file of the def whose object holds the copy (season_comps.h, "Rules for the slices"). */
+/* Slice 28: the class of a vtable copy for the rules report and the season change: the original's class and kind,
+ * with the file of the def whose object holds the copy (season_comps.h, "Rules for the slices"). */
 const SeasonCompClass *season_comps_class(uint32_t vtable)
 {
     static SeasonCompClass out;
@@ -495,8 +476,8 @@ void season_comps_set_slot(uint32_t vtable, int slot, const char *name, void (*f
     if (vtable && slot >= 0) wr32(g_mem, vtable + 4u * (uint32_t)slot, rt_host_fn(name, fn));
 }
 
-/* The entry exists in the game (season_comps.h): a national entry with its nation selected, a continental or
- * world entry with at least one object of the original. */
+/* The entry exists in the game (season_comps.h): a national entry with its nation selected, a continental or world
+ * entry with at least one object of the original. */
 static int entry_in_game(int entry)
 {
     if (entry < 0 || entry >= ENTRY_COUNT) return 0;
@@ -506,8 +487,7 @@ static int entry_in_game(int entry)
     return (int32_t)rd32(g_mem, e + 0xc) > 0;
 }
 
-/* [0xadadfc][record id] = obj. The daily update walks the table, not the entry arrays (0x5ce060), so an object
- * added after build_comp_object_table 0x8386f0 needs its slot (new-comps-load doc, section 1, point 5). */
+/* [0xadadfc][record id] = obj. */
 static void set_table_slot(uint32_t rec, uint32_t obj)
 {
     uint32_t table = rd32(g_mem, COMP_TABLE);
@@ -548,30 +528,7 @@ static uint32_t make(const SeasonCompDef *d, int i, int s, int loading)
 
 /* ---- The rule kind ---- */
 
-/* 0.6.2 item 135: the competitions of the defs that had real editions before the table's first season (2001/02),
- * by `file`. Such a competition that the game makes at a season change is played again, not for the first time
- * (the lead's ruling on Max's rule of real life, 5 November 2026). Editions from 2001/02 on come from the table.
- * Sources, English Wikipedia, read 5 November 2026:
- * - Recopa Sudamericana: first edition 1989, a hiatus from 1999 to 2002 (club-world-8).
- * - CONCACAF Gold Cup: first edition 1991, then 1993, 1996, 1998 and 2000.
- * - Finalissima (CONMEBOL-UEFA Cup of Champions): 1985 and 1993, then 2022 (int-continental-4).
- * - Turkish Super Cup: the Presidential Cup from 1966 to 1998, the TFF Super Cup from 2006 (rus-tur-271).
- * - Conference League Cup (National League Cup): from 1979/80 to 2000/01, then 2004/05 (eng-303).
- * - Greek second tier, group 2: three or four groups from 1959/60 to 1974/75, two groups in 1968/69 and from 1975/76
- *   to 1982/83 (Football League (Greece), 1968-69 Beta Ethniki).
- * - Italian third tier, group C: three groups from the reform of 1959 to 1977/78 (Serie C).
- * 0.7.4 slice 25 (English Wikipedia, read 2 December 2026): the DFB-Supercup of 1987 to 1996 (DFL-Supercup), the
- * Supercopa do Brasil of 1990 and 1991, the Croatian Super Cup from 1992 and the Danish Super Cup from 1994.
- * 0.7.4 slice 26 (English and Portuguese Wikipedia, rsssf.org, read 2 December 2026): the Copa Argentina of 2011/12 was
- * its third edition, the Copa Norte of 2002 its sixth, the Liigacup of 2004 its eighth; the Copa do Nordeste and the Copa
- * Centro-Oeste had editions before 2002 too.
- * New ones, so not in the list: the Copa Sudamericana (2002), the Suruga Bank Championship (2008), the FIFA
- * Intercontinental Cup (2024, a new competition, not the Intercontinental Cup of 1960 to 2004), AFC Champions
- * League Two (2024/25), the UEFA Conference League (2021/22), the two Nations Leagues (2018/19), the Russian Super
- * Cup (2003), the Russian Premier League Cup (2003) and the Superfinalen (2009).
- * The Brazilian state championships are held from 2001/02, so the game makes them at the start. The All-Ireland cup
- * (the Setanta Cup) is new too: its first edition, of 2005, is in the row of 2004/05, and the game plays it from
- * there (item 145; before, the game first made the cup in 2010/11 and the list held it). */
+/* 0.6.2 item 135. */
 static const char *const played_before_table[] = {
     "new_recopa", "new_concacaf_gold_cup", "new_finalissima", "new_tur_super", "new_conf_cup", "gre_second",
     "new_goldcup_qual", "new_acn_qual", "new_asian_qual", "ita_ser_c2a", "new_ger_super", "new_bra_super", "new_cro_super",
@@ -596,8 +553,8 @@ static void comps_entry(const SeasonChange *c)
         if (!d || d->entry != c->entry || objects[i]) continue;
         if (season_comps_def_held(d, c->season) != 1 &&
             !(d->early && season_changing_rules() && season_comps_def_held(d, c->season + 1) == 1))
-            continue;   /* slice 28: `early`, only with changing rules on (Q398: with them off a cup that the start
-                         * season does not hold stays off); slice 21c: the def's own `held` */
+            continue;   /* slice 28: `early`, only with changing rules on; slice 21c: the def's own `held`.
+                         * */
         char name[64];
         table_name(d, c->season, name, sizeof name);
         uint32_t obj = make(d, i, c->season, 0);
@@ -629,7 +586,7 @@ uint32_t season_comps_make_late(const SeasonCompDef *d, int season)
 }
 
 /* F400: a def's object in the start season of a 2001 game with changing rules on, at the end of the new game
- * (season_new_cups.c, new_game). Only with its entry in the game and the table holding it in that season. */
+ * (season_new_cups.c, new_game). */
 uint32_t season_comps_make_start(const SeasonCompDef *d, int season)
 {
     if (!d || !season_comps_on() || !entry_in_game(d->entry) || season_comps_def_held(d, season) != 1) return 0;
@@ -643,7 +600,7 @@ int season_comps_made_in(uint32_t comp)
     return 0;
 }
 
-/* A later name of the table (Q226, Q238). */
+/* A later name of the table. */
 static void comps_after(const SeasonChange *c)
 {
     if (!season_comps_on()) return;
@@ -675,8 +632,8 @@ void season_comps_reset(void) { reset(); season_bra_states_reset(); season_bra_c
 
 /* ---- The load: build_comp_object_table 0x8386f0 ---- */
 
-/* The file name that the object's save writes (Cup 0x5210fe..0x521162, League 0x6891ce..0x68923a): the long name
- * of the record with "/" and "." made "_", then "_<record id>.tmp". */
+/* The file name that the object's save writes (Cup 0x5210fe..0x521162, League 0x6891ce..0x68923a): the long name of
+ * the record with "/" and "." made "_", then "_<record id>.tmp". */
 static void save_file(uint32_t rec, char *out, size_t room)
 {
     char name[64];
@@ -686,9 +643,8 @@ static void save_file(uint32_t rec, char *out, size_t room)
     snprintf(out, room, "%s_%d.tmp", name, (int)rd32(g_mem, rec));
 }
 
-/* 1 when the load extracted the saved file of the competition of record rec to the user folder (a stale file of
- * the game folder, which win_existing_file gives too, is not this game's). Inference: the temp files are in the
- * user folder, as the game's own *.tmp files of a run are. */
+/* 1 when the load extracted the saved file of the competition of record rec to the user folder (a stale file of the
+ * game folder, which win_existing_file gives too, is not this game's). */
 static int saved_in_user_folder(uint32_t rec)
 {
     char file[128], host[2048];
@@ -697,16 +653,8 @@ static int saved_in_user_folder(uint32_t rec)
 }
 
 /* The record of a def's competition in this game: its object's record (+4), or, at a load before
- * season_comps_before_comp_table has made the objects, the record of a def whose saved file the load extracted
- * (0.6.2 open item 91). The load files every fixture of the save under a type: the FIXTURE_MANAGER constructor
- * 0x5a9cf0 (called at 0x82c548) calls 0x5ac3b0 at 0x5a9ffb, which works out the type with 0x48dd70 (0x5ac523),
- * which asks 0x669ae0 (0x48deb6); build_comp_object_table runs only later (0x82c5f6). A type test that asked the
- * objects alone gave the fixtures of the season's international competitions type 3, not 1, after every load:
- * the squad pass 0x76b100 reads types 0 and 1 only, and their sides played with the squad they last had
- * (Portugal fielded 10 in the Nations League in September 2076, 17 of its 27 players picked for a B
- * international). No entry_in_game test here, unlike the load's own: the entry of a continental competition
- * needs objects that key_nation_create_all_comps (0x82c5aa) makes after the fixtures. No answer is kept while the
- * record table is empty (the load frees it at 0x82abea and reads it again before 0x82c548). */
+ * season_comps_before_comp_table has made the objects, the record of a def whose saved file the load extracted (0.6.2
+ * open item 91). */
 uint32_t season_comps_record_of(const SeasonCompDef *d)
 {
     int i = def_index(d);
@@ -724,12 +672,7 @@ uint32_t season_comps_record_of(const SeasonCompDef *d)
     return loading_records[i];
 }
 
-/* build_comp_object_table, cdecl, called by create_game (0x829640) and the load (0x82c5f6). Its one wrap is in
- * season_names.c (slices 15 and 26 both need it); it calls this before the original. At a load the
- * creators made only the original's objects (key_nation_create_all_comps 0x669180 at 0x82c5aa), so each def
- * whose object's file came out of the save is made again here, before the original fills [0xadadfc] from the
- * entry arrays. The constructor reads its state from that file. Inference: the temp files are in the user
- * folder, as the game's own *.tmp files of a run are. */
+/* build_comp_object_table, cdecl, called by create_game (0x829640) and the load (0x82c5f6). */
 void season_comps_before_comp_table(void)
 {
     if (season_comps_on() && !season_change_is_creating()) {
@@ -747,34 +690,17 @@ void season_comps_before_comp_table(void)
     objects_made = 1;
 }
 
-/* ---- New records (docs/research/2026-10-18-new-comp-records.md) ----
- *
- * The comp records are one array of 0x6b-byte records at [0xae23d0]: C club comps, N nation comps, then F = 0x7f
- * friendly records. [0xae2378] = C + N + F, [0xae2380] = N, [0xae23d8] = the first nation comp (the loader's
- * sizing 0x529a8a..0x529aca and layout 0x529f6f..0x529fba). Record +0 is its index (doc 1.5). A new record goes
- * at C + N, before the friendly records: only the friendly records move, and they are blank at a new game
- * (0x52a060..0x52a1ab). The array lies in the loader's one block [0xae23a4], so the module copies it into a new
- * block (the game's malloc 0x944e46) and frees that block itself (database_free_all_tables 0x528080 only clears
- * the pointer, 0x528234). It does this only at the database load of a new game (database_load 0x528540 with the
- * file source, stream 0), before the id pass 0x5315a0 turns the ids of the records into pointers. A save holds
- * the records in its nation_comp.dat part (writer 0x52fb65), so a load gets them back with no change. */
+/* ---- New records ---- The comp records are one array of 0x6b-byte
+ * records at [0xae23d0]. */
 
 #define NATION_COUNT 0xae2380u          /* s32: N */
 #define NATION_RECORDS 0xae23d8u        /* the first nation comp */
 #define FRIENDLY_RECORDS 0x7f
-/* The most new records of one game. 13 defs have `like` on main at slice 21c's merge (2026-10-20, with slices 24, 26c
- * and 28); the ctest season_comps_new_records (tests/seasons/comps_new_records_check.py) fails when the defs with
- * `like` outgrow it, and a game logs every def that finds no room (wanted). */
+/* The most new records of one game. 13 defs have `like` on main at slice 21c's merge. */
 #define MAX_NEW 56
 
 /* 56 is a size of this module's own name arrays (names in grow and season_comps_records_stale, 52 bytes a name on the
- * host's stack). The original has no table of a fixed size behind it (0.7.4 slice 26b, read again): the records are the
- * block that grow makes, build_comp_object_table 0x8386f0 allocates [0xadadfc] with [0xae2378] * 4 bytes (0x8386f0..
- * 0x838706) and grow adds the new records to that count, Club_History::get_league_comp_ids 0x443770 and get_cup_comp_ids
- * 0x443a20 allocate count * 4 (0x4437a3..0x4437b0, 0x443a53..0x443a60), and the other readers of the count are bounds
- * tests (0x447625, 0x59cd29, 0x7645e9, 0x7836dd, 0x79d423, 0x7aebac, 0x84a396, 0x88c76e). The 32 before was a guess of
- * this module. Two limits of ours stay: MAX_DEFS defs (the compiled defs and SEASON_COMPS_MAX_RUNTIME runtime defs),
- * and 4096 competitions (season_change.c, season_report.c). */
+ * host's stack). */
 
 static uint32_t call_cdecl(uint32_t fn, int nargs, const uint32_t *args)
 {
@@ -788,18 +714,18 @@ static int loading_files;               /* 1 inside database_load 0x528540 of a 
 static int grown;                       /* 1 when the id pass of this load ran */
 static uint32_t new_block;              /* the module's copy of the array, 0 when none */
 
-/* The records the next new game needs: each def with `like` whose record the data lacks, and that the game can
- * make. wanted fills names (at most MAX_NEW) and returns the count. It needs the data (the record names). */
+/* The records the next new game needs: each def with `like` whose record the data lacks, and that the game can make.
+ * wanted fills names (at most MAX_NEW) and returns the count. */
 static int wanted(const char (*have)[52], int have_count, char (*names)[52])
 {
     int start = season_start_year(), rules = season_next_rules(), n = 0;
-    if (!season_code_on() || (start == SEASON_FIRST_YEAR && !rules)) return 0;   /* the base game, Q152 */
+    if (!season_code_on() || (start == SEASON_FIRST_YEAR && !rules)) return 0;
     for (int i = 0; i < def_count(); i++) {
         const SeasonCompDef *d = def_at(i);
         if (!d || !d->like || !d->record) continue;
         int h = season_comps_def_held(d, start);
-        if (h == 0 && d->early && rules && season_comps_def_held(d, start + 1) == 1) h = 1;   /* slice 28 (Q398) */
-        if (h < 0 || (!h && (!rules || def_next_edition(d, start) == NEVER))) continue;  /* Q232 */
+        if (h == 0 && d->early && rules && season_comps_def_held(d, start + 1) == 1) h = 1;   /* slice 28 */
+        if (h < 0 || (!h && (!rules || def_next_edition(d, start) == NEVER))) continue;
         int known = 0;
         for (int j = 0; j < have_count; j++)
             if (!strcmp(have[j], d->record)) known = 1;
@@ -860,8 +786,8 @@ static void grow(void)
         wr32(g_mem, r, (uint32_t)(cn + j));                             /* id = index (doc 1.5) */
         put_name(r + NAME_AT, names[j], 0x34);
         put_name(r + 0x38, d && d->short_name ? d->short_name : names[j], 0x1b);
-        /* Slice 20: level -1 copies the level of `like` (a division of the nation takes the rank of the division
-         * it sits beside: the club moves count the tier by it, season_clubs.c). */
+        /* Slice 20: level -1 copies the level of `like` (a division of the nation takes the rank of the division it
+         * sits beside: the club moves count the tier by it, season_clubs.c). */
         if (d && d->level < 0 && like) wr16(g_mem, r + 0x69, rd16(g_mem, like + 0x69));
         else wr16(g_mem, r + 0x69, (uint32_t)(d && d->level > 0 ? d->level : 1));
     }
@@ -885,7 +811,7 @@ static void grow(void)
 }
 
 /* The added records in the data that runs: the last records of the nation block whose name is the record of a def
- * with `like` (at a load they come from the save). For the hiding wraps below. */
+ * with `like` (at a load they come from the save). */
 static int added_in_data(void)
 {
     uint32_t base = rd32(g_mem, COMP_RECORDS);
@@ -935,8 +861,7 @@ RT_WRAP(00528540, database_load)
     season_english_reset();
     o_00528540();
     loading_files = was;
-    /* The .lng files that the load copied, in the rows of the new game's data (season_lng.c). The names are still
-     * English here: the language names read the files after the load (Config::apply_and_save 0x5d8480). */
+    /* The .lng files that the load copied, in the rows of the new game's data (season_lng.c). */
     if (!rt_unwinding && files && cpu.eax) season_lng_fit_temp();
     season_english_reset();     /* the load wrote CM3_TEMP\eng.lng: a lookup reads it again (season_english.c) */
 }
@@ -972,8 +897,8 @@ RT_WRAP(00528080, database_free_all_tables)
 
 int season_comps_added_records(void) { return added_in_data(); }
 
-/* Three functions take [0xae2378] - 0x7f as C + N: the key id matcher loop 0x604241 and the language checks
- * 0x533e94 and 0x5451c1. They run with the added records hidden, as the original sees the data (doc 2.1, 2.4). */
+/* Three functions take [0xae2378] - 0x7f as C + N: the key id matcher loop 0x604241 and the language checks 0x533e94
+ * and 0x5451c1. */
 static void hidden(void (*fn)(void))
 {
     int k = added_in_data();
@@ -982,10 +907,8 @@ static void hidden(void (*fn)(void))
     if (k) wr32(g_mem, COMP_RECORD_COUNT, rd32(g_mem, COMP_RECORD_COUNT) + (uint32_t)k);
 }
 
-
 /* The language names call themselves first with language 0 (0x5339f6 and the next cases of the jump table at
- * 0x5339ec). When the names are in another language that inner call reads eng.lng and checks the counts too, so
- * only the outer call hides the added records: a hide in both took them off twice. */
+ * 0x5339ec). */
 static int lng_depth;
 
 static void hidden_once(void (*fn)(void))

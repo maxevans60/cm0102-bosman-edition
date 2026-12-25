@@ -10,7 +10,7 @@ its PATCHES, so the translation checks each constant in the same way.
 
 Font number: size, baseline, cursor and line height. 0: 9, +3, 15 (symbol.ttf). 1: 9, +3, 15 (small.t2k).
 2: 10, +4, 18. 3: 14, +4, 21 (medium.t2k). 4: 16, +4, 24. 5: 18, +4, 27. 6: 20, +9, 39 (large.t2k).
-7: 22, +11, 45. Evidence: docs/research/2026-10-16-hd-text.md and the list of the 59 instructions in
+7: 22, +11, 45. Evidence: the research notes and the list of the 59 instructions in
 docs/research/2026-10-16-hd-text-patches.txt.
 """
 

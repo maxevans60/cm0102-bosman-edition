@@ -43,7 +43,7 @@ hold the real age. The human's age is shown on no screen: the profile tabs that 
 0x874cef, text 0xa85010) are greyed for a human manager. Below 128 every value is the original's.
 
 Money (faults 27 and 28, Q24). The club balance is signed 64-bit (finance +0x00), but some readers keep 32 bits. The
-trace is in docs/research/2026-10-30-money-64bit.md. Each patch gives the original's result whenever the original's
+trace is in the research notes. Each patch gives the original's result whenever the original's
 32-bit value holds the right number, so it acts only above 2,147,483,647, but for the top wage:
 - `Finance::get_transfer_budget` 0x598800: this year's net spend (0x598f4f), pending fees plus that spend (0x598f8b,
   0x598f92) and the balance less 10m or 15m (0x599135, 0x599185, used at 0x5991d0, 0x5991d6 and 0x599201) keep

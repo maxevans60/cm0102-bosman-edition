@@ -1,8 +1,5 @@
 /* The runtime heap (src/recomp_rt/heap.c) at the end of its arena (0.6.0 release test, decision O121): when the top
- * would pass the end, the free small blocks join the large spans once, and later blocks are cut from them. The test
- * runs the heap in a small arena: it fills it with blocks of many sizes, frees most of them, then asks for sizes
- * that the free lists do not hold. Before the join that stopped with "heap full"; now the blocks come from the
- * joined spans, no live block overlaps another, and a really full arena still stops with "heap full". */
+ * would pass the end, the free small blocks join the large spans once, and later blocks are cut from them. */
 #include "rt.h"
 #include "rt_host.h"
 
@@ -70,8 +67,7 @@ int main(void)
         else kept++;
     }
     uint32_t top_before = rt_heap_top();
-    /* 2. Ask for sizes that no free list holds (600 to 1944 bytes; a joined span is about 2.4 KB, since one kept
-     *    block in ten splits the free memory): more than the room left above the top, so the heap must join. */
+    /* 2. */
     int n2 = 0, start = nb;
     for (int k = 0; k < 3000 && nb < MAXB; k++) {
         len[nb] = 600u + (uint32_t)(k % 25) * 56u;
@@ -108,8 +104,7 @@ int main(void)
     CHECK(!bad, "%d blocks overwritten after free and realloc", bad);
     printf("heap: %d kept, top %u KB before the join, %u KB after; free %u KB\n", kept, (top_before - RT_HEAP_BASE) >> 10,
            (rt_heap_top() - RT_HEAP_BASE) >> 10, rt_heap_free_bytes() >> 10);
-    /* 5. After the limit, a large block that grows by a little at each realloc (an array of the game grows by 6400
-     *    bytes) keeps its bytes and mostly stays in place, in the last eighth of the arena kept for large blocks. */
+    /* 5. */
     {
         uint32_t size = 64000, a = rt_alloc(size), moves = 0;
         for (uint32_t k = 0; k < size; k++) g_mem[a + k] = (uint8_t)(k * 7);

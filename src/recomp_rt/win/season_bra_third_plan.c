@@ -1,8 +1,4 @@
-/* The forms of the Série C by season (0.7.4 slice 21b, S16). Pure: no game memory (ctest season_bra_third).
- *
- * Every form is the form of its pt.wikipedia.org season page "Campeonato Brasileiro de Futebol de <year> - Série C" (2002
- * to 2026 read; docs/research/2026-12-02-brazil-serie-c.md gives the evidence of each field), 2027 and 2028 the rules row
- * bra-107 and bra-108. A row holds the real season of the next year. */
+/* The forms of the Série C by season (0.7.4 slice 21b, S16). */
 #include "season_bra_third.h"
 
 #include <stdio.h>

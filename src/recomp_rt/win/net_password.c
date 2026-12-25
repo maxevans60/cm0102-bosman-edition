@@ -1,20 +1,4 @@
-/* The joiner's password box (0.7.0 slice 6, Q38, docs/specs/2026-10-27-online-play-0.7.0-spec.md).
- *
- * The host's password is game_password on the Network tab of the Options box (options_screen.c). The join check
- * of slice 4 carries it (net_core.h, BOSMAN HELLO): a joiner with no password or a wrong one gets
- * "BOSMAN PASSWORD", and its connect fails. The original then shows "Unable To Join" (setup_create_or_join_
- * network_game 0x8388e0: confirm_push 0x591840 at 0x838a67, whose result it does not read: it returns -4 at
- * 0x838a6f). For that refusal the wrap of 0x591840 (net_lobby.c) opens this box in its place, a screen of the
- * runtime pushed with flag 1 as Game Settings is (0x8238bb), so the game draws it over the game list.
- *
- * The box has one text field that hides its text (Display::add_item 0x55f990 with type 0x18 and text flags 0x8c,
- * as the original's password box at 0x822f56..0x822f9f), and Cancel and Join. The field writes into a buffer of
- * the runtime, as the game name field writes into 0xdd70dc (0x81f243..0x81f287). Join sets the password of the join
- * check and closes the box (-9). The screen loop then calls the game list's input with no widget (-1). For that
- * call the wrap of setup_handle_select_network_game_input 0x81fbd0 sets the command word 0xdd6bde to -3, the id of
- * Next: the input takes the word when no widget is clicked (0x81fd8f..0x81fd96), and Next joins the game named in
- * the Join field 0xdd70dc (0x81fd99..0x81fdc4). So the join runs again through the original's code, with the
- * password. A wrong password opens the box again, with a line that says so. */
+/* The joiner's password box. */
 #include "win.h"
 #include "invite.h"
 #include "net_core.h"
@@ -129,8 +113,7 @@ static void password_build(void)
     rt_ret_cdecl(0);
 }
 
-/* The input, cdecl (s16 widget). A click that ends the text entry gives the field, then Join in the next poll of the
- * same press (research note, section 11): both count. */
+/* The input, cdecl (s16 widget). */
 static void password_input(void)
 {
     int16_t w = (int16_t)rt_arg(0);
@@ -199,8 +182,8 @@ RT_WRAP(0081fbd0, select_network_game_input)
         o_0081fbd0();
         return;
     }
-    /* The input can return -11 before it reads the command word while the list's count changes (0x81fc58..
-     * 0x81fc7a), so the retry stays until the join's connect, or until the Join field is empty (0x81fdb2). */
+    /* The input can return -11 before it reads the command word while the list's count changes (0x81fc58.. 0x81fc7a),
+     * so the retry stays until the join's connect, or until the Join field is empty (0x81fdb2). */
     command_before = rd16(g_mem, COMMAND);
     command_set = 1;
     wr16(g_mem, COMMAND, NEXT_ID);

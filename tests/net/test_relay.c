@@ -1,11 +1,4 @@
-/* Joins through the relay (0.7.0 slice 5): WebSocket frames (websocket.c), the socket pair (hn_pair), and a
- * host and a human manager in this process that meet through a fake relay on 127.0.0.1 (relay.c, net_core.c).
- * The fake relay follows server/README.md ("Relay") and counts the frames that the host sends, so the test sees
- * the batches. The real relay's own tests are in server/test.
- *
- *   relay_test                 the tests above
- *   relay_test --https <url>   one lobby_http GET of <url>/v1/health: exit 0 when the lobby answers
- *                              (tests/net/tls_check.py runs it against a local TLS server) */
+/* Joins through the relay (0.7.0 slice 5). */
 #include "relay.h"
 #include "websocket.h"
 #include "lobby_http.h"

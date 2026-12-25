@@ -1,20 +1,5 @@
-/* Native player turn of the match engine, N2 slice A3 (the framework of native.h, docs/research/2026-12-06-nm-turn.md).
- *
- * MATCH_PLAYER::take_turn 0x7103e0 and the leaves it calls. The code follows the original instruction by instruction
- * with the registers as local variables (eax, ecx, edx, ebx, esi, edi, esp), so that eax at each ret, the words that
- * the original pushes and the bytes of its frame are the same. Comments cite the addresses of the original.
- *
- * Rules of this file:
- * - esp is the esp of the original at each point. A call writes its return address at esp - 4 and the callee's sp
- *   is esp - 4. A callee with ret n takes 4 + n off; a cdecl callee (utils_random) takes 4, the caller adds the rest.
- * - Before a call that can go to recompiled code, sync() puts eax, edx, ebx, esi and edi in cpu, so that the callee
- *   pushes the original's values. After it, ecx and edx come back from cpu. At each ret the kept registers ebx, esi
- *   and edi go back to the values at entry (the original pops them).
- * - utils_random 0x90cfc0 goes through c_0090cfc0 (N1's). rnd() also writes its two pushes (ecx, esi at 0x90cfc0,
- *   0x90cfc1) and gives the original's ecx (popped, so as before) and edx (the remainder, so the result, at
- *   0x90d028) for a range within -0xffff..0xffff.
- * - The entry eax of take_turn comes from cpu.eax (the adapter a_ leaves it as the recompiled caller had it). A native
- *   caller must put eax in cpu.eax before it calls n_007103e0. */
+/* Native player turn of the match engine, N2 slice A3 (the framework of native.h,
+ * the research notes). */
 #include "native.h"
 
 #pragma STDC FP_CONTRACT OFF
@@ -71,11 +56,9 @@ static inline uint32_t ftol(R *r, uint32_t ra, double v)
     return r->eax;
 }
 
-/* ---- 0x6c38c0 CM3_MATCH_ENGINE position of a player's slot (thiscall, ecx the engine, one argument, ret 4) ----
- * The caller pushed the player at esp; call at esp. 0x6c38c0: edx = the player; al = the slot byte at +0x19
- * (0x6c38c4). Below 0 or above 10 (0x6c38c9, 0x6c38cd): xor ax, ax (0x6c38e4). Else edx = the signed side at +0x27
- * (0x6c38cf), eax = the slot (0x6c38d3), ecx = [ecx + side * 4 + 0x8ebc] (0x6c38d6), ax = the word at
- * [ecx + slot * 2] (0x6c38dd). ret 4 takes the return address and the argument. */
+/* ---- 0x6c38c0 CM3_MATCH_ENGINE position of a player's slot (thiscall, ecx the engine, one argument, ret 4) ---- The
+ * caller pushed the player at esp; call at esp. 0x6c38c0: edx = the player; al = the slot byte at +0x19 (0x6c38c4).
+ * */
 static inline void pos_6c38c0(R *r, uint32_t ra)
 {
     uint32_t pl = NR32(r->esp);
@@ -106,12 +89,7 @@ static inline uint32_t pos_or0(R *r, uint32_t ra)
     return r->eax;
 }
 
-/* ---- 0x6f09b0 MATCH_PLAYER::distance_to_cell (thiscall, ecx the player, x and y, ret 8, float result) ----
- * The caller pushed y, then x (x at esp, y at esp + 4); call at esp. 0x6f09b0: eax = the row at +0x103, edx = y
- * ([esp + 8] at entry, 0x6f09b7); eax - edx, absolute by cdq, xor, sub (0x6f09bc..0x6f09c2); push esi (0x6f09be);
- * esi = the signed low byte * 9 (0x6f09c4, 0x6f09c7); the same for the column at +0x102 and x ([esp + 8] after the
- * push, 0x6f09ca..0x6f09dd); esi += the signed low byte (0x6f09e0); st0 = the float at [esi * 4 + 0xa15e44]
- * (0x6f09e2). pop esi, ret 8. Gives the value; eax, ecx and edx as the original leaves them. */
+/* ---- 0x6f09b0 MATCH_PLAYER. */
 static inline double dist_6f09b0(R *r, uint32_t ra)
 {
     uint32_t sp = r->esp - 4u, pl = r->ecx;
@@ -133,10 +111,7 @@ static inline double dist_6f09b0(R *r, uint32_t ra)
     return (double)NRF32(idx * 4u + 0xa15e44u);
 }
 
-/* ---- 0x6cb960 the ball cell in the attacking box (thiscall, ecx the engine unused, side flag, x, y, ret 0xc) ----
- * The caller pushed flag, x, y (flag at esp); call at esp. 0x6cb960: side flag 1 (0x6cb964): x in 2..6 and y in
- * 10..11 give al = 1 (0x6cb96c..0x6cb980); else x in 2..6 and y in 0..1 (0x6cb985..0x6cb999). Else al = 0
- * (0x6cb99e). The high bytes of eax stay. */
+/* ---- 0x6cb960 the ball cell in the attacking box. */
 static inline uint32_t box_6cb960(R *r, uint32_t ra)
 {
     uint32_t f = NR8(r->esp), x = NR8(r->esp + 4u), y = NR8(r->esp + 8u);
@@ -152,17 +127,7 @@ static inline uint32_t box_6cb960(R *r, uint32_t ra)
     return v;
 }
 
-/* ---- 0x6bce20 CM3_MATCH_ENGINE::can_marker_challenge (thiscall, ecx the engine, marker, x, y, ret 0xc) ----
- * The caller pushed y, x, then the marker (the marker at esp); call at esp. 0x6bce20: push esi; esi = the engine;
- * ecx = the marker (0x6bce23). No marker: 0 (0x6bce29). The marker on the cell x, y: 0 (0x6bce2b..0x6bce45). His
- * state byte at +0x2b 2 or more: 0 (0x6bce47). He holds the ball ([engine + 0xf582]) or is the engine's
- * [0xf57a]: 0 (0x6bce4d..0x6bce5b). Else his marking rating 0x6f4600 (0x6bce5d) 0: 0; a stoppage
- * ([engine + 0x8eb2] not 0): 0 (0x6bce66); else 1 (0x6bce70).
- * 0x6f4600 (thiscall, the marker): push esi; esi = the marker; al = his slot at +0x19; push eax (0x6f4606); ecx =
- * [his engine + 0x19e] + side * 6371 + 0x91e2, his side's formation (0x6f4607..0x6f4622), edx = side * 3185 on the
- * way (0x6f4616); call 0x5b57c0 Formation::get_marking_type (0x6f4629): eax = the signed slot, al = the byte at
- * [formation + slot + 0x5b4] (0x5b57c0, 0x5b57c5), ret 4. Bit 2: al = the rating at +0x10a, else +0x108
- * (0x6f462e..0x6f463a). */
+/* ---- 0x6bce20 CM3_MATCH_ENGINE. */
 static inline uint32_t mark_6bce20(R *r, uint32_t ra)
 {
     uint32_t sp = r->esp - 4u, eng = r->ecx;
@@ -220,12 +185,7 @@ zero:
     })
 
 /* One pass of the marker loop of take_turn (four copies in the original: 0x7105dc, 0x7106e4, 0x710778, 0x710837,
- * 0x7108f1, the same steps with other registers). The counter byte at [esp + 0xe]. For each marker i below the
- * count at +0x101: edi = this + i * 4 + 0x1ae; push the row +0x103, the column +0x102 and the marker [edi] (in
- * that order) and call 0x6bce20 on the engine. Yes: dl = +0x107, bl = +0x104 (his ratings), push 0x384, the byte
- * dl at [esp + 0x13], random(900); when +0x107 * +0x104 (signed bytes) is at most the roll + 0x32, ecx = the marker
- * and call 0x714d40, his defensive move. Then al = the counter + 1 (0x71063c..0x71064e).
- * v selects the registers of the copy: 0 for 0x7105dc and 0x7106e4, 1 for 0x710778 and 0x7108f1, 2 for 0x710837. */
+ * 0x7108f1, the same steps with other registers). */
 static void marker_loop(R *r, int v, uint32_t ra_mark, uint32_t ra_rnd, uint32_t ra_def)
 {
     uint32_t E = r->esp, pl = r->esi;
@@ -306,8 +266,8 @@ static void marker_loop(R *r, int v, uint32_t ra_mark, uint32_t ra_rnd, uint32_t
     }
 }
 
-/* The end of 0x7107ec and 0x7108ab: the state byte +0x2b becomes 1 when 0, the action 0x67 at +0x198, then
- * random(5) + 5 goes to [esp + 0x14] and is added to the float at +0x4d (0x710805..0x71081e). */
+/* The end of 0x7107ec and 0x7108ab: the state byte +0x2b becomes 1 when 0, the action 0x67 at +0x198, then random(5)
+ * + 5 goes to [esp + 0x14] and is added to the float at +0x4d (0x710805..0x71081e). */
 static void rest_end(R *r, uint32_t ra)
 {
     uint32_t pl = r->esi;
@@ -320,9 +280,8 @@ static void rest_end(R *r, uint32_t ra)
     NWF32(pl + 0x4du, f);
 }
 
-/* ---- 0x7103e0 MATCH_PLAYER::take_turn (thiscall, the player in ecx, ret) ----
- * sub esp, 0x14; push ebx, esi, edi; esi = this (0x7103e0..0x7103e6). Frame: E = esp after the pushes; [E + 0xe] the
- * marker counter, [E + 0x10], [E + 0x14] and [E + 0x18] words of the rolls. */
+/* ---- 0x7103e0 MATCH_PLAYER::take_turn (thiscall, the player in ecx, ret) ---- sub esp, 0x14; push ebx, esi, edi;
+ * esi = this (0x7103e0..0x7103e6). */
 uint32_t n_007103e0(uint32_t sp, uint32_t ra, uint32_t ecx)
 {
     (void)ra;
@@ -595,7 +554,7 @@ void f_005a8f60(void);
 void f_00945934(void);
 
 /* A call of a recompiled function whose arguments the code pushed: ra at esp - 4; pops: the bytes of arguments the
- * callee takes off (ret n). Gives eax; ecx and edx come back from cpu. */
+ * callee takes off (ret n). */
 static inline uint32_t callx(R *r, RtFn f, uint32_t ra, uint32_t pops)
 {
     NW32(r->esp - 4u, ra);
@@ -625,7 +584,7 @@ static inline double callx_f(R *r, RtFn f, uint32_t ra, uint32_t pops)
 static inline uint32_t side_x6371(uint32_t side) { return side * 6371u; }
 
 /* 0x5b57c0 Formation::get_marking_type (thiscall, ecx the formation, the slot byte, ret 4): eax = the signed slot
- * byte (0x5b57c0), al = [formation + slot + 0x5b4] (0x5b57c5). The caller pushed the slot word at esp. */
+ * byte (0x5b57c0), al = [formation + slot + 0x5b4] (0x5b57c5). */
 static inline void marking_type_5b57c0(R *r, uint32_t ra)
 {
     NW32(r->esp - 4u, ra);
@@ -634,8 +593,8 @@ static inline void marking_type_5b57c0(R *r, uint32_t ra)
     r->esp += 4u;
 }
 
-/* 0x5b5270 Formation::get_player_instructions (thiscall, the slot byte, ret 4): edx = the signed slot (0x5b5270),
- * eax and edx = the two words at [formation + slot * 8 + 0x188b] (0x5b5275, 0x5b527c). */
+/* 0x5b5270 Formation::get_player_instructions (thiscall, the slot byte, ret 4): edx = the signed slot (0x5b5270), eax
+ * and edx = the two words at [formation + slot * 8 + 0x188b] (0x5b5275, 0x5b527c). */
 static inline void instructions_5b5270(R *r, uint32_t ra)
 {
     NW32(r->esp - 4u, ra);
@@ -646,8 +605,7 @@ static inline void instructions_5b5270(R *r, uint32_t ra)
 }
 
 /* 0x6c4180 the rows past the offside line (thiscall, ecx the engine, flag byte, row byte, ret 8): flag 1: al =
- * [engine + 0x8eb0], cl = the row, eax -= ecx (0x6c4187..0x6c4191). Else dl = [engine + 0x8eaf], al = the row,
- * eax -= edx (0x6c4196..0x6c41a0). The caller pushed the row, then the flag. */
+ * [engine + 0x8eb0], cl = the row, eax -= ecx (0x6c4187..0x6c4191). */
 static inline void offside_rows_6c4180(R *r, uint32_t ra)
 {
     uint32_t f = NR8(r->esp), row = NR8(r->esp + 4u);
@@ -665,7 +623,7 @@ static inline void offside_rows_6c4180(R *r, uint32_t ra)
 }
 
 /* 0x6cb930 the row in the attacking half (flag byte, row byte, ret 8): flag 1: al = row below 3 (0x6cb934..0x6cb94f);
- * flag 0: al = row above 8 (0x6cb944..0x6cb94f); other flags 0. The high bytes of eax stay. */
+ * flag 0: al = row above 8 (0x6cb944..0x6cb94f); other flags 0. */
 static inline uint32_t half_6cb930(R *r, uint32_t ra)
 {
     uint32_t f = NR8(r->esp);
@@ -677,12 +635,7 @@ static inline uint32_t half_6cb930(R *r, uint32_t ra)
     return v;
 }
 
-/* 0x6cfda0 CM3_MATCH_ENGINE::is_player_nearest_to_ball (thiscall, ecx the engine, the player, ret 4). The caller
- * pushed the player at esp. push esi, esi = the player, push edi, edi = the engine (0x6cfda0..0x6cfda6); ecx = the
- * player, call get_position 0x717410 (0x6cfdaa): eax = the player, ecx = his engine, none: eax = 0 (0x717423), else
- * push eax and call 0x6c38c0 (0x71741c). Position 1 (the goalkeeper, 0x6cfdaf): side 1 (0x714d30 at 0x6cfdb7) gives
- * [engine + 0x8ead], side 0 gives [engine + 0x8eac] (0x6cfdc0, 0x6cfdd6). Else side 1: eax = the player is
- * [engine + 0xf58a] (0x6cfdec), else [engine + 0xf586] (0x6cfdfe). */
+/* 0x6cfda0 CM3_MATCH_ENGINE::is_player_nearest_to_ball (thiscall, ecx the engine, the player, ret 4). */
 static inline uint32_t nearest_6cfda0(R *r, uint32_t ra)
 {
     uint32_t sp = r->esp - 4u, pl = NR32(r->esp), eng = r->ecx;
@@ -737,8 +690,7 @@ static inline uint32_t move_to(R *r, uint32_t ra)
  * and a bit. */
 static inline uint32_t team_instr(uint32_t eng, uint32_t side) { return NR32(eng + side_x6371(side) + 0x9766u); }
 
-/* The error stop of 0x71592b..0x71599a: 0x6ce110 found no player. It writes the message, shows the box and ends
- * the program (0x945934 is exit(-1)). */
+/* The error stop of 0x71592b..0x71599a: 0x6ce110 found no player. */
 static void defensive_no_player(R *r, uint32_t E)
 {
     PUSH(r, E + 0x48u);
@@ -769,13 +721,8 @@ static void defensive_no_player(R *r, uint32_t E)
     native_fatal(0x71599au, "exit(-1) returned");
 }
 
-/* ---- 0x714d40 MATCH_PLAYER::choose_defensive_off_ball_move (thiscall, the player in ecx, ret) ----
- * push ebp; ebp = esp; esp &= ~7; esp -= 0x238; push ebx, ebp, esi, edi; esi = this (0x714d40..0x714d51).
- * Frame (E = esp after the pushes): [E + 0x13] the flag of a set target, [E + 0x27] marking type bit 4,
- * [E + 0x14] and [E + 0x20] the target row and column (bytes, read as words), [E + 0x38] the position word,
- * [E + 0x3c] and [E + 0x40] the out words of 0x6c2a40 and later his column and row, [E + 0x18] and [E + 0x28] the
- * target cell of 0x6c2be0 and 0x715f50, [E + 0x2c] a float distance or a roll, [E + 0x30] a double factor, [E + 0x44]
- * a float; [E + 0x48] and [E + 0x148] the buffers of the error stop. */
+/* ---- 0x714d40 MATCH_PLAYER::choose_defensive_off_ball_move (thiscall, the player in ecx, ret) ---- push ebp; ebp =
+ * esp; esp &= ~7; esp -= 0x238; push ebx, ebp, esi, edi; esi = this (0x714d40..0x714d51). */
 uint32_t n_00714d40(uint32_t sp, uint32_t ra, uint32_t ecx)
 {
     (void)ra;
@@ -1820,15 +1767,8 @@ done:
     return r->eax;
 }
 
-/* ---- 0x715f50 MATCH_PLAYER::bias_target_column (thiscall, the player, the column byte, ret 4) ----
- * The caller pushed the column at esp. push esi, esi = this (0x715f50). The goalkeeper flag (position & 1,
- * 0x715f67): the column. push ebx; bl = his rating +0x10a; random(0x15) at or below bl * 2: the column (0x715f73..
- * 0x7160c2). Else bl = the base: when the position has no flag 0x80 and random([data + 0x18]) beats
- * random(0x29), the wing column (side 1: 7, side 0: 1, 0x715fc7); else the column. Then the flags 0x200, 0x100,
- * 0x400: when none is set and random([data + 0x19]) beats random(0x29), bl += 4, else bl += the column
- * (0x715fd9..0x716055). Then flag 0x800: when not set and random([data + 0x17]) beats random(0x29), bl += 7 for
- * side 0 or 1 for side 1 (0x716094), else bl += the column. Gives the signed bl / 3 (0x7160a9..0x7160bd: imul
- * 0x55555556, the high word plus its sign bit). [this + 0x6d] is his player data. */
+/* ---- 0x715f50 MATCH_PLAYER::bias_target_column (thiscall, the player, the column byte, ret 4) ---- The caller
+ * pushed the column at esp. push esi, esi = this (0x715f50). */
 static uint32_t bias_715f50(R *r, uint32_t ra)
 {
     const uint32_t arg = NR8(r->esp);
@@ -1944,19 +1884,14 @@ NATIVE_IMPL(00713fc0);
 void f_006bce80(void);
 void f_006cb700(void);
 
-/* The checks of 0x714442..0x714643 on the ball cell (bytes al = the column [engine + 0x8ea7], cl = the row
- * [engine + 0x8ea8]): 1 when the ball is in the box at the end of the side's flag (0x6cb960 written out: column 2
- * to 6 and row 10 to 11 for dl 0, row 0 to 1 for dl 1). The jumps differ per copy and stay in the caller. */
+/* The checks of 0x714442..0x714643 on the ball cell. */
 static inline int ball_in_box(uint32_t side, int8_t col, int8_t row)
 {
     if (col < 2 || col > 6) return 0;
     return side == 0 ? row >= 0xa && row <= 0xb : row >= 0 && row <= 1;
 }
 
-
-/* The chance to make a run of 0x714187..0x7141f7 and 0x7142e8..0x714358: p = the position word (al & 0x40 the
- * target man flag), the float (1 - word [this + 0x35] * [0x96a600]) * (+0x101 * +0x107) at [E + 0x28], and
- * random(p ? 20 : 50) below it. v selects the registers of the copy (0 for 0x714187, 1 for 0x7142e8). */
+/* The chance to make a run of 0x714187..0x7141f7 and 0x7142e8..0x714358. */
 static int run_chance(R *r, uint32_t E, int v, uint32_t ra_pos, uint32_t ra_rnd)
 {
     uint32_t pl = r->esi;
@@ -1991,8 +1926,8 @@ static int run_chance(R *r, uint32_t E, int v, uint32_t ra_pos, uint32_t ra_rnd)
     return (r->eax & 0x100u) != 0;                     /* test ah, 1: the roll below */
 }
 
-/* 0x6bce80 CM3_MATCH_ENGINE::choose_move_cell (pl, &col, &row, kind) on the engine; the caller has pushed
- * nothing yet. Pushes kind, &[E + 0x18], &[E + 0x14], pl. Gives al. */
+/* 0x6bce80 CM3_MATCH_ENGINE::choose_move_cell (pl, &col, &row, kind) on the engine; the caller has pushed nothing
+ * yet. */
 static inline uint32_t move_cell(R *r, uint32_t E, uint32_t kind, uint32_t ra)
 {
     PUSH(r, kind);
@@ -2017,12 +1952,8 @@ static inline void move_code(R *r, uint32_t x, uint32_t y, uint32_t code, uint32
     move_to(r, ra);
 }
 
-/* ---- 0x713fc0 MATCH_PLAYER::choose_attacking_off_ball_move (thiscall, the player in ecx, one word, ret 4) ----
- * sub esp, 0x224; push ebx, esi, edi; esi = this (0x713fc0..0x713fca). Frame (E = esp after the pushes): [E + 0xf]
- * the range of a roll, [E + 0x10] a word (the position, the rolls), [E + 0x14] and [E + 0x18] the cell of
- * 0x6bce80 and 0x6c2a40, [E + 0x1c] and [E + 0x20] the target row and column, [E + 0x27] marking type bit 4,
- * [E + 0x28] a float or the marked man's column, [E + 0x2c] his row, [E + 0x30] and [E + 0x130] the buffers of the
- * error report. The word argument is not read. */
+/* ---- 0x713fc0 MATCH_PLAYER::choose_attacking_off_ball_move (thiscall, the player in ecx, one word, ret 4) ---- sub
+ * esp, 0x224; push ebx, esi, edi; esi = this (0x713fc0..0x713fca). */
 uint32_t n_00713fc0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
 {
     (void)ra;

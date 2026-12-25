@@ -1,34 +1,4 @@
-/* The CONCACAF Gold Cup and the Finalissima (0.6.0 slice 28 part b, Q368). Research and evidence:
- * docs/research/2026-10-18-gold-cup-class.md ("class doc" below) and 2026-10-18-nations-league.md (the
- * decisions of part b).
- *
- * The Gold Cup. One object of the class copa_america (goldcup.cpp: ctor 0x5e0660, size 0xf6, vtable 0x96b400)
- * on a new record "CONCACAF Gold Cup" (season_comps.h, `like`), in the international entry 1 as the Copa
- * America (0x830e4a). Nearly every Copa America fact of the class is a direct call or an inline instruction
- * (class doc 1), so this file and small blocks in slice 27's files test the object by its record
- * (season_gold_cup_of: [this + 4], written at 0x5e06b9 before every site of the ctor):
- *   - the years: the sites 0x5e06fb (ctor) and 0x5e1590 (start_new_season) call rt_copa_first_year and
- *     rt_copa_next_year below, which give the Gold Cup its own cycle and pass the Copa America to slice 27;
- *   - the dates: the stage builder wraps of season_intl.c move every date of the builder by the days between the
- *     class's first group day (6 July, 0x5e09a5) and the edition's first day (season_gold_cup_date_shift);
- *   - the entrants and the groups: slice 27's wrap of 0x5e1cd0 calls season_gold_cup_entrants for the Gold Cup;
- *   - 16 teams from 2019: slice 27's code of the Copa America of 16 (season_intl_copa.c, copa16) takes the Gold
- *     Cup of 16 with the bracket of the 2024 Copa America (A1-B2, B1-A2, C1-D2, D1-C2; decision);
- *   - a finals competition (squads of 23, no fixture clash): the wrap of 0x76d940 below;
- *   - an international competition (fixture type 1, the FIFA ranking): the wrap of 0x669ae0 in season_nl.c.
- * A vtable copy with no slot changed names the object in the rules report (season_comps_class) and keeps it
- * out of slice 27's vtable tests of the Copa America. The Gold Cups of 2002 and 2003 play 4 groups of 3 (0.7.4 slice
- * 28b: the group sizes of rt_intl_copa_group_size with the four groups of season_intl_copa.c).
- *
- * The Finalissima. One object of the class Eur_Super_Cup (ctor 0x57a100, size 0xb2, vtable 0x969f80) on a new
- * record "Finalissima", for its one edition of 1 June 2022 (int-continental-224; 2026 cancelled). The picker
- * 0x57a500 (a direct call from the ctor at 0x57a18e and from start_new_season at 0x57a780) takes the winners of
- * the Euro (key 0x9cf7a4) and the Copa America (key 0x9cf7a8) for it, and the round table 0x57a3c0 (vtable +0x3c,
- * called by the ctor at 0x57a1d6 through the class's vtable) gives 1 June, 90 minutes then penalties (rule flags
- * 0x1) and the ground of the first team (venue flags 0; decision: the class has no neutral ground of a nation
- * by record). Its start_new_season (slot 2 of the copy) never makes another edition.
- *
- * Every function here acts only in a season game (season_comps_on) and on these two objects. */
+/* The CONCACAF Gold Cup and the Finalissima. */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -64,9 +34,7 @@
 #define GAME_FREE 0x009452cau           /* free, cdecl (block) */
 #define FIND_HOSTS 0x005fa730u          /* HostCountry::find_hosts, thiscall (key, year, &host1, &host2, 1) */
 
-/* The host table (season_intl.c): HostCountry at [0xb5e134], +0 the rows of 0x22 bytes, +4 the count (word). A
- * row: +0 the key id (here the record id), +4 the year (word), +6 three host pairs (nation ids, -1 none), +0x1e
- * the choice (0xfd fixed), +0x1f the decision day, +0x21 the move cycle. */
+/* The host table (season_intl.c). */
 #define HOSTS 0xb5e134u
 #define ROW_SIZE 0x22u
 #define ROW_YEAR 0x4u
@@ -201,12 +169,7 @@ int season_gold_cup_of(uint32_t self)
 }
 
 /* F422 (issue 241): a save of 0.8.1 or 0.8.2 whose Gold Cup group A changed size kept the old matches of each team.
- * Group A is the League object itself; League::load 0x687b10 reads +0xa7 from the save (0x687e94) after the League
- * ctor 0x682200 set it to -1 (0x682263), and League::check_complete 0x689ad0 works it out only while it is -1
- * (0x689b1d..0x689b36), as (+0x3e clubs - 1) x +0x3c meetings. Such a save (the 2023 group A of 3 teams with the count
- * 3 of 2021's 4) never ended the group, so the Gold Cup stayed in 2023. F383 resets the count only when a new
- * edition's template runs. On load, a count made for another club count goes back to -1, so check_complete works it
- * out for the group as it stands. A save of 0.8.3 (F383) never holds such a count, so its game stays the same. */
+ * */
 #define GC_MEETINGS 0x3cu               /* s16 */
 #define GC_CLUBS 0x3eu                  /* s16 */
 #define GC_TEAM_MATCHES 0xa7u           /* s16, -1 until check_complete works it out */
@@ -222,9 +185,7 @@ void season_gold_cup_loaded(uint32_t obj)
                 (int16_t)rd16(g_mem, obj + F_YEAR), n, m);
 }
 
-/* Q32 (0.6.2 slice 5): the nations that hosted the Gold Cup in the table, each once in the order of their first
- * edition (the United States, Canada, Costa Rica, Jamaica), those that `alive` passes (NULL: all). The host of
- * rotation step k (from 0), and the count in *n. */
+/* the nations that hosted the Gold Cup in the table, each once in the order of their first edition (the United States, Canada, Costa Rica, Jamaica), those that `alive` passes (NULL: all). */
 static const char *gold_rotation(int k, int (*alive)(const char *), int *n)
 {
     static char names[16][64];
@@ -246,10 +207,7 @@ static const char *gold_rotation(int k, int (*alive)(const char *), int *n)
 
 static int host_alive(const char *name);
 
-/* The Gold Cup of a year in this game (season_intl_gold_edition, moved there for open item 55): with changing rules
- * on, the table's edition; after the table's last edition the last one again every two years (Q248), its host the
- * next of the rotation (Q32). With changing rules off, the first edition from the start season on, again every two
- * years (Q232). NULL for a year with no edition. */
+/* The Gold Cup of a year in this game. */
 static const SeasonNlGoldCup *gold_edition(int year)
 {
     static SeasonNlGoldCup repeat;
@@ -282,8 +240,8 @@ int season_gold_cup_teams(uint32_t self)
     return g ? g->teams : 0;
 }
 
-/* Sites 0x5e06fb (ctor, after the year is rounded to an odd year) and 0x5e1590 (start_new_season, `add word
- * [esi + 0x40], 2`) of the class (seasons.py). The Copa America keeps slice 27's rules (class index 3). */
+/* Sites 0x5e06fb (ctor, after the year is rounded to an odd year) and 0x5e1590 (start_new_season, `add word [esi +
+ * 0x40], 2`) of the class (seasons.py). */
 uint32_t rt_copa_first_year(uint32_t self, uint32_t year)
 {
     if (season_gold_cup_of(self)) return year & 0xffffu;   /* the year that make gives the ctor */
@@ -303,8 +261,8 @@ uint32_t rt_copa_next_year(uint32_t self, uint32_t year, uint32_t step)
     return (uint32_t)next;
 }
 
-/* The day of the year from 0, in plain C: the stage builder calls this while its date shift is set, so it must
- * not call Date::Date 0x549f70, which that shift moves. */
+/* The day of the year from 0, in plain C: the stage builder calls this while its date shift is set, so it must not
+ * call Date::Date 0x549f70, which that shift moves. */
 static int day_of_year(int day, int month, int year)
 {
     static const int before[12] = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
@@ -312,8 +270,8 @@ static int day_of_year(int day, int month, int year)
     return before[month - 1] + (month > 2 && leap) + day - 1;
 }
 
-/* The days between the class's first group day and the edition's first day, for the stage builder and the
- * template of the class (season_intl.c). Returns 1 for the Gold Cup object. */
+/* The days between the class's first group day and the edition's first day, for the stage builder and the template of
+ * the class (season_intl.c). */
 int season_gold_cup_date_shift(uint32_t self, int *shift)
 {
     if (!season_gold_cup_of(self)) return 0;
@@ -342,10 +300,7 @@ int season_gold_cup_third(uint32_t self)
     return y == 2002 || y == 2003 || y == 2015;
 }
 
-/* 0.7.4 slices 28b and 28c (C33): the groups of each edition, with the guests, by their names in nation.dat ("/" another
- * name): the group tables of the page of each edition (W <year> CONCACAF Gold Cup, its group pages from 2011). "*": a place
- * of the qualifying (season_nat_qual.c), in the order of its ties or places: the number after the star, from 0. 2021 with
- * Guatemala, which took the place of Curacao. */
+/* 0.7.4 slices 28b and 28c. */
 static const struct { int year; const char *groups; } editions[] = {
     {2002, "Mexico;El Salvador;Guatemala|United States;South Korea;Cuba|Costa Rica;Martinique;Trinidad & Tobago|"
            "Canada;Haiti;Ecuador"},
@@ -382,8 +337,8 @@ static int add_nation(uint32_t *teams, int n, int want, int id)
     return n + 1;
 }
 
-/* The teams of the qualifying. real 1 (the real groups): the place of one that they hold as a direct team (Guatemala in
- * 2021) goes to a loser of the last round, in the order of the ties. The count. */
+/* The teams of the qualifying. real 1 (the real groups): the place of one that they hold as a direct team (Guatemala
+ * in 2021) goes to a loser of the last round, in the order of the ties. */
 static int qualifiers(int year, int real, uint32_t *out, int max)
 {
     uint32_t losers[16];
@@ -451,14 +406,7 @@ int season_gold_cup_direct(int year, uint32_t *out, int max)
     return n;
 }
 
-/* From 2021 the Nations League gives the places (the pages of the editions and of their qualifying): 2019-20 and
- * 2022-23 the first two of each group of League A and the winners of League B, 2024-25 and 2026-27 the winners of the
- * League A quarter-finals and of League B. The guest: Qatar (2021, 2023), Saudi Arabia (2025, 2027). The other places go to
- * the qualifying; when the game did not play it (a save of 0.7.3) to the best of its teams by the ranking of the Nations
- * League. Then the draw: pots by strength, the first of each group in order (the seeds were named before the draws of 2021
- * to 2025); in 2021 and 2023 the guest and the qualified teams in the last pot, from 2025 the guest only (W 2021, 2023 and
- * 2025 CONCACAF Gold Cup, "Draw"). Fills list[place * groups + group]. Returns the teams, or 0 when the object does not
- * hold the results of that edition. */
+/* From 2021 the Nations League gives the places. */
 static int from_nations_league(int year, int want, int groups, uint32_t *list)
 {
     SeasonNlRow rows[NL_MAX_NATIONS];
@@ -526,11 +474,7 @@ static int real_groups(int year, int groups, uint32_t *list)
 }
 
 /* The entrants of the Gold Cup (in slice 27's wrap of 0x5e1cd0): from the Nations League, else the real groups of the
- * edition. Group g of G takes the places g, g + G, ... of +0xee (class doc 4). A team that the data cannot field leaves
- * the last place of its group empty (L28, logged): rt_intl_copa_group_size counts the teams. An edition with no list
- * (after 2025, with no results) takes the CONCACAF teams with the highest reputation, as up to 0.7.3. A group has two
- * teams or more: League's table sort 0x6827d0 divides by a sum over the rows (0x682ebf..0x682edf), which is 0 for a table
- * with no row. Returns 1, or 0 when too few nations. */
+ * edition. */
 static void gold_log_hosts(uint32_t self);
 
 static int in_group(const uint32_t *list, int want, int groups, int g)
@@ -597,9 +541,7 @@ uint32_t season_gold_cup_entrants(uint32_t self)
     return 1;
 }
 
-/* 0.7.4 slice 28c: the draw (+0xb6 day of the year, +0xb8 year offset; the class's 20 March moved with the dates,
- * 0x5e136b and 0x5e137f) comes the day after the last match of the qualifying, when that is later. add_fixture 0x5aa680
- * calls up the squads of a fixture that is less than two weeks away (0x5aab15). */
+/* 0.7.4 slice 28c. */
 void season_gold_cup_draw_day(uint32_t self)
 {
     if (!season_gold_cup_of(self)) return;
@@ -613,11 +555,7 @@ void season_gold_cup_draw_day(uint32_t self)
     if (logging()) fprintf(stderr, "recomp: season gold cup %d: the draw is on %d.%d.%d, after the qualifying\n", year, d, m, y);
 }
 
-/* F483: the draw of the finals follows the qualifying tie when a clash moves a leg past its planned day. The draw day above
- * is the day after the table's last qualifying day, but add_fixture 0x5aa680 may move the second leg (the Gold Cup
- * qualifier of 2017: Haiti's World Cup qualifier fell on day 86, the planned day of the second leg), so the draw took the
- * real teams and the form had no qualifying part. The qualifier's daily update (season_nat_qual.c) calls this while its
- * last tie is undecided: a draw due tomorrow waits one more day, as long as the qualifying is at most 14 days late. */
+/* F483: the draw of the finals follows the qualifying tie when a clash moves a leg past its planned day. */
 void season_gold_cup_hold_draw(long today, long planned_last)
 {
     uint32_t o = season_comps_object(&season_gold_cup_comp);
@@ -631,8 +569,7 @@ void season_gold_cup_hold_draw(long today, long planned_last)
     if (logging()) fprintf(stderr, "recomp: season gold cup %d: the draw waits for the qualifying tie, now on %d.%d.%d\n", year, d, m + 1, y);
 }
 
-/* The quarter-finals and semi-finals of 2017 and from 2025 on have no extra time (W 2017 CONCACAF Gold Cup knockout stage, W 2025
- * CONCACAF Gold Cup), the other editions have (the rule flags 0x103 of the class: 1 penalties, 2 extra time). */
+/* The quarter-finals and semi-finals of 2017 and from 2025 on have no extra time. */
 int season_gold_cup_pens(uint32_t self)
 {
     int y = season_gold_cup_of(self) ? year_of(self) : 0;
@@ -646,16 +583,7 @@ static int nation_by_name(const char *name)
     return -1;
 }
 
-/* Where the Gold Cup's matches are played. The class's rounds take venue flags 1, 4 and 0x80 (0x5e0c7d, 0x5e0d50,
- * 0x5e0e11, 0x5e0eb5); the venue code asks HostCountry::find_hosts 0x5fa730 with the fixture's record id and year
- * (0x85c5ff..0x85c61c) and plays at the host's stadium (nation +0x80, 0x85c730), else it takes the record's nation
- * (+0x5d, 0x85c709). The Gold Cup record has no host row, so it gets one per edition from its first edition: the
- * first two hosts of the table (the United States in every edition; Canada, Costa Rica as the second), choice
- * fixed, no move, as slice 27 writes the rows of the Copa America (season_intl.c row_write). The rows are in the
- * save with the rest of the host table. After the table (0.6.2 slice 5, open item 12; up to 0.6.1 the rows stopped
- * at 2031): one row for each host of the rotation (Q32), each moving on by all of them, as the original's
- * daily_update moves a row on 1 January once past (0x5faafa), so a row holds for every later edition. A load
- * adds the rows that a save of 0.6.1 or before lacks. Changing rules off keeps the rows of 0.6.1 (to 2031). */
+/* Where the Gold Cup's matches are played. */
 static int host_alive(const char *name)
 {
     int id = nation_by_name(name);
@@ -776,18 +704,15 @@ static uint32_t gold_make(const SeasonCompDef *d, uint32_t rec, int year, int lo
     return obj;
 }
 
-/* Part b (Q368): the CONCACAF Gold Cup on a new record with the continent, nation and colour ids of the CONCACAF
- * World Cup qualifying record. Level 17 (inference: below the Euro and the World Cup, 20). `early`: the table
- * gives the Gold Cups of July (2005, 2009, 2013, 2015, 2017, 2021) to the season that starts that summer, after
- * their first match; so the object is made a season before. */
+/* Part b: the CONCACAF Gold Cup on a new record with the continent, nation and colour ids of the CONCACAF
+ * World Cup qualifying record. */
 const SeasonCompDef season_gold_cup_comp = {"CONCACAF Gold Cup", "new_concacaf_gold_cup", "CONCACAF Gold Cup", ENTRY, gold_make,
                                             "World Cup CONCACAF Qualifying Section", "Gold Cup", 17, 1};
 
 void o_0076d940(void);
 
 /* national_teams_is_finals_comp, stdcall (record), ret 4 (0x76d940..0x76d99e): 1 for the records of the finals
- * (squads of 23, 0x76d480; no clash of fixtures, 0x5aaae6). The Gold Cup is a finals competition as the Copa
- * America. */
+ * (squads of 23, 0x76d480; no clash of fixtures, 0x5aaae6). */
 RT_WRAP(0076d940, gold_cup_finals)
 {
     uint32_t rec = rd32(g_mem, cpu.esp + 4u);
@@ -821,8 +746,8 @@ int season_gold_cup_record(uint32_t rec)
     return g == rec || f == rec || making_rec == rec || season_nat_qual_record(rec);
 }
 
-/* The winner (place 0) of the latest edition of the competition of a key id (0x57a58e..0x57a5a8), else the
- * strongest national team of the continent (a season database can hold no such history). */
+/* The winner (place 0) of the latest edition of the competition of a key id (0x57a58e..0x57a5a8), else the strongest
+ * national team of the continent (a season database can hold no such history). */
 static uint32_t winner(uint32_t key, uint32_t continent, uint32_t other)
 {
     uint32_t rec = rd32(g_mem, RECORDS) + rd32(g_mem, key) * RECORD_SIZE;
@@ -839,8 +764,8 @@ static uint32_t winner(uint32_t key, uint32_t continent, uint32_t other)
 
 void o_0057a500(void);
 
-/* Eur_Super_Cup picker, thiscall (), returns 0 or -1 (0x57a500..0x57a58d): two entries of 6 bytes at +0xa7
- * (club, seed, fate), +0x3e = 2. The Finalissima: the Euro winner, then the Copa America winner. */
+/* Eur_Super_Cup picker, thiscall (), returns 0 or -1 (0x57a500..0x57a58d): two entries of 6 bytes at +0xa7 (club,
+ * seed, fate), +0x3e = 2. */
 RT_WRAP(0057a500, finalissima_teams)
 {
     uint32_t self = cpu.ecx, two[2] = {0, 0};
@@ -876,12 +801,8 @@ RT_WRAP(0057a500, finalissima_teams)
     rt_ret_stdcall(list && euro && copa ? 0u : 0xffffffffu, 0);
 }
 
-/* Eur_Super_Cup round table (vtable +0x3c), thiscall (stage as a byte, short *rounds, short *code, int
- * *is_league), ret 0x10. Called first by the wrap of 0x57a3c0 in season_uefa_super_cup.c (slice 23), with the
- * original. The original makes one round of 0x68 bytes: draw 4 July (0x57a484), match 24 August with venue
- * flags 0x8000 (0x57a4a2), rule flags 0x83 (0x57a4be). The Finalissima: draw 1 May, match 1 June of +0x40, rule
- * flags 0x1 (penalties after 90 minutes: bit 0x2 is extra time, bit 0x80 the golden goal; sweep-international
- * section 7), venue flags 0. Returns 1 when it handled the call (the Finalissima), else 0 with nothing done. */
+/* Eur_Super_Cup round table (vtable +0x3c), thiscall (stage as a byte, short *rounds, short *code, int *is_league),
+ * ret 0x10. */
 int season_finalissima_round_table(void (*original)(void))
 {
     uint32_t self = cpu.ecx;
@@ -904,8 +825,8 @@ int season_finalissima_round_table(void (*original)(void))
     return 1;
 }
 
-/* vtable +0x8 of the copy: the hooks of the season change and no new edition (the class's start_new_season
- * 0x57a750 steps the year and picks again at 0x57a780). */
+/* vtable +0x8 of the copy: the hooks of the season change and no new edition (the class's start_new_season 0x57a750
+ * steps the year and picks again at 0x57a780). */
 static void finalissima_start(void)
 {
     uint32_t self = cpu.ecx;
@@ -932,14 +853,7 @@ static uint32_t finalissima_make(const SeasonCompDef *d, uint32_t rec, int year,
     making_rec = 0;
     if (rt_unwinding || !readable(obj)) return 0;
     wr32(g_mem, obj, v);
-    /* O322 (A4): the competition kind +0x42 of a match of national sides. The class's ctor writes 2, the kind of
-     * a club cup (0x57a167), and the Cup load reads the saved byte back (0x51fc00). PlayerStats::record_match
-     * 0x7c0d70 gives a match of kind 4 the national team stats (category 5, 0x7c0f26..0x7c0f2f) and of kind 2
-     * the club cup stats (category 4, 0x7c0f34..0x7c0f38), and Club_Records::update_records_for_match 0x444930
-     * asks a national side's players for category 5 (0x445f7b..0x445f96), with the box "club_records.cpp 794"
-     * (0x44602d) when a player has none. With kind 2 a Finalissima player with no earlier national match had
-     * none. Kind 4 is the byte of the other national competitions (copa_america 0x5e06bc, WorldCup 0x92bfab).
-     * Written after the ctor, so a new object and a loaded one both have it. */
+    /* O322 (A4): the competition kind +0x42 of a match of national sides. */
     wr8(g_mem, obj + 0x42u, 4);
     return obj;
 }
@@ -950,7 +864,7 @@ int season_finalissima_object(uint32_t obj)
     return is_finalissima(obj);
 }
 
-/* Part b (Q368): the Finalissima on a new record with the ids of the Confederations Cup record (a competition of
- * two confederations). Level 18 (inference, as the UEFA Cup). */
+/* Part b: the Finalissima on a new record with the ids of the Confederations Cup record (a competition of two
+ * confederations). */
 const SeasonCompDef season_finalissima_comp = {"Finalissima", "new_finalissima", "Finalissima", ENTRY, finalissima_make,
                                                "Confederations Cup", "Finalissima", 18};

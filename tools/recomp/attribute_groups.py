@@ -4,7 +4,7 @@ The build fills a table of 36 cells of 0x65 bytes at 0xddf570 (a name of 100 byt
 sorts the first 31 by name, adds five rows and lays the cells out in three columns. The runtime
 (src/recomp_rt/win/groups.c) puts the cells in group order in a table of its own, with heading rows.
 widescreen.py adds these entries to its PATCHES, so the translation checks each constant in the same way.
-Evidence: docs/research/2026-10-15-attribute-groups.md.
+Evidence: the research notes.
 """
 
 # address: (constant in the original, C expression)

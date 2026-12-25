@@ -1,26 +1,5 @@
 /* The cups of western Europe take the real divisions (0.7.2 league sizes, slice 5;
- * src/recomp_rt/win/season_cup_sizes_west.c). A made-up club table in a made-up memory, with grown and shrunk
- * divisions:
- * - Belgian Cup: 112 places less the five divisions go to pool clubs (a First Division of 16, a Second Division of
- *   19), at most the pool; the original's 44 in the base game; the third tier from the place after the pool;
- * - Dutch Cup: 86 less the Eredivisie and an Eerste Divisie of 20 (48, the original's 50 would write past the
- *   list), at most the pool; 50 in the base game;
- * - Danish Cup: a First Division of 12 and too few lower clubs: Danish clubs with no division take the empty
- *   places after the lower clubs, by reputation, never a club with fewer than 15 players, a club of another nation
- *   or a national side; the divisions keep the end of the list; the cup returns 1;
- * - Coppa Italia Serie C: C2 groups of 17, 16 and 16 leave 5 of 90 places empty: Italian clubs below Serie C fill
- *   them, a division before no division, then reputation;
- * - Coppa Italia: a Serie A of 20 whose clubs placed 15 to 17 the original leaves out: each takes the pool place of
- *   the Serie C club with the highest last position;
- * - French League Cup: a National of 17 with two Ligues of 18 leaves a place: the best French club from below the
- *   National with 15 players takes it, first in the list, and the cup returns 1;
- * - Danish Cup with too few clubs of 15 players: the clubs with the most players fill the rest;
- * - CFA: 66 of 72 places: French clubs from below the National fill the array, a lower division first;
- * - French Lower Division: a National of 17 and 20 lower clubs: 3 French lower clubs with no zone fill it to 40,
- *   before a club of the CFA zone;
- * - French Cup: a list left short takes French clubs with 15 players or more before Ligue 2 and Ligue 1, and the
- *   cup returns 1.
- * ctest season_cup_west. */
+ * src/recomp_rt/win/season_cup_sizes_west.c). */
 #include "win.h"
 #include "season.h"
 #include "season_cup_sizes_west.h"

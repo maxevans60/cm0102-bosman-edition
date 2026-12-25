@@ -1,34 +1,5 @@
 /* Native value_player_for_club and its leaves (native.h; slice N-value of
- * docs/research/2026-12-06-native-shortlist-plan.md).
- *
- * Shortlist_Manager::value_player_for_club 0x840d80, thiscall (club, player, slot, out, min, flag), ret 0x18.
- *   inflation.c wraps it (column 5 = 1): its wrapper reaches n_00840d80 through NATIVE_OR.
- *   Reads: the slot (+1 word position, +7, +0xb, +0xf, +0x24), the club (+0x53, +0x57, +0x80, +0xcf, +0x1b3..+0x1cb),
- *     the club's manager (+0x69), the coaches at club + 0x1b3 (+0x69), the player (+0, +0x18, +0x39, +0x61), the
- *     player record (+5, +0xb, +0xd, +0x2d), the contract byte [0xae2d0c] + id * 0x4f + 0xb, this + 0xdc (word
- *     at + id * 9 + 5), the nation of the club ([club + 0x53] + 0) against [0x9cf434] and [0x9cf300],
- *     [0xae2368], [0xae23c0], [0xb74448].
- *   Writes: [manager + 0x69] (a random non-player record, 0x840dc5..0x840dea), [out].
- *   Random: one utils_random([0xae2368]) when the club's manager has no non-player record.
- * match_man_judge_player_ability 0x6e86d0, cdecl (judge, player, club, kind, reputation), returns a short.
- *   Reads: [0xdd7120], the player (+0, +0x18, +0x61), the record (+5, +7, +0xf), the judge (+0, +0x69), the judge's
- *     non-player record (+0x17, +0x18), the club (+0xcf).
- *   Writes its own argument slots, as the original: the byte at sp + 20 always, the word at sp + 8 (a float32) when
- *   it gets past 0x6e87c7, the word at sp + 4 when it rates the judge.
- * non_player_attribute_rating 0x544410, cdecl (non-player, attribute byte), returns a byte through _ftol.
- *   Reads: the non-player + 4 (word). Writes its two argument slots (0x54441d, 0x544421).
- * staff_is_transfer_listed_or_requested 0x544520 and staff_is_loan_listed 0x544590, cdecl (staff, club or 0).
- *   Reads: [0xae1050], [0xae23b4], the contract (+4, +0x4e). Writes [0xae1080] (the contract) when club is 0.
- * SCOUT_MANAGER::is_player_shortlisted 0x7f7490, thiscall (player, manager or 0), ret 8.
- *   Reads: this + 0xc + 4 * index, [0xae2364] (byte), the manager (+0, byte), [0xb77c7a], [0xb74c26 + i * 0x300],
- *     the shortlist entry + 0xa. Writes the byte at its own frame (entry esp - 0x204), as the original (see below).
- *
- * Leftover stack bytes (track S3, docs/research/2026-12-06-speed-cache.md on claude/speed-cache): the tree of
- * 0x840d80 reads stack bytes below its entry esp that it did not write. 0x7f7490 is the reader of entry esp
- * - 601..603 and - 605..607 (the two cases of the 8-byte alignment at 0x840d83): 0x7f759c reads the dword at its
- * frame + 0xc whose low byte 0x7f7598 / 0x7f75b8 wrote, and pushes it as the first argument of 0x7f6cd0, which reads
- * only the low byte (0x7f6cd0: mov dl, byte ptr [esp + 4]). n_007f7490 writes the byte and reads the dword back from
- * g_mem, so it passes the same bytes; they change no decision either way. The others: see the slice doc. */
+ * the research notes). */
 #include "native.h"
 
 /* The x87 rounds after each operation: no fused multiply-add (clang contracts a * b + c by default on arm64). */
@@ -240,7 +211,7 @@ uint32_t n_007f7490(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
     }
     for (uint8_t bl = 0; (int8_t)bl < 10; bl++) {                 /* 0x7f7596..0x7f75bc */
         /* 0x7f7598 / 0x7f75b8 write the low byte; 0x7f759c reads the dword, whose upper bytes are leftovers that
-         * 0x7f6cd0 does not read. Kept as the original has them. */
+         * 0x7f6cd0 does not read. */
         NW8(B + 0xcu, bl);
         const uint32_t args[] = {NR32(B + 0xcu), mgr};
         kept_set((ebx & 0xffffff00u) | bl, mgr, self, k0.ebp);
@@ -378,9 +349,7 @@ static double ci_pow(uint32_t sp, uint32_t ra, uint32_t ecx, double x, double y)
     return nx_call_f(f_00945ff0, sp, ra, ecx, 0, NULL);
 }
 
-/* The original's ebx, esi and edi at a call (ebp is its frame, entry esp - 4). A recompiled callee pushes them, so the
- * stack bytes that callees leave below the frame are the original's (the check's leftover range went from esp - 632 to
- * esp - 102). n_00840d80 gives the caller's registers back. */
+/* The original's ebx, esi and edi at a call (ebp is its frame, entry esp - 4). */
 #define L32(o, v) NW32(A + (o), (uint32_t)(v))
 #define L8(o, v) NW8(A + (o), (uint8_t)(v))
 #define LD(o, v) NWF64(A + (o), (v))
@@ -462,7 +431,14 @@ static uint32_t value_player(uint32_t sp, uint32_t ecx, uint32_t a1, uint32_t a2
             CALL_AT(A - 8u, 0x840f2bu, club);
             uint32_t sm = c_00600e90(A - 8u, 0x840f2bu, 0, club);
             uint32_t pos = (cpu.ecx & 0xffff0000u) | NR16(slot + 1u);   /* mov cx: the upper half is ecx after the
-                                                                         * call; 0x6e6340 reads the low word only */
+                                                             * call;
+                                                             * 0x6e6340
+                                                             * reads
+                                                             * the
+                                                             * low
+                                                             * word
+                                                             * only.
+                                                             * */
             CALL_AT(A - 32u, 0x840f3eu, player, pos, flags, club, 0xffffffffu, sm);
             int32_t score = (int32_t)c_006e6340(A - 32u, 0x840f3eu, 0, player, pos, flags, club, 0xffffffffu, sm);
             L32(0x18, (uint32_t)score);                                /* 0x840f41 */

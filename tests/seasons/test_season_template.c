@@ -1,8 +1,4 @@
-/* The date template of a league of any size (0.7.2 league sizes, slice 2, D4 and D5): season_template.c.
- *
- * The class templates here are the original's: NorPrm::create_schedule 0x7917c0 (26 dates from 5 April, calls of
- * 0x68a160 at 0x7918ce..0x791f1a, the summer break from 31 May to 26 July) and PorSecond::create_schedule 0x7d0c40
- * (34 Sundays from 22 August, 0x7d0d0f..0x7d14f5), both with the dates that Date 0x549f70 gives in the year. */
+/* The date template of a league of any size (0.7.2 league sizes, slice 2, D4 and D5): season_template.c. */
 #include "season_template.h"
 
 #include <stdio.h>
@@ -20,9 +16,7 @@ static int day(int year, int month, int d)   /* month 1..12 */
     return cum[month - 1] + d - 1 + (leap && month > 2);
 }
 
-/* The common checks of a plan: rounds dates, ascending and distinct, the class's dates in it (growth) or a part
- * of them (shrink), each new date a Wednesday (or an earlier start), none in the largest gap or a gap over 14
- * days, the last date the class's last. */
+/* The common checks of a plan. */
 static void check_plan(const char *name, int base, const int *days, int count, int rounds, const SeasonTemplateDate *p)
 {
     int largest = 0;
@@ -215,9 +209,7 @@ static void test_no_room(void)
     CHECK(r == 0, "no room before 1 January: %d dates", r);
 }
 
-/* BraNatFirst::create_schedule 0x429b50 in 2003: Sundays and Wednesdays from 3 August to 30 November, no gap over
- * 7 days, so no winter break; its 8 week gaps take a Wednesday each. Série A of 24 clubs in two meetings (46 rounds)
- * then starts 11 weeks earlier, within the 13 of season_sizes_bra_earlier; 20 clubs (38 rounds) 3 weeks. */
+/* BraNatFirst::create_schedule 0x429b50 in 2003. */
 static void test_brazil(void)
 {
     static const int md[][2] = {{8, 3}, {8, 6}, {8, 10}, {8, 13}, {8, 17}, {8, 24}, {8, 27}, {8, 31}, {9, 3},
@@ -251,9 +243,7 @@ static void test_brazil(void)
     CHECK(r == 0, "Brazil 28 clubs in two meetings: %d dates, want no room", r);
 }
 
-/* Open item 236: a class date that snaps to its weekday can fall before the date ahead of it. PorSecond 2013/14
- * (the game's log of the 2013 start, run-logs/0.7.2-sz03/run-portugal) makes Sunday 2 March 2014 and then
- * Saturday 1 March 2014; the plan of 42 rounds for 22 clubs failed with "class date 23 is not after date 22". */
+/* Open item 236: a class date that snaps to its weekday can fall before the date ahead of it. */
 static void test_out_of_order(void)
 {
     static const int ymd[34][3] = {{2013, 8, 25}, {2013, 9, 1}, {2013, 9, 15}, {2013, 9, 22}, {2013, 9, 29}, {2013, 10, 5}, {2013, 10, 20}, {2013, 10, 27}, {2013, 11, 3}, {2013, 11, 10}, {2013, 11, 24}, {2013, 12, 1}, {2013, 12, 8}, {2013, 12, 15}, {2013, 12, 22}, {2014, 1, 5}, {2014, 1, 19}, {2014, 1, 26}, {2014, 2, 2}, {2014, 2, 9}, {2014, 2, 16}, {2014, 2, 23}, {2014, 3, 2}, {2014, 3, 1}, {2014, 3, 9}, {2014, 3, 16}, {2014, 3, 23}, {2014, 3, 30}, {2014, 4, 6}, {2014, 4, 13}, {2014, 4, 19}, {2014, 4, 27}, {2014, 5, 4}, {2014, 5, 11}};

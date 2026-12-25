@@ -57,7 +57,7 @@ int main(void)
 {
     GroupLayout l;
 
-    /* 1. Outfield player: Technical, Mental, Physical with heading rows (Q122, Q124). */
+    /* 1. Outfield player: Technical, Mental, Physical with heading rows. */
     groups_layout(0, 1, &l);
     static const int tech[] = {CELL_HEAD_TECHNICAL, ATTR_CROSSING, ATTR_DRIBBLING, ATTR_FINISHING, ATTR_HEADING,
         ATTR_LONG_SHOTS, ATTR_MARKING, ATTR_PASSING, ATTR_SET_PIECES, ATTR_TACKLING, ATTR_TECHNIQUE, -1};
@@ -77,8 +77,7 @@ int main(void)
 
     CHECK(occurs(&l, CELL_ONE_ON_ONES) == 0 && occurs(&l, CELL_CONSISTENCY) == 0);
 
-    /* 2. Goalkeeper: one Goalkeeping group with One On Ones, Consistency, Set Pieces and Technique, and no
-     * Technical heading (Q129, Max 2026-10-21). */
+    /* 2. */
     groups_layout(1, 1, &l);
     static const int keeper[] = {CELL_HEAD_GOALKEEPING, ATTR_HANDLING, ATTR_REFLEXES, CELL_ONE_ON_ONES,
         CELL_CONSISTENCY, ATTR_PASSING, ATTR_SET_PIECES, ATTR_TECHNIQUE, -1};
@@ -109,8 +108,7 @@ int main(void)
     CHECK(!strcmp(groups_hidden_name(CELL_CONSISTENCY), "Consistency"));
     CHECK(groups_hidden_name(ATTR_HANDLING) == NULL && groups_hidden_name(CELL_HEAD_GOALKEEPING) == NULL);
 
-    /* 5. A goalkeeper from the position ratings (+0x0f to +0x15), as the positions text 0x53ee50 puts the
-     * goalkeeper first. The old test read "GK" from that text, which is English only (0.6.1 item 8). */
+    /* 5. */
     static const struct { signed char r[GROUP_RATINGS]; int keeper; } cases[] = {
         {{20, 1, 1, 1, 1, 1, 1}, 1},     /* a goalkeeper (Seaman) */
         {{1, 1, 18, 20, 20, 1, 1}, 0},   /* an outfield player (Vieira) */
@@ -149,8 +147,7 @@ int main(void)
         }
     }
     /* Issue 227: with attribute_groups off the hidden attributes keep the original's layout: the game's 36 cells in
-     * table order, 12 in each column, no heading. Page 0 adds only the button; page 1 keeps the original's third
-     * column. */
+     * table order, 12 in each column, no heading. */
     {
         GroupLayout o;
         groups_layout_original(&o);
@@ -181,9 +178,7 @@ int main(void)
         CHECK(groups_hidden_source(CELL_CORNERS, &w, &o) && w == 0 && o == 0x22);
         CHECK(groups_hidden_source(CELL_PENALTIES, &w, &o) && w == 2 && o == 0x38);
     }
-    /* Issue 232: hidden_attributes = column keeps the three columns of the base layout and adds a fourth. Issue 301:
-     * its two pages hold the same attributes as the two parts of the page view, a button in the row before the last
-     * changes them, and the row beside On Loan stays blank. */
+    /* Issue 232: hidden_attributes = column keeps the three columns of the base layout and adds a fourth. */
     for (int grouped = 0; grouped < 2; grouped++)
         for (int keeper = 0; keeper < 2; keeper++) {
             GroupLayout base, h, pages;

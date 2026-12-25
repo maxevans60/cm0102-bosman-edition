@@ -478,8 +478,7 @@ int season_cup_form_list(char kind, int n, int groups, int meetings, CupFormList
     }
     if (kind == 'C') {
         for (int g = 0; g + 1 < groups; g += 2) {
-            /* The two groups as the sides of a bipartite plan: day d pairs place k with place k + d. A side of fewer
-             * clubs rests one. The home side turns with the day, so a club is at home on about half of its days. */
+            /* The two groups as the sides of a bipartite plan: day d pairs place k with place k + d. */
             int side = count[g] > count[g + 1] ? count[g] : count[g + 1];
             for (int d = 0; d < side * meetings; d++) {
                 for (int k = 0; k < side; k++) {
@@ -494,8 +493,7 @@ int season_cup_form_list(char kind, int n, int groups, int meetings, CupFormList
         return out->days;
     }
     if (kind == 'Z') {
-        /* Two groups of one size. With an odd size the two clubs that rest on a day meet each other, so each club plays
-         * one match against the other group (13 clubs: 13 days). With an even size the groups meet on one more day. */
+        /* Two groups of one size. */
         int r0[CUP_FORM_DAYS], r1[CUP_FORM_DAYS], ok = 1;
         if (groups != 2 || count[0] != count[1]) return 0;
         for (int m = 0; m < meetings; m++) {

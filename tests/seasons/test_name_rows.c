@@ -1,11 +1,4 @@
-/* The reserved name rows (0.8.0 slice 32, src/recomp_rt/win/name_rows_rule.h).
- *
- * 1. A table with no reserve: no free row, a name of the table is found, and the pick count is the row count.
- * 2. Names go into the reserve in order, the next search finds them, and the last row makes the table full.
- * 3. A name of a human manager (the last 16 rows) is never shared, and those rows never change.
- * 4. A table with no blank row of its own: the first reserved row stays the empty name.
- * 5. The name index of every nation is the same before and after.
- * 6. 50 bytes fit, 51 do not. A written row keeps its number, its nation mark and the weight. */
+/* The reserved name rows (0.8.0 slice 32, src/recomp_rt/win/name_rows_rule.h). 1. */
 #include "name_rows_rule.h"
 
 #include <stdio.h>

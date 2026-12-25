@@ -1,53 +1,4 @@
-/* Team selection speed (issue 76, speed track G, 5 December 2026). Research:
- * docs/research/2026-12-05-team-selection-speed.md. Evidence: run-logs/speed-teamsel (outside the repo).
- *
- * match_man_score_player_for_role 0x6e2f20, cdecl with 15 arguments (the callers pop 0x3c, 0x6e248b), ret 0, gives
- * the score of one player in one place of a formation in eax. arg 1 is the staff record (0x6e2f24, its +0x18 at
- * 0x6e2f8b), arg 2 the player data (0x6e2f70, the position ratings at +0xf..+0x1a), arg 4 the position mask
- * (0x6e308c), arg 5 the flags (0x6e2fad, 0x6e3088), arg 6 the club (0x6e2f96), arg 9 the floor of an early end
- * (0x6e3ad9, 0x6e3bf8, eax 0xffffd8f0) and arg 15 a switch that clears arg 9 (0x6e2ff1). It reads the player's
- * condition (Injury::get_condition 0x62c590 at 0x6e2fce), fatigue (0x62c3d0), injury (0x62ed70), reputation for the
- * viewer (0x5407e0 at 0x6e3064), form (0x7c1e30, 0x7c1950), contract (0x4cf5a0, 0x4cf5f0), work permit (0x8c7260,
- * 0x8c7560) and the judge's view of his ability (match_man_judge_player_ability 0x6e86d0 at 0x6e3aa1 and
- * 0x6e3b82).
- *
- * match_man_assign_players_to_positions 0x6e2000 places the players by rounds (0x6e22ea..0x6e2556, at most 10000):
- * each free player is scored for each place (0x6e2406) and the player in that place is scored again (0x6e2482);
- * the second loop (from 0x6e255b) scores in the same way (0x6e26ec, 0x6e295f and on). So most calls repeat an
- * earlier call with the same arguments: in 60 game days from July 2002 with all nations and RECOMP_TURBO=3,
- * 24,525,135 of the 46,970,009 calls inside a pick repeated an earlier call of that pick, and each gave the same eax.
- *
- * The memo. A call whose 15 arguments and x87 stack top equal an earlier call of the memo's scope gives that call's
- * eax, ecx, edx and x87 status and control words, and runs no code. The calls write no game memory: in check mode
- * the static memory (.data) and the heap were the same after 1,378 repeats as before them, apart from the scratch
- * words of 0x6e3b1c (0xae1080, never read), Date::sub_days 0x54c8e0 (0xae24c0, read at 0x54c96b only after the
- * writes at 0x54c98a/0x54c997 or 0x54c940..0x54c962) and 0x54cc30 (0xae2428, read at 0x54cd70 only after the writes
- * at 0x54ccde, 0x54cd40, 0x54cd56 and 0x54cd69).
- *
- * The memo does not keep the game the same (Q152). A repeat leaves the stack below esp as it was, and the game reads
- * those bytes later: a run that let the recompiled code make each repeat and then put back the stack bytes below esp
- * gave the end save of the memo, and a run that put back the x87 registers instead gave the end save of the
- * recompiled code. The first call and its repeat take different paths (their unused x87 registers differ), so a copy
- * of the first call's stack bytes does not give the repeat's either. So the memo is a test step: it runs only with
- * RECOMP_TURBO=4 or more (test only, never a game option). Its scope is the outermost call of pick_team 0x6dbc50 or
- * of 0x6e2000 (teamsel.h): the third argument is the pick (its +0x19, +0x1f, +0x35 and +0x19e are read at
- * 0x6e3931..0x6e39ee), and a later pick can have the same address with other contents. The check covers only this
- * scope. A test scope of 7 game days stopped at the duplicate test of pick_team (match_man..cpp 1225, 0x6dd421).
- *
- * The cheap score (test turbo level 4 only). At level 4 a quick match (the quick argument of init_match 0x6b7f20,
- * from match_day_can_quick_simulate 0x6b66a0 at 0x6b4ae3) gets the instant result of tier_a.c from the two clubs'
- * reputations (turbo_instant_result, turbo.c), so the scores of its picks change no result. Inside such an
- * init_match, 0x6e2f20 gives 4 x the original's fit value of the player for the place (the table 0xa15cfc that
- * 0x6e30d5..0x6e321e read by the rating, -150 to 100, of the fit of position_keys.h) plus his current ability
- * (player data +0x05, 1 to 200), and 0xffffd8f0 for no staff or no player data, as 0x6e2f61 and 0x6e2f76. pick_team
- * still tests each player as before (injury, bans, eligibility, duty, rotation; season_pick_rotation.c), so the
- * eleven can all play. The picked players still get the match's appearance, man of the match and reputation
- * update (0x6d0f80, 0x6d1cc0), from a pick by position fit and ability.
- *
- * RECOMP_TEAMSEL=check (any turbo level) runs the memo and also runs the recompiled code on every repeat. It stops at
- * the first difference in eax, ecx, edx, the saved registers or the x87 top and control word (it counts other status
- * words), and on one repeat in CHECK_FULL it also compares .data (but the scratch words) and the heap.
- * RECOMP_TEAMSEL=original turns the memo off. */
+/* Team selection speed (issue 76, speed track G, 5 December 2026). */
 #include "native.h"
 #include "teamsel.h"
 #include "turbo.h"
@@ -186,8 +137,7 @@ static void snap_compare(void)
     n_full++;
 }
 
-/* The recompiled function, or the native one (nteamsel_6e2f20.c) when RECOMP_NATIVE is on. Native mode is off
- * with any RECOMP_TURBO level (native_check.c), so the memo and the cheap score never meet the native code. */
+/* The recompiled function, or the native one (nteamsel_6e2f20.c) when RECOMP_NATIVE is on. */
 static void original(void)
 {
     inside++;

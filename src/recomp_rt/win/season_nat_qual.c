@@ -1,27 +1,4 @@
-/* The qualifying of the CONCACAF Gold Cup and of the OFC Nations Cup (0.7.4 slice 28c, items C33 and C35, issue 193;
- * season_nat_qual.h), of the Africa Cup of Nations and of the Asian Cup (slice 29c, item C36). `gold` and `comp` are the
- * NATQ_C_ of a competition. Sources and decisions: docs/research/2026-12-02-concacaf-ofc.md, for C36
- * docs/research/2026-12-02-nations-finals.md section 4.
- *
- * Each is an object of the class Eur_Super_Cup (ctor 0x57a100, vtable 0x969f80, size 0xb2) on its own new record, as the
- * Finalissima (season_gold_cup.c), in the international entry 1. The class is the Cup base with its own slots 0, 2, 15 and
- * 35 only (docs/research/2026-10-18-gold-cup-class.md section 7.1). The object plays the chain of its edition in its
- * stages (season_club_chain_game.c); the entrants are national teams:
- *   - the constructor takes two teams (0x57a500, called at 0x57a18e) and one round (0x57a3c0, at 0x57a1d6), which is never
- *     played: +0xb1 is set, so Cup::update_for_date 0x51f890 does no draw of the cup's own (0x51f9f9..0x51fa01) and calls
- *     slot 10 while the stages up to +0x30 are complete and +0x30 < +0x2c - 1 (0x51f8cb..0x51f904); then it ends the
- *     edition once (0x51f90c..0x51f92f: the honours, slot 12, and +0x4c);
- *   - the kind +0x42 is 4, as the Finalissima (the reason is at finalissima_make), and the stages take 4 too;
- *   - slot 2 (start_new_season 0x57a750) only runs the hooks of the season change. The next edition starts here, 25 days
- *     before its first match, with the steps of that function: the stages freed, Comp_Stats archived (0x4a1c50, 0x57a769),
- *     the year, +0x4c;
- *   - it has no winner: the honours, the staff records and the fate texts of a place in a stage do nothing.
- * A save keeps +0x2c, +0x30, +0x40, +0x4c, +0xb1 and the stages (Cup::save_cup_to_disk 0x5210f0: 0x521535, 0x521293,
- * 0x5212df; load 0x51fc00: 0x520c40, 0x51ff18, 0x52007e).
- *
- * Only with changing rules on. A nation that the data cannot field leaves its place empty (L28, logged): its tie has no
- * match and the other team is through, its group has a team fewer. When no tie or group of the edition has two teams,
- * nothing is played and the team that is there is through. */
+/* The qualifying of the CONCACAF Gold Cup and of the OFC Nations Cup. */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -130,8 +107,7 @@ int season_nat_qual_record(uint32_t rec)
     return making_obj && rd32(g_mem, making_obj + F_RECORD) == rec;
 }
 
-/* Changing rules on: the table's Gold Cups, then every two years (season_intl_gold_edition). Not that function: a new
- * game's records are chosen before its rules are set (season_comps.c wanted). */
+/* Changing rules on: the table's Gold Cups, then every two years (season_intl_gold_edition). */
 static int gold_held(int y)
 {
     int last = 0;
@@ -203,10 +179,8 @@ int season_nat_qual_enters(int gold, int finals, uint32_t nation)
     return 0;
 }
 
-/* The places of one league (0 is A) of the CONCACAF Nations League of `year`, the best first: the rows of season_nl_rank.
- * Its own groups must be over; the leagues end on different days, so season_nl_concacaf_results (every group) comes too
- * late for the play-in of November. The layout of season_nl.c: group g is the object (g 0) or stage g - 1, the groups of
- * the leagues in order; the stage count is the groups, and one more with quarter-finals. */
+/* The places of one league (0 is A) of the CONCACAF Nations League of `year`, the best first: the rows of
+ * season_nl_rank. */
 static int league_rows(int year, int league, SeasonNlRow *rows)
 {
     uint32_t self = season_comps_object(&season_nl_concacaf_comp);
@@ -248,8 +222,8 @@ static uint32_t ranked(const SeasonNlRow *rows, int n, int pos, int rank)
     return 0;
 }
 
-/* The Nations League edition that gives the places of the Gold Cup of a year: the one of the year before, after the table
- * (item 209: only two in four autumns hold one) the one before it. */
+/* The Nations League edition that gives the places of the Gold Cup of a year: the one of the year before, after the
+ * table (item 209: only two in four autumns hold one) the one before it. */
 static int nl_year(int finals, int league, SeasonNlRow *rows, int *n)
 {
     int y = finals == 2021 ? 2019 : finals - 1;
@@ -258,8 +232,7 @@ static int nl_year(int finals, int league, SeasonNlRow *rows, int *n)
     return *n && !rt_unwinding ? y : 0;
 }
 
-/* The entrants from the Nations League. Returns 0 when the game holds no such edition (then the real entrants play).
- * drawn: the nd teams of the play-in that is drawn already, or NULL (then the play-in places of out). */
+/* The entrants from the Nations League. */
 static int nl_teams(int finals, int phase, uint32_t *out, const uint32_t *drawn, int nd)
 {
     SeasonNlRow a[NL_MAX_NATIONS], b[NL_MAX_NATIONS], c[NL_MAX_NATIONS], all[NL_MAX_NATIONS];
@@ -282,11 +255,7 @@ static int nl_teams(int finals, int phase, uint32_t *out, const uint32_t *drawn,
     int winners[4], nw = 0, m = season_nl_concacaf_results(year, all, winners, &nw);
     nb = league_rows(year, 1, b);
     if (rt_unwinding || m < 8 || nw < 4 || !nb) return 0;
-    /* F139: the play-in of November is drawn before League C ends (season_nl.c plans its last match days for the November
-     * window), so in a game that plays the Nations League it takes the real teams (entrants), and a nation that the game's
-     * League A puts in a place of the preliminary round can be one of them: the chain's list then held it twice and the
-     * round had 12 or 13 teams of 14 (collect keeps one). The places of League A go to the quarter-final losers, the
-     * thirds and the fourths, then the fifths and the sixths, each nation once and none of the play-in. */
+    /* F139. */
     uint32_t cand[NL_MAX_NATIONS], taken[24];
     int ncand = 0, nt = 0;
     for (int i = 0; i < m && ncand < 4; i++) {                 /* the byes (group 0) and the first two of each group that lost */
@@ -299,8 +268,8 @@ static int nl_teams(int finals, int phase, uint32_t *out, const uint32_t *drawn,
     for (int i = 0; i < 8; i++) taken[nt++] = drawn ? (i < nd ? drawn[i] : 0) : out[i];
     int got = season_gold_prelim_fill(cand, ncand, taken, nt, out + n, 8);
     for (int i = 0; i < got; i++) taken[nt++] = out[n++];
-    /* A League A that cannot give 8 (a nation the data cannot field, a group short of nations) leaves its places to the
-     * next of League B: the seconds, then the thirds. */
+    /* A League A that cannot give 8 (a nation the data cannot field, a group short of nations) leaves its places to
+     * the next of League B: the seconds, then the thirds. */
     static int logged;                                      /* once an edition: refresh runs each day before the draw */
     if (got < 8 && logged != finals) {
         logged = finals;
@@ -314,10 +283,7 @@ static int nl_teams(int finals, int phase, uint32_t *out, const uint32_t *drawn,
     return 18;                                              /* the play-in and the 10 places, an empty one 0 */
 }
 
-/* What the object keeps of its edition, in the cup's own list of clubs (+0xa7, +0x3e), which the base cup never plays and a
- * save holds: the seed byte (+4) is the place in the chain's list from 1, or from KEPT_DIRECT + 1 a team that goes straight
- * to the Gold Cup. The Nations League can draw its next edition before the Gold Cup's draw (June 2023: its finals end on 18
- * June, the qualifying on the 20th), and its tables are then gone. The list has no empty entry. */
+/* What the object keeps of its edition, in the cup's own list of clubs. */
 static int kept(uint32_t obj, int direct, uint32_t *out, int max)
 {
     uint32_t list = readable(obj) ? rd32(g_mem, obj + F_CUP_LIST) : 0;
@@ -428,8 +394,7 @@ int season_nat_qual_seat(uint32_t obj, int phase, int first, int count, const in
 
 int season_nat_qual_head(uint32_t obj) { return by_table(which(obj)); }
 
-/* The draws of the two were months before the first match. A fixture that comes late meets the friendlies that the game
- * arranges 12 weeks before (0x5cbb00). */
+/* The draws of the two were months before the first match. */
 #define TABLE_DRAW_BEFORE 88
 int season_nat_qual_draw_before(uint32_t obj, int days) { return by_table(which(obj)) ? TABLE_DRAW_BEFORE : days; }
 
@@ -480,7 +445,7 @@ static int team_listed(const char *list, uint32_t team)
     return 0;
 }
 
-/* After the table the hosts are the host row's; the direct teams of Asia stay (Q248). */
+/* After the table the hosts are the host row's; the direct teams of Asia stay. */
 static const char *direct_of_edition(const NatQualEdition *e, int finals)
 {
     return e->direct && (e->finals == finals || !strcmp(e->file, NATQ_ASIAN)) ? e->direct : "";
@@ -496,9 +461,7 @@ static int team_direct(const NatQualEdition *e, int finals, uint32_t team)
     return team_listed(direct_of_edition(e, finals), team);
 }
 
-/* Slice 29c: the teams that the last groups give: the places of each group with the direct teams left out (with
- * host_in a host that plays in a group has one of its places, and the best of the others the rest), then the best of the next
- * place, by points, goal difference and goals per match. */
+/* Slice 29c. */
 static int table_winners(uint32_t obj, const SeasonChain *c, const NatQualEdition *e, uint32_t *out, int max)
 {
     int finals = finals_of(which(obj), year_of(obj));
@@ -582,8 +545,8 @@ int season_nat_qual_losers(int gold, int finals, uint32_t *out, int max)
     return season_chain_last(obj, c) ? season_chain_through(obj, c, c->phases - 1, 0, out, max) : 0;
 }
 
-/* 1 when this game plays the qualifying of those finals: the record is in the data (a save of 0.7.3 has none), and the
- * first match comes after the start of the game. */
+/* 1 when this game plays the qualifying of those finals: the record is in the data (a save of 0.7.3 has none), and
+ * the first match comes after the start of the game. */
 static int in_game(int gold, int finals)
 {
     const NatQualEdition *e = season_nat_qual_edition(gold, finals);
@@ -601,11 +564,7 @@ long season_nat_qual_last_day(int gold, int finals)
     return s ? season_chain_abs(&s->day[s->days - 1], start) : 0;
 }
 
-/* F461: a game that starts in 2001 runs no entry hook of its start season (season_change.h, "The start season"), and the
- * objects of the qualifying are made only in an entry hook (season_comps.c comps_entry), so the OFC qualifying of
- * March 2002 was never made and the finals of 2002 had no qualifying (as F400 for the Danish Super Cup). With changing
- * rules on, the end of a 2001 new game makes each qualifying object whose first match is still to come (season_comps_make_start;
- * the object is not complete, so the season pass does not start it before its match, as for F400). */
+/* F461. */
 void season_nat_qual_new_game(void)
 {
     for (int c = 0; c < NATQ_COMPS && !rt_unwinding; c++)
@@ -619,9 +578,8 @@ void season_nat_qual_new_game(void)
 #define KEY_AFRICA 0x9cf77cu            /* the World Cup African Qualifying Section */
 #define F_STAGE_TYPE 0x43u              /* 2 a League_Stage (0x68992c..0x6899b5) */
 
-/* The teams that the World Cup's African section gives: the first places of each group of its last round, hosts left out.
- * The class (0x90f210) plays them as its stages (0x90f357: five with no host). The section's year is the World Cup's less
- * 2 (0x910736), the finals are in the year of the World Cup. 0 when the game holds no such tables. */
+/* The teams that the World Cup's African section gives: the first places of each group of its last round, hosts left
+ * out. */
 static int joint_winners(const NatQualJoint *j, uint32_t *out, int max)
 {
     uint32_t comps = rd32(g_mem, COMPS), obj = readable(comps) ? rd32(g_mem, comps + 4u * rd32(g_mem, KEY_AFRICA)) : 0;
@@ -729,8 +687,7 @@ void season_nat_qual_form(int gold, int finals, char *out, int room)
 
 /* ---- The object ---- */
 
-/* Each day from 12 days before the first match of a phase to its draw: the teams of the edition as they are now. The places
- * of a phase that is drawn do not change. */
+/* Each day from 12 days before the first match of a phase to its draw: the teams of the edition as they are now. */
 static void refresh(uint32_t obj)
 {
     const SeasonChain *c = playing(obj);
@@ -834,9 +791,7 @@ int season_nat_qual_base(uint32_t obj, uint32_t two[2])
     return 1;
 }
 
-/* A host row of the HostCountry table for each edition at one place (as gold_host_rows of season_gold_cup.c, which gives
- * the layout): the venue code plays a match with venue flag 4 at the host's national stadium (0x85c5ff..0x85c61c,
- * 0x85c727..0x85c78b). The rows are in the save with the table. */
+/* A host row of the HostCountry table for each edition at one place. */
 static void host_rows(uint32_t rec, int gold)
 {
     uint32_t hc = rd32(g_mem, HOSTS), key = rd32(g_mem, rec);
@@ -855,7 +810,7 @@ static void host_rows(uint32_t rec, int gold)
                 have |= y == e->start || (cycle > 0 && y > e->start && (y - e->start) % cycle == 0);
             }
         if (id < 0 || have) continue;
-        /* After the table the last row's form stays (Q248): the OFC host of 2024 every four years. */
+        /* After the table the last row's form stays: the OFC host of 2024 every four years. */
         int last = gold == NATQ_C_OFC && (i + 1 == season_nat_qual_edition_count || strcmp(season_nat_qual_editions[i + 1].file, e->file));
         plan[n].year = e->start, plan[n].nation = id, plan[n++].cycle = last ? 4 : 0;
     }
@@ -881,9 +836,7 @@ static void host_rows(uint32_t rec, int gold)
 }
 
 /* The OFC qualifying of 2004 had two hosts: group 1 in Honiara (the host of the edition), group 2 in Apia (rsssf.org
- * 04oc.html; issue 303). The HostCountry table has one host a year, and set_fixture_venue 0x85c260 reads it as the
- * fixtures of a group are made, so the edition's row names Samoa while group 2 is made. Returns the row whose nation to
- * put back (season_nat_qual_group_host_end), 0 for any other group. */
+ * 04oc.html; issue 303). */
 uint32_t season_nat_qual_group_host(uint32_t cup, int group, uint32_t *nation)
 {
     if (which(cup) != NATQ_C_OFC || group != 1 || year_of(cup) != 2004) return 0;
@@ -950,8 +903,7 @@ static uint32_t make(const SeasonCompDef *d, uint32_t rec, int year, int loading
     return rt_unwinding || !readable(obj) ? 0 : obj;
 }
 
-/* Season s holds an edition (its first match comes from 15 August of s to 14 August of s + 1). The object is made once,
- * in the first such season from the start season on, and stays. */
+/* Season s holds an edition (its first match comes from 15 August of s to 14 August of s + 1). */
 static int held(const SeasonCompDef *d, int s)
 {
     int gold = comp_of(d);

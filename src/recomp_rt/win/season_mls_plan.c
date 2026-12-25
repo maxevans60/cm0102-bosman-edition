@@ -1,28 +1,10 @@
-/* The MLS of real life from 2002 (0.7.2 gap row 7): the season table and the regular season plan. See
- * season_mls_plan.h. Sources: docs/research/2026-11-15-mls-seasons.tsv and its second-source check
- * docs/research/2026-11-15-mls-second-source.tsv. */
+/* The MLS of real life from 2002 (0.7.2 gap row 7): the season table and the regular season plan. */
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
 #include "season_mls_plan.h"
 
-/* The regular seasons (season, own, other, own_to, games, unit). The research rows give these splits:
- * - 2002: 4 meetings in the conference, 2 with each club of the other, and one designated rival of the other
- *   conference 4 times (28). 2003 and 2004: two designated rivals (30).
- * - 2005, 2006: 4 in the conference and 2 with the other (32).
- * - 2007 to 2009: every club twice, then regional rivals to 30. 2010 (30) and 2011 (34): every club twice.
- * - 2012 to 2014: the conference 2 or 3 times and the other conference once (34). 2013: the 2012 form with home
- *   and away reversed (the second-source check, docs/research/2026-11-15-mls-second-source.tsv).
- * - 2015 to 2019: the conference twice plus extra conference matches, the other conference once (34).
- * - 2020: the restart after the suspension, 23 matches, nearly all in the conference (the real clubs played 18 to 23).
- * - 2021: the conference 2 or 3 times to 32, then 2 matches with the other conference (34).
- * - 2022: the conference twice (26) and 8 with the other (34). 2023 to 2026: the conference twice to 28 and 6 with
- *   the other (34); 2026 the same (mlssoccer.com, second-source check).
- * - 2027, the sprint season: each club of the conference once, 14 matches, seven at home ("2027 Major League Soccer
- *   season"; mlssoccer.com "2027 MLS Sprint Season: what to know").
- * - 2028, the season 2027-28, and later: five divisions of six, each club of its division twice (10) and each other
- *   club once (24), 34 matches ("MLS Announces New Competition Format for the 2027-28 MLS Season", mlssoccer.com,
- *   3 December 2026; Inside World Football, 4 December 2026; docs/research/2026-12-06-mls-2027-format.md). */
+/* The regular seasons (season, own, other, own_to, games, unit). */
 static const MlsSchedule SCHEDULES[] = {
     {2002, 4, 2, 26, 28, 2}, {2003, 4, 2, 26, 30, 2}, {2004, 4, 2, 26, 30, 2}, {2005, 4, 2, 32, 32, 1},
     {2006, 4, 2, 32, 32, 1}, {2007, 2, 2, 30, 30, 1}, {2008, 2, 2, 30, 30, 1}, {2009, 2, 2, 30, 30, 1},
@@ -33,38 +15,7 @@ static const MlsSchedule SCHEDULES[] = {
     {2026, 2, 0, 28, 34, 1}, {2027, 1, 0, 14, 14, 1}, {2028, 2, 1, 10, 34, 1, 5},
 };
 
-/* The play-offs (season, east, west, wild, legs to 8, 4, 2, 1 clubs, final_neutral). legs 0: no such round.
- * - 2002: the best 8 by points in one bracket, the conference winners first and second seed (Los Angeles and New
- *   England, 2nd with 38 points; San Jose 3rd with 45): 1 v 8, 4 v 5, 2 v 7, 3 v 6, first round and semi-finals series,
- *   the first to 5 points (win 3, draw 1, at most three games). A level game has a sudden-death period and is then a
- *   draw (New England 2-2 Columbus, 5 points to 2); a series level after three games goes on in sudden death (Dallas
- *   and Colorado, 4 to 4, Colorado). Source: "2002 Major League Soccer season", its play-off section, read 2 December
- *   2026. The game: a level game of a stage of one round, with golden goal extra time and no penalties, marks both
- *   clubs (process_fixture 0x51a6e0..0x51a7fe, +0x20 0 at 0x51a716), so each has a point. The third game of clubs level
- *   on points goes on to penalties. Not exact: the sudden death has the engine's 30 minutes, and a club that comes back
- *   from 1 point to 4 (a draw, a loss and a win) wins the third game inside 90 minutes, so its sudden death cannot
- *   follow: a fourth game (golden goal, penalties) decides.
- * - 2003 to 2006: 4 a conference, two-leg conference semi-finals, one-match conference finals.
- * - 2007 to 2010: 2 a conference and 4 wild cards by points, the same rounds.
- * - 2011: 3 a conference and 4 wild cards, one-match wild card round.
- * - The bracket is fixed from 2019 ("no rounds would be re-seeded unlike previous years", "2019 MLS Cup playoffs"; the
- *   pairs of the 2021 West, Colorado v Portland, and of the 2023 West, Seattle v Dallas; 2020: the winners of the play-in
- *   round were seeded again, the lowest v the 1st, then fixed). To 2018 the semi-finals are re-seeded ("2015 MLS Cup
- *   playoffs": "the top seed played the lowest remaining seed").
- * - 2027 (the sprint season): 8 a conference, single matches (mlssoccer.com "2027 MLS Sprint Season", 19 March and 29
- *   October 2026, and its schedule). Fixed as the seasons before (inference).
- * - 2012 to 2014: 5 a conference, one-match knockout round (4 v 5), two-leg semi-finals and finals.
- * - 2015 to 2018: 6 a conference, one-match knockout round (3 v 6, 4 v 5), two legs after.
- * - 2019, 2021, 2022: 7 a conference, all one match, a bye for the first.
- * - 2020: 10 East (two play-in matches) and 8 West, all one match.
- * - 2023 to 2026: 9 a conference, the wild card match (8 v 9), round one (best of three: the better seed hosts games
- *   1 and 3, a drawn game goes straight to penalties; 2023 to 2025 MLS Cup Playoffs pages; MLS_SERIES since 0.7.4
- *   slice 19, item P72), then one match.
- * - 2028 (the season 2027-28) and later: 16 clubs, the five division winners and the 11 best other clubs of the one
- *   table, seeded 1 to 16 by the one table in a fixed bracket (1 v 16, ...), the first round and the quarter-finals
- *   two legs on aggregate, the semi-finals and the MLS Cup one match at the better seed's ground (mlssoccer.com,
- *   3 December 2026).
- * The MLS Cup was at a neutral ground chosen before the season to 2011, at the better club's ground from 2012. */
+/* The play-offs. */
 static const MlsPlayoff PLAYOFFS[] = {
     {2002, 1, 1, 6, {0, MLS_SERIES, MLS_SERIES, 0}, 1, MLS_FIXED, 1, 1},
     {2003, 4, 4, 0, {0, 0, 2, 1}, 1, 0, 0, 0}, {2004, 4, 4, 0, {0, 0, 2, 1}, 1, 0, 0, 0},
@@ -162,9 +113,7 @@ const MlsPlayoff *season_mls_playoff(int season)
     return NULL;
 }
 
-/* The conference of a club by a word of its name, from the research's conference lists. The first row that
- * matches wins, so the longer names come first ("New York City" before "New York", "Galaxy" before "Los Angeles").
- * A club that moved has one row for each spell. */
+/* The conference of a club by a word of its name, from the research's conference lists. */
 static const struct {
     const char *word;
     int from, to, conf;
@@ -206,8 +155,7 @@ int season_mls_conference(const char *name, int season)
     return -1;
 }
 
-/* The divisions of 2027-28 by a word of the name (mlssoccer.com, 3 December 2026). Longer names first. A club of
- * another time takes the division of its city (Tampa Bay, Miami Fusion: Southeast; Chivas USA: Southwest). */
+/* The divisions of 2027-28 by a word of the name (mlssoccer.com, 3 December 2026). */
 static const struct {
     const char *word;
     int division;
@@ -334,9 +282,8 @@ static int pair_kind_ok(const MlsPlan *p, int i, int j, int kind)
     return (p->conf[i] == p->conf[j]) == (kind == SAME);
 }
 
-/* Adds matches of `unit` meetings until each club has `target` games: the club short of the most games meets the
- * club of the right kind short of the most, then the pair met the fewest times, then the turned order. A pair meets
- * at most `cap` times. */
+/* Adds matches of `unit` meetings until each club has `target` games: the club short of the most games meets the club
+ * of the right kind short of the most, then the pair met the fewest times, then the turned order. */
 static void fill(MlsPlan *p, const int *ord, int target, int kind, int unit, int cap)
 {
     int stuck[MLS_MAX_CLUBS] = {0};
@@ -366,8 +313,8 @@ static void fill(MlsPlan *p, const int *ord, int target, int kind, int unit, int
     }
 }
 
-/* A club c two or more games short when no other club is short: one extra meeting a v b (above the base) becomes
- * c v a and c v b, so a and b keep their games and c gains two. */
+/* A club c two or more games short when no other club is short: one extra meeting a v b (above the base) becomes c v
+ * a and c v b, so a and b keep their games and c gains two. */
 static void switch_short(MlsPlan *p, const int *ord, int target, int own, int other, int cap)
 {
     for (int k = 0; k < p->n; k++) {
@@ -394,10 +341,7 @@ static void switch_short(MlsPlan *p, const int *ord, int target, int own, int ot
     }
 }
 
-/* The home side of each pair: a pair that meets k times plays k / 2 at each ground, and the meeting left over
- * when k is odd goes to the ground that an Euler walk over the odd pairs gives, so every club has at most one home
- * game more or fewer than away (a walk enters and leaves each club it passes). first[i][j] is the home club of the
- * pair's first meeting; the meetings alternate after it. */
+/* The home side of each pair. */
 static void orient(MlsPlan *p, const int *ord)
 {
     static unsigned char left[MLS_MAX_CLUBS][MLS_MAX_CLUBS];
@@ -463,16 +407,8 @@ int season_mls_row_games(const MlsSchedule *s, int n, const int *conf)
     return most;
 }
 
-/* ---- The real schedule of 2027-28: 5 divisions of 6 clubs in 34 rounds ----
- * A club is (d, i): division d, place i in its division (the club order). The rounds of the Division Series: each
- * division plays its single round robin of 6 (the circle method, 5 rounds) and then the same rounds with home and
- * away swapped. The other 24 rounds hold every pair of clubs of two divisions once, as 24 perfect matchings:
- * - the places 0 to 5 have the 5 matchings M0 to M4 of the circle method;
- * - each pair of places {i, j} of M1 to M4 gives 4 matchings, (d, i) v (d + s, j) for s = 1 to 4 (mod 5);
- * - each pair {i, j} of M0 gives 8: the 10 clubs (d, i) and (d, j) less the pairs of one division are the factors 1
- *   to 8 of the circle method on 10 whose factor 0 is the pairs (d, i), (d, j) of one division.
- * So 8 + 16 = 24 rounds, each pair of clubs of two divisions once. (d, i) hosts (e, j), d < e, when i + j + turn is
- * even: 3 of the 6 clubs of each other division, 12 in all. */
+/* ---- The real schedule of 2027-28: 5 divisions of 6 clubs in 34 rounds ---- A club is (d, i): division d, place i
+ * in its division (the club order). */
 static void circle6(int r, int pairs[3][2])
 {
     pairs[0][0] = 5;
@@ -589,8 +525,7 @@ int season_mls_plan(const MlsSchedule *s, int n, const int *conf, int turn, MlsP
     int t = turn % n;
     if (t < 0) t += n;
     for (int k = 0; k < n; k++) ord[k] = (k + t) % n;
-    /* The base meetings. With more clubs than the real season (a club count that is not the row's), the base can
-     * pass the games: the meetings step down, the larger first, until every club fits. */
+    /* The base meetings. */
     int own = s->own, other = s->other;
     for (;;) {
         int worst = 0;
@@ -617,8 +552,8 @@ int season_mls_plan(const MlsSchedule *s, int n, const int *conf, int turn, MlsP
     p->own = own;
     p->other = other;
     orient(p, ord);
-    /* One meeting a pair of a conference is the least (the sprint season of 2027): a conference of more clubs than the
-     * real one then plays as many games as its round robin has. */
+    /* One meeting a pair of a conference is the least (the sprint season of 2027): a conference of more clubs than
+     * the real one then plays as many games as its round robin has. */
     int least = 0;
     for (int c = 0; c < groups && own <= 1 && other <= 0; c++)
         if (count[c] - 1 > least) least = count[c] - 1;
@@ -627,8 +562,8 @@ int season_mls_plan(const MlsSchedule *s, int n, const int *conf, int turn, MlsP
             snprintf(why, (size_t)why_size, "club %d has %d games of %d", i, p->games[i], s->games);
             return 0;
         }
-    /* The matches: each pair's meetings in layers (every pair's first meeting, then the second, ...), a layer in
-     * the order of the circle method on the turned clubs, so the first layer of a full league is a round robin. */
+    /* The matches: each pair's meetings in layers (every pair's first meeting, then the second, ...), a layer in the
+     * order of the circle method on the turned clubs, so the first layer of a full league is a round robin. */
     int even = n + (n & 1), max_meet = 0;
     for (int i = 0; i < n; i++)
         for (int j = 0; j < n; j++)

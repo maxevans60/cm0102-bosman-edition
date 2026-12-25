@@ -1,36 +1,4 @@
-/* The manager rule options of 0.8.0 slice 8 (GitHub issues 125, 126, 127), all off by default.
- * Research: docs/research/2026-12-02-manager-options-0.8.0.md.
- *
- * Easier jobs abroad (RULE_JOBS_ABROAD). score_staff_for_job 0x69d1b0 scores a manager for a job at a club. The score
- * of a manager whose nation (staff +0x1a) is another one falls with his world reputation (0x69e9f0..0x69ea2b, 0x69e9b0),
- * with the football level of the nations (0x69e634..0x69e6cb), the language (0x7c6830 at 0x69ea46) and the state of
- * development (+0x7e, 0x69ea79..0x69eae4). add_job_vacancy 0x69ba50 does not even score a foreign manager with a current
- * reputation under 0xea6 (0x69bdb9), or one of another region (+0x75, 0x69bdc8), and is_staff_suitable_for_job 0x69f810
- * has more tests of the nation. With the option on, a club of another nation judges a human manager as a manager of its
- * own nation, or as the original does when that score is higher. This acts on a vacancy (0x69be55, 0x69bfc4) and on an
- * application (0x69cced). Computer managers, national teams and the sack (0x69aba0) stay as they are.
- *
- * Potential grows (RULE_POTENTIAL_GROWS). 0x537f75..0x538005 gives a human manager a random ability (non-player +0x04,
- * 1 to 100) and a random potential (+0x06, up to 200) at the load of the database, and nothing changes them later
- * (game_daily_staff_update 0x5d341b leaves out managers). 0x69d317..0x69d33a adds 25 times the ability and, over a world
- * reputation of 0xcb2, 5 times the potential to his score at a club with a reputation over 0x109a. With the option on,
- * both start at 10 when the manager takes his first club (0x826f20), and both can rise by one, to 200, after a
- * competitive match of his team (0x695240): chance 1 in 3 after a win and 1 in 10 after a draw or defeat.
- *
- * Manage any team (RULE_MANAGE_ANY_TEAM). club_can_be_managed 0x544820 says yes for a club whose division runs and whose
- * nation was chosen as a foreground league (nation +0x11c bit 2, 0x5448a4). The other tests hold for a background league
- * (bit 1) too. With the option on, the Apply for Job (0x482cac) and Take Control (0x482a6a) buttons and the Job
- * Information list (0x6b0fff) leave out that last test. A club whose division runs may have a nation that was not
- * loaded (no bit). It opens too. Its nation never gets bit 2 (0x69f513), so 0x544820 also says yes for such a club at
- * every call while a human manages it (the board, the sack), and at fix_missing_jobs (0x69d09b), which opens the
- * vacancy that the original leaves out when the manager has gone (0x69ec44). Job Information lists clubs of loaded
- * nations only.
- * appoint_manager_to_club 0x69ebc0 moves the background nation of a human's new club to the foreground and the nation
- * that he leaves to the background when no other human manages there (0x69f508..0x69f5ac; the demotion at 0x69f573).
- * Background leagues have all their fixtures (0x669180 makes the competitions of each nation with +0x11c not 0), and the
- * match of a human's club is never a quick one (0x6b66a0, 0x6b66fc..0x6b6797, before the league tests). 0x6b66a0 keeps
- * the continents of the foreground nations at 0xb67a58, filled once when 0xa15704 is 1 (written at 0x81cff2 only). The
- * wrap of 0x69ebc0 sets 0xa15704 after a human's appointment, so that the next test adds the new continent. */
+/* The manager rule options of 0.8.0 slice 8 (GitHub issues 125, 126, 127), all off by default. */
 #include "win.h"
 #include "native.h"
 #include "rules.h"
@@ -131,8 +99,7 @@ static int32_t score_as(uint32_t staff, uint32_t nation)
     return score;
 }
 
-/* score_staff_for_job 0x69d1b0, (staff, club, viewer, job), ret 0x10. It draws no random number and writes only its
- * stack, so a second run changes nothing else. */
+/* score_staff_for_job 0x69d1b0, (staff, club, viewer, job), ret 0x10. */
 RT_WRAP(0069d1b0, manager_job_score)
 {
     uint32_t ret = rd32(g_mem, cpu.esp), staff = rt_arg(0), club = rt_arg(1);
@@ -182,8 +149,7 @@ static int competitive(uint32_t comp)
 }
 
 /* MANAGER_MANAGER::update_board_after_match 0x695240, thiscall (club, fixture, match, home), ret 0x10, for each club
- * with a manager after a played match. The goals are fixture +0x43 and +0x44 (home, away), or +0x47 and +0x48 when
- * +0x47 is over -1 (0x695764..0x6957d4). +0x47 of -3 marks a match with no result (0x6b6021). */
+ * with a manager after a played match. */
 RT_WRAP(00695240, manager_after_match)
 {
     uint32_t club = rt_arg(0), fixture = rt_arg(1), home = rt_arg(3), np = 0;
@@ -214,8 +180,7 @@ RT_WRAP(00695240, manager_after_match)
 
 /* ---- Manage any team ---- */
 
-/* club_can_be_managed 0x544820, cdecl (club), al 0 or 1. The original runs with the nation in the foreground, so its
- * other tests hold, the running division among them. */
+/* club_can_be_managed 0x544820, cdecl (club), al 0 or 1. */
 RT_WRAP(00544820, manager_club_open)
 {
     uint32_t ret = rd32(g_mem, cpu.esp), club = rt_arg(0);
@@ -234,8 +199,7 @@ RT_WRAP(00544820, manager_club_open)
     o_00544820();
 }
 
-/* MANAGER_MANAGER::appoint_manager_to_club 0x69ebc0, thiscall (club, staff), ret 8. Its demotion 0x69f573..0x69f592
- * would give the background bit to the nation of the old club (staff +0x39) when that nation was not loaded. */
+/* MANAGER_MANAGER::appoint_manager_to_club 0x69ebc0, thiscall (club, staff), ret 8. */
 RT_WRAP(0069ebc0, manager_appointed)
 {
     uint32_t staff = rt_arg(1), nation = 0;

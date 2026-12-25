@@ -18,7 +18,7 @@ Columns:
     golden      golden (golden goal in extra time, where the class has it), set (the game sets the golden goal in every
                 round that has extra time, for a class that has none), silver (silver goal), none (full extra time), keep or unknown
                 (the row does not set it). silver plays as full extra time,
-                because the match engine has no silver goal (docs/research/2026-12-01-tie-rules.md)
+                because the match engine has no silver goal
     away_goals  yes, no, keep or unknown (the row does not set it)
     final       the away goals rule of a final of two legs, where it differs: no_away (no away goals rule in the final),
                 no_away_et (and extra time in its second leg), as_rounds (ends an exception) or keep (the row does

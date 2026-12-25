@@ -65,8 +65,9 @@ int main(void)
               !season_cup_field_second("Pskov-747") && !season_cup_field_second("SKA-Khabarovsk") &&
               !season_cup_field_second("MSC Meppel") && !season_cup_field_second("Zwaluwen '30") && !season_cup_field_second(NULL),
           "first teams");
-    /* 1 and 2: the division that enters (a lower level than the others in the data). 3 to 5: named, 4 and 5 two names of
-     * one real club, 6 another name of the real club of 1. 7: the near division. 8, 9: no division of the row. */
+    /* 1 and 2: the division that enters (a lower level than the others in the data). 3 to 5: named, 4 and 5 two names
+     * of one real club, 6 another name of the real club of 1. 7: the near division. 8, 9: no division of the row.
+     * */
     SeasonCupFieldPick c[] = {{9, -1, -1, 0, 9, 10}, {8, -1, -1, 0, 9, 20}, {7, -1, 0, 0, 2, 5}, {6, -1, -1, 4, 8, 99},
                               {5, -1, 0, 3, 2, 8},   {4, -1, 0, 3, 2, 9},   {3, -1, -1, 2, 0, 1}, {2, 0, -1, 0, 1, 7},
                               {1, 0, -1, 4, 1, 8}};

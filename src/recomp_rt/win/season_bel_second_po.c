@@ -1,24 +1,4 @@
-/* The Belgian second division's own play-offs by season (0.7.4 slice 13, items P62 to P64 and X05, X10, X14, X16). The
- * rules by season are in season_bel_plan.c (season_bel_second_form), the shapes in season_po_shapes.h.
- *
- * The original. BelSecond (vtable 0x9679f4) makes its three period stages in add_result 0x420110 (create_period_stage
- * 0x4204d0) and its play-off group in advance_stage 0x4201a0 when +0x30 reaches 3 (0x42021c), four stages in all (+0x2c 4
- * at 0x41f0a5). League::update_for_date 0x6847c0 closes the season when +0x30 is +0x2c - 1 and the table and every stage up
- * to it are complete (0x6849aa..0x6849e3), and calls advance_stage (vtable +0x28) before that.
- *
- * Here, in a season with stages of its own: the stage count is the class's periods (3) and those stages, set in the rules
- * step of the edition with a stage array of that size (a load makes an array of +0x2c slots, 0x688e53; start_new_season
- * 0x41ff50 deletes the stages 0 to +0x30 at 0x41ff94..0x41ffac). rt_league_last_stage takes the periods that the row does
- * not play off the count. The wrap of advance_stage (season_bel_playoffs.c) gives each day to season_bel_second_advance.
- * A save of an older build holds the class's count 4, so it plays its season on as it began.
- *
- * The results. BelSecond's handler of a stage result 0x420790 (vtable +0x44), its match news 0x4209c0 (+0x48) and its
- * stage match handler 0x420d40 (+0x68) know the play-off group by its number 3 only. A result of a stage of this file
- * gives the winner of the deciding tie status 0 as 0x420886 does (with the staff record 0x869480, 0x420877..0x42087b), and
- * nothing else; the other two take the base functions 0x48c6d0 and 0x48e380, as BelFirst's vtable 0x967940 has them.
- *
- * The moves. Before the promotion chain 0x41ee80 season_bel_second_settle gives the rows the statuses that the stages
- * decided: 0 up and 3 down are the rows that 0x689c80 moves (0x689d26, 0x689d47..0x689d4e). */
+/* The Belgian second division's own play-offs by season (0.7.4 slice 13, items P62 to P64 and X05, X10, X14, X16). */
 #include "win.h"
 #include "season_bel_plan.h"
 #include "season_bel_playoffs.h"
@@ -121,13 +101,12 @@ static int own_form(uint32_t second, SeasonBelSecond *f)
     if (!season_bel_second_form(season_of(second), &x)) return 0;
     if (f) *f = x;
     int count = (int32_t)rd32(g_mem, second + COMP_STAGE_COUNT);
-    /* The class's group at the first stage after the periods: a season that an older build began. Only the play-out group
-     * of First Division B (four clubs, the class's final has two) can stand there. */
+    /* The class's group at the first stage after the periods: a season that an older build began. */
     uint32_t s = season_po_stage_at(second, base_of(second));
     int group = s && g_mem[s + STAGE_TYPE] == 2;
     if (x.kind != SEASON_BEL_FINAL) return !group && count == CLASS_PERIODS + x.stages;
-    /* A winner of both periods goes up with no final, so that season has one stage less (build_final), as has one whose
-     * play-out group was not made. */
+    /* A winner of both periods goes up with no final, so that season has one stage less (build_final), as has one
+     * whose play-out group was not made. */
     int clubs = group ? (int16_t)rd16(g_mem, s + COMP_CLUBS) : 0;
     if (group && clubs != x.playout) return 0;
     return count == CLASS_PERIODS + x.stages || (count == CLASS_PERIODS + x.stages - 1 && (s || !x.playout));
@@ -163,8 +142,8 @@ void season_bel_second_rules(uint32_t second)
     int own = season_bel_second_form(season, &f), count = own ? CLASS_PERIODS + f.stages : CLASS_STAGES;
     /* Before the first stage of the edition only: a later call keeps the stages that the season has. */
     if ((int32_t)rd32(g_mem, second + COMP_STAGE_LAST) < 0) {
-        /* A new array each edition: the constructor's has four slots (0x41f0a5), one that a load made has the +0x2c of
-         * the save (0x688e4b), so the count does not tell the room. Both are of malloc 0x944e46. */
+        /* A new array each edition: the constructor's has four slots (0x41f0a5), one that a load made has the +0x2c
+         * of the save (0x688e4b), so the count does not tell the room. */
         uint32_t old = rd32(g_mem, second + COMP_STAGES);
         uint32_t arr = season_sizes_game_malloc(4u * (uint32_t)(count > CLASS_STAGES ? count : CLASS_STAGES));
         if (!arr) return;
@@ -185,8 +164,7 @@ void season_bel_second_rules(uint32_t second)
 
 /* ---- Builders ---- */
 
-/* A tie of two legs: club a at home in the first. The winner is the one with more goals, then (a row of tie_rules.tsv)
- * away goals, extra time and penalties. */
+/* A tie of two legs: club a at home in the first. */
 static int tie(uint32_t second, int index, uint32_t a, uint32_t b, const char *what)
 {
     uint32_t club[2] = {a, b};
@@ -358,7 +336,7 @@ static void build_ladder(uint32_t second, int index, const SeasonBelSecond *f)
         return;
     }
     /* The final: the home rule 8 of its round reads the seed bytes of the list, here the places, so the side with the
-     * higher byte (the lower place) is at home first. The semi-finals are made already, in the list's order. */
+     * higher byte (the lower place) is at home first. */
     uint32_t list = rd32(g_mem, s + CUP_LIST), rounds = rd32(g_mem, s + CUP_ROUNDS);
     for (int i = 0; i < 4 && readable(list); i++) {
         int at = season_po_row_of(second, rd32(g_mem, list + 6u * (uint32_t)i));

@@ -1,6 +1,6 @@
 """Load every player (0.8.0 slice 9, GitHub issue 128): instruction rows (address: (the instruction in the original,
 C code)) of the rule option load_all_players. The runtime is src/recomp_rt/win/load_all.c, the evidence
-docs/research/2026-12-02-load-all-players-0.8.0.md. With the option off each row does what the original does.
+the research notes. With the option off each row does what the original does.
 """
 
 INSNS = {

@@ -15,8 +15,8 @@ const SeasonCupRow *season_cups_row(const char *file, int season)
     return best;
 }
 
-/* The days to a second leg when a single-match round becomes a two-leg round (the original's two-leg rounds use
- * 7 and 14: SpaCup 0x84d220, BelFaCup 0x41d310). */
+/* The days to a second leg when a single-match round becomes a two-leg round (the original's two-leg rounds use 7 and
+ * 14. */
 #define SECOND_LEG_DAYS 7
 /* The days to a replay when a round that had none gets one (the FA Cup rounds use 10, EngFaCup 0x56f320). */
 #define REPLAY_DAYS 10
@@ -132,7 +132,7 @@ int season_cup_engine_fit(const int16_t *entry, int rounds, int have, int16_t *o
 int season_cup_engine_shrink(int16_t *entry, int rounds, int fewer)
 {
     /* Two fewer new clubs in round r is one winner fewer in round r + 1, which one more new club of round r + 1
-     * fills: one club fewer, and the rounds after r keep their size. Round r keeps 2 clubs or more. */
+     * fills: one club fewer, and the rounds after r keep their size. */
     for (int r = 0; r + 1 < rounds && fewer > 0; r++)
         while (fewer > 0 && entry[r] >= 2 && season_cup_engine_teams(entry, rounds, r) - 2 >= 2) {
             entry[r] = (int16_t)(entry[r] - 2);
@@ -196,9 +196,7 @@ static int plan_when(const SeasonCupWhen *tmpl, int class_rounds, int rounds, co
             out[r] = tmpl[src[r]];
         }
     } else {
-        /* The class's first matches in order, then each extra round into the largest gap that may take one: a gap
-         * whose earlier round is before the last three (the gap into the quarter-finals counts, so the quarter-finals,
-         * semi-finals and final keep their dates). */
+        /* The class's first matches in order, then each extra round into the largest gap that may take one. */
         int match[SEASON_CUP_ENGINE_MAX], from[SEASON_CUP_ENGINE_MAX], n = class_rounds;
         for (int r = 0; r < n; r++) match[r] = tmpl[r].match, from[r] = r;
         while (n < rounds) {
@@ -207,9 +205,7 @@ static int plan_when(const SeasonCupWhen *tmpl, int class_rounds, int rounds, co
                 if (match[r + 1] - match[r] > gap) gap = match[r + 1] - match[r], best = r;
             int weeks = best < 0 || front ? 0 : gap / (2 * WEEK);   /* the middle of the gap, in whole weeks */
             if (weeks < 1) {
-                /* No gap takes one (0.7.4 slice 23: the Emperor's Cup plays its class rounds a week apart or less,
-                 * from 29 November, JapEmpCup::create_round_table 0x661ff0): the extra round goes a week before the
-                 * first round, drawn on the class's first draw day, so no draw comes before the class's own first. */
+                /* No gap takes one. */
                 for (int r = n; r > 0; r--) match[r] = match[r - 1], from[r] = from[r - 1];
                 match[0] = match[1] - WEEK;
                 from[0] = -2;
@@ -239,11 +235,7 @@ static int plan_when(const SeasonCupWhen *tmpl, int class_rounds, int rounds, co
         out[r].last = out[r].match + (span ? span[r] : 0);
         if (r > 0 && out[r].draw <= out[r - 1].last) out[r].draw = out[r - 1].last + 1;
         if (out[r].draw > out[r].match) return 0;
-        /* Two rounds that keep two rounds of the class in a row keep the class's own gap: JapEmpCup::create_round_table
-         * 0x661ff0 sets round 4 on 20 December, its quarter-finals on 23 December, its semi-finals on day 0x1b of
-         * December (push 0x1b, 0xb at 0x6623bc) and its final on day 2 of January of the next year (push 2 at 0x66245f,
-         * month 0 at 0x66245e, the next year 1 at 0x66245c), three, four and six days apart, which a week's gap refused, so no engine row of the Emperor's Cup was applied (0.7.4
-         * slice 23). Any other pair needs a week. */
+        /* Two rounds that keep two rounds of the class in a row keep the class's own gap. */
         int least = r > 0 && src[r] >= 0 && src[r - 1] >= 0 && src[r] == src[r - 1] + 1 ? 1 : WEEK;
         if (r > 0 && (out[r].match - out[r - 1].match < least || out[r - 1].last >= out[r].match)) return 0;
     }
@@ -253,10 +245,7 @@ static int plan_when(const SeasonCupWhen *tmpl, int class_rounds, int rounds, co
 int season_cup_engine_when(const SeasonCupWhen *tmpl, int class_rounds, int rounds, const int *span,
                            SeasonCupWhen *out)
 {
-    /* Extra rounds in the gaps between the class's rounds; when that does not fit (a gap of a week or two after a
-     * two-leg round: the Greek Cup of nine rounds on GreCup's five, create_schedule 0x5e8bf0, whose second legs come a
-     * week after the first), every extra round before the class's first round instead (0.7.4 slice 23). A row that
-     * fitted before keeps its dates. */
+    /* Extra rounds in the gaps between the class's rounds. */
     return plan_when(tmpl, class_rounds, rounds, span, out, 0) || plan_when(tmpl, class_rounds, rounds, span, out, 1);
 }
 
@@ -329,8 +318,7 @@ int season_cup_league_draw(int clubs, int pots, int (*random_below)(int), int16_
     }
 #define MATCH(h, a) (home[n] = (int16_t)(h), away[n++] = (int16_t)(a))
     if (pots == 4) {
-        /* Two rounds of three days; a day pairs the pots two and two. The second round moves one pot on by a place and
-         * turns the home side round, so each club has one home match of its two against a pot, but the last pot none. */
+        /* Two rounds of three days; a day pairs the pots two and two. */
         static const int8_t pair[3][4] = {{0, 1, 2, 3}, {0, 2, 1, 3}, {1, 2, 0, 3}};
         for (int d = 0; d < SEASON_CUP_LEAGUE_MATCHES; d++)
             for (int k = 0; k < 4; k += 2) {
@@ -343,10 +331,7 @@ int season_cup_league_draw(int clubs, int pots, int (*random_below)(int), int16_
             }
         return n;
     }
-    /* Three pots A, B, C, each in two halves of q clubs. On a day one half of A plays one half of B, the other half of A a
-     * half of C, and the other half of B the other half of C. The halves of the six days below give each club three days
-     * against each other pot, and two halves meet at most twice, each time moved on by a place, so every opponent is new
-     * (q is 2 or more). turn: the home side of A against B, so that each club has one or two home matches of the three. */
+    /* Three pots A, B, C, each in two halves of q clubs. */
     static const int8_t half[SEASON_CUP_LEAGUE_MATCHES][4] = {   /* A against B, B against A, C against A, turn */
         {0, 0, 0, 0}, {0, 0, 1, 1}, {0, 1, 0, 0}, {1, 0, 1, 1}, {1, 1, 0, 0}, {1, 1, 1, 1}};
     int q = p / 2, used[3][2][2] = {{{0}}};
@@ -393,13 +378,7 @@ int season_cup_spec_sizes(const SeasonCupGroupSpec *g, int clubs, int *sizes)
            season_cup_group_sizes(clubs - g->uc, g->groups - g->up, sizes + g->up);
 }
 
-/* 0.8.3 (issue 184, X29). The rounds in the order the game plays them, one after the other (a phase is built when the one
- * before it is complete): upper quarter-finals, lower quarter-finals stage 1 and 2, upper semi-finals, lower semi-finals
- * stage 1 and 2, upper final, the lower final (2022/23: in two stages, its winner against the upper final's loser), the
- * superfinal. Hosts: the upper quarter-final's group runner-up at home first (the 2023/24 draw rules), the regions path
- * winners at home to the group 3rds; form 3 (2026/27) adds the club with fewer group points at home first in the upper
- * semi-finals and final, and in the second stages of the lower rounds a club from outside the Premier League at home, of
- * two Premier League clubs the club out of the upper bracket. The other rounds are drawn. */
+/* 0.8.3 (issue 184, X29). */
 int season_cup_bracket(int de, SeasonCupBracket *out)
 {
     static const SeasonCupBracket base[] = {

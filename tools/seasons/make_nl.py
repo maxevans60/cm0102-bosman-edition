@@ -123,7 +123,7 @@ SIZES_FROM = {
 
 
 # The quarter-finals, the ties between leagues and the third place match of the UEFA editions (0.7.4 slice 29, C31;
-# season_nl.h, docs/research/2026-12-02-nations-finals.md). Row id: (quarter-finals, ties, third place match: 1
+# season_nl.h, the research notes). Row id: (quarter-finals, ties, third place match: 1
 # penalties with no extra time, 2 extra time). The days come from the dates file: march1/march2 (the quarter-finals
 # and the March play-offs, the same days) and late1/late2 (March two years after the edition year).
 FINALS = {
@@ -203,7 +203,7 @@ def editions():
 # Paths: Euro 2020 "4 paths of 4" (row 189), Euro 2024 "3 paths" (row 233), the 2022 World Cup UEFA qualifying
 # (3 paths of 4: the 10 runners-up and the 2 best 2020-21 Nations League group winners, int-world rows of the
 # 2022 cycle). key: (prefix of the events, finals year, paths, 1 for a World Cup)
-# Euro 2028 (docs/research/2026-10-23-euro-2028-qualifying.md): paths 0, the play-off shape comes from the host
+# Euro 2028: paths 0, the play-off shape comes from the host
 # places that the groups leave in use (season_nl_euro.c): 2 paths of 4, 3 paths of 4 or 4 two-leg ties.
 QUALIFYING = {"euro2020": (2020, 4, 0), "euro2024": (2024, 3, 0), "wc2022": (2022, 3, 1), "euro2028": (2028, 0, 0)}
 
@@ -221,7 +221,7 @@ MOVED_DATES = {
     ("concacaf-2026-27", "third"): "2027-03-28",
 }
 
-# The CONCACAF Gold Cups that the class copa_america can play (docs/research/2026-10-18-gold-cup-class.md): the
+# The CONCACAF Gold Cups that the class copa_america can play: the
 # rows of int-continental.tsv with comp "CONCACAF Gold Cup" and 12 or 16 teams. The first day of each edition: event "start" of "goldcup-<year>" in the dates file.
 GOLD_COMP = "CONCACAF Gold Cup"
 GOLD_FIRST = 2002                       # 0.7.4 slice 28b (C33): 2002 and 2003 play 4 groups of 3

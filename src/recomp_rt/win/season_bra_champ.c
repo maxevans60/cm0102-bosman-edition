@@ -1,43 +1,4 @@
-/* The Brazilian state championships by their real form, game part (0.7.4 slice 21c, S17; season_bra_champ.h). The forms
- * and the pure part: season_bra_form.h. Only a season game with changing rules on; a row with no form, or with too few
- * clubs in the data, plays the form of 0.7.3 (the class's own code, season_bra_states.c).
- *
- * The edition. The season change of Brazil's entry comes in January (0.7.4 slice 21 runs: day 11 of 2002), and the
- * classes' dates are in the year +0x40 itself (year offset 0 at 0x68a160, 0x43c625..0x43c636), so edition +0x40 is the
- * real season of that year: the row of the year before.
- *
- * The classes: BraRegBahia 0x42f2d0, Gaucho 0x4317c0, MinasGerais 0x433d50, Northeast 0x4363f0 (the Cearense), Parana
- * 0x437400, Pern 0x4388f0, Rio 0x439a40, Sp 0x43c280. Each start_new_season frees the table, calls set_up_rules (vtable
- * +0x8c), create_table, League::create_fixtures 0x6835c0 and the sort (0x43cd40..), as the constructor does. Here:
- *
- * - set_up_rules (0x4322d0, 0x43a600, 0x437fc0, 0x439430, 0x43bc70; shared by classes): after it, the meetings, the
- *   dates of the first table (+0xba, +0xa9), the matches +0xa7 (one more than the most that a club plays, see the mark),
- *   no play-off places (+0xbe to +0xc1 0) and no status flags (+0xd9 0), the stage array and count.
- * - create_table: the clubs of the state, the championship's record (club +0x60) first, then its lower record, then the
- *   highest reputation; the record then holds the field (record_holds). The number of a club (season_bra_form.h) is its first row. It is kept in the last byte of the
- *   row's position array (row +9, +0xa7 bytes, 0x687570..0x687582; the sort writes index played - 1 only, 0x682b0f):
- *   MARK + the number. The save keeps the rows and their arrays. An edition without marks (an older save) is the class's.
- * - create_fixtures: the fixed list (+0xea) of the plan, as season_subgroups.c: an entry with one club twice is no match.
- * - advance_stage (vtable +0x28, called when the table and each stage made are complete and +0x30 < +0x2c - 1,
- *   0x6849a2..0x6849e0, the stages 0 to +0x30 each through vtable +0x10 at 0x6849b3..0x6849cf): every stage of the form
- *   that can start now (the wave of season_bra_form.h, F122: stages that ran at the same time in reality are made
- *   together, in the slots after those made), and the replay finds the slot of a stage by its clubs; at the end the
- *   settle: the champion (status 5 and the title record 0x868c50, as the class's code 1, 0x4302b6..0x4302c1), the
- *   clubs down (status 3), and the count becomes the stages made, so that the season ends.
- * - the handlers of result codes (0x430210, 0x434d90) and of news (0x432770, 0x43ab20) know stage 0 as the semi-finals
- *   and final: a form drops the result codes and gives
- *   the news to Comp::build_fate_news_text 0x48c6d0, as the classes do with their other cases (0x432878). The honours (0x432970, 0x434ed0, 0x4384e0, 0x43ad20) take the champion and the
- *   runner-up in rows 0 and 1 and then call 0x42bba0, as the classes do (0x43297a, 0x434ee4).
- * - add_result of the classes with halves (0x435130, 0x4386e0, 0x43af20) puts the first 11 rounds in a half stage: a form
- *   takes League::add_result 0x685d30, which they call first (0x43513f).
- * - the exchange 0x42b130 sends the last +0xc1 rows of each table to the lower record and takes as many up (0x42b305,
- *   0x42b454..0x42b4ef): before it the clubs down go to the last rows and +0xc1 is their count.
- *
- * Level rules (Cup::decide_tie_winner 0x51f2f0, the word of the deciding match): 0x800 the home side through
- * (0x51f652), 2 extra time (0x51f696), 4 no away goals (0x51f751), 1 penalties (0x51f79e). One match, better ranked
- * through: 0x800 in +0xd, which the fixture takes by the seeds (0x51cd8d..0x51cdce).
- *
- * Not proved: no game was run on this code (L30). */
+/* The Brazilian state championships by their real form, game part (0.7.4 slice 21c, S17; season_bra_champ.h). */
 #include "win.h"
 #include "season_english.h"
 #include "../rt_host.h"
@@ -150,10 +111,7 @@ static uint32_t call_cdecl(uint32_t fn, int nargs, const uint32_t *args)
 /* ---- The 24 championships ---- */
 
 /* region 1: an object that plays one state of a region (season_bra_states.c): the region objects of the Cearense, the
- * Paraense and the Mato-Grossense and the 12 new objects of the North class. Its clubs come from season_bra_states.c and
- * its record is not the state's own, so no club +0x60 is written. 0.8.3 (issue 191) adds the 16 states after the
- * first eight: Santa Catarina (BraRegSanta 0x43b130) and Goiás (BraRegGoias 0x432b50), single-state classes as the
- * first seven, and the region and new objects. */
+ * Paraense and the Mato-Grossense and the 12 new objects of the North class. */
 #define STATE_COUNT 24
 static const struct {
     const char *file, *uf;
@@ -227,10 +185,7 @@ static int number_of(const BraForm *f, const uint32_t *club, uint32_t c)
 
 /* ---- The clubs ---- */
 
-/* The clubs of a state's last edition: those that stay, and those that went down. Club pointers outside the save are safe
- * here: one call of the season change fills the list in the exchange and reads it in create_table (0x42a640 calls 0x42b130
- * at 0x42a669, then the state objects of the entry start, made after Série A at 0x832b1f..0x832fa5), so no save or load
- * comes between. The year tells the edition, and season_bra_champ_reset clears the list at a new game and a load. */
+/* The clubs of a state's last edition: those that stay, and those that went down. */
 static struct { int year, form, stay_n, down_n; uint32_t stay[BRA_CLUBS_MAX], down[BRA_CLUBS_MAX]; } last_field[STATE_COUNT];
 
 static int in_list(const uint32_t *list, int n, uint32_t c)
@@ -301,19 +256,7 @@ static int field_clubs(uint32_t obj, int state, uint32_t *out, int n)
     return k;
 }
 
-/* F391: the field of an edition whose real exemption took the clubs of a cup (BraForm field_cup): the clubs of the state
- * that the cup's edition of the same year takes come first, in the cup's order, so they are "@.1" up; the rest keep the
- * reputation order. The Cearense of 2021 (row bra-668) left Ceará and Fortaleza out of its first stage as the clubs of
- * the Copa do Nordeste 2021 (docs/research/bra-states/field-cups.tsv). The reputation order made "@.1" and "@.2" the
- * two best-known clubs, and in a 2016 game (the 0.8.2 full chain, leg 2020) those were Ceará and Icasa: Fortaleza,
- * which the Copa do Nordeste took as the Ceará champion of the game (season_cup_forms_game.c state_place), played
- * the first stage too. Its state matches met its Copa do Nordeste and Copa do Brasil ties (Wednesdays and
- * Saturdays, find_fixture_clashes 0x5ad780 severities 8 and 4) and add_fixture 0x5aa680 moved them (0x5aa96e) in
- * steps of two days (find_new_fixture_date 0x5ab510 finds no free day before the stage's last round and takes the old
- * day + 2, 0x5aba50..0x5abac4): the first stage ended on day 86 in place of 73, the second stage met the Copa
- * Libertadores and Copa Sudamericana ties of Ceará and Fortaleza, and the final came after 1 June
- * (run-logs/083-bra-finals). A cup club that is not in the field keeps no place; with no cup clubs the order is the
- * reputation order. */
+/* F391. */
 static int state_clubs(uint32_t obj, int state, uint32_t *out, int n)
 {
     int m = field_clubs(obj, state, out, n);
@@ -340,10 +283,7 @@ static int state_clubs(uint32_t obj, int state, uint32_t *out, int n)
     return m;
 }
 
-/* The championship record (club +0x60) holds the n clubs that play the edition, the lower record the others: the exchange
- * 0x42b130 (its clubs up come from the lower record, 0x42b3f0..0x42b41c) and the class's create_table (the clubs with the
- * record in club order up to its count, 0x43cce4..0x43cd0f) count on it. Not for a region or new object (STATE region 1),
- * whose record is not the state's own. */
+/* The championship record. */
 static void record_holds(uint32_t obj, int state, int n)
 {
     uint32_t rec = rd32(g_mem, obj + OBJ_RECORD), low = lower_record(rec);
@@ -353,9 +293,8 @@ static void record_holds(uint32_t obj, int state, int n)
     for (int i = 0; i < k; i++) wr32(g_mem, picks[i].club + CLUB_STATE_RECORD, picks[i].record ? rec : low);
 }
 
-/* An edition of the class's form. create_table is true only with exactly the class's count, so a record with fewer clubs
- * is filled (a box at 0x43cdf3 otherwise). After an edition of a form a larger record is cut to the count too: the class
- * takes its clubs in club order. A record that no form wrote keeps its clubs (the form of 0.7.3). */
+/* An edition of the class's form. create_table is true only with exactly the class's count, so a record with fewer
+ * clubs is filled (a box at 0x43cdf3 otherwise). */
 static void class_record(uint32_t obj, int state)
 {
     static const struct { const char *uf; int count; } CLASS[] = {{"sp", 16}, {"rj", 12}, {"mg", 12}, {"rs", 17},
@@ -370,9 +309,7 @@ static void class_record(uint32_t obj, int state)
     }
 }
 
-/* The club numbers: in pick order when the form enters the clubs one by one; in an equal deal over the groups when all
- * enter a first stage of groups (1st pick to group a, 2nd to b, ... and back), after the clubs whose names meet the
- * groups that the page names (0.8.3, season_bra_form_deal). */
+/* The club numbers. */
 static void deal(const BraForm *f, uint32_t *club)
 {
     const BraStage *s = &f->stage[0];
@@ -454,18 +391,7 @@ static int later_days(const BraForm *f)
     return days;
 }
 
-/* The days of the year of the first table's rounds. Sundays alone when the season fits by 10 May that way (the classes
- * play Sundays and few midweeks), else Sundays and Wednesdays, earlier by weeks when those do not fit with MOVE_SLACK
- * days to spare.
- *
- * MOVE_SLACK (F122): a later table of midweek rounds loses days to the game's clash moves. In the Campeonato Carioca
- * 2021 (row bra-479, England and Brazil 2020, turbo 6) the Taça Guanabara made on day 61 had its last round on day 101
- * and its last match on day 122: on the clash of a new state match with a Copa do Brasil tie (Wednesday rounds) or with
- * a club of the same stadium at home that day (severity 20, resolve_same_day_clash 0x5ae380, Fluminense and Flamengo),
- * add_fixture 0x5aa680 moved it (0x5aa97d, 0x5ae5eb) with find_new_fixture_date 0x5ab510, which tries Wednesday and
- * Tuesday first (0x5ab593..0x5ab5c5): onto a later round of the same clubs, whose match moved in turn (0x5aaa25). The
- * final was then drawn on day 141 and the champion came after the season end report of 1 June. Six more Sundays and
- * Wednesdays (three weeks) before the first table keep those moves inside the season. 0: no room. */
+/* The days of the year of the first table's rounds. */
 #define MOVE_SLACK 6
 static int table_days(int year, int rounds, int later, int from, int *day)
 {
@@ -514,9 +440,7 @@ static int set_template(uint32_t obj, const int *day, int rounds)
     return 1;
 }
 
-/* An edition of the class's own form after one of a form: the class's start writes the stage count only when it has
- * halves (3, 0x434979), so the others get their constructor's 1 (0x43c2f1) with room for the stage; the matches +0xa7
- * are counted again (League::add_row 0x687453). The other fields are those of set_up_rules. */
+/* An edition of the class's own form after one of a form. */
 static void class_form(uint32_t obj)
 {
     const char *uf = STATE[state_index(obj)].uf;
@@ -553,14 +477,7 @@ static int form_rules(uint32_t obj, const BraForm *f)
     int n, rounds = plan_of(f, 0, &p, &n), day[BRA_ROUNDS_MAX];
     uint32_t tmpl = rd32(g_mem, obj + OBJ_TEMPLATE);
     int from = readable(tmpl) ? (int16_t)rd16(g_mem, tmpl) : -1;
-    /* F392: the real first match day of the edition, not before FIRST_DAY. The class templates start the first table in
-     * the second half of February (the Paulista and the Cearense on days 48 to 50), the real editions mostly in the
-     * second half of January (start-days.tsv): the stages ran three to five weeks later than in real life, over the
-     * midweek rounds of the Copa do Brasil, the Copa do Nordeste and the continental cups of their clubs. Each clash moved
-     * a state match (add_fixture 0x5aa680, 0x5aa96e), and with no free day before the stage's last round
-     * find_new_fixture_date 0x5ab510 gave the old day + 2 (0x5aba50..0x5abac4), so a match moved up to 15 times and the
-     * stage, which waits for its last match, ended late: in a 2016 game (the 0.8.2 full chain, leg 2020) the Cearense
-     * final of 2021 came in June (real: 23 May; run-logs/083-bra-finals). */
+    /* F392. */
     if (readable(tmpl) && f->start_day > 0) from = f->start_day < FIRST_DAY ? FIRST_DAY : f->start_day;
     if (rounds < 1 || from < FIRST_DAY || from > 120 || !table_days(edition(obj), rounds, later_days(f), from, day) ||
         !season_bra_room(obj, BRA_STAGES_MAX) || !set_template(obj, day, rounds)) {
@@ -722,8 +639,8 @@ static uint32_t stage_at(uint32_t obj, int k)
     return readable(arr) && k >= 0 && k <= (int32_t)rd32(g_mem, obj + OBJ_NOW) ? rd32(g_mem, arr + 4u * (uint32_t)k) : 0;
 }
 
-/* A table's rows into p: the order of the game's table, and the figures (+0x15 goals for, +0x17 against, +0x19 points,
- * 0x683264..0x683275; the wins +0x12). */
+/* A table's rows into p: the order of the game's table, and the figures (+0x15 goals for, +0x17 against, +0x19
+ * points, 0x683264..0x683275; the wins +0x12). */
 static int read_table(const BraForm *f, const uint32_t *club, uint32_t league, BraPlayed *p)
 {
     int n = (int16_t)rd16(g_mem, league + OBJ_CLUBS), k = 0;
@@ -757,10 +674,7 @@ static int table_played(const BraForm *f, int i, const uint32_t *own, int n, uin
     return 1;
 }
 
-/* The figures of a complete round of ties into p, 3 1 0 (Cup::process_fixture 0x51a150): the ties of round 0 are at
- * [[stage +0xad]], 0x35 bytes each (0x51a3c4..0x51a3ce); +0 and +2 the entries of the first leg's home and away side; a
- * played match copies 10 bytes of the fixture from +0x43 to +0x14, +0x1e (the second leg, its own home side first) or +0x28
- * (0x51a431..0x51a461): the goals, +4 the score after extra time or 0xff (as League::add_result reads +0x47, 0x68601d). */
+/* The figures of a complete round of ties into p, 3 1 0. */
 static int read_ties(const BraForm *f, const uint32_t *club, uint32_t stage, int ties, int legs, BraPlayed *p)
 {
     uint32_t rounds = rd32(g_mem, stage + CUP_TIES), e = rd32(g_mem, stage + CUP_ENTRIES);
@@ -804,8 +718,8 @@ static const BraLinks *links_of(const BraForm *f)
     return &links[k];
 }
 
-/* 1 when the stage object holds exactly the n clubs of own: the rows of a table (League_Stage), the entries of a round
- * of ties (Cup_Stage, +0xa7, 6 bytes a club, season_bra_stage.h). */
+/* 1 when the stage object holds exactly the n clubs of own: the rows of a table (League_Stage), the entries of a
+ * round of ties (Cup_Stage, +0xa7, 6 bytes a club, season_bra_stage.h). */
 static int holds_clubs(uint32_t st, const uint32_t *own, int n)
 {
     if (!readable(st) || (int16_t)rd16(g_mem, st + OBJ_CLUBS) != n) return 0;
@@ -844,11 +758,8 @@ static int read_stage(const BraForm *f, const uint32_t *club, BraSeason *s, int 
     return read_ties(f, club, st, t, f->stage[i].legs, p) ? 1 : -1;
 }
 
-/* The state of the edition: s gets the stages that are complete, at[i] the slot of later stage i (-1: not made), *made
- * the slots that hold a stage. Stages that run at the same time (season_bra_form.h) are made together in slots one after
- * the other, so the slot of a stage is found by its clubs: the first slot not yet taken that holds exactly the clubs of
- * the stage. That also reads an edition whose stages were made one after the other (a save before F122). Returns 1 when
- * every stage is done or skipped, 0 while a stage is being played or is still to be made, -1 for a fault. */
+/* The state of the edition: s gets the stages that are complete, at[i] the slot of later stage i (-1: not made),
+ * *made the slots that hold a stage. */
 static int replay(uint32_t obj, const BraForm *f, const uint32_t *club, BraSeason *s, int *at, int *made)
 {
     const BraLinks *l = links_of(f);
@@ -870,7 +781,15 @@ static int replay(uint32_t obj, const BraForm *f, const uint32_t *club, BraSeaso
             p = &s->stage[i];
             if (p->done || at[i] >= 0 || !season_bra_form_needs_done(l, s, i)) continue;
             if (season_bra_form_when(f, s, i) == 0) {  /* its needs were done in this pass: skipped (the FN of the
-                                                        * Paranaense 2018 when one club won both turns) */
+                                                        * Paranaense
+                                                        * 2018
+                                                        * when
+                                                        * one
+                                                        * club
+                                                        * won
+                                                        * both
+                                                        * turns).
+                                                        * */
                 p->done = 2;
                 progress = 1;
                 continue;
@@ -890,8 +809,8 @@ static int replay(uint32_t obj, const BraForm *f, const uint32_t *club, BraSeaso
     return 1;
 }
 
-/* League::check_complete 0x689ad0 (rt_league_played_target, season_split.c): a table of a form is complete when each club
- * of the stage has played its own matches. */
+/* League::check_complete 0x689ad0 (rt_league_played_target, season_split.c): a table of a form is complete when each
+ * club of the stage has played its own matches. */
 static uint32_t owner_of(uint32_t obj)
 {
     uint32_t rec = rd32(g_mem, obj + OBJ_RECORD), table = rd32(g_mem, COMP_OBJECTS);
@@ -1060,9 +979,7 @@ static void status(uint32_t obj, uint32_t c, int code)
         if (rd32(g_mem, row_at(obj, i)) == c) g_mem[row_at(obj, i) + ROW_STATUS] = (uint8_t)code;
 }
 
-/* The piece form: of the edition, read from the stages that the game made and the matches that their tables hold: a
- * table's clubs and matches, a round's ties, legs and level word (the round record at Cup +0xa3: +0x21 legs, +0xd the word
- * of one match, +0xf of the second leg). make_bra_formats.py gives the same text for the row. */
+/* The piece form. */
 static void note_shape(uint32_t obj, const BraForm *f, const BraSeason *s, const int *at)
 {
     char text[200], piece[48];
@@ -1133,8 +1050,7 @@ static int make_stage(uint32_t obj, int slot, const BraForm *f, const uint32_t *
     return t > 0 && make_ties(obj, slot, st, club, t, home, away, better);
 }
 
-/* 1 when the edition plays a form (the advance is done). The game calls it when the table and every stage made are
- * complete (0x6849aa..0x6849e0), so it makes every stage that can start now: the wave of season_bra_form.h. */
+/* 1 when the edition plays a form (the advance is done). */
 static int advance(uint32_t obj)
 {
     uint32_t club[BRA_CLUBS_MAX];
@@ -1194,9 +1110,7 @@ RT_WRAP(00438230, bra_advance_pr) { with_advance(o_00438230); }
 RT_WRAP(00439680, bra_advance_pe) { with_advance(o_00439680); }
 RT_WRAP(0043a870, bra_advance_rj) { with_advance(o_0043a870); }
 RT_WRAP(0043cef0, bra_advance_sp) { with_advance(o_0043cef0); }
-/* The advance of BraRegNorth (0x436030: the Paraense and the 12 new objects), BraRegCentral 0x431240, BraRegGoias
- * 0x4338a0 and BraRegSanta 0x43bec0: thiscall, no argument, as the others (ret at 0x4360aa, 0x4312ba, 0x43391a,
- * 0x43bf3a). */
+/* The advance of BraRegNorth. */
 void o_00436030(void);
 void o_00431240(void);
 void o_004338a0(void);

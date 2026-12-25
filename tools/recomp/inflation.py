@@ -1,7 +1,7 @@
 """Inflation (0.8.0 slice 13, GitHub issue 65; src/recomp_rt/win/inflation.c and inflation_frame.c): the money
 constants of the original that no wrap covers. Each site reads its constant through rt_infl_fee (transfer factor),
 rt_infl_wage or rt_infl_income (club factor). With the rule option off they give the constant of the original.
-docs/research/2026-12-02-inflation-0.8.0.md says what each site is."""
+the research notes says what each site is."""
 import re
 
 REGS = ("eax", "ecx", "edx", "ebx", "ebp", "esi", "edi", "esp")
@@ -214,7 +214,7 @@ INSNS.update({
                "fpush(rdf64(M, (uint32_t)(esp + 0x10u)));"),
     # The same function: a first balance from the database cash +0x65 (0x5962f3, and 0x59635e for Rushden, 0x9c877c):
     # the cash plus a random tenth of it. Every season database holds its cash at the level of 2001
-    # (docs/research/2026-12-08-inflation-start-level.md), so it goes to the club income level of the start season,
+    # (the research notes), so it goes to the club income level of the start season,
     # as the table balance does (issue 240). The choice between cash and table (cash above 1.5 x reputation squared,
     # 0x5962e0) and the random numbers stay as they are.
     0x59633C: ("fadd qword ptr [esp + 0x10]",

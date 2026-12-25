@@ -1,6 +1,5 @@
-/* The play-offs of the Argentine leagues that 0.7.4 slice 20 brings (issues 158 and 181): season_arg_po.c on the stages
- * of season_arg_stages.c, and the pure rules of season_arg_po_plan.c (ctest arg_po_plan). Sources: docs/research/
- * 2026-12-02-argentina-play-offs.md. They act only in season games with changing rules on. */
+/* The play-offs of the Argentine leagues that 0.7.4 slice 20 brings (issues 158 and 181): season_arg_po.c on the
+ * stages of season_arg_stages.c, and the pure rules of season_arg_po_plan.c (ctest arg_po_plan). */
 #ifndef RECOMP_SEASON_ARG_PO_H
 #define RECOMP_SEASON_ARG_PO_H
 
@@ -8,22 +7,17 @@
 
 /* ---- The plan (pure) ---- */
 
-/* The tie-break match of a rules row of the Primera, played when two clubs are level on the line of a relegation place:
- * *avg on the table of averages, *tab on points in the annual table. Only the rows whose sources give the rule (2010,
- * 2013 and 2014; 2022, 2024 and 2025) and the rows after the last known one. */
+/* The tie-break match of a rules row of the Primera, played when two clubs are level on the line of a relegation
+ * place: *avg on the table of averages, *tab on points in the annual table. */
 void season_arg_tiebreak_of(int row, int *avg, int *tab);
 /* The stages kept for it: one match for each level club but one, so up to 4 level clubs (0 in a row with no rule). */
 #define SEASON_ARG_TIEBREAK_SLOTS 3
 int season_arg_tiebreak_slots(int row);
-/* The next match of m = above + down level clubs, best place first, of which `down` end below the line: the match after
- * `played` ones. Places i and i + 1 play and the loser takes the worse place, so a pass over the places puts one club
- * last. Returns i, or -1 when every club below the line is known. */
+/* The next match of m = above + down level clubs, best place first, of which `down` end below the line: the match
+ * after `played` ones. */
 int season_arg_tiebreak_next(int above, int down, int played);
 
-/* The halves of the second division (rows 2002 to 2006): the winners of the Apertura and the Clausura play a final, its
- * loser and the best other club of the overall table play the second final, and `reducido` clubs of the overall table
- * (2 in row 2003, 4 from row 2004; 0 in row 2002, whose next club goes straight to the promoción) play for a tie against
- * the Primera. Returns 0 for any other row. */
+/* The halves of the second division. */
 int season_arg_halves_of(int row, int *reducido);
 /* The stages of it: 2 tables, 2 finals and the Reducido. Never 6, the class's count. */
 int season_arg_halves_stages(int reducido);
@@ -38,12 +32,10 @@ typedef struct {
     int red[SEASON_ARG_HALVES_RED];     /* the Reducido's clubs, best first */
 } SeasonArgHalves;
 /* The clubs of the play-offs as rows of the overall table (0 the top) of n clubs, from the rows of the Apertura's and
- * the Clausura's winners. Returns 0 when the table has too few clubs. */
+ * the Clausura's winners. */
 int season_arg_halves_pick(int n, int ap, int cl, int reducido, SeasonArgHalves *out);
 
-/* The Liguillas of row 2014 (the 2015 season): the first 4 clubs of the list (Pre-Libertadores) and the next 12
- * (Pre-Sudamericana). tie[k] the pair of list indexes of first-round tie k, the better first: 0 and 1 the
- * Pre-Libertadores semi-finals, 2 to 7 the Pre-Sudamericana. */
+/* The Liguillas of row 2014. */
 #define SEASON_ARG_LIG_LIB 4
 #define SEASON_ARG_LIG_CLUBS 16
 #define SEASON_ARG_LIG_FIRST 8
@@ -56,11 +48,11 @@ void season_arg_liguilla_second(const int in[8], int tie[4][2]);
 /* The inter-zone derbies of the second division's zones: 0 none, 1 the two clubs that rest meet (two odd zones of one
  * size, row 2023), 2 a round of its own, the 7th and the 25th matchday (two even zones, row 2025 on). */
 int season_arg_second_derbies(int row, int a, int b);
-/* The row whose form an edition plays: a row after the last known one plays the last known one's (Q248). */
+/* The row whose form an edition plays: a row after the last known one plays the last known one's. */
 int season_arg_second_form_row(int row);
 
-/* The text of the key piece form:<text> (season_shape.h) that the game builds, from the same plans: "" when the row has
- * none. file is arg_prm or arg_second. */
+/* The text of the key piece form:<text> (season_shape.h) that the game builds, from the same plans: "" when the row
+ * has none. file is arg_prm or arg_second. */
 const char *season_arg_form_text(const char *file, int row, char *buf, int size);
 
 /* ---- The game: the Primera ---- */
@@ -95,8 +87,7 @@ void season_arg_halves_advance(uint32_t second);
 void season_arg_halves_champion(uint32_t second, uint32_t club);
 /* 1 when a tie of the edition (stage) sends its winner up. */
 int season_arg_halves_goes_up(uint32_t second, int stage);
-/* The clubs that go up so far, the champion first. Returns the count (at most 2); *runner_up the first final's loser
- * (the second final's winner with one club first in both halves), or 0. */
+/* The clubs that go up so far, the champion first. */
 int season_arg_halves_up(uint32_t second, uint32_t *club, uint32_t *runner_up);
 /* The promoción's clubs: club[0] plays the 17th of the averages, club[1] the 18th. 2, 0 (not yet) or -1 (none). */
 int season_arg_halves_promo(uint32_t second, uint32_t *club);
@@ -109,8 +100,8 @@ int season_arg_third_goes_up(uint32_t second, int stage);
 /* ---- Shared (season_arg_stages.c, season_sizes_arg.c) ---- */
 
 enum { SEASON_ARG_LEVEL_BETTER, SEASON_ARG_LEVEL_EXTRA, SEASON_ARG_LEVEL_PENS };
-/* One tie at stage index: one match at the better club (or a neutral ground), or two legs with the second at the better
- * club. Level: the better club goes through, extra time and penalties, or penalties at once; no away goals. */
+/* One tie at stage index: one match at the better club (or a neutral ground), or two legs with the second at the
+ * better club. */
 uint32_t season_arg_tie(uint32_t league, int index, uint32_t better, uint32_t worse, int legs, int code, int level,
                         int neutral, int name);
 /* The Primera's clubs by the relegation averages, the worst first, as the tie-break matches left them. */
@@ -124,15 +115,15 @@ void season_arg_second_go_down(uint32_t second, uint32_t club);
 #define SEASON_ARG_NAME_TIEBREAK 0x452      /* "Relegation Playoff" (BelThird 0x4222a1) */
 #define SEASON_ARG_NAME_CHAMPIONSHIP 0x46b  /* "Championship" */
 #define SEASON_ARG_NAME_LIB 0xa0            /* "Playoff": the Liguilla Pre-Libertadores */
-#define SEASON_ARG_NAME_SUD 0x458           /* "Promotion Playoff" (BelThird 0x4220b9): the Liguilla Pre-Sudamericana, and
-                                             * the second division's second final */
+#define SEASON_ARG_NAME_SUD 0x458           /* "Promotion Playoff" (BelThird 0x4220b9): the Liguilla Pre-Sudamericana,
+                                             * and the second division's
+                                             * second final. */
 #define SEASON_ARG_NAME_REDUCIDO 0x45a      /* the class's Reducido (ArgSecond::create_schedule 0x4078a7) */
 
-/* Pure: how a row of the second division relegates by its averages (audit H of 0.7.4): 0 no, 1 the worst averages, 2 the
- * worst average of each affiliation (es.wikipedia Campeonato de Primera B Nacional 2002-03 to 2011-12). */
+/* Pure: how a row of the second division relegates by its averages (audit H of 0.7.4): 0 no, 1 the worst averages, 2
+ * the worst average of each affiliation (es.wikipedia Campeonato de Primera B Nacional 2002-03 to 2011-12). */
 int season_arg_second_avg_of(int row);
-/* Pure: the clubs that go down. Club k of n is in the order of the averages, the worst first; direct[k] 1 a club with
- * direct affiliation to the AFA; skip[k] 1 a club that goes up or plays for it. The count in out (at most down). */
+/* Pure: the clubs that go down. */
 int season_arg_second_avg_pick(int mode, const int *direct, const int *skip, int n, int down, int *out);
 /* Pure: 1 when a club has direct affiliation: its zone record, and the four clubs of Rosario and Santa Fe that the
  * databases hold in the Interior Zone (es.wikipedia Anexo:Clubes directamente afiliados a la AFA). */

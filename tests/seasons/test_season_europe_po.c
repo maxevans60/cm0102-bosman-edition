@@ -1,6 +1,4 @@
-/* The plan of the European play-off shape and the Eredivisie's forms (0.7.4 slice 3, item P26). The real entrants are
- * those of the season pages (en.wikipedia.org "20xx-yy Eredivisie", nl.wikipedia.org "Eredivisie 20xx/yy") and the
- * KNVB rules of 1 August 2026, art. 2. */
+/* The plan of the European play-off shape and the Eredivisie's forms (0.7.4 slice 3, item P26). */
 #include "season_europe_po.h"
 
 #include <stdint.h>
@@ -37,8 +35,8 @@ static void check_forms(void)
     CHECK(ned != NULL);
     if (!ned) return;
     CHECK(!ned(2001, &f) && !ned(2004, &f));                     /* the nacompetitie groups, no European play-off */
-    /* 2005/06 and 2006/07: three table brackets, the third with no prize, then its winner v the UEFA Cup final's loser;
-     * the cup winner (Ajax) played. */
+    /* 2005/06 and 2006/07: three table brackets, the third with no prize, then its winner v the UEFA Cup final's
+     * loser; the cup winner (Ajax) played. */
     CHECK(ned(2005, &f) && f.brackets == 4 && f.first == 2 && !f.skip_cup_winner && season_europe_po_tables(&f) == 3);
     CHECK(f.b[2].no_prize && !f.b[0].no_prize && !f.b[1].no_prize && f.b[2].legs == 2 && f.b[2].final_legs == 2);
     CHECK(f.b[3].clubs == 2 && f.b[3].from[0].what == SEASON_EUROPE_WINNER && f.b[3].from[0].n == 2 &&
@@ -58,10 +56,7 @@ static void check_forms(void)
     CHECK(ned(2020, &f) && f.b[0].legs == 1 && f.b[0].final_legs == 1);
     CHECK(ned(2021, &f) && f.b[0].legs == 2 && ned(2022, &f) && f.b[0].final_legs == 2);
     CHECK(ned(2023, &f) && f.b[0].legs == 1 && ned(2026, &f) && f.b[0].legs == 1 && ned(2030, &f));
-    /* Item 306: the Netherlands' association rank in the seeding after each season with the original's place counts
-     * (kassiesa.net crank2005, crank2006, crank2007: 7th, 7th, 8th), so it has the real places of the brackets: two
-     * Champions League places and four UEFA Cup places, the cup winner's among them (ranks 7 and 8 of the access lists
-     * of 2006/07 to 2008/09). From 2008/09 the access list gives the places (first 0), with no fixed rank. */
+    /* Item 306. */
     CHECK(ned(2005, &f) && f.real_rank == 7);
     CHECK(ned(2006, &f) && f.real_rank == 7);
     CHECK(ned(2007, &f) && f.real_rank == 8);
@@ -100,8 +95,8 @@ static void check_places(void)
     /* 2024/25 and 2025/26: the cup winner 7th did not play: 5, 6, 8 and 9. */
     ned(2024, &f);
     CHECK(places(&f, 4, 6, 18, 0, p) && same(p, 5, 6, 8, 9));
-    /* 2026/27 (KNVB art. 2): three direct places, so 4th to 7th; a cup winner 1st to 3rd gives its place on: 5th to 8th;
-     * a cup winner 4th to 7th does not play and the 8th does. */
+    /* 2026/27 (KNVB art. 2): three direct places, so 4th to 7th; a cup winner 1st to 3rd gives its place on: 5th to
+     * 8th; a cup winner 4th to 7th does not play and the 8th does. */
     ned(2026, &f);
     CHECK(places(&f, 3, -1, 18, 0, p) && same(p, 4, 5, 6, 7));
     CHECK(places(&f, 3, 1, 18, 0, p) && same(p, 5, 6, 7, 8));
@@ -126,17 +121,15 @@ static void check_order(void)
     CHECK(o[0] == 0 && o[1] == 1);
 }
 
-/* P26: the better placed club has the final's second leg, or its one match, at home (audit H, M3: Ajax 2nd v AZ 3rd in
- * 2007, Utrecht v AZ in 2024); the final is not drawn. */
+/* P26: the better placed club has the final's second leg, or its one match, at home (audit H, M3. */
 static void check_final(void)
 {
     CHECK(season_europe_po_final_first(2, 2, 1) && !season_europe_po_final_first(2, 1, 2));
     CHECK(season_europe_po_final_first(1, 1, 2) && !season_europe_po_final_first(1, 2, 1));
 }
 
-/* Item 306, the run g2006 (2006/07): the original drew a fair play place (UEFA Cup, code 2) for the Netherlands and gave it
- * to ADO, the winner of the Intertoto tie. It goes to the next club with no place, Heerenveen; the Intertoto place, given
- * next, is ADO's again. 326 Champions League, 328 UEFA Cup, -1 none. */
+/* Item 306, the run g2006 (2006/07): the original drew a fair play place (UEFA Cup, code 2) for the Netherlands and
+ * gave it to ADO, the winner of the Intertoto tie. */
 static void check_fair_play(void)
 {
     const int comp[8] = {326, 326, 328, 328, 328, 328, -1, -1}, code[8] = {1, 2, 1, 1, 1, 2, 1, 2};
@@ -220,8 +213,7 @@ static void check_move(void)
 static void check_prizes(void)
 {
     SeasonEuropeForm f;
-    /* 2005/06, real: Ajax (4th) the Champions League place; AZ, Feyenoord and Groningen lost; Heerenveen (7th) won 6 to
-     * 9; Twente (9th) won the Intertoto tie. The prize clubs: Ajax, AZ, Feyenoord, Heerenveen, Groningen, Twente. */
+    /* 2005/06, real. */
     CHECK(ned(2005, &f) && f.prizes == 6);
     CHECK(f.prize[0].what == SEASON_EUROPE_WINNER && f.prize[0].n == 0);
     CHECK(f.prize[1].what == SEASON_EUROPE_LOSERS && f.prize[1].n == SEASON_EUROPE_LOSER(0, 0));
@@ -229,13 +221,13 @@ static void check_prizes(void)
     CHECK(f.prize[3].what == SEASON_EUROPE_WINNER && f.prize[3].n == 1);
     CHECK(f.prize[4].what == SEASON_EUROPE_LOSERS && f.prize[4].n == SEASON_EUROPE_LOSER(0, 2));
     CHECK(f.prize[5].what == SEASON_EUROPE_WINNER && f.prize[5].n == 3);
-    /* 2007/08: the Champions League place, the final's loser, the semi-finalists' tie, the last tie's winner (UEFA Cup)
-     * and its loser (Intertoto Cup). */
+    /* 2007/08: the Champions League place, the final's loser, the semi-finalists' tie, the last tie's winner (UEFA
+     * Cup) and its loser (Intertoto Cup). */
     CHECK(ned(2007, &f) && f.prizes == 5);
     CHECK(f.prize[1].what == SEASON_EUROPE_FINALIST && f.prize[1].n == 0 && f.prize[2].n == 2 && f.prize[3].n == 3);
     CHECK(f.prize[4].what == SEASON_EUROPE_FINALIST && f.prize[4].n == 3);
-    /* One Intertoto place, as in real life; the cup's ticket at a club outside the prizes sends the third loser of 2 to 5
-     * behind the Intertoto tie's winner (2005/06 and 2006/07). */
+    /* One Intertoto place, as in real life; the cup's ticket at a club outside the prizes sends the third loser of 2
+     * to 5 behind the Intertoto tie's winner (2005/06 and 2006/07). */
     int by[SEASON_EUROPE_PO_MAX_PRIZES];
     CHECK(f.intertoto == 1 && season_europe_po_prize_order(&f, 1, by) == 5 && by[3] == 3 && by[4] == 4);
     CHECK(ned(2006, &f) && f.intertoto == 1 && season_europe_po_prize_order(&f, 0, by) == 6 && by[4] == 4 && by[5] == 5);

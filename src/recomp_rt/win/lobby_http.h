@@ -1,14 +1,4 @@
-/* The lobby's HTTP calls (0.7.0 slice 4, #45). Every call of the lobby client (lobby.c) goes through
- * lobby_http, so the secure connection of slice 5 is added here and nowhere else.
- *
- * The rules come from the API contract in server/README.md ("Rules for the game side"): a 10 s timeout,
- * at most 64 KiB of an answer, and an answer without the header X-Bosman-Api: 1 is not from the lobby.
- * "error code: 1027" in its body (Cloudflare's page for a used-up free plan; a bare "1027" can be part of a
- * Ray ID) means full today, and any other such answer means unavailable, also a 429 of Cloudflare's rate
- * limiting rule. A timeout or a refused connection is unavailable too.
- *
- * https:// goes over the secure connection (secure.h, slice 5), http:// is plain, for the local copy of the
- * server in tests. */
+/* The lobby's HTTP calls (0.7.0 slice 4, #45). */
 #ifndef LOBBY_HTTP_H
 #define LOBBY_HTTP_H
 
@@ -32,12 +22,7 @@ typedef struct {
     char body[LH_BODY_MAX + 1];    /* the first LH_BODY_MAX bytes, with an end */
 } LhAnswer;
 
-/* One call. base is the lobby address, for example "https://bosman-online.example.workers.dev" or
- * "http://127.0.0.1:8787". method is GET, POST or DELETE, or UPGRADE: a GET with the headers of a WebSocket
- * request, which the connection test sends to the relay and which gets no upgrade (0.7.0 slice 7, net_test.c).
- * path starts with "/". token, when not NULL, goes in "Authorization: Bearer". json, when not NULL, is the body.
- * Waits at most timeout_ms in all. Blocks: call it on a thread of its own (the lobby's, or the connection
- * test's), or in the game's connect to a lobby row, which waits as the original's connect did (relay.c). */
+/* One call. base is the lobby address, for example "https. */
 LhResult lobby_http(const char *base, const char *method, const char *path, const char *token, const char *json,
                     int timeout_ms, LhAnswer *a);
 

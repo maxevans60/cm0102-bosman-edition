@@ -1,9 +1,5 @@
-/*
- * Commands of the port driver for the scrollbar input
- * (tests/diff/cases_scroll.py): the poll, the keys and the wheel, the
- * scroll of an area and the scroll position functions, on the screen manager
- * of the test scene.
- */
+/* Commands of the port driver for the scrollbar input (tests/diff/cases_scroll.py): the poll, the keys and the wheel,
+ * the scroll of an area and the scroll position functions, on the screen manager of the test scene. */
 #include "port_scroll.h"
 #include "port_scene.h"
 #include "screen_stack.h"

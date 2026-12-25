@@ -1,5 +1,5 @@
-/* Native match_eng.cpp, N2 slice A1 (the framework of native.h): the action order, the offside lines and the offside margin of
- * CM3_MATCH_ENGINE. Each function cites the instructions of the original that it copies. */
+/* Native match_eng.cpp, N2 slice A1 (the framework of native.h): the action order, the offside lines and the offside
+ * margin of CM3_MATCH_ENGINE. Each function cites the instructions of the original that it copies. */
 #include "native.h"
 
 /* x87 work in double, one operation at a time, as the recompiled code does: no fused multiply-add. */
@@ -15,8 +15,7 @@ static inline void kept_regs(uint32_t ebx, uint32_t esi, uint32_t edi, uint32_t 
 }
 
 /* _ftol 0x945640 with the bytes that it writes on the stack (crt.c ftol_host has the code): sp is the esp after the
- * call instruction (the return address ra at [sp]), ebp the caller's ebp. Writes [sp - 0x10, sp + 4). Gives eax;
- * *edx the high word when edx is not NULL. */
+ * call instruction (the return address ra at [sp]), ebp the caller's ebp. */
 static inline uint32_t ftol_at(uint32_t sp, uint32_t ra, uint32_t ebp, double v, uint32_t *edx)
 {
     uint16_t cw = fpu.cw;
@@ -35,16 +34,7 @@ typedef struct {
     uint32_t eax, ecx, edx, ebx, esi, edi, ebp;
 } NmRegs;
 
-/* ---- compare_action_order 0x6bd840 (cdecl: two pointers to rows of the action list, each row a player) ----
- * 0x6bd840: eax = the first pointer, ecx = the second; push esi, push edi; esi = A (the first row's player),
- * eax = B (0x6bd84a, 0x6bd84c); ecx = the engine [0xb67a64] (0x6bd84e); dl = [engine + 0x8eb2] (0x6bd854).
- * When dl is not 0: A = [engine + 0xf582] gives -1 (0x6bd85e), B = it gives 1 (0x6bd870).
- * Then ecx = [engine + 0x91de] (0x6bd880): A = ecx gives -1, B = ecx gives 1.
- * Else for B (0x6bd89c..0x6bd8d5) and A (0x6bd8da..0x6bd915): s = the signed bytes at +0x105 and +0x104 added, w the
- * signed word at +0x3b, both through the first argument word [esp + 0xc] (0x6bd8ac, 0x6bd8b8); the x87 value
- * s * (w * [0x968ef0] + [0x968968]) * the float at +0x4d; _ftol. Gives ftol(B) - ftol(A), so the rows go by the
- * value from high to low. ecx is then the byte at A + 0x104, edx the high word of the second _ftol.
- * sp is the esp at entry; esi, edi and ebp the caller's (pushed at 0x6bd848, 0x6bd849; ebp goes to _ftol). */
+/* ---- compare_action_order 0x6bd840. */
 static uint32_t cmp_6bd840(uint32_t sp, const NmRegs *q, uint32_t *ecx, uint32_t *edx)
 {
     uint32_t a = NR32(NR32(sp + 4u)), b = NR32(NR32(sp + 8u));
@@ -86,10 +76,8 @@ static uint32_t cmp_6bd840(uint32_t sp, const NmRegs *q, uint32_t *ecx, uint32_t
     return vb - va;                                     /* 0x6bd91a */
 }
 
-/* ---- the swap 0x9454d5 (cdecl: a, b, width) of the CRT's qsort ----
- * eax = a, ecx = b (0x9454d5, 0x9454d9); push esi (0x9454df). a = b: done (0x9454e0). Else edx = width - 1 and,
- * when the width is not 0, push ebx and swap the rows byte by byte (0x9454ed..0x9454fc): eax and ecx end after the
- * rows, dl holds the last byte of row a as it was. sp: the esp at entry. */
+/* ---- the swap 0x9454d5 (cdecl: a, b, width) of the CRT's qsort ---- eax = a, ecx = b (0x9454d5, 0x9454d9); push esi
+ * (0x9454df). a = b: done (0x9454e0). */
 static void swap_9454d5(uint32_t sp, NmRegs *r)
 {
     uint32_t a = NR32(sp + 4u), b = NR32(sp + 8u), w = NR32(sp + 0xcu);
@@ -111,9 +99,7 @@ static void swap_9454d5(uint32_t sp, NmRegs *r)
     r->edx = (r->edx & ~0xffu) | dl;
 }
 
-/* A call of the compare: the caller pushed the two rows at sp + 4 and sp + 8 and the return address ra at sp. The
- * compare is the native 0x6bd840. Then two pop ecx (0x9453db and 0x9453dc, and the same after the other calls): ecx
- * is the second row. */
+/* A call of the compare: the caller pushed the two rows at sp + 4 and sp + 8 and the return address ra at sp. */
 static int32_t call_cmp(uint32_t sp, uint32_t ra, NmRegs *r)
 {
     NW32(sp, ra);
@@ -122,11 +108,8 @@ static int32_t call_cmp(uint32_t sp, uint32_t ra, NmRegs *r)
     return (int32_t)r->eax;
 }
 
-/* ---- the short sort 0x945487 (cdecl: lo, hi, width, compare) ----
- * push ebp; ebp = esp; eax = lo; push edi; edi = hi (0x945487..0x94548e). hi <= lo: done (0x945493). Else ecx =
- * width, push ebx, push esi, [ebp + 0xc] = lo + width (0x945495..0x94549c). Each pass (0x94549f): ebx = lo, esi =
- * [ebp + 0xc]; for esi up to edi: compare (esi, ebx), and above 0 ebx = esi (0x9454a5..0x9454b9); swap (ebx, edi)
- * (0x9454bb..0x9454c0); edi -= width; again while edi > lo (0x9454c5..0x9454ce). sp: the esp at entry. */
+/* ---- the short sort 0x945487 (cdecl: lo, hi, width, compare) ---- push ebp; ebp = esp; eax = lo; push edi; edi = hi
+ * (0x945487..0x94548e). hi <= lo: done (0x945493). */
 static void short_945487(uint32_t sp, NmRegs *r)
 {
     uint32_t ebp = sp - 4u, ebx0 = r->ebx, esi0 = r->esi, edi0 = r->edi;
@@ -167,11 +150,7 @@ static void short_945487(uint32_t sp, NmRegs *r)
     r->edi = edi0;
 }
 
-/* ---- qsort 0x945333 (cdecl: base, num, width, compare), the CRT of MSVC 6, step by step ----
- * Its variables are on the game stack as in the original: [ebp - 4] the depth, [ebp - 8] the up pointer, the stacks
- * of the parts at ebp - 0x80 and ebp - 0xf8 with their pointers in the argument words [ebp + 8] and [ebp + 0xc].
- * sp: the esp at entry (the return address at [sp]). r: the registers at the call; at the return eax, ecx and edx
- * as the original leaves them, and the kept registers as they were. Only for the compare 0x6bd840. */
+/* ---- qsort 0x945333. */
 static void qsort_945333(uint32_t sp, NmRegs *r)
 {
     const uint32_t ebp = sp - 4u;
@@ -293,13 +272,8 @@ out:                                                    /* 0x945482: pop edi, es
     r->edx = in.edx;
 }
 
-/* ---- CM3_MATCH_ENGINE::build_action_order 0x6bd760 (thiscall, the engine, no arguments) ----
- * push ebx, push esi; esi = this; push edi; edi = 0; ebx = 20; the count [this + 0x8eb8] = 0 (0x6bd760..0x6bd76c).
- * For each of the 20 slots i (0x6bd773..0x6bd80f): r = random(2) (0x6bd773, 0x6bd775); the player of side (signed
- * al) and slot i, at this + 0x4796 + (side * 20 + i) * 0x1be, goes to the list [this + 0x8f7e + 4 * count] when its
- * byte at +0x19 is not below 0 (0x6bd77a..0x6bd807); then the player of the other side (al = 0 gives side 1, else
- * side 0, 0x6bd7c2..0x6bd807). [0xb67a64] = this (0x6bd815); qsort(this + 0x8f7e, count, 4, 0x6bd840)
- * (0x6bd81b..0x6bd831); pop edi, esi, ebx; ret. eax, ecx and edx are those of the qsort. */
+/* ---- CM3_MATCH_ENGINE::build_action_order 0x6bd760 (thiscall, the engine, no arguments) ---- push ebx, push esi;
+ * esi = this; push edi; edi = 0; ebx = 20; the count [this + 0x8eb8] = 0 (0x6bd760..0x6bd76c). */
 NATIVE_IMPL(006bd760);
 
 uint32_t n_006bd760(uint32_t sp, uint32_t ra, uint32_t ecx)
@@ -367,13 +341,8 @@ uint32_t n_006bd760(uint32_t sp, uint32_t ra, uint32_t ecx)
     return r.eax;
 }
 
-/* ---- CM3_MATCH_ENGINE::update_offside_lines 0x6c3aa0 (thiscall, the engine, no arguments) ----
- * push ebx, esi, edi; edi = this; bl = 6 (0x6c3aa0..0x6c3aa5). The 20 players of the side at this + 0x6a6e (stride
- * 0x1be, 0x6c3aa7..0x6c3dd9): a player whose byte at +0x19 is not below 0 and whose get_position 0x717410 is not 1
- * gives bl = the largest of bl and its signed byte at +0x103. [this + 0x8eaf] = bl + 1 (0x6c3ddb..0x6c3de3).
- * bl = 5; the 20 players at this + 0x4796 the same way with the smallest (0x6c3de9..0x6c4114); [this + 0x8eb0] =
- * bl - 1 (0x6c4116, 0x6c4118). pop edi, esi, ebx; ret. The call of player k of the first side returns to
- * 0x6c3abe + 0x29 k, of the second to 0x6c3df9 + 0x29 k. eax, ecx and edx as the original leaves them. */
+/* ---- CM3_MATCH_ENGINE::update_offside_lines 0x6c3aa0 (thiscall, the engine, no arguments) ---- push ebx, esi, edi;
+ * edi = this; bl = 6 (0x6c3aa0..0x6c3aa5). */
 NATIVE_IMPL(006c3aa0);
 
 static inline uint32_t offside_side(uint32_t sp, uint32_t first, uint32_t ra0, uint32_t bl, int most, NmRegs *r)
@@ -411,13 +380,7 @@ uint32_t n_006c3aa0(uint32_t sp, uint32_t ra, uint32_t ecx)
     return r.eax;
 }
 
-/* ---- CM3_MATCH_ENGINE::get_offside_margin 0x6c4130 (thiscall, the engine, one argument: a player, ret 4) ----
- * push ebx, push esi; esi = this; ecx = the player; eax = the ball holder [this + 0xf582]; bl = the player's signed
- * byte at +0x103, its line (0x6c4130..0x6c413e). The ball holder gives al = 0 (0x6c4144..0x6c414c). Else ecx = the
- * player and call 0x714d30 (0x6c414f), which gives al = its side byte at +0x27 (0x714d30, ret). Side 1: al =
- * [this + 0x8eb0] and eax -= ebx (0x6c4158..0x6c415f). Else cl = [this + 0x8eaf], al = bl, eax -= ecx
- * (0x6c4165..0x6c416e). The subtractions are on the whole registers, so eax keeps the high bytes of the ball holder
- * minus those of ebx or of the player. */
+/* ---- CM3_MATCH_ENGINE. */
 NATIVE_IMPL(006c4130);
 
 uint32_t n_006c4130(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)

@@ -1,5 +1,4 @@
-/* The forms of the Serie C (0.7.4 slice 21b): season_bra_third_plan.c. The texts are those of play_off_forms.tsv (the
- * path is the argument), so the plan and the table cannot differ. */
+/* The forms of the Serie C (0.7.4 slice 21b): season_bra_third_plan.c. */
 #include "season_bra_third.h"
 
 #include <stdio.h>

@@ -74,21 +74,15 @@ s32 g_preference_count;
 static u8 *g_staff_file;
 static s32 g_staff_file_count;
 
-/*
- * Which pointer fields hold pointers: none before the id pass, the
- * continent and the rivals of each nation after database_load_nations, all
- * after the id pass.
- */
+/* Which pointer fields hold pointers: none before the id pass, the continent and the rivals of each nation after
+ * database_load_nations, all after the id pass. */
 enum { LINKS_NONE, LINKS_NATIONS, LINKS_ALL };
 static s32 g_links;
 
 /* Record layouts */
 
-/*
- * One field of a record: its offset and size in the file, its offset in
- * the struct, and for a pointer field the table it points into and the
- * number of pointers.
- */
+/* One field of a record: its offset and size in the file, its offset in the struct, and for a pointer field the table
+ * it points into and the number of pointers. */
 typedef struct {
     u16 file;
     u16 size;
@@ -273,12 +267,7 @@ static const db_field_t preferences_fields[] = {
     PTRS(preferences_t, 0x1c, staff, DB_STAFF),
 };
 
-/*
- * The 157-byte staff record of the file, for the schema file only.
- * convert_staff (0x52caa1) reads it: 0x00..0x60 as the 110-byte record,
- * twelve ids at 0x61 that go to the preferences row of the staff row, the
- * player at 0x91 and the non-player at 0x99. It does not read 0x95.
- */
+/* The 157-byte staff record of the file, for the schema file only. convert_staff. */
 #define FILE_PTRS(off, n, name, table) {off, (n) * 4, 0, table, n, 0, DB_TYPE_LINK, name}
 #define FILE_BYTES(off, n, name) {off, n, 0, -1, 1, 0, DB_TYPE_U8, name}
 static const db_field_t staff_file_fields[] = {
@@ -301,19 +290,12 @@ static const db_field_t staff_file_fields[] = {
     PTRS(staff_t, 0x99, non_player, DB_NON_PLAYER),
 };
 
-/*
- * Save part records (Bosman Editor slice 3). No database file and no
- * struct of the hand port holds them, so a field gives its offset in the
- * part only. docs/research/2026-12-09-save-parts.md cites each field to the
- * code of cm0102.exe 3.9.68 that reads or writes it.
- */
+/* Save part records (Bosman Editor slice 3). */
 #define PART(off, n, type, name) {off, n, 0, -1, 1, 0, type, name}
 #define PART_LINKS(off, n, name, table) {off, (n) * 4, 0, table, n, 0, DB_TYPE_LINK, name}
 
-/* One of the four money blocks of a finance record (0x50 bytes): this month
-   +0x70, last month +0x20, this season +0x110, last season +0xc0. The
-   income and cost functions add each amount to this month and this season;
-   the finance screen (0x463949..0x466cec) shows each row of all four. */
+/* One of the four money blocks of a finance record (0x50 bytes): this month +0x70, last month +0x20, this season
+ * +0x110, last season +0xc0. */
 #define FINANCE_BLOCK(o, p)                                                        \
     PART(o + 0x00, 8, DB_TYPE_S64, p "players_bought"),     /* 0x599890 */         \
     PART(o + 0x08, 8, DB_TYPE_S64, p "players_sold"),       /* 0x599800 */         \
@@ -353,13 +335,7 @@ static const db_field_t finance_fields[] = {
     PART(0x166, 1, DB_TYPE_S8, "finance_pressure"),         /* 0x59f16c */
 };
 
-/* contract.dat (CONTRACT_MANAGER load 0x4db5c0, save 0x4dc3a0). The
-   staff contract: constructor 0x85e410, copy 0x4cc810. type_and_flags:
-   bits 0-5 the type (1 rolling, 2 normal, 3 expired, 4 free, 5 trial,
-   6 loan), bit 6 reserves (0x4cbe6a), bit 7 part-time (0x85f758).
-   transfer_status: 1 transfer listed (0x5444f2), 2 loan listed (0x5445e1),
-   8 listed at his request (0x544651). squad_status_and_fluency: high
-   nibble the squad status (0x867f6f), low nibble the fluency (0x85ea33). */
+/* contract.dat (CONTRACT_MANAGER load 0x4db5c0, save 0x4dc3a0). */
 #define CONTRACT_FIELDS                                                            \
     PART_LINKS(0x00, 1, "staff", DB_STAFF),                 /* 0x4dbbde, 0x4cf5a0 */ \
     PART_LINKS(0x04, 1, "club", DB_CLUB),                   /* 0x4cf644 */           \
@@ -423,11 +399,7 @@ static const db_field_t contract_offer_fields[] = {
     PART(0x6b, 4, DB_TYPE_S32, "unknown_6b"),               /* 0x4ccacb */
 };
 
-/* scout_manager.dat (SCOUT_MANAGER load 0x7f7bb0, save 0x7f8020). A search
-   (PLAYER_SEARCH) is written field by field (0x7b2360, read 0x7b17e0): this
-   head, its results, the tail, and the club table when assigned_club is a
-   row. The memory object (0x2b0 bytes) has two pointers more and two pairs
-   in another order. */
+/* scout_manager.dat (SCOUT_MANAGER load 0x7f7bb0, save 0x7f8020). */
 static const db_field_t player_search_fields[] = {
     PART_LINKS(0x000, 1, "manager", DB_STAFF),              /* 0x7b23b2, 0x7ae570 */
     PART(0x004, 1, DB_TYPE_U8, "slot"),                     /* 0x7ae640 */
@@ -507,12 +479,7 @@ static const db_field_t selected_lists_fields[] = {
     PART(0x00, 16, DB_TYPE_U8, "selected_list"),            /* 0x7f7f71, 0x7f81c5 */
 };
 
-/*
- * Editor slice GE4: injury.dat, discipline.dat and transfer.dat. Their
- * counts are not all stored in the part (make_schema.c, walked_parts), so
- * these records are read by the walk of each part. docs/research/
- * 2026-12-23-injuries-bans-transfers.md cites each field.
- */
+/* Editor slice GE4: injury.dat, discipline.dat and transfer.dat. */
 
 /* injury.dat (Injury::load 0x62ab00, save 0x62b2d0): one fitness record per
    staff row (reset_player 0x62bfa0 writes each field). */
@@ -531,9 +498,7 @@ static const db_field_t fitness_fields[] = {
     PART(0x1e, 1, DB_TYPE_S8, "training_load"),             /* 0x62cf70, 0x62c660 */
 };
 
-/* An injury (Injury::add_injury 0x62d250). type -1: a free slot
-   (end_player_injury 0x62e700). No staff field: fitness.current_injury
-   names the entry. */
+/* An injury (Injury::add_injury 0x62d250). type -1: a free slot (end_player_injury 0x62e700). */
 static const db_field_t injury_fields[] = {
     PART(0x00, 1, DB_TYPE_S8, "type"),                      /* 0x62d250, 0x62e700, 0x631550 */
     PART(0x01, 0x1f, DB_TYPE_U8, "match"),                  /* 0x7e4750 from 0x62d8a5 */
@@ -565,9 +530,7 @@ static const db_field_t match_injury_fields[] = {          /* record_match_injur
     PART(0x05, 1, DB_TYPE_S8, "severity"),
 };
 
-/* discipline.dat (Discipline::load 0x555860, save 0x555dd0): one record
-   per staff row. A slot per kind of ruling body: the body id (0xff none)
-   and the entry in that body (set_slot 0x55cb20). */
+/* discipline.dat (Discipline::load 0x555860, save 0x555dd0): one record per staff row. */
 static const db_field_t discipline_player_fields[] = {
     PART(0x00, 1, DB_TYPE_U8, "league_body"),
     PART(0x01, 4, DB_TYPE_S32, "league_entry"),
@@ -627,10 +590,7 @@ static const db_field_t held_ban_fields[] = {              /* 0x5563f0, 0x556570
     PART(0x06, 4, DB_TYPE_S32, "entry"),
 };
 
-/* transfer.dat (TRANSFER_MANAGER load 0x8bc020, save 0x8bd4b0). An offer
-   (TRANSFER_OFFER load 0x8e5790, save 0x8e5b30). The selling club is the
-   club of the player's contract; wage and length are in the contract
-   offer of contract.dat whose transfer_slot is index. */
+/* transfer.dat (TRANSFER_MANAGER load 0x8bc020, save 0x8bd4b0). */
 static const db_field_t transfer_offer_fields[] = {
     PART(0x00, 4, DB_TYPE_U32, "rival_list"),               /* a pointer in memory */
     PART(0x04, 4, DB_TYPE_U32, "exchange_list"),            /* a pointer in memory */
@@ -729,9 +689,8 @@ static const db_field_t future_transfer_fields[] = {
     PART(0x08, 4, DB_TYPE_S32, "offer"),                    /* 0x8cbf70 */
 };
 
-/* One per staff row. flags: 0x01 open offer, 0x02 first team appearance
-   money, 0x04 international appearance money, 0x08 next sale, 0x10 agreed
-   future transfer, 0x20 work permit, 0x40 agreed contract offer. */
+/* One per staff row. flags: 0x01 open offer, 0x02 first team appearance money, 0x04 international appearance money,
+ * 0x08 next sale, 0x10 agreed future transfer, 0x20 work permit, 0x40 agreed contract offer. */
 static const db_field_t transfer_staff_info_fields[] = {
     PART(0x00, 1, DB_TYPE_U8, "flags"),                     /* 0x8cb9a0, 0x8cbf70 */
     PART(0x01, 1, DB_TYPE_U8, "offers"),                    /* remove_offer 0x8d0f60 */
@@ -916,13 +875,8 @@ static s32 row_in(const void *p, s32 table)
     return -1;
 }
 
-/*
- * The row of a pointer in the table that a field points into, and -1 for
- * NULL. A pointer into another table, as the staff pass makes for a missing
- * first or second name, gives 0x80000000 | table << 24 | row. A pointer
- * field that still holds an id after the id pass gives 0x40000000 | id, so
- * that an id is never taken for the row of the same number.
- */
+/* The row of a pointer in the table that a field points into, and -1 for NULL. A pointer into another table, as the
+ * staff pass makes for a missing first or second name, gives 0x80000000 | table << 24 | row. */
 static s32 pointer_row(const void *p, s32 target)
 {
     s32 row;
@@ -1095,13 +1049,7 @@ static FILE *open_data_file(const char *data_dir, const char *name)
     return f;
 }
 
-/*
- * Step 5 of FUN_00528540 (0x528734..0x528834): two ints, then 22 entries of
- * 0x43 bytes in one read. One more byte follows in a newer index. The
- * shipped file has none, and the byte then stays 0. When it is not 0 the
- * original reads a language block (0x528848..0x52896f), which the port does
- * not have, so the port fails.
- */
+/* Step 5 of FUN_00528540 (0x528734..0x528834): two ints, then 22 entries of 0x43 bytes in one read. */
 static bool read_index(const char *data_dir)
 {
     u8 raw[DB_INDEX_ENTRIES * 0x43];
@@ -1134,14 +1082,8 @@ static bool read_index(const char *data_dir)
 
 /* Readers */
 
-/*
- * The formats that each reader of Db_files.cpp reads with a plain fread,
- * as a bit mask (bit 1: format 1, bit 2: format 2). The original converts
- * format 1 of the club, player, non-player and club comp tables
- * (FUN_0054dc90, FUN_0054f150, FUN_0054e9a0, FUN_0054ffd0), which the
- * shipped data does not have. The port fails there, and for any other
- * format, where the original shows an error box and ends.
- */
+/* The formats that each reader of Db_files.cpp reads with a plain fread, as a bit mask (bit 1: format 1, bit 2:
+ * format 2). */
 static u32 reader_formats(s32 table)
 {
     switch (table) {
@@ -1159,12 +1101,7 @@ static u32 reader_formats(s32 table)
     }
 }
 
-/*
- * One reader: fread of `count` records into the table from the row `first`
- * of its layout. Returns false for a format it does not read or a short
- * read. The club reader FUN_0054db50 then gives a club with reputation 0
- * the reputation 1 (0x54dc35).
- */
+/* One reader: fread of `count` records into the table from the row `first` of its layout. */
 static bool read_records(FILE *f, s32 table, s32 count, s32 format, void *rows)
 {
     const db_layout_t *layout = &layouts[table];
@@ -1276,11 +1213,8 @@ static bool read_one_table(const char *data_dir, const db_index_entry_t *entry, 
     return ok;
 }
 
-/*
- * The nation part of FUN_005315a0 (0x531f6a..0x5321ac) for the continent
- * and the rivals: a negative id gives NULL, any other id the record of that
- * row. The original does not check the upper end. The port gives NULL there.
- */
+/* The nation part of FUN_005315a0 (0x531f6a..0x5321ac) for the continent and the rivals: a negative id gives NULL,
+ * any other id the record of that row. */
 static void link_nations(void)
 {
     for (s32 i = 0; i < g_nation_count; i++) {
@@ -1325,12 +1259,7 @@ static void *table_alloc(s32 rows, size_t size)
     return calloc(rows > 0 ? (size_t)rows : 1, size);
 }
 
-/*
- * The sizing loop of the shared branch (0x52990e..0x529cc0, jump table
- * 0x52d9d8): one progress step per entry. The counts add up, so that the
- * club and nat-club entries make one table, and so on. `tail` rows go to
- * the end of the staff, non-player and name tables: the manager rows.
- */
+/* The sizing loop of the shared branch (0x52990e..0x529cc0, jump table 0x52d9d8): one progress step per entry. */
 static bool size_tables(s32 tail, s32 *step)
 {
     for (s32 i = 0; i < DB_INDEX_ENTRIES; i++) {
@@ -1490,11 +1419,7 @@ static void blank_name(db_name_t *n, s32 row)
     n->count = 1;
 }
 
-/*
- * 0x52a1c2: 23,000 reserve staff rows before the manager rows, each with
- * its own non-player row. Then 0x52a9d3: the `tail` manager rows at the
- * very end, with their own name rows and non-player rows.
- */
+/* 0x52a1c2: 23,000 reserve staff rows before the manager rows, each with its own non-player row. */
 static void reserve_staff(s32 tail)
 {
     for (s32 i = 1; i <= DB_RESERVE_STAFF; i++) {
@@ -1546,13 +1471,8 @@ static void *table_rows(s32 table)
     return *layouts[table].base;
 }
 
-/*
- * The read loop (0x52b37c, jump table 0x52da34): one progress step per
- * entry, then open the file, seek and call the reader. A table that the
- * sizing gave no memory is skipped. A missing file fails the load, but for
- * the staff history and the staff comp history, whose tables are then
- * freed and counted 0.
- */
+/* The read loop (0x52b37c, jump table 0x52da34): one progress step per entry, then open the file, seek and call the
+ * reader. */
 static bool read_tables(const char *data_dir, s32 *step)
 {
     for (s32 i = 0; i < DB_INDEX_ENTRIES; i++) {
@@ -1645,11 +1565,8 @@ void database_staff_from_file(const u8 *src, staff_t *dst, preferences_t *p, s32
     }
 }
 
-/*
- * 0x52caa1: the 157-byte staff records become 110-byte records, and their
- * twelve ints at 0x61 become the preferences table, one row per staff row,
- * with `tail` blank rows at the end.
- */
+/* 0x52caa1: the 157-byte staff records become 110-byte records, and their twelve ints at 0x61 become the preferences
+ * table, one row per staff row, with `tail` blank rows at the end. */
 static bool convert_staff(void)
 {
     if (!g_staff_file) return true;
@@ -1676,13 +1593,7 @@ static bool convert_staff(void)
     return true;
 }
 
-/*
- * FUN_00528540(dir, 1, 0) up to the call of the id pass (0x52d1aa). Left
- * out: the copy of the .lng files to CM3_TEMP and the language check
- * FUN_00535930 (0x52861f..0x5286fc), the language block of a newer index,
- * the non-shared sizing of a saved game (0x5289c7) and the read from a
- * stream.
- */
+/* FUN_00528540(dir, 1, 0) up to the call of the id pass (0x52d1aa). */
 bool database_read(const char *data_dir)
 {
     s32 step = 0, tail;
@@ -1714,11 +1625,7 @@ bool database_read(const char *data_dir)
     return true;
 }
 
-/*
- * FUN_00524d50. The id pass, the staff pass and the national clubs are in
- * database_links.c, the key ids in key_index.c. The delete of duff.out
- * (0x52d205) is left out.
- */
+/* FUN_00524d50. */
 bool database_load(const char *data_dir)
 {
     if (!database_read(data_dir)) return false;

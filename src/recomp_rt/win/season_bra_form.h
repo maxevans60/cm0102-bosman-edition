@@ -1,9 +1,5 @@
-/* The forms of the Brazilian state championships (0.7.4 slice 21c, item S17), pure part: no game memory, no game call.
- * The row format: docs/research/2026-12-02-brazil-states-rows.md. tools/seasons/make_bra_formats.py makes the forms
- * (season_bra_form_table.c); season_bra_form.c holds the calls below (ctest season_bra_form); the game part
- * (season_bra_champ.c) builds the stages with them.
- *
- * A club is a number 0 to clubs - 1: its place in the entry order of the season ("@.1" is club 0), fixed all season. */
+/* The forms of the Brazilian state championships (0.7.4 slice 21c, item S17), pure part: no game memory, no game
+ * call. */
 #ifndef RECOMP_SEASON_BRA_FORM_H
 #define RECOMP_SEASON_BRA_FORM_H
 
@@ -53,8 +49,9 @@ typedef struct {
     struct { BraRef who; uint8_t points; } bonus[4];
     uint8_t legs, pair, home, level;                /* ties */
     uint16_t rank;                  /* bit i: "better ranked" counts stage i; 0: all matches so far ('*' or '-') */
-    const char *named;              /* the first stage's groups that the page names (0.8.3, <uf>-groups.tsv): the
-                                     * name keys of group a separated by ';', then '|' and group b, ...; NULL: none */
+    const char *named;              /* the first stage's groups that the page names (0.8.3, <uf>-groups.tsv): the name
+                                     * keys of group a separated by ';', then '|'
+                                     * and group b, ...; NULL: none. */
 } BraStage;
 
 typedef struct {
@@ -67,13 +64,11 @@ typedef struct {
     BraRef down[8];
     int downs;
     int usual;                      /* 1: status level, a level rule is not proved */
-    /* F391: the cup (a file name of season_new_cups.c) whose clubs of the state are the first field_cup_clubs places of
-     * the field ("@.1" up), as the real exemption named them (docs/research/bra-states/field-cups.tsv); NULL: the field
-     * in reputation order. */
+    /* F391. */
     const char *field_cup;
     int field_cup_clubs;
-    /* F392: the day of the year (0 = 1 January) of the real first match (docs/research/bra-states/start-days.tsv); 0: none
-     * known, the first table starts on the class's template day. */
+    /* F392: the day of the year (0 = 1 January) of the real first match (docs/research/bra-states/start-days.tsv); 0:
+     * none known, the first table starts on the class's template day. */
     int start_day;
 } BraForm;
 
@@ -94,12 +89,12 @@ typedef struct {
 
 /* ---- The calls ---- */
 
-/* The overall order of the clubs: the points of the stages of mask (0: every stage played), then wins, goal difference,
- * goals, then the club number. order gets form->clubs numbers. */
+/* The overall order of the clubs: the points of the stages of mask (0: every stage played), then wins, goal
+ * difference, goals, then the club number. order gets form->clubs numbers. */
 void season_bra_form_overall(const BraForm *f, const BraSeason *s, uint16_t mask, int *order);
 
-/* The club of a reference, or -1 (its stage is not done, was skipped, or it has no such place). taken: the clubs that the
- * list holds already (BRA_NEXT). */
+/* The club of a reference, or -1 (its stage is not done, was skipped, or it has no such place). taken: the clubs that
+ * the list holds already (BRA_NEXT). */
 int season_bra_form_ref(const BraForm *f, const BraSeason *s, BraRef r, const int *taken, int ntaken);
 
 /* The clubs of stage i in list order; returns their count, or -1 when a reference has no club or a club is there twice. */
@@ -111,16 +106,7 @@ int season_bra_form_when(const BraForm *f, const BraSeason *s, int i);
 /* The next stage to play after stage i (-1: the first), skipped ones marked done 2 in s, or form->stages at the end. */
 int season_bra_form_next(const BraForm *f, BraSeason *s, int i);
 
-/* Stages at the same time (F122). A later stage needs the earlier stages that its clubs, its condition, its carry, its
- * bonus and its "better ranked" read ('*' and a ties stage ranked by all matches so far: every stage before it). Two
- * stages are apart when no club can be in both in any season: each pair of their references names different clubs of
- * one stage (A.1 and A.5, A.a1 and A.b1, S.w1 and S.l1, @.2 and @.3), also through the clubs that a later stage takes in
- * (S.w1 is A.1 or A.4 when tie 1 of S is A.1 v A.4). A stage with every club of the field is apart from none.
- *
- * The stages that start together (a wave): the stages not done whose needs are done (or skipped), each apart from every
- * stage before it in the row that is not done yet, so stages that share a club keep the order of the row. In the
- * Campeonato Carioca 2021 the Taça Rio (A.5 to A.8) is apart from the semi-finals (A.1 to A.4): both start when the Taça
- * Guanabara ends, and the two finals start together. */
+/* Stages at the same time (F122). */
 typedef struct {
     uint16_t needs[BRA_STAGES_MAX];         /* bit j: stage j */
     uint16_t apart[BRA_STAGES_MAX];         /* bit j: stage j is apart from this one */
@@ -133,20 +119,17 @@ void season_bra_form_skip(const BraForm *f, const BraLinks *l, BraSeason *s);
 /* 1 when every stage that stage i needs is done or skipped. */
 int season_bra_form_needs_done(const BraLinks *l, const BraSeason *s, int i);
 
-/* The wave: the later stages to make now, in row order, into wave; returns their count. Skips as season_bra_form_skip.
- * busy: bit i, stage i is being played (it is not made again). */
+/* The wave: the later stages to make now, in row order, into wave; returns their count. */
 int season_bra_form_wave(const BraForm *f, const BraLinks *l, BraSeason *s, uint16_t busy, int *wave);
 
 /* The clubs placed P of a group: the order of group g of table stage i (the game's order, the clubs of the group only). */
 int season_bra_form_group(const BraForm *f, const BraSeason *s, int i, int g, int *club);
 
-/* The ties of stage i: tie k is home[k] (at home in the only or the first leg) v away[k], better[k] the better ranked of
- * the two. lots: one random bit a tie (BRA_HOME_LOT). Returns the ties, or -1. For one leg with BRA_HOME_BETTER the better
- * ranked club is home; with two legs it is at home in the second leg, so it is away[k]. */
+/* The ties of stage i: tie k is home[k] (at home in the only or the first leg) v away[k], better[k] the better ranked
+ * of the two. lots: one random bit a tie (BRA_HOME_LOT). */
 int season_bra_form_ties(const BraForm *f, const BraSeason *s, int i, const int *lots, int *home, int *away, int *better);
 
-/* The champion, and the k-th club down; -1 none yet. The runner-up: the loser of the stage that the champion won by a
- * tie, or the 2nd of the champion's table; -1 none. */
+/* The champion, and the k-th club down; -1 none yet. */
 int season_bra_form_champion(const BraForm *f, const BraSeason *s);
 int season_bra_form_runner_up(const BraForm *f, const BraSeason *s);
 int season_bra_form_down(const BraForm *f, const BraSeason *s, int k);
@@ -154,11 +137,7 @@ int season_bra_form_down(const BraForm *f, const BraSeason *s, int k);
 /* The extra points of the clubs of table stage i before its first match (carry and bonus), by club number. */
 void season_bra_form_extra(const BraForm *f, const BraSeason *s, int i, int *points);
 
-/* The fixtures of a table stage for n positions (the list order; a group is size[g] positions in a row). Each round holds
- * each position at most once; match m of round r is at[r][m][0] at home to at[r][m][1]; matches[r] of them. Home and away
- * are within one of each other over a single meeting; the second meeting swaps them, so in = 2 is a first half and its
- * mirror. The rounds with no match are left out. Returns the rounds (as few as the groups allow: all groups play on the
- * same rounds; meetings across come after the meetings inside), or 0 on a bad input or more than BRA_ROUNDS_MAX. */
+/* The fixtures of a table stage for n positions (the list order; a group is size[g] positions in a row). */
 typedef struct {
     int rounds;
     int matches[BRA_ROUNDS_MAX];
@@ -170,26 +149,17 @@ int season_bra_form_plan(const BraStage *g, int n, BraPlan *p);
 int season_bra_form_plan_matches(const BraPlan *p, int k);
 
 /* The days from today (weekday 0 Monday .. 6 Sunday) to the match day of a round of ties of a later stage: the first
- * Sunday at least BRA_TIE_DRAW_DAYS away. A second leg comes BRA_LEG_DAYS after the first, on a Sunday too. A tie on a
- * Wednesday met the midweek rounds of the Copa Libertadores (fixture priority +0x3a 7, the state tie 6): each round that
- * a club of the tie played, added one by one, made FIXTURE_MANAGER::add_fixture 0x5aa680 move the weaker stored tie
- * (0x5aaa25), and find_new_fixture_date 0x5ab510 tries Wednesday and Tuesday first (the weekday groups at 0x5ab593..
- * 0x5ab5c5, the search 0x5ab8c3..0x5aba4a), so the tie went to the next Wednesday, into the next round. */
+ * Sunday at least BRA_TIE_DRAW_DAYS away. */
 #define BRA_TIE_DRAW_DAYS 3
 #define BRA_LEG_DAYS 7
 int season_bra_form_tie_in(int weekday);
 
-/* Named groups (0.8.3). The key of a club name of the game (code page 1252): ASCII letters and digits in lower case,
- * accents dropped, the words of make_bra_formats.py NAME_STOP and a state code in brackets left out, the words joined
- * by one space. check_bra_states.py name_key gives the same key for the names of the page. */
+/* Named groups (0.8.3). */
 void season_bra_form_name_key(const char *cp1252, char *out, int size);
 /* 2: the page's key and the game's key are the same; 1: the page key's words stand in the same order in the game key;
  * 0: no. */
 int season_bra_form_name_meets(const char *page, const char *game);
-/* The group of each club of the first stage, which has groups: keys[i] is the key of the i-th club in pick order. The
- * clubs that meet a name of s->named go to its group (same keys first, then words in order; the first club in pick order
- * takes a name), the others are dealt over the free places: 1st to group a, 2nd to b, ... and back, a full group
- * skipped. With no named groups this is the deal of 0.7.4. group[i] gets the group of club i. */
+/* The group of each club of the first stage, which has groups: keys[i] is the key of the i-th club in pick order. */
 void season_bra_form_deal(const BraStage *s, int clubs, const char (*keys)[64], int *group);
 
 /* The forms. */

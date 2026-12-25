@@ -1,52 +1,4 @@
-/* Match days on several cores (issue 76, N2 Decision 1; docs/research/2026-12-06-nm-par.md). A test switch for now,
- * off by default. Off, the game is that of the base, byte for byte.
- *
- * RECOMP_MATCH_SEEDS=1: the per-match seed mode. RECOMP_MATCH_THREADS=<n> (default 1): n worker processes; n above 1
- * sets the seed mode. Max approved this on 12 November 2026 (0.8.0 spec "Speed (76)", Q23): a match takes its numbers
- * from its own stream, so the results differ from the one-thread game, but follow the game's rules and repeat exactly
- * from a seed, for every n.
- *
- * Where. MATCH_DAY::play_matches 0x6b4360 plays the matches that are left at the end of the day. Its inline loop
- * (0x6b493d..0x6b4df0) takes the entries in order. For an entry not played (+0x47 is 0xff, 0x6b49db..0x6b49e8) with no
- * engine (+0x57, 0x6b49ee) and no human club (human_manager_is_human_club 0x600a50 with (club, 0, +0x44 or +0x45, 0, 0),
- * 0x6b4a06 and 0x6b4a1d), it starts the match: VIRTUAL_STAFF::fill_fixture_squads 0x90d2f0 (-2) on [0xde2f70]
- * (0x6b4a43), operator new 0xf63b 0x944cf1 (0x6b4a4d), the engine's constructor 0x6b7e50 (0x6b4a66), +0x57,
- * match_day_can_quick_simulate 0x6b66a0 (0x6b4ae3) and init_match 0x6b7f20 (0x6b4af2). It runs the engine,
- * run_match_steps 0x6b98c0 (-1), until it gives 2 or 8 (0x6b4afa..0x6b4b29: +0x67 the state, [day+0x25] one up at the
- * last call). It finishes the match: the stats (new 0xd7a, the vector constructor 0x9463af for 2 x 0x625 bytes at
- * +0x11f, +0x5f), the record 0x7293f0 on [0xb6b7c0] (0x6b4bf9), the engine's destructor 0x6b97a0 and delete 0x944c94
- * (0x6b4c07), +0x57 to 0, VIRTUAL_STAFF::free_fixture_squads 0x90d6b0 (0x6b4c23), and, for an engine whose byte +0 is 0,
- * a progress line (0x6b4c28..0x6b4dc9: sprintf 0x66f4e0 into 0xde1f64, then 0x802f80 on the window list 0xb74450). A
- * human club with the engine on (ENABLE_MATCH_ENGINE [0xa5a390]) leaves the loop (0x6b4a29 to 0x6b4df5): the current
- * background match finishes (0x6b5ce0 with 1), the loop starts again at 0x6b4383, and the watched branch plays it.
- * The loop starts with 0x5e8160 at 0x6b4928 (a getter of [0x9cd804]); this file wraps that call.
- *
- * The seed mode, at that call, for the entries that the loop would play before it leaves (a segment):
- * 1. Start, in the game process, in entry order, in batches of BATCH. Each start takes the numbers of the entry's own
- *    stream: the pool pointer [0xde1f60], offset [0xde1f5c] and C library seed [0xad6c30] are a hash of the main
- *    stream when MATCH_DAY::MATCH_DAY 0x6b3c10 made the day (match_numbers.c calls match_par_day), the date and the
- *    entry's index. The stream after the start is kept for the engine.
- * 2. Engine, in n forked workers. A worker takes the next match from a shared counter, sets its registers, x87 state
- *    and stream, runs 0x6b98c0 as the loop above, and records every byte that the match changed: all of g_mem is
- *    read-only in the worker, and the fault handler keeps a copy of each page at its first write. Then it puts each
- *    written page back and makes it read-only again, so every match starts from the same memory in any worker.
- *    Blocks that the engine takes come from the match's slot of the arena at RT_ARENA_BASE (heap.c), so their
- *    addresses do not depend on the worker; a free of another block is noted and done later by the game process.
- * 3. Merge and finish, in the game process, in entry order: the changed bytes of each match, its noted frees, then
- *    the main stream as it was, then the finish of each match (stats, 0x7293f0, destructor, progress line) as the
- *    loop does it. The loop then finds these entries played (+0x47) and goes on as before.
- *
- * Host state in a worker. g_mem, cpu and fpu are set again for each match. The heap of the game process is not
- * touched (new blocks come from the slot; frees of other blocks wait). The work pump of user32.c (SDL events) is off.
- * The instant-result numbers of tier_a.c (turbo 4 and up) get a state per match. An error box (0x5e8290, MessageBoxA),
- * a file call (CreateFileA, ReadFile, WriteFile), an unwinding out of the engine and a fatal line stop the run with a
- * report. Counters of other runtime files that only print at the end (fullplay.c counts its matches at the start, in
- * the game process) may miss the worker's part. The SEH slot at g_mem 0 comes back to its value at the end of a match.
- *
- * RECOMP_MATCH_THREADS_CHECK=1: lists the bytes that two matches of a batch change (address, count), without the
- * stacks, the SEH slot, [0xb67a64] (the engine of compare_action_order 0x6bd840, read at 0x6bd84e) and the stream
- * words. It stops the run with a report when a block of a slot is still live after the batch's finish. Not on
- * Windows (no fork). */
+/* Match days on several cores (issue 76, N2 Decision 1; the research notes). */
 #include "win.h"
 
 #include <stdlib.h>
@@ -518,16 +470,7 @@ static void worker_main(int w)
     _exit(0);
 }
 
-/* Injury::record_match_injury 0x62be00, thiscall (Injury [0xb63d28], staff, &category, &severity), ret 0xc. The day's
- * match knocks are one list of the Injury object at +0x28 (LLIST: +0 count, +2 head, +6 tail, +0xa cursor; a node:
- * +0 data, +6 next). The function makes the list when there is none (0x62be1c..0x62be50), walks it with the cursor
- * (0x68d1b0) for the staff's entry (6 bytes: staff id, category, severity), and either merges the knock into it
- * (0x62bebc..0x62bf53: the same category adds the severity up to 100, else the worse knock stays) and writes the
- * entry back to the two arguments, or adds a new entry at the tail (0x68d0d0). All matches of a batch append to the
- * one list, so the merge of their bytes would lose entries. In a worker this wrap does the same on a view of its own
- * (the list as the batch found it, plus the knocks of this match) and notes the call; the game process makes the call
- * at the merge, in match order. A player plays one match a day, so a match sees the same entries as in the game of
- * one thread. The only caller is 0x6d09ed in the injury step 0x6d0980, which reads only the two arguments after it. */
+/* Injury::record_match_injury 0x62be00, thiscall (Injury [0xb63d28], staff, &category, &severity), ret 0xc. */
 
 RT_WRAP(0062be00, injury_record_match_knock)
 {
@@ -579,12 +522,7 @@ static void note_call(uint8_t type, uint32_t a, uint8_t b0, uint8_t b1, uint8_t 
     sh_knocks[(size_t)cur * MAX_KNOCKS + r->nknocks++] = (Knock){type, {b0, b1, b2}, a, 0};
 }
 
-/* OfficialsManager::record_match_stats 0x79ce10, thiscall (OfficialsManager [0xb74340], stats), ret 4: adds the
- * match to the referee's row (+0xf cards, +8 and +0xa sums, +0x10 last rating, +0xc games, +4 the average; rows of 17
- * bytes at [this], 0x79ce46..0x79ced7). Its only caller is CM3_MATCH_ENGINE::record_referee_rating 0x6d4a20 (0x6d4b58)
- * at the end of a match, with the stats on its stack (+0 the official's index, +4..+6 three bytes). A referee can
- * have two matches of a batch, and the merge would keep one of the two additions. A worker notes the call, and the game
- * process makes it at the merge. */
+/* OfficialsManager. */
 RT_WRAP(0079ce10, officials_record_match)
 {
     if (!in_worker) {
@@ -597,12 +535,7 @@ RT_WRAP(0079ce10, officials_record_match)
     rt_ret_stdcall(cpu.eax, 1);
 }
 
-/* Tactics::record_tactic_result 0x896290, thiscall (Tactics [0xde1d08], fixture), ret 4: adds the result to the row
- * of the tactic of each AI club ([this+0x601] at the club id times 0x91, +0: the tactic; the row of 0x28 bytes at
- * [this] + tactic * 0x28: played, won, drawn, lost, goals, points and three ratios, 0x89640b..0x896531). It reads the
- * fixture's clubs (+0x1c, +0x20) and their scores (0x7e4750). run_match_steps 0x6b98c0 calls it once at the end of a
- * match (0x6ba9a0), after the final score (0x6ba954..0x6ba98b). Two clubs of a batch with one tactic would lose an
- * addition in the merge. A worker notes the call, and the game process makes it at the merge with the merged fixture. */
+/* Tactics. */
 RT_WRAP(00896290, tactics_record_result)
 {
     if (!in_worker) {
@@ -613,12 +546,8 @@ RT_WRAP(00896290, tactics_record_result)
     rt_ret_stdcall(1, 1);
 }
 
-/* LLIST::add_tail 0x68d0d0, thiscall (list, data, s16 size), ret 8: appends a node with a copy of the data and returns
- * the copy. The engine's end of match, match_eng_update_post_match_reputations 0x6d1cc0, appends records of 0x19 bytes
- * to the match day's list [0xb67dc8] (made by MATCH_DAY::MATCH_DAY at 0x6b3c7a; 0x6d1dfb, 0x6d1f0c, 0x6d203b,
- * 0x6d233a, 0x6d2512) and reads only whether the list exists (0x6d1cdc, 0x6d2117), never the return. Matches of a
- * batch would each append to the one tail. A worker copies the data into its slot, notes the call and returns the
- * copy; the game process appends the copy at the merge and frees it. Other lists keep the original. */
+/* LLIST::add_tail 0x68d0d0, thiscall (list, data, s16 size), ret 8: appends a node with a copy of the data and
+ * returns the copy. */
 RT_WRAP(0068d0d0, llist_add_tail)
 {
     uint32_t list = cpu.ecx;
@@ -781,8 +710,7 @@ static void apply_changes(uint32_t k)
     replay_knocks(k);
 }
 
-/* The check: byte ranges that two or more matches of the batch changed. The runs of one match never overlap, so a
- * sweep over the run ends gives the count of matches at each byte. */
+/* The check: byte ranges that two or more matches of the batch changed. */
 typedef struct { uint32_t at; int32_t step; } Ev;
 
 static int ev_cmp(const void *x, const void *y)
@@ -874,13 +802,7 @@ static void check_conflicts(void)
     free(ev);
 }
 
-/* Comp_Stats::find_club_entry 0x4a4850 sorts the team statistics table of a competition back into club order when
- * its order byte +0x18 is not 0xff (0x4a4994..0x4a49b5: qsort 0x945333 of [+0xc], [+0x14] rows of 0x76 bytes, compare
- * 0x4ad1a0), then searches it (bsearch 0x946464). MATCH_MAN::choose_mentality 0x6df460 calls it in the match (0x6df8e0,
- * 0x6df9dd) on [object + 8] of the competition (object: [0xadadfc] at the record id, fixture +0x14). Two matches of a
- * competition would each sort the table from the same rows, and the merge of the second would put back the rows of
- * the first as they were. So the game process sorts each table of the batch before the workers, by the same call.
- * The key is the club, one row each, so the order is the one the match would make. */
+/* Comp_Stats. */
 static void presort_stats(uint32_t e)
 {
     uint32_t rec = rd32(g_mem, e + 0x18), table = rd32(g_mem, 0xadadfcu);
@@ -892,19 +814,7 @@ static void presort_stats(uint32_t e)
     call_this(0x4a4850u, stats, 1, &club);
 }
 
-/* Lost updates. The matches of a round run from the same memory, so when two of them write one byte, the merge keeps
- * the second value and loses the first. When both wrote the same value nothing is lost (the in-place
- * sorts of tables, which every match makes alike). When they wrote other values, the later match (in the order of the
- * merge) does not merge: it runs again in the next round, from the memory with the earlier one merged, as in the game
- * of one thread for that pair. The 60-day check found such bytes only in a few globals that the game writes before it
- * reads them in each use, so their last value reaches no decision:
- *   [0xadae10] the Comp_Stats object of the compare 0x4ad1a0, written before each qsort and bsearch (0x4a49a0,
- *              0x4a49bf); [0xb679fc] and [0xb67a00] the League and rows of League::sort_table 0x6827d0 for its compares
- *              (0x68281e, 0x682884; read at 0x682904, 0x68323f, 0x683438); [0xae1080] a contract pointer that 545
- *              places write and none reads; the static result dates of Date::get_difference 0x54cc30 (0xae2428),
- *              Date::days_since 0x54cdb0 (0xae2470) and Date::sub_days 0x54c8e0 (0xae24c0).
- * Those, the SEH slot, [0xb67a64] and the stream words do not count. The season found single bytes of a table of
- * 1.3 MB of the database (an early block) that two matches of a day wrote with other values; those matches run again. */
+/* Lost updates. */
 static int scratch_byte(uint32_t a)
 {
     static const uint32_t words[][2] = {
@@ -961,9 +871,8 @@ static void taken_clear(void)
     taken_frees_n = 0;
 }
 
-/* 1 when match k wrote a byte that a match taken before it in this round changed to another value, or frees a block that
- * one freed. A match that waits runs in the next round, and the first match of a round always merges, so the batch
- * ends. */
+/* 1 when match k wrote a byte that a match taken before it in this round changed to another value, or frees a block
+ * that one freed. */
 static int lost_update(uint32_t k)
 {
     const uint8_t *p = sh_data + (size_t)k * RES_CAP, *end = p + res[k].bytes;
@@ -1013,9 +922,7 @@ static void play_batch(uint32_t day, const uint32_t *indices, uint32_t n)
     t_start += t1 - t0;
 
     for (uint32_t k = 0; k < n; k++) presort_stats(batch[k].entry);
-    /* Rounds. A match whose changes meet those of a match taken before it in this batch, with other values, waits:
-     * it runs again in the next round, from the memory with the taken matches merged (see the comment of
-     * lost_update). The first round has every match. */
+    /* Rounds. */
     uint32_t pend[BATCH], npend = n;
     for (uint32_t k = 0; k < n; k++) pend[k] = k;
     double t2 = t1;
@@ -1138,9 +1045,7 @@ RT_WRAP(005e8160, match_par_loop_start)
 #endif
 
 #ifdef _WIN32
-/* Windows has no fork, so no seed mode and no workers. The generator still routes the five calls above through
- * f_<addr> on every platform, so Windows needs them as plain calls of the original (F372). At the end of the file,
- * so the lines of the code above stay the same on the Mac and Linux. */
+/* Windows has no fork, so no seed mode and no workers. */
 void o_0062be00(void);
 void o_0079ce10(void);
 void o_00896290(void);

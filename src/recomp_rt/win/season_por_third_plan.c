@@ -51,7 +51,14 @@ static const int stages[POR_FORM_LAST + 1][3][2] = {
                                                          * knockout */
     [POR_GROUPS_KO4_ONE] = {{4, 4}, {1, 0}},            /* 4 promotion groups, 4 relegation groups; the knockout */
     [POR_GROUPS_TIE] = {{2, 8}, {2, 4}},                /* 2 promotion groups of 8, 8 relegation groups; the
-                                                         * runners-up tie, the final, 4 play-out ties */
+                                                         * runners-up
+                                                         * tie,
+                                                         * the
+                                                         * final,
+                                                         * 4
+                                                         * play-out
+                                                         * ties.
+                                                         * */
     [POR_GROUPS_TIE2] = {{2, 8}, {2, 4}, {0, 2}},       /* the same; the second play-out round */
     [POR_GROUPS_CROSS] = {{2, 8}, {3, 4}, {0, 2}},      /* the same groups; 2 cross ties, the final, 4 play-out ties;
                                                          * the second play-out round */
@@ -59,7 +66,15 @@ static const int stages[POR_FORM_LAST + 1][3][2] = {
     [POR_KO8] = {{4, 0}, {1, 0}},                       /* 4 quarter-finals; the knockout of four */
     [POR_GROUPS2] = {{2, 8}, {1, 0}},                   /* 2 promotion groups, 8 qualification groups; the final */
     [POR_LIGA3_TWO] = {{2, 4}, {2, 0}, {1, 0}},         /* 2 promotion series, 4 relegation series; the final, the
-                                                         * runners-up tie; the tie with the 16th above */
+                                                         * runners-up
+                                                         * tie;
+                                                         * the
+                                                         * tie
+                                                         * with
+                                                         * the
+                                                         * 16th
+                                                         * above.
+                                                         * */
     [POR_LIGA3_ONE] = {{1, 2}, {1, 0}},                 /* the promotion series, 2 relegation series; the tie */
 };
 

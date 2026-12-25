@@ -1,5 +1,5 @@
-/* Fork branching (RECOMP_FORK, src/recomp_rt/win/fork.c): the parse, the seeds, the random state, the paths, the
- * copy of the folder and the new opens of fork_plan.c. */
+/* Fork branching (RECOMP_FORK, src/recomp_rt/win/fork.c): the parse, the seeds, the random state, the paths, the copy
+ * of the folder and the new opens of fork_plan.c. */
 #include "fork_plan.h"
 
 #include <fcntl.h>
@@ -77,9 +77,7 @@ static void test_map(void)
     CHECK(!fork_map_path("/a/work", "/b", "/a/wor", out, sizeof out));
 }
 
-/* Regular files open before the test opens its own. A Linux container under an emulator (Rosetta on a Mac) holds
- * the emulator's own files open, which the child cannot open again (0 on a real Mac or Linux). The child may fail
- * on these only; the checks of the reads and writes below show that the test's own files moved. */
+/* Regular files open before the test opens its own. */
 static int open_before(void)
 {
     int n = 0;

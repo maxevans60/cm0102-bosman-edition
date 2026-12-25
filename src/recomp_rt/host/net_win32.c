@@ -1,6 +1,4 @@
-/* Sockets of 64-bit Windows (host_net.h): WinSock 2, whose error codes are the ones the game expects.
- * The adapters come from GetAdaptersAddresses. The secure connection's root certificates come from the
- * system's ROOT store (crypt32). */
+/* Sockets of 64-bit Windows (host_net.h). */
 #define _WIN32_WINNT 0x0600        /* GetTickCount64 and OnLinkPrefixLength: Windows Vista and later */
 #define CERT_CHAIN_PARA_HAS_EXTRA_FIELDS    /* dwUrlRetrievalTimeout */
 #include "../host_net.h"

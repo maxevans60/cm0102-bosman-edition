@@ -1,11 +1,4 @@
-/* The lobby client (0.7.0 slice 4, #45): a host's game in the lobby, and the lobby's list of games.
- *
- * The calls follow the API contract in server/README.md. Each call goes through lobby_http (lobby_http.h)
- * on a thread of its own, so the game never waits on the network. The functions below only set a wish or
- * read a result under one lock (hn_lock), and return at once. Nothing is sent before a wish: a game that
- * never asks makes no lobby request.
- *
- * Text fields hold printable Latin-1 (the lobby's rule). lobby_clean makes a game text fit. */
+/* The lobby client (0.7.0 slice 4, #45): a host's game in the lobby, and the lobby's list of games. */
 #ifndef LOBBY_H
 #define LOBBY_H
 
@@ -39,9 +32,7 @@ typedef enum { LOBBY_NONE, LOBBY_REGISTERING, LOBBY_OPEN, LOBBY_REFUSED, LOBBY_F
 void lobby_set_address(const char *base);
 int lobby_usable(void);
 
-/* Host. The first call registers the game. Each later call gives the fields of the next heartbeat (season,
- * day, human clubs, Away clubs, free seats, managers online). password goes with the registration, and again with
- * the next heartbeat after it changed. */
+/* Host. */
 void lobby_host_set(const LobbyGame *g, const char *password);
 /* The game ended: close its entry. */
 void lobby_host_close(void);
@@ -53,22 +44,21 @@ const char *lobby_address(void);
 /* The lobby's error code of a refused entry (LOBBY_REFUSED), for example name_not_allowed, else "". */
 void lobby_host_refusal(char *out, unsigned room);
 
-/* List. lobby_list_fetch asks for the list. lobby_list_take gives the rows of the last answer once: the count,
- * or -1 while no new answer waits. *result is an LhResult (lobby_http.h). */
+/* List. lobby_list_fetch asks for the list. lobby_list_take gives the rows of the last answer once: the count, or -1
+ * while no new answer waits. *result is an LhResult (lobby_http.h). */
 void lobby_list_fetch(void);
 int lobby_list_take(LobbyRow *rows, int max, int *result);
 
 /* One game, for an invite link (slice 8). lobby_game_fetch asks for the game with this code. lobby_game_take gives
- * the answer once: 1 with the row and *result (an LhResult; unknown_game is LH_API_ERROR), or 0 while none waits. A
- * new fetch drops the answer of an older one. */
+ * the answer once: 1 with the row and *result (an LhResult; unknown_game is LH_API_ERROR), or 0 while none waits. */
 void lobby_game_fetch(const char *code);
 int lobby_game_take(LobbyRow *row, int *result);
 
 /* At quit: waits at most ms for a close that is not sent yet. */
 void lobby_finish(int ms);
 
-/* A game text as a lobby text: cp1252 bytes that are not printable Latin-1 become '?', spaces at the ends go,
- * and the text is cut to room - 1 bytes. */
+/* A game text as a lobby text: cp1252 bytes that are not printable Latin-1 become '?', spaces at the ends go, and the
+ * text is cut to room - 1 bytes. */
 void lobby_clean(char *out, unsigned room, const char *in);
 
 /* Tests: the JSON of the list answer as rows, and a game as the JSON of a registration. */

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The size step at a season change (0.7.2 league sizes, slice 3, D13; spec
-docs/specs/2026-11-13-league-sizes-0.7.2-spec.md).
+the research notes).
 
 Usage:
     python3 tests/seasons/size_step_run.py <cm0102_recomp> <game folder> <case> [--keep <folder>] [--reuse]

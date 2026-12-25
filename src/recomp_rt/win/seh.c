@@ -1,10 +1,4 @@
-/* Structured exceptions over the fs:[0] chain in flat memory: RaiseException (the CRT's C++ throw) and
- * RtlUnwind (longjmp and the C++ frame handler). Each record of the chain is {next, handler}; the
- * chain ends with 0xffffffff. A handler is cdecl: handler(record, frame, context, dispatcher context)
- * and returns 0 (continue execution) or 1 (continue search).
- *
- * A handler that finds a catch block jumps to the continuation inside an older frame. The runtime runs
- * that as a resume entry and unwinds the host frames (rt_unwinding); then this code returns at once. */
+/* Structured exceptions over the fs:[0] chain in flat memory. */
 #include "win.h"
 
 #define EXCEPTION_NONCONTINUABLE 1u
@@ -35,10 +29,8 @@ static void fill_context(uint32_t ctx, uint32_t eip, uint32_t esp)
     wr32(g_mem, ctx + 0xc4, esp);
 }
 
-/* RtlUnwind(target frame, target ip, record, return value): calls every handler above the target frame
- * with the unwinding flag and takes its record off the chain. Then it returns to the caller, which is
- * what jumping to the target ip does for every caller in the original (_global_unwind2 passes the
- * address after its own call). */
+/* RtlUnwind(target frame, target ip, record, return value): calls every handler above the target frame with the
+ * unwinding flag and takes its record off the chain. */
 RT_IMPORT(RtlUnwind)
 {
     uint32_t target = rt_arg(0), record = rt_arg(2), value = rt_arg(3);

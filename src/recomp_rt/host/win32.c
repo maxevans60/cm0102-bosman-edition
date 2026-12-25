@@ -1,9 +1,4 @@
-/* The host functions of host.h on 64-bit Windows. Paths are UTF-8 with '/' inside the runtime and
- * go to the wide (UTF-16) calls of Windows, so that any user name works.
- *
- * Memory: the 4 GB block is reserved, not committed. A vectored exception handler commits a page on
- * its first access. A read or write of a file commits its buffer first, because the system call
- * returns an error instead of an exception on a reserved page. */
+/* The host functions of host.h on 64-bit Windows. */
 #include "../host.h"
 
 #define WIN32_LEAN_AND_MEAN
@@ -326,8 +321,7 @@ uint64_t host_unix_time_us(void)
     return t / 10u - 11644473600000000ull;
 }
 
-/* The display report (host.h). The newer Windows calls come from the system DLLs by name, so the game
- * still starts on a Windows that lacks them. */
+/* The display report (host.h). */
 typedef LONG (WINAPI *RtlGetVersionFn)(OSVERSIONINFOW *);
 typedef const char *(CDECL *WineVersionFn)(void);
 
@@ -385,8 +379,7 @@ static BOOL CALLBACK note_monitor(HMONITOR m, HDC dc, LPRECT r, LPARAM p)
     int real = EnumDisplaySettingsW(mi.szDevice, ENUM_CURRENT_SETTINGS, &dm);
     /* The scale of the screen as Windows sets it, read as a program that handles the scale itself. */
     UINT dx = 0, dy = 0;
-    /* Windows 10 1703 and later have V2, 1607 has only the first per-screen context. Without either the call
-     * gives 96 for an unaware game, so the scale then comes from the real pixels against the size the game sees. */
+    /* Windows 10 1703 and later have V2, 1607 has only the first per-screen context. */
     HANDLE old = s->set ? s->set(PER_MONITOR_AWARE_V2) : NULL;
     if (!old && s->set) old = s->set(PER_MONITOR_AWARE);
     if (!old || !s->dpi || s->dpi(m, 0 /* MDT_EFFECTIVE_DPI */, &dx, &dy) != S_OK) dx = 0;
@@ -445,8 +438,8 @@ int host_stderr_unread(void)
     HANDLE h = GetStdHandle(STD_ERROR_HANDLE);
     if (h == NULL || h == INVALID_HANDLE_VALUE) return 1;
     DWORD type = GetFileType(h), list[2];
-    /* The program is a console program: a start from Explorer gives it a console of its own, which no one reads
-     * and which closes with it. A console of a command prompt lists that prompt too. */
+    /* The program is a console program: a start from Explorer gives it a console of its own, which no one reads and
+     * which closes with it. */
     if (type == FILE_TYPE_CHAR && _isatty(2)) return GetConsoleProcessList(list, 2) == 1;
     return type != FILE_TYPE_PIPE && type != FILE_TYPE_DISK;
 }
@@ -471,8 +464,7 @@ int host_pick_folder(const char *title, char *out, size_t room)
     return 1;
 }
 
-/* Open folder: the shell's "open" verb on the folder, which opens it in an Explorer window. Explorer wants a
- * backslash between the parts. ShellExecuteW gives a value above 32 on success. */
+/* Open folder: the shell's "open" verb on the folder, which opens it in an Explorer window. */
 int host_open_folder(const char *path)
 {
     wchar_t w[MAX_PATH * 4];

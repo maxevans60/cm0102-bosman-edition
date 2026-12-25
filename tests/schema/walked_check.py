@@ -9,7 +9,7 @@ the schema's save.walked_parts (injury.dat, discipline.dat, transfer.dat) the sc
 schema's walked_parts_note says: counts before records, rows_of (the rows of staff.dat, or of club.dat and
 nat_club.dat), rows_where, groups with rows, and the ruling bodies that the save has (repeat_of ruling_bodies, from
 nation.dat and continent.dat). Each part must end with its last section. Then it checks the links between the
-records, which the research names (docs/research/2026-12-23-injuries-bans-transfers.md):
+records, which the research names:
     - injury.dat: each fitness current_injury is -1 or an injury that is not free, and no two players share one
     - discipline.dat: each slot of a player names a body the save has and entry -1 or an entry of that body that
       holds him; each

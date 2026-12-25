@@ -127,8 +127,7 @@ static Game *find(const char *host, const char *name)
 
 static void drop(Game *g) { *g = games[--games_n]; }
 
-/* The rows that the game has now. It takes no ACK when it has LR_CAP (0x77b0eb), so a row past the cap is never
- * delivered, and its BYE is dropped as one from an address with no row. */
+/* The rows that the game has now. */
 static int shown(void)
 {
     int n = full_shown;
@@ -136,9 +135,7 @@ static int shown(void)
     return n;
 }
 
-/* The LAN row of this game. A host with two adapters, also two in one subnet (Wi-Fi and Ethernet), answers
- * from each, so the computer name and the game name alone name the row. Two computers with the same name that
- * host games with the same name on one LAN show as one row: a rare case, and the cost of the common one. */
+/* The LAN row of this game. */
 static Game *find_lan(const char *host, const char *name)
 {
     for (int i = 0; i < games_n; i++) {
@@ -148,8 +145,7 @@ static Game *find_lan(const char *host, const char *name)
     return NULL;
 }
 
-/* A LAN row goes to the game. A lobby row of the same game leaves first, so the ACK then waits in the queue
- * behind its BYE. 1 when the caller gives the ACK to the game now. */
+/* A LAN row goes to the game. */
 static int deliver_lan(Game *g, const uint8_t *d, uint32_t addr, int now)
 {
     for (int i = 0; i < games_n; i++) {
@@ -226,8 +222,7 @@ static const char *const months[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
                                        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 
 /* The text of a lobby row: the name, then the season, the day, the managers online, the ping (0.7.0 slice 7) and
- * Away, in 49 bytes. A number from 2 goes at the end of a row whose text another row has. When the name would keep
- * fewer than 8 characters, the day goes, and then the ping. */
+ * Away, in 49 bytes. */
 static void row_text(char *out, const LobbyGame *g, int number)
 {
     char more[80];
@@ -282,8 +277,8 @@ long lr_extra(uint8_t *buf, uint32_t room, uint32_t *addr)
             lobby_clean(name, LOBBY_TEXT, rows[i].g.name);
             if (find(rows[i].g.host_name, name) || games_n == GAMES) continue;   /* on the LAN */
             if (shown() >= LR_CAP) break;
-            /* The join takes the first row whose text equals the Join text (0x77ab2a..0x77ab88), and a long name
-             * is cut to make room for the details: a second row with the same text gets a number. */
+            /* The join takes the first row whose text equals the Join text (0x77ab2a..0x77ab88), and a long name is
+             * cut to make room for the details: a second row with the same text gets a number. */
             row_text(text, &rows[i].g, 1);
             for (int k = 2, again = 1; again && k < 100; k++) {
                 again = 0;

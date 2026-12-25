@@ -1,7 +1,5 @@
-/* Test of host_open_folder (src/recomp_rt/host/posix.c, 0.6.1 item 5): the Open folder buttons start the file
- * manager with the save folder as its one argument. RECOMP_OPEN_FOLDER_PROGRAM names a script in place of open or
- * xdg-open; the script writes its arguments and LD_LIBRARY_PATH to a file.
- * Usage: host_folder_test   (it makes and removes its own temporary folder) */
+/* Test of host_open_folder (src/recomp_rt/host/posix.c, 0.6.1 item 5): the Open folder buttons start the file manager
+ * with the save folder as its one argument. */
 #include "../../src/recomp_rt/host.h"
 
 #include <stdio.h>

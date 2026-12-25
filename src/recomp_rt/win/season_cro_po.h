@@ -18,11 +18,7 @@ void season_cro_po_chain(void);
 /* For season_playoffs_hold: 2 entry e waits for the play-offs, 1 they are settled, 0 none. */
 int season_cro_po_unfinished(int e, int year, const char **file);
 
-/* Pure (season_cro_po_plan.c): the play-offs of a season whose Druga HNL rows have this playoffs text: 0 none, 1 the
- * 2001/02 form (the North's winner v the Prva HNL's 11th, the South's v its 12th), 2 the form of 2002/03 to 2004/05 (the
- * winners meet, the loser meets the Prva HNL's 11th), 3 2005/06 with the text "none" (no ties: the South's
- * winner goes up and the North's and the Prva HNL's 11th stay). The rows of 2005/06 give the form of 2004/05 since 0.8.3
- * (issue 156, decision P1-1), so a real game plays form 2 in that season. */
+/* Pure. */
 int season_cro_po_form(int season, const char *playoffs_text);
 
 #define CRO_PO_TIES 2
@@ -30,7 +26,7 @@ int season_cro_po_form(int season, const char *playoffs_text);
 enum { CRO_PO_N1, CRO_PO_S1, CRO_PO_LOSER, CRO_PO_A11, CRO_PO_A12 };   /* the sides of a tie */
 
 /* What a season plays: the sides of each tie, its legs and the side (0 the first, 1 the second) at home in the first
- * leg. The game builds the ties from this and the form text is made from it. */
+ * leg. */
 typedef struct {
     int together;               /* 1: both ties are drawn at once */
     int upper_places;           /* the Prva HNL's places in the ties */

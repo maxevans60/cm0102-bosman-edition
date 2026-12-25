@@ -257,9 +257,7 @@ int main(void)
     CHECK(options_enum(OPT_STAR_STYLE) == STAR_STYLE_STAR);
     CHECK(options_set(OPT_STAR_STYLE, "asterisk") == 1 && strstr(get(), "star_style = asterisk\n"));
 
-    /* 5a1. hidden_attributes (0.8.4, issue 232): a switch up to 0.8.3, so an old on is page and an old off is off; the
-     * new words read, a bad word gives off, and options_set writes page for on. show_ability (issue 231) is a switch,
-     * and the file gets the comment line of both. */
+    /* 5a1. hidden_attributes. */
     put("hidden_attributes = on\n");
     options_load(path);
     CHECK(options_enum(OPT_HIDDEN_ATTRIBUTES) == HIDDEN_PAGE);
@@ -309,8 +307,7 @@ int main(void)
     options_load(path);
     CHECK(!strcmp(options_string(OPT_GAME_PASSWORD), "Sunday 7"));
 
-    /* 5b4. Game updates U2: check_updates on by default, off from the file; skip_version empty, then the text that the
-     * notice writes, with its comment line in the file. */
+    /* 5b4. */
     put("");
     options_load(path);
     CHECK(options_bool(OPT_CHECK_UPDATES) == 1);
@@ -383,7 +380,7 @@ int main(void)
     CHECK(options_set_enum(OPT_DATABASE, "3.9.99") == 0);
     CHECK(options_set_enum(OPT_SOUND, "off") == 0);
     CHECK(options_enum(OPT_DATABASE) == DATABASE_3960);
-    /* A custom data set is "folder:<name>" (Q143). The name keeps its case, spaces and letters. */
+    /* A custom data set is "folder:<name>". The name keeps its case, spaces and letters. */
     put("database = folder:May 2026\n");
     options_load(path);
     CHECK(options_enum(OPT_DATABASE) == DATABASE_CUSTOM);
@@ -646,8 +643,7 @@ int main(void)
     CHECK(options_bool(OPT_SOUND) == 0 && options_enum(OPT_DISPLAY) == DISPLAY_CLASSIC);
     CHECK(strstr(get(), "# mine\nsound = off\ndisplay = classic\n") == get() && host_stat(bak2, &st) != 0);
 
-    /* 9e. An old comment of an option ("# <name> = ...", the text of an older version) gets the text of this version
-     * at load. A comment of the player and the line ends stay. */
+    /* 9e. */
     put("# mine\r\n# sound = off mutes the game.\r\nsound = off\r\n# my own note\r\ndisplay = classic\r\n");
     options_load(path);
     {

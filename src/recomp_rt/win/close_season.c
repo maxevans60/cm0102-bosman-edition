@@ -1,29 +1,5 @@
 /* A club rests from its nation's end although it still plays (GitHub issue 225, original-faults group close_season,
- * tools/recomp/original_faults.py). RECOMP_ORIGINAL_FAULTS=keep:close_season gives the original's game.
- *
- * key_nation_club_in_season 0x669bd0 (club, &start, &end) says whether a club's season is on from its nation's row
- * of the table 0xb63d60 alone (start +0x2a, end +0x39; a club of a nation that is not selected gets the row
- * 0xb63e38). It reads no fixture. Two callers then rest the players of a club that still has matches of its season
- * after its nation's end, for example a European final or a play-off final:
- * - Injury::update_player_fitness 0x62c680 calls it at 0x62c976 (kept per club and day: the club 0xb63d2c, the answer
- *   0xb63d30, the end 0xb63d20). Out of season (0x62c9ab not taken) the days count as days without training, and the
- *   fitness and match condition fall; in season each day is a day of recovery (0x62cb35).
- * - injury_player_in_close_season 0x62ce30 calls it at 0x62cf14: out of season and up to 40 days (0x28, 0x62cf34)
- *   after the end, the player is in his close season (return 1 at 0x62cf3b).
- * Here, at 0x62c9ab and 0x62cf1e, a club whose nation is out of season stays in season up to the day of the last
- * match of its chain (close_season_rule.c): its competitive first-team matches from CLOSE_SEASON_GAP days before the
- * nation's end on, each at most CLOSE_SEASON_GAP days after the one before. From the next day it rests as in the
- * original, with the original's dates. The other callers of 0x669bd0 (contracts, transfers, discipline,
- * club_is_in_season 0x547770) keep the original's answer.
- *
- * The matches come from the fixture store [0xae2a58] (FIXTURE_MANAGER), read in place with no call and no
- * allocation: a year block per year (+0x1130 the year, +0x112c the next block), and for day d, slice s (0 to 2) and
- * type t the list [[block + (3d + s) * 4] + 4t] (0x5abfb1..0x5abfda), whose nodes (+2 the first, +6 the next) hold a
- * fixture (+0x14 the competition, +0x1c and +0x20 the two clubs). A played fixture stays in its day list. A friendly
- * (Friendly::is_friendly_comp 0x5c6710) does not count. Once a game day, the first question builds an index of
- * CLOSE_SEASON_DAYS days for every club: CLOSE_SEASON_TODAY days before today to CLOSE_SEASON_GAP days after. So a
- * club stays in season at most CLOSE_SEASON_TODAY - CLOSE_SEASON_GAP (85) days after its nation's end. National
- * sides keep the original's answer. */
+ * tools/recomp/original_faults.py). */
 #include "win.h"
 #include "close_season.h"
 #include "season_uefa_days.h"

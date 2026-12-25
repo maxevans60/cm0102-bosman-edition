@@ -1,5 +1,5 @@
-/* The flat memory, the PE load, calls through addresses, host functions at fake addresses, the x87
- * state save and the stops. The heap is in heap.c. */
+/* The flat memory, the PE load, calls through addresses, host functions at fake addresses, the x87 state save and the
+ * stops. */
 #include "rt.h"
 #include "rt_host.h"
 #include "host.h"
@@ -96,8 +96,7 @@ void wrf80(uint8_t *m, uint32_t a, double v)
     memcpy(m + a + 8, &se, 2);
 }
 
-/* fnsave and frstor. The 108-byte image: control, status and tag words at 0, 4 and 8, then the eight
- * registers ST(0)..ST(7) as 80-bit values from offset 28. fnsave then resets the x87. */
+/* fnsave and frstor. */
 void rt_fnsave(uint8_t *m, uint32_t a)
 {
     memset(m + a, 0, 108);
@@ -137,13 +136,7 @@ static int is_host_fn(uint32_t target)
     return target >= RT_HOST_FN_BASE && target < RT_HOST_FN_BASE + 4 * host_fn_count && !(target & 3);
 }
 
-/* Calls through an address: a virtual method, a function pointer or a jump table (0.6.2 item 110). The
- * table holds about 12,000 entries, so a binary search takes 14 steps, and a day of a game makes millions
- * of these calls: in a profile of Continue Game the search was 16 % of the main thread. A small cache in
- * front of the search keeps the entry of each recent target. Each slot is one 64-bit word (entry index + 1
- * in the high half, the address in the low half), read and written as one atomic word, so no thread (the
- * network threads name functions with rt_name_of) reads a slot half written. The cache gives
- * the same entry as the search, so the game does the same. RECOMP_CALL_CACHE=0 turns it off (test runs). */
+/* Calls through an address: a virtual method, a function pointer or a jump table (0.6.2 item 110). */
 #define CALL_CACHE_BITS 12
 static uint64_t call_cache[1u << CALL_CACHE_BITS];
 static int call_cache_on = -1;
@@ -174,9 +167,7 @@ static const RtEntry *find_entry(uint32_t target)
     return e;
 }
 
-/* The self-test of the cache (RECOMP_QSORT_TEST, win/crt.c): every entry of the table and the address after
- * each, looked up three times (an empty slot, a hit, and after a slot was taken by another address), must
- * give what the search gives. Gives the count of lookups that differ. */
+/* The self-test of the cache. */
 int rt_call_cache_self_test(void)
 {
     int bad = 0, on = call_cache_on;
@@ -230,9 +221,8 @@ void rt_jump(uint32_t target)
     if (e->flags & RT_RESUME) rt_unwinding = 1;
 }
 
-/* Calls a function of the original from the host with 32-bit arguments and returns eax (rt_callback64: edx:eax,
- * for a function with a 64-bit result). The callee may be cdecl or stdcall: esp and the other registers come
- * back as they were. If the call unwinds past the host (rt_unwinding), cpu stays as the unwinding left it. */
+/* Calls a function of the original from the host with 32-bit arguments and returns eax (rt_callback64: edx:eax, for a
+ * function with a 64-bit result). */
 uint32_t rt_callback(uint32_t target, int nargs, const uint32_t *args)
 {
     return (uint32_t)rt_callback64(target, nargs, args);

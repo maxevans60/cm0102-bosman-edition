@@ -1,32 +1,5 @@
-/* League table colours and lines for the European, promotion and relegation places (issue 230, option
- * table_colours, off by default). Evidence: docs/research/2026-12-07-table-colours.md.
- *
- * The original. The table tab of the competition screen is built by comp_screens_draw_league_table_tab 0x491380.
- * Its row loop (0x491e7b..0x49233f, index ebx from 0, widget row edi) first draws a line widget (widget create
- * 0x55f990 at 0x491f79, then inc edi) above the row of index i when i is the end of the promotion places (+0xbe),
- * of the promotion play-off places (+0xbf), or the start of the relegation play-off (+0xc0) or relegation (+0xc1)
- * places, or 1 when +0xbe is 0 and bit 1 of +0xd9 is set (0x491e82..0x491f18). Then it makes the cell of the
- * position: a cell button 0x8040a0 at 0x491fd5 (when +0x3c is not 0) or a label 0x804100 at 0x49200b, style 0x30
- * with the background colour [0xaebe04] (argument 4). In a season game those four places come from the rules table
- * row of the season (season_sizes.h, season_sizes_rules after each set_up_rules); the base game keeps the class's.
- *
- * With table_colours = on, in the Overall view (frame +0x14 = 0) only, the runtime gives the position cell of each
- * row the colour of its zone (table_places.h): the Champions League, Europa League (UEFA Cup) and Conference League
- * places of a top division in Europe, the promotion and play-off places of a lower division, and the relegation
- * play-off and relegation places of any division. It adds a light grey line where a European zone ends and the original
- * draws none: a widget made as the original's line at 0x491f26..0x491f79, then the row of the cell and edi one
- * lower. A table of 8 clubs or fewer gets no new line (its area has exactly one row per club and line,
- * 0x491b12..0x491b9e). It reads the game and writes only the arguments of the cell call and edi. With the option
- * off nothing runs.
- *
- * The European places of a top division are those of the next seeding, as the game gives them at the end of the
- * season (season_uefa_league_split: the access list of the rules table by the nation's rank, from 2009/10 in a season
- * game). Without an access list they are the league table marks of the original: League::update_positions_and_status
- * 0x684cd0 asks UefaSeeding::get_nation_places 0x905c60 (at 0x6853f5) for the nation's entry +0xc (Champions
- * League) and +0xd (UEFA Cup, the cup winner's place first), both 1 when the nation has no entry, and marks places
- * 1..cl for the Champions League and cl+1..cl+uefa-1 for the UEFA Cup (0x6853fa..0x68544c). It does so only for a
- * league with no division above (+0x1c -1) whose nation (record +0x5d) is not the id [0x9cf45c] and lies on the
- * continent [0x9cfa10] (nation +0x71, 0x685388..0x6853df). */
+/* League table colours and lines for the European, promotion and relegation places (issue 230, option table_colours,
+ * off by default). */
 #include "win.h"
 #include "options.h"
 #include "season_league.h"

@@ -1,10 +1,4 @@
-/* A small zip reader and a SHA-256, for the season databases (seasons_db.h).
- *
- * The reader handles the zips that tools/release/make_season_zips.py writes, and the usual zips of other
- * tools: methods stored (0) and deflate (8), the sizes from the central directory, no encryption, no zip64,
- * no multi-disk. It reads no data of its own into memory: each entry is inflated in pieces of 32 KB.
- * The code is our own (inflate follows RFC 1951, the zip layout follows the PKWARE APPNOTE), so it needs no
- * licence text and no library on Mac, Windows or Linux. */
+/* A small zip reader and a SHA-256, for the season databases (seasons_db.h). */
 #ifndef RECOMP_SEASONS_ZIP_H
 #define RECOMP_SEASONS_ZIP_H
 
@@ -51,9 +45,7 @@ typedef struct {
 int seasons_zip_open(SeasonsZip *z, const char *path, char *err, size_t err_room);
 void seasons_zip_close(SeasonsZip *z);
 
-/* Inflates entry i into the file at path (created, replaced when it exists). The CRC-32 and the size must
- * equal those of the central directory. When sha_hex is not NULL it gets the SHA-256 of the data. On any
- * failure the output file is removed. 0 on success. */
+/* Inflates entry i into the file at path (created, replaced when it exists). */
 int seasons_zip_extract(SeasonsZip *z, int i, const char *path, char sha_hex[65], char *err, size_t err_room);
 
 /* Inflates a raw deflate stream of n bytes at in to out (out_size bytes). Returns the bytes written or -1.

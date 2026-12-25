@@ -1,34 +1,4 @@
-/* The Belgian play-offs after the Pro League's groups (issue 150). The rules by season are in season_bel_plan.c.
- *
- * The original. BelFirst (vtable 0x967940) is a plain league: advance_stage +0x28 is the empty 0x5a8f60, the result
- * handler +0x44 is the base 0x686940, and BelFirst::start_new_season 0x41ea90 frees no stage. League::update_for_date
- * 0x6847c0 closes a season when the table and the stages up to +0x2c - 1 are complete, and before that calls
- * advance_stage each day (0x6849aa..0x6849e3). So the stages are made here, in the array +0xc, as the Argentine Primera's
- * knockouts (season_arg_stages.c). A stage of an old season stays in the heap, as in season_playoffs.c drop_stage.
- *
- * The stages of the First Division:
- * - 2016/17 to 2018/19: [0] and [1] the two groups of Play-off II, League_Stages of six clubs, as BelSecond::
- *   create_playoff_group 0x420230 makes its group (0x68b100 at 0x420417). Second-division clubs cannot be rows of the
- *   parent's table, so the split gives these places no matches (encode_leagues.py). The groups wait for the Second
- *   Division's season, its final included, and take the dates of Play-off I.
- * - To 2018/19: the Play-off II final, then the Europa League play-off, Cup_Stages of two clubs in tree mode 1
- *   (Cup_Stage::map_fixture_tree 0x5241e0: entrant 0 is at home in the first match).
- *
- * The European place. collect_european_clubs 0x904040 sorts the clubs by the place that League::record_final_positions
- * 0x68aa30 stores in club +0x5f (0x68aa6d). When the Play-off II club wins the Europa League play-off, the wrap of
- * 0x68aa30 gives it the place of the Play-off I club and the other way round. The table itself keeps its order.
- *
- * The second division's final round. BelSecond::create_playoff_group 0x420230 lists the rows of status 1 in table order,
- * at most four (0x42036b..0x420378). For the call, a free row at the bottom of the table holds each First Division
- * entrant with status 1, so the top-up (0x42028e..0x4202a6) stops at the right count. BelSecond::update_staff_records_
- * for_status 0x420790 gives status 0 to a winner that is a row of its table (0x420886) and nothing to another club. The
- * promotion chain 0x41ee80 then starts with season_bel_po_settle, which reads the group's table.
- *
- * The base game, RECOMP_LEAGUE_SIZES=off and RECOMP_BEL_PLAYOFFS=off (tests): no stage is made and each wrap passes to
- * the original.
- *
- * 0.7.4 slice 13: from 2020/21 to 2025/26 the first club of the one Europe play-off group plays the Europe match, the only
- * stage. The second division's own stages are in season_bel_second_po.c. */
+/* The Belgian play-offs after the Pro League's groups (issue 150). */
 #include "win.h"
 #include "season_bel_third.h"
 #include "season_arg_po.h"
@@ -281,8 +251,8 @@ static void set_dates(uint32_t table, int draw_in, int match_in, uint32_t year)
     call_cdecl(F_MATCH_DATE, 9, m);
 }
 
-/* Dates of a template that lie on or before today move on together, so that the first is tomorrow. +0 is the s16 day of
- * the year; the dates stay in their year. */
+/* Dates of a template that lie on or before today move on together, so that the first is tomorrow. +0 is the s16 day
+ * of the year; the dates stay in their year. */
 static void move_dates_on(uint32_t dates, int days)
 {
     int today = (int16_t)rd16(g_mem, GAME_DATE), first = (int16_t)rd16(g_mem, dates);
@@ -440,8 +410,7 @@ static int stage_order(uint32_t stage, uint32_t *club)
     return n;
 }
 
-/* The winner of group g: from the table of the First Division, or from its stage. A second-division club does not go
- * on (no such club ever won a group): the best First Division club of the group does. */
+/* The winner of group g: from the table of the First Division, or from its stage. */
 static uint32_t group_winner(uint32_t first, const SeasonBelForm *f, int g)
 {
     if (!f->b_clubs) {
@@ -649,8 +618,7 @@ static int first_table_done(uint32_t first)
     return readable(first) && (call_this(rd32(g_mem, rd32(g_mem, first) + 0x10), first, 2, a) & 0xff);
 }
 
-/* BelSecond::advance_stage 0x4201a0, thiscall, no arguments: the final round waits for the First Division's table.
- * League::update_for_date 0x6847c0 calls it again the next day (0x6849e3). */
+/* BelSecond::advance_stage 0x4201a0, thiscall, no arguments: the final round waits for the First Division's table. */
 void o_004201a0(void);
 RT_WRAP(004201a0, bel_second_advance)
 {
@@ -662,8 +630,7 @@ RT_WRAP(004201a0, bel_second_advance)
     }
     if (rt_unwinding) return;
     int row[2], next = (int32_t)rd32(g_mem, self + COMP_STAGE_LAST) + 1;
-    /* 2015/16: no final round, the champion alone goes up. The season closes with the stages it has (0x6849d1); the
-     * class's count of 4 (0x41f0a5) comes back after the chain, season_bel_po_moved. */
+    /* 2015/16: no final round, the champion alone goes up. */
     if (on() && self == league_of(KEY_SECOND) && first && next == (int)rt_bel_playoff_stage(self, 3) &&
         season_bel_second_up(first_season(first)) == SEASON_BEL_UP_CHAMPION) {
         wr32(g_mem, self + COMP_STAGE_COUNT, (uint32_t)next);
@@ -683,11 +650,7 @@ RT_WRAP(004201a0, bel_second_advance)
 static struct { uint32_t row, club; } carried[2];
 static int ncarried;
 
-/* First Division B 2016/17 to 2018/19: the 28 rounds ended before the promotion final of early March (first legs on 5
- * March 2017, 4 March 2018 and 9 March 2019; RSSSF belg2017 to belg2019), so that its clubs could join Play-off II. The
- * class's dates reach into May. One round a week from the first date, with a winter break from 20 December. 0.7.4 slice
- * 13: the same in 2020/21, 2021/22 and from 2023/24, so that the play-offs end in May (real last rounds: 18 April 2021,
- * 21 April 2024, 18 April 2026). */
+/* First Division B 2016/17 to 2018/19. */
 static void weekly_rounds(uint32_t tmpl, int rounds, int base, int season)
 {
     int start = season_template_day(base, (int16_t)rd16(g_mem, tmpl + 2), (int16_t)rd16(g_mem, tmpl));
@@ -703,10 +666,7 @@ static void weekly_rounds(uint32_t tmpl, int rounds, int base, int season)
     }
 }
 
-/* BelSecond::create_schedule 0x41f340 (thiscall: stage, &count, &code, &flag). The final round that waited for the First
- * Division takes dates from tomorrow on. The class dates its play-off group in May (stage 3: 0x41f975..0x41f9ff). First Division
- * B's final of 2016/17 to 2018/19 comes soon after its table instead (real life: 5 and 11 March 2017), as Play-off II
- * waits for that final and its clubs: the dates move up to start in FINAL_AFTER days. */
+/* BelSecond::create_schedule 0x41f340 (thiscall: stage, &count, &code, &flag). */
 void o_0041f340(void);
 RT_WRAP(0041f340, bel_second_schedule)
 {

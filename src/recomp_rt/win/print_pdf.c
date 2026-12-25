@@ -1,23 +1,5 @@
-/* Print to PDF (#33): the Printer choice of Print To becomes PDF.
- *
- * The original keeps Print To as three exclusive bits of the options flags (Options + 4):
- * Printer 0x1000000, File 0x2000000, Both 0x4000000 (setter 0x5d7c60, options screen draw 0x823950,
- * label "Printer" at 0xa80a88). We keep the bits, so game.cfg and saved games do not change. The label
- * says "PDF". The original's default is Printer when a printer exists (0x5d7bc0 asks 0x84c7f0, which
- * calls EnumPrintersA): net.c answers that one printer exists, so PDF is the default.
- *
- * Both printout writers write the text to a file first. With the print flag they read it back and send
- * the lines to the print job: 0x8033e0 begins it, 0x803710 adds a line, 0x803930 adds a page break (a
- * NULL entry), 0x803a90 prints with 0x84c830 (lines, count, columns), thiscall, ret 0xc. We replace
- * 0x84c830 and write the same lines as a PDF. Printer and Both print, File does not, so File keeps the
- * text file and its dialog, and Both writes the text file and the PDF.
- *
- * The file name comes from the writer that called the print: 0x7d7c80 (competition: 4 arguments, cdecl;
- * name at competition + 4, flags 1 table, 2 goals, 4 assists, 8 average rating, 0x10 man of the match) and
- * 0x7d4460 (club: 5 arguments, cdecl; club + 4 long name, + 0x38 short name; flags 1 squad, 2 stats, 4
- * transfers, 8 fixtures). Both wraps only note the kind and the name, then call the original.
- *
- * The PDF goes to Prints in the save folder. The game shows its message box with the path. */
+/* Print to PDF (#33): the Printer choice of Print To becomes PDF. The original keeps Print To as three exclusive bits
+ * of the options flags (Options + 4). */
 #include "win.h"
 #include "cp1252.h"
 #include "turkish_text.h"
@@ -99,9 +81,7 @@ RT_WRAP(007d4460, club_printout)
     kind[0] = name[0] = 0;
 }
 
-/* The texts of the message box are in runtime memory, as in compare_screen.c, not on the game's heap:
- * a block of the heap that the game does not know changes the addresses of every later allocation,
- * and so the later days of the game (Q152). */
+/* The texts of the message box are in runtime memory, as in compare_screen.c, not on the game's heap. */
 #define BOX_TITLE_SIZE 16u
 #define BOX_TEXT_SIZE 600u
 
@@ -193,8 +173,7 @@ RT_REPLACE(0084c830, print_job)
     win_game_date(&year, &month, &day);
     snprintf(dir, sizeof dir, "%s/Prints", win_save_folder());
     make_dirs(dir);
-    /* A print that no writer named (another path of the game) gets "Print - <club> <date>.pdf". The
-     * kind and the name belong to this print only: the next print starts clean. */
+    /* A print that no writer named (another path of the game) gets "Print - <club> <date>.pdf". */
     char club[CLUB_UTF8];
     if (!name[0]) club_of_manager(club, sizeof club);
     else snprintf(club, sizeof club, "%s", name);

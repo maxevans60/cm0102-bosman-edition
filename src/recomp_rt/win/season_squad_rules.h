@@ -1,10 +1,4 @@
-/* Squad registration rules without game memory (season_squad_rules.c). Issue 312.
- *
- * - Premier League, 2010/11 on: a named squad of 25, at most 17 of them not home-grown. Under-21 players (born on
- *   or after 1 January of the season's first year less 21) need no place.
- * - UEFA club competitions: home-grown places in the list of 25: 4 in 2006/07 (2 club-trained), 6 in 2007/08 (3),
- *   8 from 2008/09 (4). A shortfall makes the list shorter.
- * - Home-grown: three seasons or more before 21 at clubs of the association; club-trained: at the club itself. */
+/* Squad registration rules without game memory (season_squad_rules.c). */
 #ifndef RECOMP_SEASON_SQUAD_RULES_H
 #define RECOMP_SEASON_SQUAD_RULES_H
 
@@ -27,7 +21,7 @@ int squad_youth_season(int y, int born, int born_day);
 int squad_under_21(int born, int season);
 
 /* The youth seasons of one player: years where he was at a club of the association, at the club, and outside the
- * association. Each year counts once. */
+ * association. */
 typedef struct { uint32_t assoc, club, away; } SquadYouth;
 void squad_youth_add(SquadYouth *t, int y, int born, int born_day, int in_assoc, int at_club);
 /* Home-grown: three youth seasons in the association, or (thin data) a national of it with no youth season at a
@@ -41,12 +35,11 @@ typedef struct { int sd, sm, ed, em; } SquadWindow;
 /* The month (1 to 12) and day of a day of the year, 0 for 1 January. */
 void squad_month_day(int yday, int year, int *month, int *day);
 
-/* The date, as year * 10000 + month * 100 + day, of the last registration point up to today: 1 July (the start of
- * the season) and the last day of each transfer window. */
+/* The date, as year * 10000 + month * 100 + day, of the last registration point up to today: 1 July (the start of the
+ * season) and the last day of each transfer window. */
 int squad_last_point(const SquadWindow *w, int n, int year, int month, int day);
 
-/* 1 while a window is open: from its first day to the day before its last, on which the list is made. With summer
- * 1, only the windows that end from July to September: the first list of a season is not final before they close. */
+/* 1 while a window is open: from its first day to the day before its last, on which the list is made. */
 int squad_window_open(const SquadWindow *w, int n, int month, int day, int summer);
 
 typedef struct {
@@ -58,14 +51,13 @@ typedef struct {
 } SquadMan;
 
 /* Fills the list: the men with first, then by ability, then by id; at most max_list, max_other that are not
- * home-grown and max_not_club that are not club-trained. It sorts m into that order. */
+ * home-grown and max_not_club that are not club-trained. */
 void squad_list(SquadMan *m, int n, int max_list, int max_other, int max_not_club);
 
 /* What a hand-chosen list holds: players in it, those not home-grown, those not club-trained. */
 typedef struct { int in, other, not_club; } SquadCount;
 
-/* 1 when the list after a change breaks a limit that it broke less, or not at all, before it. A list that is already
- * over a limit can still lose players. */
+/* 1 when the list after a change breaks a limit that it broke less, or not at all, before it. */
 int squad_over_limit(SquadCount before, SquadCount after, int max_list, int max_other, int max_not_club);
 
 #endif

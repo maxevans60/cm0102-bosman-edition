@@ -1,6 +1,4 @@
-/* The Superliga's play-offs after its split (0.7.4 slice 15, items P28, P34 and P35): the ties of each season. Pure
- * functions: no game memory, so ctest season_den_plan runs them alone. The game side is season_den_playoffs.c, which
- * also gives the sources. */
+/* The Superliga's play-offs after its split (0.7.4 slice 15, items P28, P34 and P35): the ties of each season. */
 #ifndef RECOMP_SEASON_DEN_PLAN_H
 #define RECOMP_SEASON_DEN_PLAN_H
 
@@ -11,8 +9,7 @@
 #define DEN_SPLIT_2016 32           /* the matches of a club of a group: 26 and 6 */
 #define DEN_NONE 1u                 /* a source that will have no club: its tie is not played */
 
-/* Where a club of a tie comes from. A1 to A4 and B1 to B4 are the places of the two groups of 4 (the table keeps group
- * A above group B: rows 6 to 9 and 10 to 13). */
+/* Where a club of a tie comes from. */
 enum {
     DEN_A = 0,                      /* DEN_A + 0..3: A1 to A4 */
     DEN_B = 4,                      /* DEN_B + 0..3: B1 to B4 */
@@ -44,16 +41,15 @@ typedef struct {
 /* The ties of the season (start year of its rules row) with n clubs in the Superliga. 1, or 0 for no play-off. */
 int season_den_plan(int season, int n, DenPlan *p);
 
-/* The form for the format-row check (tools/seasons/play_off_forms.tsv): each tie as "t=first v second.legs" without the
- * spaces, with s when the better club has the second leg at home, the last tie "X" one match at X. Returns out. */
+/* The form for the format-row check (tools/seasons/play_off_forms.tsv): each tie as "t=first v second.legs" without
+ * the spaces, with s when the better club has the second leg at home, the last tie "X" one match at X. Returns out.
+ * */
 const char *season_den_text(const DenPlan *p, char *out, size_t size);
 
 /* The clubs of the Superliga that the kind's ties hold at their start. */
 int season_den_clubs(const DenPlan *p, int kind);
 
-/* What the walk over the ties asks: the club of a source other than DEN_W and DEN_L (0 not known yet, DEN_NONE never),
- * 1 when a club leaves the European play-offs (the cup winner), the clubs of the stage in slot (0 for no such stage), 1
- * when that stage is complete (with its winner and loser). */
+/* What the walk over the ties asks. */
 typedef struct {
     void *ctx;
     unsigned (*club)(void *ctx, int src);
@@ -71,9 +67,7 @@ typedef struct {
     unsigned a, b;                  /* the clubs of tie next */
 } DenState;
 
-/* A tie is made when a stage holds its clubs. The places that a later day can read anew (DEN_X, DEN_P7, the 1st
- * Division's clubs) are not asked of a made tie: its other club, or for DEN_X v DEN_P7 the one stage, names it. So the
- * walk gives the same stages on every day and after a load, whatever the European ranks and the cup say by then. */
+/* A tie is made when a stage holds its clubs. */
 void season_den_walk(const DenPlan *p, const DenSide *s, DenState *st);
 
 /* The club of a source after the walk (0 when not known). */

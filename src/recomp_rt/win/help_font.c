@@ -3,8 +3,7 @@
 
 #include <string.h>
 
-/* One glyph for each character from ' ' to '~': 8 rows of 5 columns, top row first, '#' a pixel. The art starts at
- * the left column; the width of a glyph is its last column with a pixel, plus one (a space is 3). */
+/* One glyph for each character from ' ' to '~': 8 rows of 5 columns, top row first, '#' a pixel. */
 static const char *const art[95] = {
     /*   */ ".....|.....|.....|.....|.....|.....|.....|.....",
     /* ! */ "#....|#....|#....|#....|#....|.....|#....|.....",
@@ -103,8 +102,8 @@ static const char *const art[95] = {
     /* ~ */ ".....|.....|.#..#|#.##.|.....|.....|.....|.....",
 };
 
-/* The letters of a Turkish game (turkish_text.h: the game bytes of its texts): the six slots and c, o, u with their marks.
- * A capital with a mark on top is one row shorter than the others: the font has no row above the capitals. */
+/* The letters of a Turkish game (turkish_text.h: the game bytes of its texts): the six slots and c, o, u with their
+ * marks. */
 static const struct { unsigned char byte; const char *art; } turkish[] = {
     {0xc7, ".###.|#...#|#....|#....|#....|#...#|.###.|..#.."}, {0xe7, ".....|.....|.###.|#....|#....|#....|.###.|..#.."},
     {0xd6, ".#.#.|.###.|#...#|#...#|#...#|#...#|.###.|....."}, {0xf6, ".....|.#.#.|.###.|#...#|#...#|#...#|.###.|....."},

@@ -1,23 +1,4 @@
-/* Training screen: select several players and move them to a schedule in one drag (issue 210).
- *
- * The original moves one player at a time: the player presses on a name (widget id 12, data the staff record)
- * and releases on a schedule tab (widget id 1, data the schedule number). The input 0x8b83f0 gets the widget
- * of the press as its argument, and the widget under the release is the s16 at +0x7e of the press widget
- * (0x8b8f4d compares it with the press for the click that opens the profile; 0x8b8f7a reads the schedule
- * number from it). The call that moves the player is the edit session's 0x8b0dc0 (session, player, group).
- *
- * This file adds the selection. A click on a name with shift selects the range from the last chosen name to this
- * one, a click with cmd (Mac) or ctrl (Windows and Linux) adds or removes the name, and the Select all button
- * (an area of its own between the View and Coaches buttons) selects every name of the list. A selected row has yellow text.
- * A drag that starts on a selected name and ends on a schedule tab moves every selected player: the runtime
- * makes the original's own call (0x8b0dc0) for one player at each call of the input, each with the original's
- * return code that builds the screen again, as a drag of each player does. The result is the same as moving the players one at a time, so there is no option (the test is
- * tests/smoke/training_multi_run.py). A click without a key, and a drag of a name that is not selected, are the
- * original's.
- *
- * The selection only lives on the screen: the runtime keeps it in its own memory, and it leaves the game's heap and
- * the saved game as they were. The names of the list change when the tab changes, so each draw drops the selected
- * players that the list no longer shows. */
+/* Training screen: select several players and move them to a schedule in one drag (issue 210). */
 #include "win.h"
 
 #include <stdio.h>
@@ -178,9 +159,8 @@ static void select_all(uint32_t d)
     anchor = 0;
 }
 
-/* The row of a name: the cell before it (the schedule, or a status icon with the schedule before that) and the
- * seven after it (position to value). The text colour is the u16 at +0x78 of a widget. The colours of the build
- * are kept (orig), so that a click can paint a row yellow and back without building the screen again. */
+/* The row of a name: the cell before it (the schedule, or a status icon with the schedule before that) and the seven
+ * after it (position to value). */
 static uint16_t orig[MAX_WIDGETS];
 
 static void paint_row(uint32_t d, int name, int yellow)
@@ -203,8 +183,7 @@ static uint32_t find_button(uint32_t d)
 }
 
 /* The state of the screen after a click on a name or on the Select all button: the colours of the rows and the text
- * of the button change in place. The click does not build the screen again: a build moves the game's heap blocks
- * and its random numbers, and moving the players one by one never builds the screen for a selection. */
+ * of the button change in place. */
 static void show_selection(uint32_t d)
 {
     uint32_t list[256];
@@ -219,9 +198,7 @@ static void show_selection(uint32_t d)
     if (b) win_put_str(b + 0x80, all ? "Select none" : "Select all", 16);
 }
 
-/* The Select all button: an area of its own between the View and Coaches buttons. The area create (display.c) scales
- * classic numbers to the screen, so the numbers are classic ones in every display mode: x 375 to 500, y 125 to 145
- * (View ends at 360, Coaches starts at 530, as in the picture of the screen). */
+/* The Select all button: an area of its own between the View and Coaches buttons. */
 static void make_button(uint32_t d)
 {
     if (!label_all) {
@@ -333,9 +310,7 @@ RT_WRAP(008b83f0, training_input)
         if (tid == TAB_ID && group != 0 && s) {                /* the original's own tests (0x8b8f13, 0x8b8f7a to 0x8b8fa3) */
             int g = group == 0xff ? (int8_t)rd8(g_mem, s + SESSION_SCHEDULE) : group;
             if (rd8(g_mem, s + (uint32_t)g * SESSION_SIZE + SESSION_TYPE) != 7) {
-                /* The first player moves now, as the original does it (0x8b8fb5), and the screen builds again. The
-                 * others move one for each next call of the input, so that every move has its own build of the
-                 * screen: the heap and the random numbers then go as after the same number of single drags. */
+                /* The first player moves now, as the original does it (0x8b8fb5), and the screen builds again. */
                 pending_n = 0;
                 for (int i = 0; i < selected_count; i++) pending[pending_n++] = selected[i];
                 pending_pos = 0;

@@ -1,33 +1,4 @@
-/* Attribute groups (#43): the player profile shows its attributes in Technical, Mental and Physical
- * columns with heading rows, and one Goalkeeping group in place of Technical for a goalkeeper (spec
- * 2026-10-15-features-0.4.0, Q122 to Q129; layout in groups_layout.c; evidence in
- * docs/research/2026-10-15-attribute-groups.md).
- *
- * The profile build 0x87a510 fills a table of 36 cells of 0x65 bytes at 0xddf570 (a name of 100 bytes,
- * then a value byte), sorts the 31 attributes by name and adds Preferred Foot, Form, Morale, Condition and
- * On Loan. It then shares the cells out over three columns and draws them in table order. With the option
- * on, three constants of the build (tools/recomp/attribute_groups.py) point it at a table of the runtime:
- * - rt_groups_cells copies the cells of the game's table in group order, with heading and blank cells,
- *   and gives their count: 13 rows in each column;
- * - rt_groups_table gives the first cell of that table, rt_groups_count the count again.
- * The area create of the build (call site profile_area) gets 13 rows. A heading or blank
- * cell has a name that starts with byte 1: the name label (call site profile_name) drops the byte and
- * draws a heading in yellow, and the value label after it gets an empty text.
- *
- * A goalkeeper also gets One On Ones and Consistency, two attributes of the player data that the original
- * does not show (Max, 2026-10-21; evidence in docs/research/2026-10-21-goalkeeper-attributes.md). Their
- * cells take the place of blank cells, so the profile makes the same labels.
- *
- * The runtime only reads the game's data and copies the game's own cells, so no value and no game state
- * changes. With both options off (attribute_groups and hidden_attributes) the constants keep their values.
- *
- * hidden_attributes = column (0.8.4, issue 232) gives the table a fourth column of hidden attributes. The area create
- * (groups_area_before) gets 8 columns and weights of its own, and four more constants of the build
- * (attribute_groups.py) follow: the round robin of the column counts at 0x87a834 (2), the last value column at
- * 0x87ac98 (5), the column count of the padding at 0x87acc6 and 0x87ad37 (6). The fourth count byte [esp+0x1f],
- * which the build does not clear (it clears [esp+0x1c..0x1e] at 0x87a805 and 0x87a814), is cleared here. The text of
- * On Loan (x 0x22e and 0x238 at 0x87a8a4, 0x87a94e, 0x87a9ba) starts at the third column, which is narrower now, and
- * runs over the blank last row of the fourth. */
+/* Attribute groups. */
 #include "win.h"
 #include "options.h"
 #include "groups_layout.h"
@@ -87,8 +58,7 @@ static uint32_t call_cdecl(uint32_t fn, int n, const uint32_t *args)
     return r;
 }
 
-/* 1 when the player data is a goalkeeper's, from his position ratings (groups_is_keeper). The test reads the
- * data and not the positions text, which is in the chosen language: "GK" is English only (0.6.1 item 8). */
+/* 1 when the player data is a goalkeeper's, from his position ratings (groups_is_keeper). */
 static int is_keeper(uint32_t data)
 {
     if (!data) return 0;
@@ -119,13 +89,7 @@ static uint32_t attribute_cell(int k)
 }
 
 /* The cell of a hidden attribute (CELL_ONE_ON_ONES to CELL_DIRTINESS) at to, with its value as the profile's getter
- * 0x543440 gives the others: 0xf9 when the viewer does not know it.
- * One On Ones (+0x35) is stored relative to current ability, as Handling and Passing: the game's own
- * conversion 0x544380 makes the rating. The other bytes of the player data and the staff record's personality
- * bytes (groups_hidden_source) are stored as the rating (Consistency is shown as it is by 0x543540). The knowledge
- * check 0x543280 takes the attribute number only for its pattern of known attributes, so the cells get the
- * numbers 32 and 33 that follow the game's 31: One On Ones the first, the others the second. With the rule option
- * no attribute masking the check gives 1 (no_masking.c). */
+ * 0x543440 gives the others: 0xf9 when the viewer does not know it. */
 static void hidden_cell(uint32_t to, int k, uint32_t viewer, uint32_t staff)
 {
     uint32_t data = rd32(g_mem, staff + 0x61);
@@ -144,8 +108,8 @@ static void hidden_cell(uint32_t to, int k, uint32_t viewer, uint32_t staff)
     wr8(g_mem, to + VALUE, value);
 }
 
-/* The option hidden_attributes as the profile uses it: with position_fit the pitch takes the right of the table,
- * four columns do not fit, and column shows as page (the button). */
+/* The option hidden_attributes as the profile uses it: with position_fit the pitch takes the right of the table, four
+ * columns do not fit, and column shows as page (the button). */
 static int hidden_mode(void)
 {
     int v = options_enum(OPT_HIDDEN_ATTRIBUTES);
@@ -159,9 +123,7 @@ static int own_table(void)
     return options_bool(OPT_ATTRIBUTE_GROUPS) || hidden_mode() != HIDDEN_OFF;
 }
 
-/* Called by the build 0x87a510 at 0x87a81e, when the game's table is full. esp is the build's stack
- * pointer: [esp+0x20] is the staff record and [esp+0x70] the viewer that the build gives 0x543440
- * (0x87a74a..0x87a754, one push deeper). Returns the count of cells. */
+/* Called by the build 0x87a510 at 0x87a81e, when the game's table is full. esp is the build's stack pointer. */
 uint32_t rt_groups_cells(uint32_t esp)
 {
     groups.first = TABLE + VALUE;
@@ -192,8 +154,7 @@ uint32_t rt_groups_cells(uint32_t esp)
     else groups_layout_original(&l);
     uint32_t to = groups.table;
     int columns = GROUP_COLUMNS + l.fourth;
-    /* On Loan, the last cell of the third column in use, draws its text over the fourth column. The blank cell of the
-     * fourth column in that row gets no labels, which would shade the text (issue 301). */
+    /* On Loan, the last cell of the third column in use, draws its text over the fourth column. */
     int loan_row = grouped ? GROUP_ROWS - 1 : GROUP_TABLE_ROWS - 1;
     for (int c = 0; c < columns; c++)
         for (int r = 0; r < GROUP_ROWS; r++, to += CELL) {
@@ -236,9 +197,7 @@ uint32_t rt_groups_loan_x(uint32_t x)
 
 uint32_t rt_groups_loan_right(uint32_t x) { return (uint32_t)profile_pitch_loan_right((int)x); }
 
-/* From the area create wrap (display.c): the attribute area of the profile gets 13 rows, in classic
- * mode too (Q125: 13 rows of 17 pixels, the font's rows are 18, and no text clips on the screenshots). Arguments of the area
- * create: 0x6e, y1, 0x30c, y2, columns, weights, rows. */
+/* From the area create wrap (display.c): the attribute area of the profile gets 13 rows, in classic mode too. */
 void groups_area_before(void)
 {
     if (rd32(g_mem, cpu.esp) != rt_site_profile_area) return;
@@ -263,8 +222,8 @@ void groups_area_before(void)
     }
 }
 
-/* The button of the hidden attributes in place of a label of the table, with its area, column, row, style, flags
- * and font. The label's text is below the name mark and stays the game's. */
+/* The button of the hidden attributes in place of a label of the table, with its area, column, row, style, flags and
+ * font. */
 static void page_button(uint32_t text)
 {
     uint32_t a[11] = {rt_arg(0), rt_arg(1), rt_arg(2), 0x30, rd16(g_mem, BUTTON_COLOUR), 0xc, 1,
@@ -276,8 +235,8 @@ static void page_button(uint32_t text)
     if (!rt_unwinding) rt_ret_stdcall(r, 9);
 }
 
-/* From the label create wrap (columns.c), before the colours: the name and value labels of a heading
- * or blank cell. 1 when the label is made already (the button cell). */
+/* From the label create wrap (columns.c), before the colours: the name and value labels of a heading or blank cell. 1
+ * when the label is made already (the button cell). */
 int groups_label_before(void)
 {
     uint32_t ret = rd32(g_mem, cpu.esp), text = rt_arg(8);

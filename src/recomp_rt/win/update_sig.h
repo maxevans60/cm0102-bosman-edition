@@ -1,16 +1,5 @@
-/* The signatures of the update files (game updates spec U1, Q658): standard Ed25519 (RFC 8032), the same as
- * Sparkle's sign_update, checked with Monocypher.
- *
- * Two forms:
- *   update.json + update.json.sig   the .sig file holds the base64 signature of every byte of update.json, with
- *                                   one optional newline at its end (update_sig_check).
- *   appcast.xml                     Sparkle's signed feed: the feed, then one block
- *                                   "<!-- sparkle-signatures:\nedSignature: <base64>\nlength: <n>\n-->\n", where n is
- *                                   the byte count of the feed before the block (update_feed_check). The check is
- *                                   stricter than Sparkle's: the block must be the only one, end the file and name
- *                                   the exact length.
- *
- * A caller checks the signature before it reads anything in the file. */
+/* The signatures of the update files: standard Ed25519 (RFC 8032), the same as Sparkle's
+ * sign_update, checked with Monocypher. */
 #ifndef UPDATE_SIG_H
 #define UPDATE_SIG_H
 

@@ -1,7 +1,5 @@
 /* The places of each confederation in World Cup qualifying for a World Cup of 48 teams with hosts (0.6.2 slice 5,
- * open item 59). Kept apart from season_wcq26.c, which uses it at its sites, so the unit test
- * (tests/seasons/test_season_wcq26_places.c) reads the same rule. The rule of O265 and slice 4a's fault 32: each
- * confederation keeps its 2026 total with its hosts counted in it. */
+ * open item 59). */
 #include "season_wcq26.h"
 
 static int at_least(int v, int floor) { return v < floor ? floor : v; }
@@ -18,8 +16,7 @@ void season_wcq26_places(const int hosts[WCQ_CONFS], int direct[WCQ_CONFS])
     direct[WCQ_CONCACAF] = at_least(6 - h[WCQ_CONCACAF], 0);
     /* CAF: one group winner each of 9 groups less its hosts (africa_groups), at least 5 groups. */
     direct[WCQ_CAF] = h[WCQ_CAF] >= 4 ? 5 : 9 - h[WCQ_CAF];
-    /* OFC: the final's winner, none with a host (the winner goes to the play-off tournament). Each OFC host after
-     * the first has no OFC place to take, so it takes one of the AFC, the confederation that shares the region. */
+    /* OFC: the final's winner, none with a host (the winner goes to the play-off tournament). */
     direct[WCQ_OFC] = h[WCQ_OFC] ? 0 : 1;
     int ofc_more = h[WCQ_OFC] > 1 ? h[WCQ_OFC] - 1 : 0;
     /* AFC: 4 of each of its two final groups less its hosts. */

@@ -1,78 +1,4 @@
-/* Greece: the B sides of Super League clubs follow the real rule (open item 242, 0.7.2).
- *
- * The real rule by season. Notes with the sources: run-logs/0.7.2-nor-b/research-gre.md (outside the repo), read on
- * 14 November 2026. The primary texts (the EPO "Kanonismos Omadon B" of 2021/22 and the Super League 2 notices) did
- * not open (a Cloudflare check, or no copy found), so the sources are the press of 2021 and en.wikipedia's season
- * pages of Super League Greece 2.
- * - 2001/02 to 2020/21: no B side played the national divisions. en.wikipedia "Super League Greece 2" counts the
- *   seasons of each club in the second tier from 1959/60: PAOK B 6, Olympiacos B 5, AEK Athens B 4, Panathinaikos B 3,
- *   Asteras Tripolis B 3, which are exactly their seasons from 2021/22 on. The 2021 press calls the B sides new
- *   (naftemporiki.gr, 9 July 2021: the EPO approved their entry into Super League 2). So a B side may play neither
- *   tier.
- * - From 2021/22: the B sides of Super League clubs play Super League 2 by the decision of the EPO (9 July 2021),
- *   not by results. They may not go up: "Promotion to the division of the first team will not exist" (tovima.gr,
- *   14 May 2021), and every season page from 2021/22 to 2026/27 marks them "ineligible for promotion". The next club
- *   of the table takes the place (the season pages: the group winners went up).
- * - 2021/22 and 2022/23: "B Teams are ineligible for promotion and relegation" (en.wikipedia, both seasons).
- * - From 2023/24 a B side goes down by the table (Olympiacos B and Panathinaikos B in 2024, AEK Athens B in 2025).
- * I don't know: what happens to a B side when its first team comes down into Super League 2 (no case found); the
- * extra relegation of 2024/25 ("if a reserve team (B) was relegated, an other team from the same group was
- * relegated", en.wikipedia 2024/25), and the four-side cap of the 2021 proposal. Those keep the game's behaviour.
- *
- * The original. GrePrm::start_new_season 0x5eaf50 (thiscall, this the National A Division) calls the promotion chain
- * (vtable +0xb0 = 0x689c20, at 0x5eaf62: the rows of status 0 or 5 of the National B Division up, the rows of status
- * 3 of the National A Division down, in pairs), then gre_prm_swap_second_and_third_division_clubs 0x5eb120 (at
- * 0x5eaf6a), adds 1 to its year +0x40 (0x5eafb0), runs set_up_rules (vtable +0x8c, 0x5eafc3) and GrePrm::create_table
- * 0x5ead60 (at 0x5eb001; 14 rows, malloc(0x33a) at 0x5ead78), and at its end starts the National B Division (vtable
- * +8, 0x5eb0f7). 0x5eb120 lists every club whose division (club +0x57) is the Greek Lower Division [0x9cf874]
- * (0x5eb1d7..0x5eb1ee, no nation test), sorts the list by reputation and shuffles the top 3 (0x4afbd0 at 0x5eb20f),
- * moves the first 2 into the National B Division [0x9cf870] (League::move_club_to_division 0x6830b0 at 0x5eb23e), then
- * sends the rows of status 3 of the National B Division's table to the Lower Division (0x5eb25d..0x5eb28a). With
- * fewer than 2 clubs in the list it moves nothing (0x5eb201). The season code wraps 0x5eb120 (gre_swap in
- * season_divisions.c): while the second group of the second tier plays (2013/14, 2014/15, 2021/22 to 2025/26) it
- * promotes the group's winners (0x689c80), fills the group from the Lower Division by the same sort (gre_fill) and
- * sends the group's rows of status 3 to the Lower Division. Nothing tests a B side, and club_get_linked_b_team
- * 0x540a50 holds no Greek pair. The databases from October 2021 hold AEK Athens B, Olympiacos Piraeus B, PAOK
- * Thessaloniki B, Panathinaikos (Athens) B and Asteras Aktor B in the Lower Division, so a B side with a high
- * reputation enters the second tier and goes up into the Super League by the table.
- *
- * The fix (season games, season_game_changes; the base game 3.9.68 has no Greek B side).
- * - A B side: a Greek club (club +0x53 the nation [0x9cf31c]) whose name passes season_clubs_reserve_name (last word
- *   B, II, 2 and the other reserve forms). Its first team: the Greek club named as the B side less its last word (case
- *   aside), else the pair of PARENTS. No known Greek first team has a reserve name (the check over the databases).
- * - During the season: before each 0x684cd0 (League::update_positions_and_status, the shared wrap of
- *   season_second_teams.c) of the National B Division or the group, a B side gets the original's mark 0xfc, so the next
- *   club takes the title, promotion and the play-off (0x684dea..0x68518b).
- * - Before the chain (GrePrm only): when a save comes from the days after the table was complete, st_shift_up hands
- *   the places on, in the National B Division and the group (the group goes up later, in gre_swap). In 2021/22 and
- *   2022/23 a B side of status 3 in the second tier gets 0xff and stays, and the lowest placed other club that has no
- *   place gets 3 and goes down in its place. A B side in the Super League (a save of an older build) gets 3 and the
- *   best placed club of status 3 stays up (0xff); the chain moves a row down only with a partner that goes up, so a B
- *   side with no such club left stays one more season (logged). When the season that starts is before 2021/22, a B
- *   side in the second tier (a save of an older build, or the test year) goes down to the Lower Division in the same
- *   way (0x5eb120 at 0x5eb25d and gre_swap send the rows of status 3 there).
- * - After the chain, before 0x5eb120: each B side of the Lower Division that the rule of the season that starts bars
- *   from the second tier (to 2020/21 every B side; from 2021/22 a B side whose first team, after the chain, is not in
- *   the Super League; a B side with no first team found may enter, as the game) reads as no division, so neither
- *   0x5eb120 nor gre_fill lists it and the next club of the sorted list takes its place (as the original's own rule for
- *   Spain, 0x8504c9..0x8504ec). The wrap of GrePrm::create_table 0x5ead60 (Greek only; callers 0x5ea4c3 in the
- *   constructor and 0x5eb001) gives each its division back, after 0x5eb120 and the group's moves.
- * - The club moves of a new game (season_clubs.c) put no B side into the Super League, nor into the second tier before
- *   2021/22 (barred_at_start). The second tier from 2021/22 has no first-team test at a new game.
- * Not covered (needs a change in season_divisions.c, owned by another file): gre_make fills a group that the module
- * makes at a season change (2013 and 2021 with changing rules on) before GrePrm's start, so with no hide. No database
- * before October 2021 has a Greek B side, so the case of 2013 cannot come about.
- *
- * The rule year: season_rule_year of the season played (GrePrm's year +0x40 before 0x5eafb0) for the marks and the
- * relegation; of the season that starts (+1) for the entry. With changing rules off, the start year's rule.
- *
- * Switches. RECOMP_GRE_SECOND=off (test switch): the original. RECOMP_GRE_SECOND_LOG=1: the clubs held, the places
- * handed on, who goes up and down, and a census before and after each change. Tests only: RECOMP_TEST_GRE_SECOND_REP=1
- * (each B side of the Lower Division gets the highest reputation before 0x5eb120), RECOMP_TEST_GRE_SECOND_YEAR=<y> (the
- * rule of y), RECOMP_TEST_GRE_SECOND_UP=1 (the best placed B side of each second-tier table takes a promotion status
- * before the chain), RECOMP_TEST_GRE_SECOND_DOWN=1 (the lowest placed B side of each second-tier table takes status 3
- * before the chain), RECOMP_TEST_GRE_SECOND_OLD=<n> (the original until n Greek season changes are done, as a game of
- * an older build). */
+/* Greece: the B sides of Super League clubs follow the real rule (open item 242, 0.7.2). */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -317,9 +243,8 @@ static void keep_up(uint32_t league, const char *what)
     }
 }
 
-/* Each B side of the league (an older build's save) goes down in exchange for the best placed club of status 3,
- * which stays up. With no such club left it stays one more season (logged): the chain moves a row of the Super League
- * down only with a partner that goes up, and the counts of the second tier stay as the original sets them. */
+/* Each B side of the league (an older build's save) goes down in exchange for the best placed club of status 3, which
+ * stays up. */
 static void b_down(uint32_t league, const char *what)
 {
     int n;
@@ -441,9 +366,7 @@ static int gre_barred(uint32_t club, uint32_t div)
 {
     if (switched_off() || !b_side(club) || !st_readable(div)) return 0;
     if (div == st_comp_of(KEY_PRM)) return 1;
-    /* A side held out of the Lower Division's list (division 0 until 0x5ead60 gives it back) may not be taken by the
-     * size step that GrePrm::set_up_rules runs in between (0x5eafc3, season_sizes.c up_ok): give_back would put it
-     * back in the Lower Division and leave the second tier one club short. */
+    /* A side held out of the Lower Division's list. */
     for (int k = 0; k < nheld; k++)
         if (held[k] == club) return 1;
     read_group();

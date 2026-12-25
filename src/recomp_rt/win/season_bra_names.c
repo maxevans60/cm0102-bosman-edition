@@ -1,5 +1,4 @@
-/* The state of a Brazilian club from its name and its city (0.6.0 slice 20e, Q600). No game memory: the runtime
- * (season_bra_states.c) and the ctest call it. */
+/* The state of a Brazilian club from its name and its city. */
 #include "season_bra_states.h"
 
 #include <string.h>

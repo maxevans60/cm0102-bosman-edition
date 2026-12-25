@@ -1,20 +1,4 @@
-/* The 2022 World Cup UEFA qualifying with Nations League paths (0.6.0 slice 28, season_nl.h). Research and
- * evidence: docs/research/2026-10-18-wc-europe-paths.md ("wc doc") and 2026-10-18-nations-league.md.
- *
- * The real 2022 qualifying played ten groups from March to November 2021 (group winners qualify), then three
- * paths in March 2022: the ten runners-up and the two best 2020-21 Nations League group winners that were not
- * in the top two of their group, single-match semi-finals and finals; the path winners qualify. The class
- * wc_europe_league (vtable 0x970cc4) holds the campaign year 2020 for it (wc doc 1) and plays its groups from
- * September 2020, which would meet the Nations League matchdays, and a two-leg play-off of runners-up in
- * November 2021 (slice 27's shape, E1 to E3). In a season game this file gives the 2020 campaign:
- *   - the real 2021 matchdays: a wrap of the template 0x9185c0 (wc doc 2), as season_nl_euro.c does for the
- *     Euro qualifying;
- *   - the paths: a wrap of create_play_off_stage 0x919910 (wc doc 4) with a Cup_Stage of 12, link mode 1, two
- *     single-match rounds on 24 and 29 March 2022. Only the three final winners get status 1 (0x51af95), so only
- *     they reach the World Cup, through the class's slot 17 (add_qualified_team 0x92e740 at 0x918a84). Slice 27's
- *     date shift puts the World Cup seeding in late May 2022 (wc doc 5), after the path finals;
- *   - no European runner-up for the Asian play-off: 0x91def0 reads stage[+0x101], which does not exist yet on
- *     the Asian stage 12 day (about 27 October 2021) when the groups end in November (wc doc 0, point 3). */
+/* The 2022 World Cup UEFA qualifying with Nations League paths (0.6.0 slice 28, season_nl.h). */
 #include "win.h"
 #include "season.h"
 #include "season_comps.h"
@@ -95,8 +79,8 @@ static void game_free(uint32_t p)
     if (p) call_cdecl(GAME_FREE, 1, a);
 }
 
-/* The matchdays and paths of the 2022 campaign, or NULL: a season game with the date shift of slice 27 (wc doc
- * 5: without it the World Cup seeds in December 2021, before the paths), the class, the campaign 2020. */
+/* The matchdays and paths of the 2022 campaign, or NULL: a season game with the date shift of slice 27 (wc doc 5:
+ * without it the World Cup seeds in December 2021, before the paths), the class, the campaign 2020. */
 static const SeasonNlQualifying *moved(uint32_t self)
 {
     if (!season_comps_on() || !season_intl_on() || !readable(self) || rd32(g_mem, self) != WCQ_VTABLE ||
@@ -126,9 +110,8 @@ static uint32_t table_club(uint32_t st, int pos)
 
 void o_009185c0(void);
 
-/* create_schedule, thiscall (stage as a byte, short *rounds, short *code, int *is_league), ret 0x10 (wc doc 2):
- * the group stages (up to +0xff) on the real 2021 matchdays, the play-off (+0x101) as two single-match rounds.
- * Other campaigns and objects: the original (with slice 27's E1 site inside it). */
+/* create_schedule, thiscall (stage as a byte, short *rounds, short *code, int *is_league), ret 0x10 (wc doc 2): the
+ * group stages (up to +0xff) on the real 2021 matchdays, the play-off (+0x101) as two single-match rounds. */
 RT_WRAP(009185c0, nl_wc_template)
 {
     if (season_wcq26_europe_template()) return; /* slice 29: the 2026 cycle (season_wcq26.c) */
@@ -159,11 +142,7 @@ RT_WRAP(009185c0, nl_wc_template)
     rt_ret_stdcall(rec, 4);
 }
 
-/* The paths. Seeds: the six best runners-up of the runners-up table stage[+0x100] (0x91a140), at home. The
- * others: the four other runners-up and the two best 2020-21 Nations League group winners (by the overall
- * ranking) that are not in the top two of a group; without the Nations League tables, the two best thirds by
- * points. Path p: seed 2p v the unseeded 5 - 2p, seed 2p + 1 v the unseeded 4 - 2p (the real draw of the
- * unseeded is not made: decision for Max). */
+/* The paths. */
 static void build_paths(uint32_t self, const SeasonNlQualifying *q)
 {
     int groups = (int8_t)rd8(g_mem, self + F_LAST_GROUP) + 2, nations = (int)rd32(g_mem, 0xae2350u);
@@ -288,9 +267,7 @@ RT_WRAP(00919910, nl_wc_paths)
 
 void o_0091def0(void);
 
-/* get_asia_play_off_team, thiscall (), returns a team (ret at 0x91df6c, 0x91df8d), from slice 27's site at
- * 0x913e42: no European team for the 2020 campaign (the real 2022 cycle had none; slice 27's partner code
- * takes the CONMEBOL team or its fallback). */
+/* get_asia_play_off_team, thiscall. */
 RT_WRAP(0091def0, nl_wc_asia_partner)
 {
     if (season_wcq26_europe_no_asia()) return; /* slice 29: the 2026 cycle (season_wcq26.c) */

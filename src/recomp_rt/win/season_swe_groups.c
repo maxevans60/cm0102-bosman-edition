@@ -1,32 +1,4 @@
-/* The Swedish third tier in its real groups (issue 106, 0.7.3 slice 8).
- *
- * Real life (rules table, rows den-swe-190 to den-swe-322): six regional groups of 12 to the season of 2005, two groups
- * of 14 (Norra, Sodra) from 2006 and two groups of 16 from 2018.
- *
- * The original. SweSecond (the extra division of Sweden) always plays six groups of 12: the league object is the North
- * group (create_table 0x8921b0 sets +0x3e = 12 at 0x8921c2) and the five other groups are the stages [+0xc][0..4]
- * (create_section_stage 0x892670, called five times at 0x891942 and 0x8925a4). Stages 5 and 6 are the play-offs
- * (advance_stage 0x8925d0 makes them when the stage reaches 5). +0x2c is the stage count, 7 (0x891764). League save
- * 0x6891c0, load 0x687b10 and the destructor walk the stages 0..+0x30, and League::update_for_date 0x6847c0 closes the
- * season when +0x30 = +0x2c - 1. So an edition with +0x2c = 1 and the one stage 0 saves, loads and ends with no change
- * of the save format, and advance_stage never runs.
- *
- * In an edition whose row says "2 groups of N" (changing rules on, league sizes on, the extra division played):
- * - Norra is the league object and Sodra is stage 0. A club's group is its +0x60 record: the North record [0x9cf5f8]
- *   for Norra, the East Svealand record [0x9cf5fc] for Sodra, because 0x892670 takes that record for stage 0
- *   (0x8926c8) and update_staff_records_for_status 0x892ee0 finds stage 0 by it (0x892f4d).
- * - The fixed loops over six groups are replaced: get_club_array 0x893320 (72 clubs), set_predicted_positions 0x893470
- *   (a block of 12), the promotion chain 0x8907f0 (the six calls of 0x689c80 at 0x890888..0x89096d), the moves down and
- *   up 0x890b40 and the deal into six sections 0x890c70 (it stops under 71 clubs, 0x890d86).
- * - The dates: create_schedule 0x891a60 makes 22 rounds (0x891af8), the template takes the rounds of the group.
- * - The places of each group are half the row's: 0x684cd0 reads them from +0xbe and +0xc1 of the table and the stage.
- * The deal runs in create_table, at a new game and at each season start: the division takes its clubs from the Lower Division or
- * sends its lowest clubs by reputation there, never a human manager's club, and the clubs go to Norra or Sodra by the
- * region scores of the original, swe_prm_region_fit_score 0x891370.
- *
- * The play-offs of these editions (0.7.4 slice 16) are in season_swe_playoffs.c.
- *
- * RECOMP_SWE_GROUPS=off (test switch) keeps the six groups. */
+/* The Swedish third tier in its real groups (issue 106, 0.7.3 slice 8). */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -357,10 +329,8 @@ RT_WRAP(00893470, swe_groups_predicted)
     if (!rt_unwinding) rt_ret_stdcall(0, 0);
 }
 
-/* The pairs of the chain (0x689c80 with pairs 1 swaps the rows of status 3 of the upper table, first row first, with the
- * rows of status 0 or 5 of the lower table, 0x689d1a..0x689dff). The Superettan class sends 3 down (0x88f099), so only
- * its last rows, as many as the groups send up, keep status 3, and the groups share the swaps. A group's other up rows
- * lose their status here. fill_first takes them, best placed first, if the Superettan needs them. */
+/* The pairs of the chain (0x689c80 with pairs 1 swaps the rows of status 3 of the upper table, first row first, with
+ * the rows of status 0 or 5 of the lower table, 0x689d1a..0x689dff). */
 static void share_places(uint32_t first, uint32_t second, uint32_t sodra)
 {
     int nf, n[2], ups = 0, down = 0;
@@ -441,7 +411,7 @@ int season_swe_groups_down(uint32_t prm)
 }
 
 /* The Superettan after the chain: when the Allsvenskan grew it holds fewer clubs than its next row, and the best
- * placed clubs of the two groups, taken in turn, fill it. The tables of the season that ended are still there. */
+ * placed clubs of the two groups, taken in turn, fill it. */
 static void fill_first(uint32_t prm, uint32_t second, int next)
 {
     const SeasonRule *r = season_league_edition_row("swe_first", next);
@@ -468,7 +438,7 @@ static void fill_first(uint32_t prm, uint32_t second, int next)
 }
 
 /* SwePrm's deal of the clubs into six sections (called at 0x89063a, before the edition number goes up at 0x890670).
- * In an edition of two groups create_table deals the clubs. */
+ * */
 void o_00890c70(void);
 RT_WRAP(00890c70, swe_groups_deal)
 {

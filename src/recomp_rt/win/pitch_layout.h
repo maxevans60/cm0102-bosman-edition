@@ -1,6 +1,4 @@
-/* The pitch of the player profile (option position_fit, issue 251), without game memory, so that tests/positions can
- * test it: the places on the pitch, which of them a player can take, the colour of a place and where its dot is
- * (profile_pitch.c). */
+/* The pitch of the player profile. */
 #ifndef RECOMP_PITCH_LAYOUT_H
 #define RECOMP_PITCH_LAYOUT_H
 
@@ -25,7 +23,7 @@ static const struct PitchSpot { char name[4]; uint16_t mask; uint8_t row, column
 };
 
 /* 1 when the player can take the place: a position rating and, on D to F, a side rating of 10 or more (the game's
- * "able"). For D and DM on a side the wing-back rating counts as the position rating (0x6e2f20). */
+ * "able"). */
 static inline int pitch_able(const uint8_t r[PK_RATINGS], uint16_t mask)
 {
     if (mask & 0x3) return r[mask & 1 ? 0 : 1] >= 10;
@@ -51,8 +49,7 @@ static inline void pitch_dot(const struct PitchSpot *s, int x1, int y1, int x2, 
     *y = y1 + (y2 - y1) * (4 * s->row + 1) / (4 * PITCH_ROWS);
 }
 
-/* The widths of the narrower table's three columns, name and value, in classic numbers. The third column's value is
- * wider: "Right Only" of Preferred Foot must not be cut. */
+/* The widths of the narrower table's three columns, name and value, in classic numbers. */
 static const uint8_t pitch_weights[6] = {105, 35, 135, 35, 105, 87};
 
 /* The left edge of the third column of the original's table, and of the narrower table. */

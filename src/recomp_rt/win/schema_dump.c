@@ -1,23 +1,4 @@
-/* Table dump for the check of the schema file (Bosman Editor slice 1, tests/schema/save_check.py). Test runs only:
- * without RECOMP_SCHEMA_DUMP the entry point returns at once and changes nothing. It only reads the game's memory.
- *
- * RECOMP_SCHEMA_DUMP=<folder>: when the original's load of a save, load_game_data 0x82a9c0, returns with success
- * (season.c load_game, before the repairs of the Bosman Edition that follow it), the runtime writes for each table of
- * the database the bytes of its rows as the load left them, then the program ends with code 0. The check reads the
- * same save through schema.json and compares the two.
- *   tables.tsv    name, the address of the first row, the row count, the record size (one line per table pointer
- *                 below; the pointers into a shared array, the national clubs, the nation comps and the nation comp
- *                 history, have lines of their own with the same bytes file as their array)
- *   <name>.bin    the rows of the table: count * size bytes. A link holds a pointer of the game (a row address), 0
- *                 or an id, as the load left it.
- *   shown.bin     31 bytes a staff row: attributes 1 to 31 as the profile shows them (write_shown).
- *   np_shown.bin  12 bytes a staff row: non-player attributes 1 to 12 as the staff profile shows them
- *                 (write_np_shown).
- *   wages.bin     12 bytes a staff row: the main and loan contract index and the wage of the contract that the game's
- *                 get_contract returns (write_wages).
- *   done.txt      written last.
- * The pointers and counts are the globals of include/database.h (DAT_00ae23a4 and the rest), which the original's load
- * sets for a save as for a new game. */
+/* Table dump for the check of the schema file (Bosman Editor slice 1, tests/schema/save_check.py). */
 #include "win.h"
 #include "../host.h"
 
@@ -56,10 +37,7 @@ static const struct {
     {"preferences", 0xae23c8u, 0xae2370u, 0x34u, NULL},
 };
 
-/* Slice 3: the save parts that the game keeps outside the database tables. With O = [object], each array
- * is at [O + at] (deref 1) or [[O] + at] (deref 2); its count is the s32 at count_at, or the s32 at
- * O + count_off when count_at is 0. links: "rows" when the game keeps the save's values (the
- * check reads them as rows), "pointers" when the load turns them into pointers. */
+/* Slice 3: the save parts that the game keeps outside the database tables. */
 static const struct {
     const char *name;
     uint32_t object, at, count_at, count_off, size;
@@ -120,9 +98,7 @@ static void blob_array(blob_t *b, uint32_t base, int32_t count, uint32_t size)
     if (b->count) blob_add(b, g_mem + base, (size_t)count * size);
 }
 
-/* contract.dat: M = [0xae1050] (load_game_data 0x82c7ea). The arrays as the load left them (0x4db5c0); the offer
- * lists are LLISTs (0x68d020): +0 u16 count, +2 the first node; a node holds the record pointer at +0 and the next
- * node at +6 (0x68d1b0). The version byte is not kept. */
+/* contract.dat. */
 static void dump_contracts(FILE *list, const char *dir)
 {
     uint32_t m = rd32(g_mem, 0xae1050u);
@@ -160,11 +136,7 @@ static void dump_contracts(FILE *list, const char *dir)
     }
 }
 
-/* scout_manager.dat: M = [0xb74448] (load_game_data 0x82bb34). Searches: [M+0], count [M+8], 0x2b0 bytes each. The
- * save writes a search field by field (0x7b2360) in another order than memory: each run below is (file offset,
- * memory offset, bytes) of the 0x1f2-byte head. The results are at [search+0x1ee], count search+0x1f6 (0x7b2909);
- * the tail is search+0x1fa (0x7b29a9 .. 0x7b2ad5); the club table [search+0x170] (0x7b2b69) only when the assigned
- * club search+0x190 is a row (0x7b2b4d). Requests [M+0x5c], count [M+0x64]; the selected lists M+0x4c. */
+/* scout_manager.dat. */
 static const struct { uint16_t file, mem, n; } search_runs[] = {
     {0x000, 0x000, 0x170}, {0x170, 0x174, 0x18}, {0x188, 0x190, 4}, {0x18c, 0x18c, 4},
     {0x190, 0x194, 0x11},  {0x1a1, 0x1ad, 8},    {0x1a9, 0x1a5, 8}, {0x1b1, 0x1b5, 0x39}, {0x1ea, 0x1f2, 8},
@@ -227,9 +199,7 @@ static FILE *open_in(const char *dir, const char *name, const char *mode)
     return f;
 }
 
-/* shown.bin: for each staff row, 31 bytes: attributes 1 to 31 as the player's profile shows them, from the getter
- * 0x543540 (staff, player data, attribute), which the profile 0x87a510 calls for its cells. 0 for a row with no
- * player data. Bosman Editor's search test compares its ratings with these. */
+/* shown.bin. */
 static void write_shown(const char *dir)
 {
     uint32_t staff = rd32(g_mem, 0xae23bcu);
@@ -251,12 +221,7 @@ static void write_shown(const char *dir)
     fclose(f);
 }
 
-/* np_shown.bin: for each staff row, 12 bytes: the non-player attributes 1 to 12 as the staff profile shows them,
- * from staff_compute_non_player_attribute 0x543fd0 (staff, non-player data, attribute), which the Profile tab
- * 0x87a510 calls for its cells (0x87ada2). Attributes 1 and 4 (Adaptability, Determination) come from the staff
- * record (+0x56, +0x58), the rest from the non-player data. 0 for a row with no non-player data (0x543fd0 would
- * open an error box). Bosman Editor's non-player
- * attribute test compares its ratings with these (docs/research/2026-12-23-non-player-attributes.md). */
+/* np_shown.bin. */
 static void write_np_shown(const char *dir)
 {
     uint32_t staff = rd32(g_mem, 0xae23bcu);
@@ -278,10 +243,7 @@ static void write_np_shown(const char *dir)
     fclose(f);
 }
 
-/* wages.bin: for each staff row, three s32: the main contract index ([0xae2d0c] + id * 0x4f + 0), the loan contract
- * index (+4), and the weekly wage +0xc of the contract that CONTRACT_MANAGER::get_contract 0x4cf5a0 (thiscall, this
- * [0xae1050], staff) returns, or INT32_MIN when it returns none. Bosman Editor's wage test
- * compares its wage column with these. */
+/* wages.bin. */
 static void write_wages(const char *dir)
 {
     uint32_t staff = rd32(g_mem, 0xae23bcu), links = rd32(g_mem, 0xae2d0cu), manager = rd32(g_mem, 0xae1050u);

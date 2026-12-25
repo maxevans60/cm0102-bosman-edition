@@ -1,17 +1,4 @@
-/* The news of a group place (CM 01/02 Bosman Edition 0.8.9).
- *
- * League::update_positions_and_status 0x684cd0 gives a club a status while the table runs, and
- * League::announce_team_status 0x686670 posts a news item of type 12 for it (0x686720). NewsItem::write_text
- * 0x77bc80 calls slot +0x48 of the competition with the status and no fixture (0x77defe). A group gives 7 or 6
- * (through) and -2 (out). The original's group competitions write those in their own slot. The UEFA Cup (vtable
- * 0x970790) had no groups, so its slot is the base Comp::build_fate_news_text 0x48c6d0, which knows the statuses
- * 0, 1, 2, 3 and 5 and writes "ERROR: No league fate yet for <competition>" for any other (0x48ca7d). The added
- * group stages and league phases of the Europa League and the Conference League met that case, as any class that
- * sends its groups to the base would.
- *
- * The base now writes the shared group text of comp_util_write_group_qualify_news 0x4b4590 for them, as the
- * classes of the original do. The text is written when the news is read, so the items of an older save read
- * correctly too. */
+/* The news of a group place (CM 01/02 Bosman Edition 0.8.9). */
 #include "win.h"
 
 #include <stdio.h>

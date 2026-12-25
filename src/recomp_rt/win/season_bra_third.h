@@ -13,7 +13,7 @@ enum { BRA_PH_END = 0, BRA_PH_TIES, BRA_PH_GROUPS };
 /* How the clubs of a phase meet. */
 enum {
     BRA_PAIR_NEXT,      /* ties: 2nd of group g v 1st of the next group and the other way round, or the winners of the
-                         * ties next to each other. Groups of 4: the top 2 of two groups next to each other */
+                         * ties next to each other. */
     BRA_PAIR_2012,      /* ties: A4 v B1, A3 v B2, then B3 v A2, B4 v A1 (the halves of the bracket) */
     BRA_PAIR_2015,      /* ties: B4 v A1, A3 v B2, then A4 v B1, B3 v A2 */
     BRA_PAIR_ALTERNATE, /* groups: 1st, 2nd, 1st, 2nd of four groups, and 2nd, 1st, 2nd, 1st */
@@ -50,12 +50,11 @@ const BraThirdForm *season_bra_third_form(int season);
 /* The form as the text of the format-row check (play_off_forms.tsv). */
 void season_bra_third_text(const BraThirdForm *f, char *out, int size);
 
-/* The clubs of each first-phase group of n clubs in a season: the real sizes, else as even as n allows. Returns 1, or
- * 0 when a group has fewer clubs than the form needs. */
+/* The clubs of each first-phase group of n clubs in a season: the real sizes, else as even as n allows. */
 int season_bra_third_sizes(const BraThirdForm *f, int season, int n, int *size);
 
-/* The places of a ties phase straight after the groups: out[2i] (at home in the first leg) plays out[2i + 1]; a place is
- * group * 8 + (place - 1). Returns the clubs. */
+/* The places of a ties phase straight after the groups: out[2i] (at home in the first leg) plays out[2i + 1]; a place
+ * is group * 8 + (place - 1). */
 int season_bra_third_ties(const BraThirdForm *f, const BraThirdPhase *p, int *out);
 
 /* The places of the groups of a phase after `before` groups, the same way: out[g * size + i]. Returns the clubs. */

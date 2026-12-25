@@ -1,10 +1,5 @@
-/* Runtime draw code for the Team views screen (spec 2026-10-15-features-0.4.0, slice 3): lines in any
- * direction, filled polygons and a football pitch. The original has no diagonal line, no polygon fill
- * and no picture of a pitch, so these are new.
- *
- * The functions draw RGB565 pixels into a buffer in host memory. They know nothing of the game: views.c
- * gives them the game's draw surface. Every coordinate is a pixel of the buffer, ends included, and
- * every function clips to the buffer. */
+/* Runtime draw code for the Team views screen (spec 2026-10-15-features-0.4.0, slice 3): lines in any direction,
+ * filled polygons and a football pitch. */
 #ifndef RECOMP_DRAW_H
 #define RECOMP_DRAW_H
 
@@ -30,26 +25,21 @@ void draw_line(const DrawTarget *t, int x1, int y1, int x2, int y2, uint16_t col
 /* The outline of a circle of radius r around (cx, cy). */
 void draw_circle(const DrawTarget *t, int cx, int cy, int r, uint16_t colour);
 
-/* A filled polygon of n corners (x, y pairs in xy). A pixel is inside when its centre is inside (the
- * even-odd rule), so two polygons that share an edge do not overlap. alpha as for draw_pixel. */
+/* A filled polygon of n corners (x, y pairs in xy). */
 void draw_polygon(const DrawTarget *t, const int *xy, int n, uint16_t colour, int alpha);
 
-/* A pitch that fills the box x1, y1, x2, y2, upright: one goal at the top, one at the bottom. Grass in
- * stripes, then the lines: touch lines and goal lines, halfway line, centre circle and spot, both
- * penalty areas, goal areas and penalty spots. */
+/* A pitch that fills the box x1, y1, x2, y2, upright: one goal at the top, one at the bottom. */
 void draw_pitch(const DrawTarget *t, int x1, int y1, int x2, int y2);
 /* The same pitch in other colours: the two greens of the stripes and the lines. */
 void draw_pitch_coloured(const DrawTarget *t, int x1, int y1, int x2, int y2, uint16_t grass, uint16_t stripe,
                          uint16_t line);
 
 /* A five-pointed star of radius r around (cx, cy): fill 0 empty (in empty), 1 the left half in colour, 2 full
- * in colour (Best XI, Q420). */
+ * in colour. */
 void draw_star(const DrawTarget *t, int cx, int cy, int r, int fill, uint16_t colour, uint16_t empty);
 
 /* A "*" of 6 by 6 pixels after the text of colour ink that is drawn in the box x1, y1, x2, y2 (star_style =
- * asterisk): 3 columns after the last column with a pixel of ink, and never past x2. The text ends at the first
- * gap of more than 12 columns. Returns the left column of the "*", or -1 when the box has no pixel of ink. The
- * "*" is one green step off ink, so a second draw on the same pixels finds the same end. */
+ * asterisk): 3 columns after the last column with a pixel of ink, and never past x2. */
 int draw_asterisk_after(const DrawTarget *t, int x1, int y1, int x2, int y2, uint16_t ink);
 
 #endif

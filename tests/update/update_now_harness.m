@@ -1,5 +1,4 @@
-/* A small app for update_mac_run.py quick (game updates U3): update_now_mac.m without the game. It asks for Update
- * now at once, as a click on the notice does. H_GAME_SEEN=1 acts as a game that was made or loaded (season.h). */
+/* A small app for update_mac_run.py quick (game updates U3): update_now_mac.m without the game. */
 #import <AppKit/AppKit.h>
 
 #include <stdlib.h>

@@ -1,5 +1,4 @@
-/* Sockets of macOS and Linux (host_net.h). The errno of each failure becomes the WinSock code that the
- * game expects. A send to a closed peer gives an error, never SIGPIPE. */
+/* Sockets of macOS and Linux (host_net.h). */
 #include "../host_net.h"
 
 #include <errno.h>

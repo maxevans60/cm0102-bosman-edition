@@ -89,24 +89,7 @@ void invite_poll(void)
 
 const LobbyRow *invite_last(void) { return have_last ? &last : NULL; }
 
-/* The join of an invite link (Q17): the original's own screens, in their own order, as a player clicks them.
- * Each of the three inputs takes the command word 0xdd6bde when no widget is clicked (-1):
- * - Setup Game, setup_input 0x81bd70: the word at 0x81c914; command 5 starts the network session
- *   (ScreenManager::start_network_session 0x7ff500, 0x81cb77) and opens Network Play (0x81cb94..0x81cba3). The
- *   input can return before it reads the word (0x81bd89: it opens Game Settings at the first start of a user
- *   folder), so the walk gives command 5 until Network Play's input runs, at most SETUP_TRIES times.
- * - Network Play, setup_handle_network_play_input 0x81ef70: the word at 0x81efae; command 0x13 (Join Network Game)
- *   opens the game list (build 0x81f8d0, input 0x81fbd0, 0x81f10c..0x81f124).
- * - The game list, setup_handle_select_network_game_input 0x81fbd0: its REQ asks the lobby too (net_lobby.c).
- *   When the list shows the game's row, the row's text goes into the Join field 0xdd70dc (0x32 bytes, 0x81f249),
- *   as a click on the row puts it there (0x81fd08..0x81fd63), and the command word gets Next (-3, net_password.c),
- *   which joins the game named in the field (0x81fd99..0x81fdc4). From there the join is the one of a click on the
- *   row: through the relay (or the LAN when the host is on it), the password box of slice 6, and the reasons of a
- *   refused join.
- * When the lookup failed, or the list shows no row within ROW_WAIT_MS, the Join field gets an address of
- * 0.66.255.0/24 that has no row (lobby_rows.h), so the reason shows in the original's "Unable To Join" box
- * (net_lobby.c, before_connect): the game is no longer open, full today, or the lobby does not answer.
- * The walk ends after WALK_MS, at the join, or when the player clicks a widget on one of the three screens. */
+/* The join of an invite link: the original's own screens, in their own order, as a player clicks them. */
 #define ROW_WAIT_MS 15000
 #define WALK_MS 60000
 #define SETUP_TRIES 3

@@ -1,11 +1,5 @@
 /* Real club records for missing top and second tier clubs (season_records.h; doc
- * docs/research/2026-10-19-club-records.md, evidence docs/research/2026-10-19-club-table-users.md).
- *
- * The data load 0x528540 makes the club table one block of exactly (clubs + national teams) rows, and the national
- * teams must stay its last 2 x nations rows (0x53b3d0, 0x53b900). So the new clubs go into the files that the load
- * reads: club.dat gets them after its clubs, and every reference to a national team moves by their number. The
- * load, the id pass 0x5315a0, the key ids 0x601a40, the squad trim 0x541e60, the extra staff 0x527240 and both trims
- * then treat them as clubs of the files. Record layouts: include/database.h. All work is in host memory. */
+ * the research notes, evidence the research notes). */
 #include "win.h"
 #include "season.h"
 #include "season_closed.h"
@@ -32,8 +26,8 @@
 #define STAFF_SIZE 0x6e
 #define STAFF_FILE_SIZE 0x9d
 #define SQUAD 50
-#define FILL_TO 22                  /* the squad that the fill makes (Q509) */
-#define MIN_SQUAD 16                /* the least squad that the fill must reach (Q509): 11 and 5 substitutes */
+#define FILL_TO 22                  /* the squad that the fill makes */
+#define MIN_SQUAD 16                /* the least squad that the fill must reach: 11 and 5 substitutes */
 #define FILL_KEEPERS 2
 #define KEEPER_FROM 15              /* goalkeeper rating (player row +0x0f, 1 to 20) of a goalkeeper */
 #define RESERVE_PER_CLUB 16u        /* 0x527240: up to 5 coaches, 7 scouts, 3 physios and a manager */
@@ -41,8 +35,7 @@
 #define REAL_CONTRACT_FROM 2009
 #define CONTRACT_YEARS 6
 
-/* Table ids of index.dat (+0x33) and their record sizes (include/database.h). The staff table is 0x6e bytes in
- * format 2 and 0x9d in format 1 (the 3.9.68 data). */
+/* Table ids of index.dat (+0x33) and their record sizes (include/database.h). */
 enum { T_CLUB = 0, T_NAT_CLUB = 1, T_COLOUR = 2, T_NATION = 4, T_STADIUM = 5, T_STAFF = 6, T_NON_PLAYER = 9,
        T_PLAYER = 10, T_CLUB_COMP = 12, T_FIRST = 13, T_SECOND = 14, T_COMMON = 15, T_HISTORY = 17,
        T_COMP_HISTORY = 19, T_NATION_HISTORY = 20, T_CITY = 21, T_PREFS = 22, T_IDS = 23 };
@@ -461,8 +454,7 @@ void season_records_free(void)
     merged_ok = 0;
 }
 
-/* Shifts every reference to a national team (an id from c to c + nat - 1) by k. The fields are those that the id
- * pass resolves and that 0x5267c0 moves (table users doc, sections 1 and 3). */
+/* Shifts every reference to a national team (an id from c to c + nat - 1) by k. */
 static void shift_national(Db *db, int c, int nat, int k)
 {
 #define MOVE(p) do { int32_t v_ = gets32(p); if (v_ >= c && v_ < c + nat) put32((p), (uint32_t)(v_ + k)); } while (0)
@@ -517,8 +509,8 @@ static uint64_t person_key(Db *db, const uint8_t *s, int birth_shift)
     return h;
 }
 
-/* A looser key (review 2): the texts of the names, the nation (an id of the start database) and the real birth
- * year, so a person whose day of birth or day shift differs between two databases is still known. */
+/* A looser key (review 2): the texts of the names, the nation (an id of the start database) and the real birth year,
+ * so a person whose day of birth or day shift differs between two databases is still known. */
 static uint64_t person_key2(Db *db, const uint8_t *s, int nation_id, int year)
 {
     uint64_t h = 1469598103934665603ull;
@@ -674,8 +666,8 @@ static int median(int *v, int n)
     return v[(n - 1) / 2];
 }
 
-/* Writes each changed file again: its tables in the order of their offsets, each with its added rows, then any
- * bytes that followed the last table. */
+/* Writes each changed file again: its tables in the order of their offsets, each with its added rows, then any bytes
+ * that followed the last table. */
 static int rebuild(Db *db, char *log, size_t room)
 {
     out_index = malloc(db->index_size);
@@ -699,8 +691,10 @@ static int rebuild(Db *db, char *log, size_t room)
             at += (size_t)e->count * (size_t)rsize(db, order[i]);
             total += ((size_t)e->count + db->add_n[order[i]]) * (size_t)rsize(db, order[i]);
         }
-        size_t tail = db->files[f].size - at;    /* bytes after the last table stay after it (September 2010 ODB:
-                                                    164 bytes after the preferences of staff.dat) */
+        size_t tail = db->files[f].size - at;    /* bytes after the last table stay after it (September 2010 ODB: 164
+                                                  * bytes after the
+                                                  * preferences of
+                                                  * staff.dat). */
         total += tail;
         uint8_t *out = malloc(total ? total : 1);
         if (!out) return 0;
@@ -732,8 +726,7 @@ int season_records_merge(const char *dir, int season, SeasonRecordsFind find_sou
     log[0] = 0;
     int first = -1, n = 0;
     for (int i = 0; i < nrows; i++)
-        /* 0.7.3 slice 6: the clubs of a closed league come with changing rules on only (decision L7). The rows of
-         * closed-leagues.tsv have no source. A row with a source belongs to the club list of its season. */
+        /* 0.7.3 slice 6: the clubs of a closed league come with changing rules on only (decision L7). */
         if (season_closed_league(rows[i].division) && !rows[i].source[0] && !season_next_rules()) continue;
         else if (rows[i].season == season_clubs_list_season(rows[i].division, season)) {   /* item 260 */
             if (first < 0) first = i;
@@ -751,9 +744,9 @@ int season_records_merge(const char *dir, int season, SeasonRecordsFind find_sou
     SeasonShiftPlan pt;
     season_dates_plan(dir, season, &pt);
     int c = count(t, T_CLUB), nat = count(t, T_NAT_CLUB);
-    /* The national teams follow the new clubs: their ids and every reference to them in the rows of the files move
-     * by the number of new clubs, before any row names a new club (whose ids c .. c + n - 1 were national team ids).
-     * A row whose division this database lacks makes no club, so n counts the rows whose division it holds. */
+    /* The national teams follow the new clubs: their ids and every reference to them in the rows of the files move by
+     * the number of new clubs, before any row names a new club (whose ids c .. c + n - 1 were national team ids).
+     * */
     int will = 0;
     uint8_t skip[MAX_ROWS] = {0};
     for (int r = 0; r < n; r++) {
@@ -761,7 +754,8 @@ int season_records_merge(const char *dir, int season, SeasonRecordsFind find_sou
         int d = find_by_name(t, T_CLUB_COMP, 4, 51, rr->division);
         if (d < 0) { skip[r] = 1; continue; }
         /* Review 1: another database of the year or a Custom data set can hold the club already: a club of the
-         * division's nation with the record's name or its name in the club moves table makes no second one. */
+         * division's nation with the record's name or its name in the club moves table makes no second one.
+         * */
         int nation_id = gets32(row(t, T_CLUB_COMP, d) + 0x5d);
         for (int i = 0; i < c && !skip[r]; i++) {
             const uint8_t *cl = row(t, T_CLUB, i);
@@ -780,8 +774,7 @@ int season_records_merge(const char *dir, int season, SeasonRecordsFind find_sou
                         rr->name, gets32(cl));
             }
         }
-        /* 0.7.3 slice 7: two rows of one closed league's club make one record. The row with a source comes first
-         * (make_club_records.py): 2005 lists Queensland Roar, and the closed league table has Brisbane Roar. */
+        /* 0.7.3 slice 7: two rows of one closed league's club make one record. */
         const char *closed_league = season_closed_league(rr->division);
         int closed_row = closed_league ? season_closed_row(closed_league, rr->real) : -1;
         for (int e = 0; closed_row >= 0 && e < r && !skip[r]; e++) {
@@ -818,7 +811,7 @@ int season_records_merge(const char *dir, int season, SeasonRecordsFind find_sou
         if (d < 0) fprintf(stderr, "recomp: club records: %s: no division %s in this database\n", rr->name, rr->division);
         if (skip[r]) continue;
         int div_id = gets32(row(t, T_CLUB_COMP, d)), nation_id = gets32(row(t, T_CLUB_COMP, d) + 0x5d);
-        /* The template: the club of the division with the median reputation (Q362, Q506). */
+        /* The template: the club of the division with the median reputation. */
         int reps[1024], nr = 0, template = -1, caps[1024], nc = 0;
         for (int i = 0; i < c && nr < 1024; i++)
             if (gets32(row(t, T_CLUB, i) + 0x57) == div_id) reps[nr++] = get16(row(t, T_CLUB, i) + 0x80);
@@ -846,13 +839,11 @@ int season_records_merge(const char *dir, int season, SeasonRecordsFind find_sou
         put32(cl + 0x53, (uint32_t)nation_id);
         put32(cl + 0x57, 0xffffffffu);          /* slice 15's club moves give the division */
         put32(cl + 0x5b, (uint32_t)div_id);
-        /* Review 2: +0x5f is the place in the last division (data: Chelsea 1, Arsenal 3, Fulham 12 in September 2010
-         * ODB); UefaSeeding::collect_european_clubs 0x904040 reads it (0x904185) and the AFC and league cup picks
-         * go by it. The record finished after the last club of the division, so no place-based pick takes it. */
+        /* Review 2: +0x5f is the place in the last division (data. */
         cl[0x5f] = (uint8_t)(nr + 1 < 255 ? nr + 1 : 255);
         put16(cl + 0x80, rep > 0 ? rep : 1);
-        /* Review 1: a short name that another club of the nation has ("Krasnodar" and FC Krasnodar-2000) becomes
-         * the long name cut to 25 characters, so tables tell the two apart. */
+        /* Review 1: a short name that another club of the nation has ("Krasnodar" and FC Krasnodar-2000) becomes the
+         * long name cut to 25 characters, so tables tell the two apart. */
         for (int i = 0; i < c; i++) {
             const uint8_t *o = row(t, T_CLUB, i);
             char sh[32];
@@ -968,8 +959,7 @@ static int loaded_file_clubs;       /* the club rows of the files (the first new
 static uint32_t loaded_staff_rows;  /* the staff rows of the merged files (the reserve rows follow) */
 static int in_data_load;            /* 1 from before to after the data load 0x524d50 */
 
-/* A source database: RECOMP_RECORDS_SOURCES (tests: a folder of unpacked databases, known by their content), else
- * the season database of its season in Databases or from Seasons/<name>.zip (seasons_db_prepare). */
+/* A source database. */
 static int find_source(const char *name, char *folder, size_t room)
 {
     const SeasonKnownDb *known = seasons_db_known(name);
@@ -1005,8 +995,7 @@ void season_records_before_load(const char *dir, int start_year)
     win_memory_files_clear();
     season_records_free();
     const char *off = getenv("RECOMP_CLUB_RECORDS");     /* test switch: off adds no club */
-    /* A 2001 start takes records with changing rules on only (decision L7). The rules flag of the game is not set yet
-     * at the load, so the choice of the next new game decides (as season_history.c find_record). */
+    /* A 2001 start takes records with changing rules on only (decision L7). */
     if (!season_code_on() || (start_year == SEASON_FIRST_YEAR && !season_next_rules()) || !nrows ||
         (off && !strcmp(off, "off")))
         return;
@@ -1059,32 +1048,19 @@ int season_records_club(int season, const char *real)
     return -1;
 }
 
-/* Review 1: only the data load sizes the reserve for the records (0x527240 runs at game creation, inside
- * 0x524d70); a saved game's load (0x524d10) keeps the reserve that it has without them. */
+/* Review 1: only the data load sizes the reserve for the records (0x527240 runs at game creation, inside 0x524d70); a
+ * saved game's load (0x524d10) keeps the reserve that it has without them. */
 uint32_t season_records_reserve_extra(void) { return in_data_load ? (uint32_t)loaded_records * RESERVE_PER_CLUB : 0; }
 
-/* --- The squad fill (Q509), in the game's memory after slice 15's club moves --- */
+/* --- The squad fill, in the game's memory after slice 15's club moves --- */
 
 #define G_CLUBS 0xae23b4u
 #define G_STAFF 0xae23bcu
 
 static int median_of(int *v, int n) { return median(v, n); }
 
-/* The squad fill (Q509, the lead's answer of 2026-10-20). The original has no squad fill at a new game (table
- * users doc, section 8). It runs at the start of 0x524d70, after slice 15's moves (season_clubs.c), so only a new
- * club that has a division gets players (lead decision O37: a record that the class count leaves out takes none).
- * A club with fewer than FILL_TO players takes players whom the database has at no club (+0x39 NULL; the id pass
- * has made the fields pointers), with player data only (+0x5f 2), aged 17 to 34 at the start (birth year +0x12,
- * shifted by slice 11b at the load): first FILL_KEEPERS goalkeepers when the squad has fewer (player row +0x0f 15
- * or more), then the good ones (current ability, player row +0x05, at or above the median of the players of the
- * division's clubs) youngest first, then the others by current ability. Its nation first, then the other nations
- * of its continent (nation +0x71). A person can join only one club: he leaves the pool when he is placed, and every
- * person of a source squad is a new staff row of a club already. The joined date becomes 1 July of the start year
- * and the contract ends on 30 June of the year after. */
-/* A player joins a club of a running game. At a new game CONTRACT_MANAGER::initialise_all_staff_contracts 0x4c7560
- * makes the contracts later (0x829809), in a running game nothing does. player_regen_sign_for_club 0x7a6f10 (staff,
- * club; ret 8 at 0x7a6f5c) takes the first free squad slot (0x7a6f32..0x7a6f6a), sets the club (0x7a6f73), the value
- * (0x4d0c60 at 0x7a6f81), the contract end (0x417c10 at 0x7a7064) and adds the contract (0x4c7950 at 0x7a7078). */
+/* The squad fill. */
+/* A player joins a club of a running game. */
 #define F_SIGN_FOR_CLUB 0x7a6f10u
 #define G_CONTRACT_INDEX 0xae2d0cu      /* a staff id * 0x4f: the row of the contract (0x4c796d..0x4c7973) */
 static int joined_contracts;
@@ -1099,10 +1075,7 @@ static void sign_in_running_game(uint32_t staff, uint32_t club)
     if (!rt_unwinding) cpu = saved;
 }
 
-/* Issue 326: a player with no club can have a contract offer that is still open. A human manager's offer, or an offer
- * that the player accepted, keeps him out of the fill: else he joins another club with no news while the talks stay on
- * the screen. Only with fill_small_squads on: with it off the game stays as it was. CONTRACT_MANAGER [0xae1050]: find_agreed_contract_offer 0x4cca30 (staff id) and find_contract_offer
- * 0x4cc9e0 (staff id, club id), both thiscall; a staff row and a club record start with their id. */
+/* Issue 326: a player with no club can have a contract offer that is still open. */
 #define G_CONTRACT_MANAGER 0xae1050u
 #define F_FIND_AGREED_OFFER 0x4cca30u
 #define F_FIND_OFFER 0x4cc9e0u
@@ -1131,8 +1104,7 @@ static int spoken_for(uint32_t staff)
     return 0;
 }
 
-/* The fill of one club, from the staff rows 0 .. n - 1. cas has room for n values. The new players joined on day/year.
- * Returns the players of the club after the fill, and adds to the counts of the caller. */
+/* The fill of one club, from the staff rows 0 .. n - 1. cas has room for n values. */
 static int fill_club(uint32_t club, int to, int season, uint32_t n, int *cas, int day, int year, int running, int *filled)
 {
     uint32_t staff = rd32(g_mem, G_STAFF), div = rd32(g_mem, club + 0x57), nation = rd32(g_mem, club + 0x53);
@@ -1237,9 +1209,7 @@ void season_records_fill(int season)
 }
 
 /* 0.7.3 slice 6: a club that joins a closed league at a season change takes its squad as a new record does at a new
- * game, from the players with no club of the running game. The game date [0xae2c90] (s16 day, s16 year) is the day
- * they join. [0xae2364] is the staff count, and the fill reads player rows only, so the human managers (its last 16
- * rows, with no player row) take no part. */
+ * game, from the players with no club of the running game. */
 int season_records_fill_club(uint32_t club, int season)
 {
     uint32_t n = rd32(g_mem, 0xae2364u);
@@ -1252,12 +1222,7 @@ int season_records_fill_club(uint32_t club, int season)
     return players;
 }
 
-/* The rule option fill_small_squads (issue 290). The computer signs a player only when his value for the club reaches a
- * floor from its reputation (fill_shortlist_slot 0x83f3a0, 0x84013e) and he is willing to join (0x8407a2, at least
- * 3.15 of staff_interest_in_joining_club 0x846920). A club of a nation that the game does not play finds nobody who
- * passes both, so its squad runs down for years (Ajax: 20 players to 4). Every 30 days of the year, each computer club
- * with a division and fewer than MIN_SQUAD players takes players with no club, as the fill of a new record does, up to
- * TOP_UP_TO. The clubs of the highest reputation choose first. */
+/* The rule option fill_small_squads (issue 290). */
 #define TOP_UP_TO 16
 #define EMPTY_REPUTATION 3000
 
@@ -1305,13 +1270,7 @@ void season_records_top_up(void)
 
 void o_005267c0(void);
 
-/* database_trim_club_table 0x5267c0 (create_game, at 0x828395): after it, [0xae23fc][row] holds the row of each
- * club before the trim (table users doc, section 1 step 6), and the language names 0x5339a0 read that row of the
- * .lng club names. When the .lng files were written in the rows of the merged data at its load (season_lng.c,
- * guard review row A25), those rows are right as they are. Else (no file could be written) the original .lng rows
- * stand: in the merged data a national team stood loaded_records rows later than in the .lng file, and a new club
- * has no .lng row, so the entries become the .lng row of each national team and row 0 for a new club, and a
- * language change never reads past the .lng block. */
+/* database_trim_club_table 0x5267c0. */
 static void trim_rows(void);
 
 RT_WRAP(005267c0, trim_club_table)
@@ -1347,9 +1306,7 @@ static void trim_rows(void)
 
 void o_0090dae0(void);
 
-/* Test log (RECOMP_CLUB_LOG=1): VIRTUAL_STAFF::fill_fixture_squads 0x90d2f0 tops up both clubs of a fixture with
- * virtual players through 0x90dae0 (club, ...) and stops at virtual_staff.cpp 195 when a squad still has fewer than
- * 15 filled slots of +0xd7 (0x90d2f0, the count loop of 0x32 slots). The wrap names such a club. It only reads. */
+/* Test log (RECOMP_CLUB_LOG=1). */
 RT_WRAP(0090dae0, virtual_staff_top_up)
 {
     uint32_t club = rt_arg(0), fixture = rt_arg(3);
@@ -1363,9 +1320,7 @@ RT_WRAP(0090dae0, virtual_staff_top_up)
         name[51] = 0;
         fprintf(stderr, "recomp: club records: %s (club %d, nation %08x, division %08x) has %d squad slots after the "
                         "virtual players\n", name, (int)rd32(g_mem, club), rd32(g_mem, club + 0x53), rd32(g_mem, club + 0x57), n);
-        /* The fixture (arg 3: its record +0x14) and, for a national team, the nation's squad record of
-         * NationalTeams [0xb74318] (+4 + nation id * 0x6e; the senior slot +0x32..+0x45, end date +0x3a, picked
-         * +0x43: select_squads_for_fixture 0x76bab0 at 0x76bb65..0x76bc23). */
+        /* The fixture. */
         uint32_t fx = fixture, rec = fx ? rd32(g_mem, fx + 0x14) : 0, nat = rd32(g_mem, club + 0x53);
         char rn[52] = "";
         if (rec) { memcpy(rn, g_mem + rec + 4, 51); rn[51] = 0; }
@@ -1392,11 +1347,7 @@ RT_WRAP(0090dae0, virtual_staff_top_up)
     }
 }
 
-
-/* Test log (RECOMP_CLUB_LOG=2): FIXTURE_MANAGER::add_fixture 0x5aa680 (its wrap in season_kind_cup_breaks.c calls
- * this), for a fixture whose record (+0x14) has the long name of RECOMP_FIXTURE_RECORD, or one of several names
- * joined by "|": the caller (return address), the fixture's clubs (+0x1c, +0x20) with their names, and its date (day
- * +0x2a, year +0x28). It only reads. */
+/* Test log (RECOMP_CLUB_LOG=2). */
 void season_records_fixture_log(uint32_t fx, uint32_t ret)
 {
     const char *want = getenv("RECOMP_FIXTURE_RECORD"), *v = getenv("RECOMP_CLUB_LOG");
@@ -1424,9 +1375,7 @@ void season_records_fixture_log(uint32_t fx, uint32_t ret)
                 (int16_t)rd16(g_mem, fx + 0x2a), (int16_t)rd16(g_mem, fx + 0x28));
 }
 
-/* Test log (RECOMP_CLUB_LOG=2): League::create_fixtures 0x6835c0 (its wrap in season_uefa_league.c calls this):
- * a league whose table (+0xb1, rows of 0x3b, count +0x3e) holds a row that is not a club of the club table. It
- * names the object, its vtable, record and count, the caller and the bad rows. It only reads. */
+/* Test log (RECOMP_CLUB_LOG=2). */
 void season_records_league_log(uint32_t league, uint32_t ret)
 {
     const char *v = getenv("RECOMP_CLUB_LOG");
@@ -1454,15 +1403,7 @@ void season_records_league_log(uint32_t league, uint32_t ret)
 
 void o_0090d2f0(void);
 
-/* VIRTUAL_STAFF::fill_fixture_squads, thiscall (Fixture *fixture, short slot, char no_check), ret 0xc. It tops up
- * both clubs with virtual players (0x90dae0 at 0x90d3bd and 0x90d3f4), then, unless no_check, counts the filled
- * squad slots +0xd7 of both (0x90d429..0x90d469) and below 15 shows the box "virtual_staff.cpp 195" (0x90d4bc).
- * After the box it goes on: release_fixture 0x90d6b0 (0x90d4d1), then itself again with no_check 1 (0x90d4dc),
- * so the match is played with the squad it has. The top-up gives no virtual players to the side of a nation with
- * a reputation above 500 (0x90dd5d..0x90dd73), so an under-21 side of such a nation with few eligible players
- * stays short: in a 2023 start (October 2023, all nations) United States U21 had 11 on day 243 of 2024, in an
- * Under 21 International. In a season game the call takes no_check 1 at once: the same match as after the box,
- * with no modal box that stops the game. The base game keeps the original's check (Q152). */
+/* VIRTUAL_STAFF::fill_fixture_squads, thiscall (Fixture *fixture, short slot, char no_check), ret 0xc. */
 void season_national_sizes(uint32_t fixture);   /* season_national_fill.c */
 void season_national_fill(uint32_t fixture);
 void season_national_prefill(uint32_t fixture);
@@ -1481,11 +1422,7 @@ RT_WRAP(0090d2f0, virtual_staff_fill_check)
 
 void o_006db500(void);
 
-/* Test log (RECOMP_CLUB_LOG=1): the team pick 0x6db500, thiscall, called by CM3_MATCH_ENGINE::init_match 0x6b7f20
- * once per side (0x6b89b9 for the away side, args: engine, [club+0xcf], club+0xd7, ..., club, opponent, fixture).
- * init_match shows match_eng.cpp 612 (home) or 652 (away) when it returns fewer than 11 (0x6b89be). The line names
- * the side, its squad slots, the national squad size of NationalTeams (0x775520) and the fixture's competition
- * (record +0x14). It only reads. */
+/* Test log. */
 RT_WRAP(006db500, team_pick_log)
 {
     uint32_t club = rt_arg(2) - 0xd7, fixture = rt_arg(7);
@@ -1512,9 +1449,7 @@ RT_WRAP(006db500, team_pick_log)
     }
     fprintf(stderr, ", record %d %s, home %s, round %d\n", rec >= 0x10000u ? (int)rd32(g_mem, rec) : -1, cname, hname,
             (int16_t)rd16(g_mem, fixture + 0x30));
-    /* Each filled slot: the staff id, the age byte +0x18 (as 0x8cf9a8 reads it), the club of +0x39 when it is not
-     * this club, and the loan contract's club (the staff row [0xae2d0c] + id * 79, +4; the contract table
-     * [[0xae1050]], 80 bytes a contract, +4 the club id). */
+    /* Each filled slot. */
     uint32_t rows = rd32(g_mem, 0xae2d0cu), table = rd32(g_mem, 0xae1050u), clubs = rd32(g_mem, 0xae23b4u);
     table = table ? rd32(g_mem, table) : 0;
     fprintf(stderr, "recomp: club records:   slots:");

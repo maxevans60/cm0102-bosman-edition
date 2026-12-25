@@ -1,12 +1,4 @@
-/* The format file of a database folder in a game (season_formats.h, docs/format-file.md).
- *
- * The part bosman_formats.dat, version 1, little endian:
- *   +0   u32 version (1)
- *   +4   u32 length of the part in bytes (16 + text length)
- *   +8   u32 the start year the formats count from
- *   +12  u32 text length
- *   +16  the bytes of the file as the game read them
- * The original never reads the part (season.c: it extracts only the parts whose name ends in .tmp). */
+/* The format file of a database folder in a game (season_formats.h, docs/format-file.md). */
 #include "win.h"
 #include "season_formats.h"
 #include "season.h"
@@ -64,9 +56,8 @@ uint32_t key_comp_entry(int i, int *slot, int *slot2);
 int season_formats_refuse_names(SeasonFormatDb *db, const char *(*name_at)(uint32_t))
 {
     /* G6-D9: the names that set_key_ids 0x601a40 matches for the club comps and then the nation comps (the club comp
-     * chain of its loop 0x604241..0x604273, the needed names of the schema): a record of such a name would take a key
-     * id. And the record names of the game's own new competitions (season_comps.c), which find their records by name:
-     * a created record of such a name would be taken by that competition. */
+     * chain of its loop 0x604241..0x604273, the needed names of the schema): a record of such a name would take a
+     * key id. */
     int n = key_comp_entry_count();
     for (int i = 0; i < n; i++) {
         int slot, slot2;
@@ -86,8 +77,7 @@ int season_formats_refuse_names(SeasonFormatDb *db, const char *(*name_at)(uint3
 
 static const char *exe_name(uint32_t address) { return address ? win_str(address) : NULL; }
 
-/* 1 for a game whose rules come from the rules table: a start year after 2001/02, or changing rules on. The base game
- * (2001/02 with changing rules off) plays the original's formats and reads no row. */
+/* 1 for a game whose rules come from the rules table: a start year after 2001/02, or changing rules on. */
 static int season_game(int year, int changing_rules) { return year != SEASON_FIRST_YEAR || changing_rules; }
 
 static char refused_path[1200];   /* the file and year that a new game refused, so its box shows once */
@@ -152,8 +142,7 @@ static int apply(const char *text, size_t len, int year, int strict, const char 
         return 0;
     }
     /* A new game: the shape checks of G4 and the checks of created competitions (season_format_check.h), with the
-     * database of the data load when the file creates a competition (G6-2: name and record). A save's file is never
-     * checked so. */
+     * database of the data load when the file creates a competition (G6-2: name and record). */
     if (strict && season_rules_formats_user_rows() > 0) {
         char dbwhy[300];
         if (season_format_db_read(pending_dir, &db, dbwhy, sizeof dbwhy)) {
@@ -255,8 +244,7 @@ uint32_t season_formats_user_record(const SeasonRule *r)
     return got;
 }
 
-/* G6-2: a created competition has its record (found by its nation and long name) and no object yet. One log line for
- * each key, at its first row that counts. */
+/* G6-2: a created competition has its record (found by its nation and long name) and no object yet. */
 static void log_created(void)
 {
     int n = season_rules_formats_user_rows();

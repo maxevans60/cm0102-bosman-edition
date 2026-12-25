@@ -1,13 +1,11 @@
-/* The frame into the window's back buffer, without the present (user32.c draw_frame): the picture, the
- * overlay drawn on it (the name underline) and the bars around it. No game memory here, so that a test can
- * read the pixels (tests/winscale/test_frame.c). */
+/* The frame into the window's back buffer, without the present (user32.c draw_frame): the picture, the overlay drawn
+ * on it (the name underline) and the bars around it. */
 #ifndef FRAME_H
 #define FRAME_H
 
 #include <SDL.h>
 
-/* The clear paints the bars with the draw colour of the renderer, which the overlay changes. So each clear
- * sets black first (issues 256 and 270: the bars took the colour of the name underline). */
+/* The clear paints the bars with the draw colour of the renderer, which the overlay changes. */
 static inline void frame_clear(SDL_Renderer *renderer)
 {
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);

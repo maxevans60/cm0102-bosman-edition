@@ -1,20 +1,4 @@
-/* Pause on a minor injury (0.8.0 slice 30, issue 222; docs/research/2026-12-02-screen-extras-0.8.0.md).
- *
- * The input of the match screen 0x71a240 gets the next commentary line from 0x6b55c0 (call 0x71a4fd). For the
- * lines 0x1f56 (an injury that takes the player off) and 0x1ff5..0x1ff8 it puts the club of the line in screen
- * slot 0x15 (0x71a5e2..0x71a71a), when that club belongs to the manager of this player slot. At an input with no
- * line on screen (slot 7 is 0) and the match +0x8eb2 not 0 (0x71a9fa, a stop in play) it pauses the match and opens the
- * tactics (0x71a9e2), as the tactics button does. The runtime puts the club in slot 0x15 for a minor injury too,
- * with the original's own tests, and the rest is the original's.
- *
- * A minor injury: the engine's 0x6d0b60 finds a player of the 20 of a side with +0x1d set (injured), +0x1c 0 (he can
- * go on) and +0x19 at 0 or more (on the pitch), and clears +0x1d. It posts the line 0x1f58 for him, or no line, in three
- * of four cases when no foul caused it. The wrap reads the flags before the original clears them and draws
- * nothing. The club goes in slot 0x15 when the line 0x1f58 shows. Without a line, it goes there when the lines of that
- * step are done: no line in the step, or the next call of the engine (0x6b98c0), which runs only when no line waits.
- *
- * A step of the match engine, a random number and an event do not change. Option pause_minor_injury, off by
- * default. */
+/* Pause on a minor injury (0.8.0 slice 30, issue 222; docs/research/2026-12-02-screen-extras-0.8.0.md). */
 #include "win.h"
 #include "options.h"
 
@@ -125,8 +109,8 @@ static int own(uint32_t club)
     return (int16_t)call_this(MANAGER_SLOT, SCREENS, 1, m) == (int16_t)rd16(g_mem, PLAYER_SLOT);
 }
 
-/* After the step, eax not 0 when it gave something: record +0x5b the shown step (+0 flags: 8 a line, 0x40 the end;
- * +1 the event: s16 id, +6 the side), +0x57 the match (+0x4792 the fixture: +0x1c, +0x20 the clubs). */
+/* After the step, eax not 0 when it gave something: record +0x5b the shown step (+0 flags: 8 a line, 0x40 the end; +1
+ * the event: s16 id, +6 the side), +0x57 the match (+0x4792 the fixture: +0x1c, +0x20 the clubs). */
 void injury_pause_after(uint32_t record)
 {
     if (!record || rt_unwinding) return;

@@ -1,5 +1,4 @@
-/* Test of the rule options and their save part (src/recomp_rt/win/rules.c, save_part.c).
- * Usage: rules_test   (it makes and removes its own temporary folder) */
+/* Test of the rule options and their save part (src/recomp_rt/win/rules.c, save_part.c). */
 #include "rules.h"
 #include "save_part.h"
 #include "../../src/recomp_rt/host.h"
@@ -128,7 +127,7 @@ static void new_games(void)
     CHECK(!rules_switch_on(RULE_FITNESS) && !rule_on(RULE_FITNESS));
     CHECK(!rule_on(RULE_LONG_GAME_REPAIR) && rules_switch_on(RULE_LONG_GAME_REPAIR) && rule_on(RULE_LONG_GAME_REPAIR));
     CHECK(!rules_switch_on(RULE_LONG_GAME_REPAIR));     /* already on */
-    /* The manager style fix also goes on in a running game (issue 289, Q687). */
+    /* The manager style fix also goes on in a running game. */
     CHECK(!rule_on(RULE_MANAGER_STYLE_FIX) && rules_switch_on(RULE_MANAGER_STYLE_FIX) && rule_on(RULE_MANAGER_STYLE_FIX));
     CHECK(!rules_switch_on(RULE_MANAGER_STYLE_FIX));
     rules_reset();
@@ -282,7 +281,7 @@ static void saves(uint32_t version)
     rules_reset();
 }
 
-/* The mark of the style refill of Repair (issue 289 slice 3, Q689): a byte of the part with no row. */
+/* The mark of the style refill of Repair: a byte of the part with no row. */
 static void repair_marks(void)
 {
     rules_reset();

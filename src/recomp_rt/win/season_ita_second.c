@@ -1,61 +1,4 @@
-/* Italy: a second team never plays in its first team's division or above (open item 117, 0.7.0).
- *
- * The real rule. From 2018/19 only a Serie A club may have a second team, and it plays Serie C. The FIGC's yearly
- * Comunicato Ufficiale "Seconde Squadre: disposizioni partecipazione al Campionato Serie C", Part I, says in every
- * text read: the second team may be promoted to Serie B, "ma non potrà mai partecipare al medesimo Campionato della
- * prima squadra, né ad un Campionato superiore"; and when the first and the second team end a season in the same
- * division, the second team plays the professional division below. Relegation to Serie D: up to CU 227/A (2024/25)
- * a relegated second team may not enter Serie D (it may only fill a vacant Serie C place); from CU 304/A (2025/26)
- * it may (Milan Futuro, relegated in May 2025, played Serie D girone B in 2025/26). Sources, read 3 November 2026:
- * FIGC CU 227/A (2024/25), 304/A (2025/26), 222/A (2026/27), calcioefinanza.it of 11 May 2018 (the first text) and
- * of 18 May 2025; list and links in run-logs/0.6.2-s111b/research/ITA.md. The texts do not say who takes the place
- * of a second team that may not go up: Max, 3 November 2026, the next club in the table takes it. No text says where
- * a second team goes when its first team comes down into Serie C (no professional division is below): this code
- * sends it to the Serie D, the division below (a gap, recorded under item 117).
- *
- * The game. In the Serie C era (2014/15 on) the chain is our own code (season_divisions_ita.c, chain): the final
- * places of each table, league_promote_and_relegate 0x689c80 for Serie A and B (rows of status 3 of the upper league
- * go down, rows of status 0 or 5 of the lower league go up, in pairs: 0x689d26, 0x689d47..0x689d4e), choose_promoted
- * for the groups, 0x689c80 for Serie B and each group, the relegated rows of the groups to the Serie D data division,
- * then the regroup. League::get_table_row 0x6826d0 is table (+0xb1) + 0x3b x row, row i is place i + 1 after the
- * final sort, and the status is row +0x37. No step tests a second team, and no club field names a club's first team
- * (club_get_linked_b_team 0x540a50 holds Spanish, German and Portuguese pairs only, 0x540af8..0x540b10).
- *
- * The link. A pair table of exact names (no fuzzy match), as the databases name the clubs (March 2020 to May 2026):
- * Juventus U23 and Juventus Next Gen to Juventus FC (or Juventus), Atalanta U23 to Atalanta BC (or Atalanta), Milan
- * Futuro to AC Milan (or Milan), Inter U23 to Internazionale (or Inter). Both clubs Italian.
- *
- * The fix (season games only, season_game_changes, as the other season code; with no second team nothing changes):
- * - Serie B: a second team never goes up to Serie A. Its row of status 0 or 5 takes 0xff, so 0x689c80 does not move
- *   it (it moves only rows of status 3 of the upper league and 0 or 5 of the lower, 0x689d26, 0x689d47..0x689d4e,
- *   and writes 0xff on both rows of each pair it has moved, 0x689df4, 0x689dff), and the best placed row of Serie B
- *   that does not move takes its status.
- * - The groups: a second team whose first team is not in Serie A after the exchange of Serie A and B does not go up.
- *   The same hand-on in its own group, and choose_promoted passes over it.
- * - Both in one division: a second team in Serie B whose first team plays Serie B or lower next season gets status
- *   3, and the best placed relegated club of Serie B stays up (0xff), so the pairs of 0x689c80 still match. A second
- *   team in Serie A (an old save) goes down the same way. After the chain, a second team still in its first team's
- *   division or above goes down one division at a time (League::relegate_club_to_division 0x6831a0), and the best
- *   placed club that went down from the division it leaves (its row, now 0xff or 3, and its club one division lower)
- *   comes back (League::move_club_to_division 0x6830b0). From Serie C it goes to the Serie D, and the best placed
- *   club of its group that went down to the Serie D comes back into the group.
- * - The Serie D by season: when the season that starts is before 2025/26, a second team in the Serie D data division
- *   leaves it (no division), after the chain and again after the regroup (its cut sends clubs to the Serie D). From a
- *   later season only the regroup's last pool (clubs with no division, by reputation, when the Serie D is short) can
- *   take it back, as the vacancy rule. From 2025/26 it stays in the Serie D.
- * - The regroup's pools pass over a second team whose first team plays Serie C or lower.
- * - The club moves of a new game (season_clubs.c, through the hook barred_at_start of season_second_teams.c) put no
- *   second team into Serie A or Serie B.
- *
- * Test switches. RECOMP_ITA_SECOND=off: the original's moves (the census log still runs). RECOMP_ITA_SECOND_LOG=1:
- * a line at each change, the census and every move. RECOMP_TEST_ITA_SECOND_TOP=1 (tests only): before the exchange,
- * the first second team of Serie A and of Serie B changes places with the club of row 0 (the first place, with its points and
- * status; the rows are in table order after the final sort), and the first second team of each group with the club
- * that choose_promoted takes first (status 5, the group winner, else row 0; item 126), so it goes up unless the rule bars it. RECOMP_TEST_ITA_SECOND_BOTTOM=1 (tests only):
- * the first second team of each group changes places with the club of the last row (relegated).
- * RECOMP_TEST_ITA_SECOND_DOWN=<first team>[,<first team>] (tests only): that club of Serie A or B swaps its status
- * with the best placed relegated row of its division, so it goes down. RECOMP_TEST_ITA_SECOND_OLD=<n> (tests only): the original's moves for
- * the first n Italian season changes, as a game of an older build. */
+/* Italy: a second team never plays in its first team's division or above (open item 117, 0.7.0). */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -258,7 +201,7 @@ static void census(const char *when)
 }
 
 /* Row i of the table (a second team of status 0 or 5) does not go up: it takes 0xff, and the best placed row that
- * does not move (not 0, 5 or 3, and no second team) takes its status (Max: the next club in the table). */
+ * does not move (not 0, 5 or 3, and no second team) takes its status. */
 static void hand_on(uint32_t table, int n, int i, const char *what)
 {
     uint8_t s = status_at(table, i);
@@ -275,8 +218,8 @@ static void hand_on(uint32_t table, int n, int i, const char *what)
     say("%s: no club takes its place in %s", club_at(table, i), what);
 }
 
-/* Row i (a second team) goes down: status 3, and the best placed relegated row that is no second team and not its
- * own first team (whose fall is the cause) stays up. */
+/* Row i (a second team) goes down: status 3, and the best placed relegated row that is no second team and not its own
+ * first team (whose fall is the cause) stays up. */
 static int goes_down(uint32_t table, int n, int i, const char *what)
 {
     uint32_t first = first_of(club_at(table, i));

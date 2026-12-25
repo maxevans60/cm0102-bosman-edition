@@ -1,10 +1,5 @@
-/* The reasons of network failures and their texts (0.7.0 slice 7, #45, docs/specs/2026-10-27-online-play-0.7.0-spec.md).
- *
- * Each failure that a player can meet in a network game has one reason here, and each reason has one text that
- * says what went wrong and what to do next. The texts go in the original's own boxes: "Unable To Join" and "Unable
- * To Create" (confirm_push 0x591840, from setup_create_or_join_network_game 0x8388e0 at 0x838a67), the game's
- * message box 0x5e8290 (net_session.c), and the Network tab of the Options box (options_screen.c). All texts that
- * players read in a network game live in net_errors.c, so that they can be read and checked in one place. */
+/* The reasons of network failures and their texts (0.7.0 slice 7, #45,
+ * the research notes). */
 #ifndef NET_ERRORS_H
 #define NET_ERRORS_H
 
@@ -40,8 +35,8 @@ typedef enum {
     NE_COUNT
 } NetError;
 
-/* The text of a reason. version: this game's version, host_version: the host's (NE_VERSION, NE_NOT_BOSMAN), code:
- * the error code of NE_JOIN_OTHER and NE_CREATE_OTHER. */
+/* The text of a reason. version: this game's version, host_version: the host's (NE_VERSION, NE_NOT_BOSMAN), code: the
+ * error code of NE_JOIN_OTHER and NE_CREATE_OTHER. */
 void net_error_text(char *out, size_t room, NetError e, const char *version, const char *host_version, int code);
 
 /* The reason of a failed connect from its WinSock error code (net_core.c, nc_connect_error), or NE_NONE for 0. */
@@ -62,8 +57,7 @@ typedef enum {
     NT_COUNT
 } NetTest;
 
-/* The connection test (net_test.c). online: the Online play option, base: the lobby address. It runs on a thread;
- * net_test_state gives NT_RUNNING until it ends, then its result, and NT_NONE before the first test. */
+/* The connection test (net_test.c). online: the Online play option, base: the lobby address. */
 void net_test_start(int online, const char *base);
 NetTest net_test_state(int *ms);
 
@@ -71,11 +65,10 @@ NetTest net_test_state(int *ms);
 void net_test_text(char *out, size_t room, NetTest t, int ms);
 
 /* The line of the host's place in the lobby: state is a LobbyHostState (lobby.h), code the game code when open,
- * refusal the lobby's error code when refused. NULL when there is nothing to say. */
+ * refusal the lobby's error code when refused. */
 const char *net_host_text(char *out, size_t room, int state, const char *code, const char *refusal);
 
-/* The invite link of a game (0.7.1, #137): the lobby address, "/join/" and the game code. A "/" at the end of the
- * address goes. NULL when the code or the address is empty, or the text does not fit. */
+/* The invite link of a game (0.7.1, #137): the lobby address, "/join/" and the game code. */
 const char *net_invite_link(char *out, size_t room, const char *lobby_address, const char *code);
 
 #endif

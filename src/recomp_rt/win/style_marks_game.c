@@ -1,34 +1,4 @@
-/* Researched style marks in the game (issue 289 slice 1, style_marks.h). Nothing in the game reads them yet.
- *
- * A new game: database_player_initialisation 0x535a80 (one caller, create_game 0x828110) fills each blank style value
- * of a non-player record (database_player_initialisation, Ghidra lines 1771..1825: Directness +0x13 when 0, and for a
- * manager at a club of reputation over 6250 each of +0x0e, +0x13, +0x1b, +0x1f that is not 1 to 20), and its other
- * blanks copy a random staff record (lines 1854..1894). So the marks come from the table as the load of the database
- * files leaves it, before 0x535a80 runs.
- *
- * A reused record: player_regen_regenerate_as_non_player 0x7ab340, stdcall (staff), keeps the non-player record of
- * the staff row (+0x69) and gives the row a new person (names, date of birth, ability), so the record loses its marks.
- * A spare record: PLAYER_REGEN keeps a list of non-player records with no person (+0x1c, count +0x20). A retiring
- * player with no record (process_retirements 0x7a59e0), a person of the regen queue (process_regen_queue 0x7a65d0)
- * and a contract offer (CONTRACT_MANAGER::resolve_contract_offers 0x4ce4e0, through take_spare_non_player_record
- * 0x7a6e30) take the first record of the list and remove it with remove_spare_non_player_record 0x7a82b0. The record
- * keeps the style values of its last person: in a season from start.sav, Kahn took Rehhagel's record. So a record
- * removed from the list loses its marks.
- * A shared record: Shortlist_Manager::value_player_for_club 0x840d80 gives a club manager with no record a random
- * record of the table, which another person keeps too. The marks stay: they are the other
- * person's, and a record holds one set of style values for both.
- *
- * A load: the part of the save (season.c), else the database files whose people fit the game (database_of_game, 0.8.11;
- * before, the files of settings.txt, which name the next new game's database and can be another). The load of the
- * database files renumbers the staff and non-player rows (database_trim_staff_tables 0x524d70 drops the people of
- * nations that are not loaded), so a person is found by first and second name, with the day of birth when two people
- * share the names (style_db_marks).
- * A record reused before the save has its new person's names and finds no one, or a namesake. In start.sav, 2,028 of
- * the 2,427 people with a non-player record find a person this way, and the 896 found once by names and day get the
- * marks of their database record. The 407 whose names the database lacks get none. A record of
- * two staff rows (8 in start.sav, for example Kahn's) gets the marks of both people.
- *
- * Test log: RECOMP_STYLE_MARKS_LOG=1 prints the counts at a new game and a load, and each reused record. */
+/* Researched style marks in the game (issue 289 slice 1, style_marks.h). */
 #include "win.h"
 #include "style_marks.h"
 #include "dbfolders.h"
@@ -144,8 +114,9 @@ static StyleDbScore score_of(const StyleDb *db)
 
 #define CANDIDATES (4 + DBFOLDER_MAX)
 
-/* The folders of database files that a save can come from: the data set of settings.txt first (the game's Data when it
- * names none), then the game's Data, its folders Data-3.9.60 and Data-3.9.65, and each usable folder of Databases. */
+/* The folders of database files that a save can come from: the data set of settings.txt first (the game's Data when
+ * it names none), then the game's Data, its folders Data-3.9.60 and Data-3.9.65, and each usable folder of Databases.
+ * */
 static int candidates(char dirs[][1100], const char *data)
 {
     int n = 0;
@@ -188,10 +159,7 @@ static const char *last_part(const char *path)
     return s && s[1] ? s + 1 : path;
 }
 
-/* The database files of the loaded game (0.8.11): the files of settings.txt name the next new game's database, not the
- * save's, so each folder of candidates() is scored against the people of the game (style_marks.h) and the best that
- * fits is taken. When none fits, the people of the files are gone from the game and nothing can tell its database:
- * the files of settings.txt stay, as before 0.8.11. NULL when no folder can be read; *chosen names the folder. */
+/* The database files of the loaded game. */
 static StyleDb *database_of_game(const char *data, char *chosen, size_t room, char *reason, size_t reason_room)
 {
     static char dirs[CANDIDATES][1100];
@@ -234,8 +202,7 @@ static StyleDb *database_of_game(const char *data, char *chosen, size_t room, ch
     return first;
 }
 
-/* The marks of a loaded game without a fitting part (marks 1), and the first-day list of a save without one (slice 5,
- * Q698): from the database files of the game (database_of_game). */
+/* The marks of a loaded game without a fitting part (marks 1), and the first-day list of a save without one: from the database files of the game (database_of_game). */
 static void from_database(const char *why, int marks)
 {
     char data[1100], reason[200] = "no database", chosen[1200] = "";

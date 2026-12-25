@@ -1,31 +1,5 @@
 /* Quick result (#80, 0.8.0 slice 14): a button on the match screen, before kick off, that plays the whole match at
- * once with no commentary. Evidence: docs/research/2026-12-02-quick-result-0.8.0.md.
- *
- * The match screen input 0x71a240 plays a watched match one engine step at a time (step_live_match 0x6b55c0, which
- * calls run_match_steps 0x6b98c0 with 1). run_match_steps also plays on with -1 until a period ends: the original
- * finishes a started watched match that way itself, when its last viewer leaves the game (0x6b6b76..0x6b6ba2 in
- * 0x6b6970) and after the screens close (0x6b4894 in play_matches 0x6b4360). The button does the same on the engine
- * that is there already, and then puts the screen in the state of full time, 5 (0x71a787). The player reads the match
- * there and clicks Continue Game, and play_matches records the match as any watched one: the same result, statistics,
- * news, injuries, bans and money.
- *
- * A human manager makes the changes of his side on the tactics screen, so the engine makes none for him. The engine
- * asks HUMAN_MANAGER 0x5fd210 "is he on holiday?" at each place where it decides that. During a quick result the
- * answer is yes at the tests for substitutions, injured players, sent-off players, the place of a player who went
- * off, the choice of the replacement (0x6e38cf) and the takers of a shoot-out, and the engine does what it does for
- * a manager on holiday. The other tests keep the real answer: the style at a stoppage (0x6c5a61), the set piece takers
- * (0x6cf059) and the holiday options.
- *
- * His tactic stays. A substitution ends in reassign_positions 0x6e1aa0, which with eleven players calls
- * choose_computer_tactic 0x6e0230 (0x6e1ae8). That picks a preset, writes it to word 0 of the saved row of the club
- * (0x8967d0 at 0x6e0be9) and gives the match copy the computer's instructions (0x6ddab0). For a manager on holiday
- * with option 2, "keep my tactic", it does neither for the first team; for a second team it has no such test. So during
- * a quick result the call does nothing for a side that a human controls, and 0x6e1aa0 places the players in his
- * formation. The match also writes the captain of the saved row (0x897760): the row, without the list of players that
- * the original itself clears after some matches (0x896fe0), is as before when the match ends.
- *
- * The button is there for a match that one human watches. A network game does not have it: no run has shown that
- * it works there. While nobody clicks it, no game memory changes except the widgets of the screen. */
+ * once with no commentary. */
 #include "win.h"
 #include "native.h"
 
@@ -107,8 +81,8 @@ static uint32_t quick_entry(void)
     return g_mem[rd32(g_mem, entry + E_LIVE) + L_VIEWERS] == 1 ? entry : 0;
 }
 
-/* The Commentary Speed button create (0x719775, row 5 of the left bar): create Quick Result first, in row 6, with
- * the arguments of the Kick Off button (0x719586). */
+/* The Commentary Speed button create (0x719775, row 5 of the left bar): create Quick Result first, in row 6, with the
+ * arguments of the Kick Off button (0x719586). */
 void quick_result_widget_before(void)
 {
     if (rd32(g_mem, cpu.esp) != rt_site_speed_button || !quick_entry()) return;

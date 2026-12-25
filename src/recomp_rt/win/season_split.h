@@ -1,12 +1,4 @@
-/* The split engine (0.7.2 league sizes, slice 7; spec docs/specs/2026-11-13-league-sizes-0.7.2-spec.md, D7).
- *
- * A league of the size engine (season_sizes.h, GROWN) whose rules row has a split ("after N: A+B[+C], points P",
- * season_league.h split_after, split_size, split_meetings, split_points) plays its table to N matches a club, then
- * splits into sections of the row's sizes by the positions after match N. Each section plays the row's meetings of
- * its own clubs. The clubs stay in the one table, so the points carry over (halved where the row says so), and the
- * table keeps each section above the next. This is the model of the Scottish split of the original
- * (ScoPrm::update_for_date 0x7f2d20, ScoPrm::create_split_stages 0x7f2d90, comparator 0x7f3220), for any count and
- * any sections. The Scottish Premier keeps its own code (D7). Only a season game gets any of it (rule Q152). */
+/* The split engine (0.7.2 league sizes, slice 7; spec docs/specs/2026-11-13-league-sizes-0.7.2-spec.md, D7). */
 #ifndef RECOMP_SEASON_SPLIT_H
 #define RECOMP_SEASON_SPLIT_H
 
@@ -27,19 +19,16 @@ typedef struct {
     int halved;                             /* 1: some section halves its points at the split */
     signed char section_of_place[64];       /* the section of each place after match N (0-based), -1 past n */
     char points[SEASON_LEAGUE_PARTS];       /* gap 34: each section's points at the split: 'h' halved, 'k' kept, 'z'
-                                             * zero, 'b' zero and 3 for its top club; 0 for all as +halved */
+                                             * zero, 'b' zero and 3 for
+                                             * its top club; 0 for all as
+                                             * +halved. */
     int halve[SEASON_LEAGUE_PARTS];         /* 1: the section halves its points (rounded up) */
 } SeasonSplit;
 
-/* The clubs of each section when a league holds n clubs and its row `rows` (the sum of size): the row's shares of n,
- * rounded, the upper sections first with the clubs that are left over (8+8 of 16 gives 7+6 of 13 and 5+5 of 10). 0 when
- * a section would have fewer than 2 clubs or n is not below rows. Pure (tests/seasons/test_season_split_share.c). */
+/* The clubs of each section when a league holds n clubs and its row `rows`. */
 int season_split_share(int n, const int *size, int parts, int rows, int *out);
 
-/* 1 when a league object of a grown file with n clubs and the row's meetings plays a split this edition (the row
- * of season_sizes_row_season), with its sections in *sp. 0 outside a season game, for the Scottish Premier, for a
- * row with no split, with unknown section meetings, with sections that do not add up to n, or with a split that
- * does not come after the whole table (N = meetings x (n - 1)). */
+/* 1 when a league object of a grown file with n clubs and the row's meetings plays a split this edition. */
 int season_split_of(uint32_t obj, const char *file, int n, int meetings, SeasonSplit *sp);
 
 /* The matches after the split of the largest section (0 for none): season_sizes.c adds them to +0xa7. */
@@ -52,8 +41,8 @@ void season_split_update(uint32_t obj);
 /* 1 while the split deletes the section stage obj (made at the split; its fixtures stay with the parent). */
 int season_split_deleting(uint32_t obj);
 
-/* After League::load_from_temp_file 0x687b10 (season_load.c): a league loaded after its split takes the table
- * order of its sections again (+0xa3 is not in the save, as ScoPrm's load sets it at 0x7f0bf1..0x7f0c08). */
+/* After League::load_from_temp_file 0x687b10 (season_load.c): a league loaded after its split takes the table order
+ * of its sections again (+0xa3 is not in the save, as ScoPrm's load sets it at 0x7f0bf1..0x7f0c08). */
 void season_split_loaded(uint32_t obj);
 
 /* For the test log (RECOMP_SIZE_LOG) when a table ends (League::free_table, season_sizes.c): after a split, each row

@@ -1,16 +1,4 @@
-/* cm0102_recomp: runs the recompiled original from its entry point, WinMainCRTStartup (0x947a13).
- *
- * Usage: cm0102_recomp [--game <folder>] [options of the original, for example -windowed]
- *        cm0102_recomp [--game <folder>] --check-formats ... | --play-formats ...   (format_command.c)
- * The game folder holds the player's own cm0102.exe, Data and Pictures. It is the registry value
- * Location, the base of every path and the CD drive (files.c). Default: Contents/Resources/game inside
- * the Mac app bundle, then the folder "game" beside the program (the Windows installer), then the first
- * folder above the program that holds cm0102.exe and Data, else the current folder. The game folder is
- * read only: every write goes to the user folder (files.c): ~/Library/Application Support/cm0102 on
- * macOS, %APPDATA%\cm0102 on Windows.
- * Environment: RECOMP_TRACE=1 (print import calls), RECOMP_SCRIPT and RECOMP_DUMP
- * (user32.c), RECOMP_NO_BOX=1 (message boxes only on stderr), RECOMP_USER_DIR (another user folder,
- * for test runs). */
+/* cm0102_recomp: runs the recompiled original from its entry point, WinMainCRTStartup (0x947a13). */
 #include "win.h"
 #include "qsort6.h"
 
@@ -60,9 +48,7 @@ static int has_game(const char *dir)
     return host_stat(p, &st) == 0 && st.is_dir;
 }
 
-/* The default game folder: Contents/Resources/game in the Mac app bundle, then the folder "game" beside
- * the program (where the Windows installer puts the clean files), then each folder upwards from the
- * program, else the current folder. */
+/* The default game folder. */
 static void default_game_dir(char *out, size_t room)
 {
     char real[1024];
@@ -143,16 +129,15 @@ int main(int argc, char **argv)
             return 2;
         }
     }
-    /* One copy takes the cm0102:// links of this user folder (Q41): a copy that starts with a link gives it to the
-     * copy that runs and ends here, before it reads the settings or opens a window. Else this copy listens, when
-     * no other copy does (host/link_pass.c). */
+    /* One copy takes the cm0102:// links of this user folder: a copy that starts with a link gives it to the
+     * copy that runs and ends here, before it reads the settings or opens a window. */
     if (first < argc && !strncasecmp(argv[first], "cm0102:", 7) && host_link_pass(win_user_dir, argv[first])) {
         fprintf(stderr, "recomp: link: the copy of the program that runs took the link\n");
         return 0;
     }
     host_link_listen(win_user_dir);
-    /* A start from the desktop has no reader for the messages: they go to game.log for Report a problem
-     * (issue 315). The log of the run before stays in game-previous.log. A test run keeps its own output. */
+    /* A start from the desktop has no reader for the messages: they go to game.log for Report a problem (issue 315).
+     * */
     if (!(user && *user) && host_stderr_unread()) {
         char log[1100], previous[1100];
         snprintf(log, sizeof log, "%s/game.log", win_user_dir);
@@ -173,7 +158,7 @@ int main(int argc, char **argv)
     season_report_init();                /* RECOMP_SEASON_JUMP, RECOMP_RULES_REPORT (season_report.c) */
 
     /* An invite link (0.7.0 slice 8): the computer starts the program with "cm0102://join/<code>" as its only
-     * argument (invite.h). It goes to the runtime, and no argument reaches the game's command line. */
+     * argument (invite.h). */
     invite_register();
     update_notice_start();               /* game updates U2: the update check on its own thread (update_notice.c) */
     update_now_resume();                 /* game updates U4: says so when the last Update now did not end */
@@ -190,10 +175,8 @@ int main(int argc, char **argv)
         len += (size_t)snprintf(win_command_line + len, sizeof win_command_line - len, " %s", argv[i]);
 
 #ifdef _WIN32
-    /* Windows display scaling (125 %, 150 %): the game draws in real pixels, so that Windows does not
-     * stretch the window and blur the text. Window sizes and places stay in scaled points, as on a Mac,
-     * so that window.txt, the first window size and the mouse keep their units. It must come before
-     * SDL_Init. */
+    /* Windows display scaling (125 %, 150 %): the game draws in real pixels, so that Windows does not stretch the
+     * window and blur the text. */
     SDL_SetHint(SDL_HINT_WINDOWS_DPI_SCALING, "1");
 #endif
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {

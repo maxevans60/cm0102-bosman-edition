@@ -1,27 +1,5 @@
 /* The Danish 2nd Divisions by season (0.7.4 slice 15b, items S09 and P36): the groups, the second stage, the ties and
- * the places. Pure functions: no game memory, so ctest season_den_second_plan runs them alone. The game side is
- * season_den_groups.c.
- *
- * Sources, read on 2 December 2026: en.wikipedia.org "2006-07 Danish 2nd Divisions" to "2020-21 Danish 2nd Divisions"
- * (the tables and the play-off sections), da.wikipedia.org "2. division (fodbold)", the rows of
- * docs/research/rules-0.6.0/den.tsv. No season page of 2005/06 was read: its row and the Danish page give it.
- * - 2005/06, 2006/07: 2 groups of 14; 2007/08 to 2014/15: 2 of 16; 2020/21: 2 of 14. Each club meets its group twice.
- * - 2015/16 to 2017/18: 3 groups of 8, two meetings (14 matches). The top 4 of each play the promotion group of 12, the
- *   others the relegation group of 12. "The points and goals that the teams won in the autumn group against other
- *   participants in the promotion group" are carried, and a club meets only the 8 clubs of the other groups, twice (22
- *   matches in the new table: 6 carried, 16 played).
- * - 2018/19, 2019/20: 2 groups of 12, two meetings (22 matches), then the top 6 and the bottom 6 of each in new groups
- *   of 12. The tables of 2018/19 show 33 matches and all the points, so each club meets the 11 others once more (that
- *   the 11 matches are one round robin is an inference). 2019/20 stopped after 17 matches and played 6 more: the planned
- *   form plays (L22), with the real end: 1 up, and "the number of relegation spots were reduced to two" (the page; row
- *   den-swe-112).
- * - The ties have two legs. The group at home first is that of the season's page; 2005/06 has no source and takes the
- *   side of 2006/07. Away goals counted (Hvidovre v FC Fyn 1-1 in 2007, Nordvest v Blokhus 2-2 in 2011).
- * - 2010/11 and 2011/12: the two winners play for one place in the 1st Division.
- * - 2012/13: en.wikipedia.org says that the tie of the two 14ths decided a place that a bankruptcy opened; da.wikipedia.org
- *   gives the tie of the third lowest clubs. danskfodbold.com (season 2013) calls it extraordinary too. It was played, so
- *   the game plays it. 2009/10: the loser's relegation
- *   was cancelled later for a bankruptcy. The rule plays. */
+ * the places. */
 #ifndef RECOMP_SEASON_DEN_SECOND_PLAN_H
 #define RECOMP_SEASON_DEN_SECOND_PLAN_H
 

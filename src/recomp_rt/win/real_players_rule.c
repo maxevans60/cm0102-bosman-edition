@@ -248,7 +248,8 @@ int real_club_better(int a_division, int a_reputation, int b_division, int b_rep
 /* ---- The bytes as the load makes them ---- */
 
 /* The order of the attribute vector of 0x53a610: 0 to 8 positions, 9 to 11 sides (right, left, central), 12 and 13
- * the feet, 14 to 31 the attributes that the load converts (its counts at 0x53a610: 12 + 2 and 32), then the others. */
+ * the feet, 14 to 31 the attributes that the load converts (its counts at 0x53a610: 12 + 2 and 32), then the others.
+ * */
 enum { GK, SW, D, DM, M, AM, ATT, WB, FREE, RIGHT, LEFT, CENTRAL, FOOT_L, FOOT_R, CONVERT, CONVERT_END = 32, BYTE_2E = 39, DIRTINESS = 41, INJURY = 49, VECTOR = 54 };
 static const uint8_t place[VECTOR] = {
     0x0f, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x1a, 0x17, 0x18, 0x19, 0x30, 0x3b,
@@ -324,10 +325,7 @@ static void make_feet(int *v, int (*rnd)(int))
     if (unknown(*l)) *l = weak_foot(rnd);
 }
 
-/* The unknown attributes, 0x537af0 to 0x537b90. The load first looks for a similar player among 250 persons of the
- * database and takes his bytes. In a running game no person has database bytes, so this is its way with none.
- * Dirtiness and Injury Proneness do not rise with ability, so an unknown one takes the median of the known values of
- * the 3.9.68 data (21,437 and 19,970 players), not CA / 10. The draws stay the same. */
+/* The unknown attributes, 0x537af0 to 0x537b90. */
 static void make_unknown(int *v, int ca, int (*rnd)(int))
 {
     for (int i = FOOT_L; i < VECTOR; i++) {

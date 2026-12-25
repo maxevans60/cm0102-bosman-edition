@@ -1,12 +1,4 @@
-/* Rule option "No foreign player limits" (RULE_NO_FOREIGN_LIMITS, 0.8.0 slice 7, issue 73).
- * Research: docs/research/2026-12-02-foreign-limits-0.8.0.md.
- *
- * - Match squads: season_kind_nation.c empties the foreign and non-EU slots of the record of 0x8cf6b0. Every reader
- *   (team sheet check, computer clubs' picks, Next Match tab, "Fgn" status, violet names) takes its limit from there.
- * - Clubs: in the signing and offer checks 0x53d980 (is this person foreign to the nation) answers 0, so no player
- *   is refused and none is counted. The transfer windows and the other tests of these checks stay. Everywhere else
- *   0x53d980 answers as the original.
- * Work permits, loan rules, age limits and the clubs of one region stay. */
+/* Rule option "No foreign player limits" (RULE_NO_FOREIGN_LIMITS, 0.8.0 slice 7, issue 73). */
 #include "win.h"
 #include "season_english.h"
 #include "native.h"
@@ -26,8 +18,7 @@
 #define GAME_YEAR 0xae2c92u           /* s16: the year of today */
 
 /* Issue 239: a Canadian player is no foreign player in the match squad of a Canadian MLS club (foreign_mls_canada),
- * with changing rules on. USA_RULES::fill_squad_restrictions 0x90ba60 allows 4 foreign players and every count asks
- * 0x53d980 with the club's nation (+0x53), the United States for these clubs. */
+ * with changing rules on. */
 int foreign_canada_domestic(uint32_t person, uint32_t nation)
 {
     if (!season_code_on() || !season_changing_rules() || !nation) return 0;

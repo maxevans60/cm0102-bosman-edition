@@ -1,15 +1,4 @@
-/* Name rows for real new players (0.8.0 slice 32, issue 208; docs/research/2026-12-02-name-rows-0.8.0.md).
- *
- * The name of a person is three pointers to rows of the first, second and common name tables (staff +4, +8, +0xc).
- * The original never adds a name: a new player gets rows that are there. The tables get their size at the load of
- * the database 0x528540, in one memory block (the sites 0x52997b, 0x52999e and 0x5299c1, tools/recomp/name_rows.py):
- * the rows of the file, and 16 rows at the end for the human managers. With RULE_REAL_PLAYERS on, a new game
- * reserves blank rows between the two. The save writes whole tables (0x52eb10 to 0x52f062 with 0x550950, 60
- * bytes a row), and its index.dat holds the row counts, so a loaded save gets the same rows. With the option off
- * the tables have their old size and nothing is written.
- *
- * The reserve is enough for the list of slice 31 in a database that holds none of its names (3,756 players: 1,950
- * first, 3,280 second and 482 common names), with room for a longer list. It is fixed when a game is made. */
+/* Name rows for real new players (0.8.0 slice 32, issue 208; docs/research/2026-12-02-name-rows-0.8.0.md). */
 #include "win.h"
 #include "name_rows.h"
 #include "name_rows_rule.h"
@@ -40,8 +29,7 @@ uint32_t rt_name_rows_extra(uint32_t table)
     return (uint32_t)sized[table];
 }
 
-/* db_files_read_names, cdecl (file, stream flag, table, index entry): called by 0x528540 for the three tables. The rows
- * after those of the file become the reserve (the block is not cleared). The links of 0x5315a0 come later. */
+/* db_files_read_names, cdecl (file, stream flag, table, index entry): called by 0x528540 for the three tables. */
 void o_00550860(void);
 RT_WRAP(00550860, read_names)
 {
@@ -93,15 +81,11 @@ int name_rows_write(const char *first, const char *second, const char *common, u
     return 1;
 }
 
-/* The picks over a whole table. A random pick for a nation with no names of its own can take any row of the first
- * and second name tables: up to row 32,767 in 0x539b90, 0x53a0e0, 0x539c60 and 0x53a1b0 (rand has 15 bits), any
- * row in the virtual player 0x90e0a0. A table of a custom database can be shorter than that. In the call the
- * counts leave out the blank rows, so a pick gives a name. Nothing else reads the counts in these functions. A
- * table with no reserve keeps its count. */
+/* The picks over a whole table. */
 static uint32_t second_limit;   /* in a pick with a reserve: the count of second names that it may take */
 
-/* 0x539db1: for a nation with no language group 0x539c60 draws with the count of first names and takes the row of
- * the second name table (0x539dd9). With a reserve the draw stays in the rows with a name of both tables. */
+/* 0x539db1: for a nation with no language group 0x539c60 draws with the count of first names and takes the row of the
+ * second name table (0x539dd9). */
 uint32_t rt_name_rows_first_limit(uint32_t first)
 {
     return second_limit && second_limit < first ? second_limit : first;

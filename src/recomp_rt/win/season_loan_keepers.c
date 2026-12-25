@@ -1,23 +1,4 @@
-/* An AI club keeps at least 3 goalkeepers when it loans players out (season games only).
- *
- * A loan out ends in TRANSFER_MANAGER::handle_player_accepted_terms 0x8c2180 (staff*, offer index, contract*, byte,
- * byte), thiscall on [0xde1f54], ret 0x14. For a loan offer (offer +0x1f 1) it tests the loan club's squad count
- * (0x53c590 at 0x8c23fd: one more than 50 is "squad full", reason 4) and the loan club's nation rules (rule object
- * +0x20, can_loan_player). With a reason it takes the rejection path (0x8e23d0 with the reason at 0x8c24a4, offer
- * +0x2c 0x10, 0x8c6db0, the shortlist removals 0x84aeb0). With none it signs the loan (CONTRACT_MANAGER::
- * sign_loan_contract 0x4d01e0 at 0x8c2684). Nothing in the parent club's side of the deal counts the players it keeps
- * in a position.
- *
- * In gate (a) run 8b (2022 start, October 2022 database, on ec579543), HNK Rijeka had 4 goalkeepers (player data
- * +0x0f 20) at the start and loaned 3 out: 18957 on day 198 of 2022, 70598 on day 313, 75682 on day 17 of 2023, all
- * from 0x8c2689. For its reserve match at NK Varazdin on day 95 of 2023 the pick (0x6dbc50, +0x19 1) kept the first
- * team's 14 back with the only keeper. The selection (0x6e2000) puts no player with a keeper rating below 10 in goal,
- * so it found 10 players and init_match stopped at match_eng.cpp 652 (0x6b8aca).
- *
- * So in a season game, a loan out of a goalkeeper (rating KEEPER_FROM or more) by an AI club that has 3 or fewer
- * goalkeepers at the club (staff +0x39) takes the original's own rejection: the squad count at 0x8c23fd reads as
- * full. The parent club is the club of the player's main contract (CONTRACT_MANAGER::get_contract 0x4cf5a0, +4).
- * Logged once a staff member (AI clubs make the same offer again). The base game keeps the original (Q152). */
+/* An AI club keeps at least 3 goalkeepers when it loans players out (season games only). */
 #include "win.h"
 #include "season.h"
 #include "season_names.h"

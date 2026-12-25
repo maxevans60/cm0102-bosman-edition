@@ -20,11 +20,7 @@ struct area;
 #define WIDGET_MARK_UP        0x00020000
 #define WIDGET_MARK_DOWN      0x00040000
 
-/*
- * A widget, from Guio.cpp of the original. The original struct is 0x18c
- * bytes with 1-byte packing. Each comment gives the original offset. A field
- * whose purpose is not known yet has its offset as its name.
- */
+/* A widget, from Guio.cpp of the original. */
 typedef struct widget {
     struct area *areas;    /* 0x00, the area array of the screen manager */
     struct widget *widgets; /* 0x04, the widget array of the screen manager */
@@ -63,20 +59,7 @@ typedef struct widget {
 /* DAT_00b67a08. A tick count that the input code of the original sets. */
 extern s32 g_tick;
 
-/*
- * FUN_005ee150. Fills a zeroed widget. `area` is the index of the area it
- * sits in, or -1. A widget in a popup area ignores `column` and `row`: it
- * takes the next row of that area, gets five spaces before its text, and
- * makes the area wide enough for the text and one row higher.
- *
- * The original copies the text with no limit, and its 257th to 260th bytes
- * land in text_changed, which it then clears. The port keeps 255 characters.
- * For WIDGET_TEXT_ENTRY, `text` is the caller's buffer (text_source). Text
- * entry writes the text back into it, so it must hold 256 bytes.
- * In a popup area with no columns the original divides by zero. The port
- * uses column 0. An area index outside the areas reads other memory in the
- * original. The port treats it as an area that is not a popup area.
- */
+/* FUN_005ee150. */
 void widget_init(widget_t *widget, struct area *areas, widget_t *widgets,
                  s16 index, u32 flags, s32 x1, s32 y1, s32 x2, s32 y2,
                  s32 column, s32 row, u32 style, u16 colour,
@@ -84,28 +67,13 @@ void widget_init(widget_t *widget, struct area *areas, widget_t *widgets,
                  u16 text_colour, const char *text, s32 text_limit,
                  s32 unknown_08, intptr_t unknown_48, s16 area);
 
-/*
- * FUN_005eef00. Frees the saved screen and the picture. A picture that the
- * widget shares stays loaded for the next widget that names its file.
- */
+/* FUN_005eef00. */
 void widget_release(widget_t *widget);
 
-/*
- * FUN_005eec20 and FUN_005eecb0. Turns the highlight of a button on or off,
- * notes the time, and draws and flips the widget again when its style has a
- * panel. The area of the widget records which widget it highlights.
- */
+/* FUN_005eec20 and FUN_005eecb0. */
 void widget_set_highlight(widget_t *widget, bool on);
 
-/*
- * FUN_005eed50. Sets the text of the widget. A picture widget lets its
- * picture go. A text entry also copies the text into text_source. With
- * `redraw`, when the screen manager of the screen stack has drawn its
- * screen, puts the screen under the widget back, draws the widget and
- * flips it. The original shows an error box for a NULL text. The port lets
- * the button go and returns, as the original does after the box. The port
- * keeps 255 characters.
- */
+/* FUN_005eed50. */
 void widget_set_text(widget_t *widget, const char *text, bool redraw);
 
 /* FUN_005ee590. `redraw` drops the saved screen and captures it again. */

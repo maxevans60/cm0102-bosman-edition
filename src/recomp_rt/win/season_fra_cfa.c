@@ -1,14 +1,4 @@
-/* The French CFA background league in a season game (fix of "virtual_staff..cpp 195", 2025/26).
- *
- * FraCfa::FraCfa 0x5b91c0 collects the clubs of its four groups of 18 in a stack array of 72 (0x48, 0x5b92b6,
- * 0x5b9300): every club whose division is the record of key [0x9cf5cc] or [0x9cf5d0] (0x5b92a0..0x5b92ba), and the
- * clubs of A Lower Division [0x9cf764] whose zone record (+0x60) is the CFA [0x9cf5d8], at most 34 of them
- * (0x5b92e8). It shuffles the array (0x4afb40 at 0x5b9329) and makes the groups (0x5b9fa0, 0x5b933b..0x5b9362)
- * without clearing it, so a short array leaves stack values in the last group: 38 + 34 = 72 in the data of
- * 2001/02. With both divisions at 18 (2024/25 on, slice 18's league sizes) 70 came in, the last group held 0xee and
- * 0x944e68 as clubs, and its first reserve fixture stopped at virtual_staff.cpp 195 (0x90d4c1). In a season game
- * the cap of the lower clubs is 72 less the clubs of the two divisions, so the array fills when the CFA zone holds
- * enough clubs. The base game keeps 34 (Q152). */
+/* The French CFA background league in a season game (fix of "virtual_staff..cpp 195", 2025/26). */
 #include "win.h"
 #include "season_names.h"
 

@@ -1,11 +1,4 @@
-/* The replacements of the database load test: functions of the original (the CRT heap and files, and
- * the few game functions that touch the screen, the disk or the CD) and three imports.
- * tests/recomp/reference.py replaces the same functions in the Unicorn run with the same behaviour; keep
- * the two lists the same. The whole game (src/recomp_rt/win) recompiles these functions instead.
- *
- * The heap is replaced, not recompiled: the CRT heap of MSVC 6 (the small-block heap over HeapAlloc and
- * VirtualAlloc) would need its Win32 calls emulated for no gain, and a bump heap that never reuses a
- * block gives the same addresses in both runs, so the tables can be compared byte for byte. */
+/* The replacements of the database load test. */
 #include "rt.h"
 #include "rt_host.h"
 #include "off_stubs.h"
@@ -19,8 +12,8 @@
 
 const char *rt_data_dir = ".";
 
-/* The staff reserve of the load (staff_reserve.c): the original's 23,000 rows, as the Unicorn run of the
- * original has them. Without it the load program does not link (since b6926660, 17 October 2026). */
+/* The staff reserve of the load (staff_reserve.c): the original's 23,000 rows, as the Unicorn run of the original has
+ * them. */
 uint32_t rt_staff_reserve_size(void) { return 0x59d8u; }
 uint32_t rt_name_rows_extra(uint32_t table) { (void)table; return 0; }   /* name_rows.c: none, as in the original */
 uint32_t rt_name_rows_first_limit(uint32_t first) { return first; }

@@ -4,8 +4,7 @@
 #include <stdlib.h>
 
 /* Positioning of the players with a current ability of 30 or more in the 2001 data after the original's conversion
- * (0x535a80): the lowest value, each twentieth of the players, the highest. Keepers (3,818), players with 15 or more
- * as sweeper, defender or anchor (15,803), and the others (18,356). */
+ * (0x535a80): the lowest value, each twentieth of the players, the highest. */
 #define STEPS 20
 static const int8_t spread[3][STEPS + 1] = {
     {-74, -37, -34, -31, -29, -27, -24, -22, -20, -19, -17, -15, -13, -11, -9, -7, -4, -1, 4, 17, 68},
@@ -25,11 +24,7 @@ int regen_positioning(int gk, int sweeper, int defender, int anchor, RegenRandom
     return v[step] + random(v[step + 1] - v[step] + 1);
 }
 
-/* Fresh skills (issue 115, docs/research/2026-12-12-long-game-skills.md). The stored Anticipation and Decisions of
- * every player of the test game start.sav (July 2001, English leagues): outfield players 18 or less (1,130), 19 to 23
- * (2,567), 24 or more (2,816), and keepers at all ages (701), with keeper Reflexes. The lowest value, each twentieth of
- * the players, the highest. A keeper's Handling is the negative of his Reflexes, as the keeper step of 0x538bc0
- * (0x538e7d..0x538e97) leaves it, or with RULE_KEEPERS (which skips that step) a roll of its own. */
+/* Fresh skills (issue 115, the research notes). */
 static const int8_t fresh_spread[4][2][STEPS + 1] = {
     {{-76, -65, -60, -56, -52, -48, -45, -43, -41, -39, -36, -34, -32, -30, -28, -25, -20, -14, 3, 23, 84},
      {-86, -66, -61, -58, -54, -49, -47, -44, -42, -40, -38, -36, -33, -31, -29, -26, -23, -18, -7, 19, 63}},
@@ -72,12 +67,7 @@ FreshSkills regen_fresh_skills(int gk, int age, int keepers_apart, RegenRandom r
     return f;
 }
 
-/* Long game repair. Positioning is stored relative to CA, as 17 other attributes are, so the repair works on
- * d = Positioning - reference, the reference being the mean of 11 of those others (REPAIR_REFERENCE). Anticipation and
- * Decisions are left out: they move with age (0x5d50ab, 0x5d547d) and at each new player (0x7abac0). The spread of d
- * by group in a new game (every player of the test game start.sav, July 2001, English leagues: 701 keepers, 3,101
- * defenders, 3,412 others; docs/research/2026-12-11-long-game-goals.md). The lowest value, each twentieth, the
- * highest. */
+/* Long game repair. */
 static const int16_t repair_spread[3][STEPS + 1] = {
     {-52, -8, -4, 1, 5, 7, 9, 12, 14, 16, 18, 21, 23, 26, 29, 32, 36, 39, 46, 63, 120},
     {-52, -27, -21, -17, -13, -10, -7, -5, -2, 1, 3, 6, 8, 11, 14, 17, 22, 30, 44, 59, 110},

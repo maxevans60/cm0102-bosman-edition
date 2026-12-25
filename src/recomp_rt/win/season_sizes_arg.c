@@ -44,7 +44,7 @@
 #define ROW_SIZE 0x3bu
 #define DATE_SIZE 0x41u
 #define AVG_SIZE 0x13u              /* +0 club id, +4 the average, +8 s16 the season, then three seasons of points and
-                                     * matches (0x406651..0x4066fb) */
+                                     * matches (0x406651..0x4066fb). */
 #define F_SCHEDULE 0x00404570u      /* ArgPrm::create_schedule, thiscall (stage, &count, &code, &flag) ret 0x10 */
 #define F_NEW 0x00944cf1u           /* operator new, cdecl (size): the fixed list is new[] (count at -4, 0x683aa1) */
 #define FIXED_SIZE 0x10u            /* an entry of the fixed list: +2 the edition, +8 home, +0xc away (0x683914) */
@@ -124,15 +124,15 @@ static int form_of(uint32_t obj, int n, Form *f)
     f->meet = r->meetings >= 1 && r->meetings <= 4 ? r->meetings : 1;
     f->extra = r->extra_rounds > 0 ? r->extra_rounds : 0;
     /* Two zones of one meeting with two inter-zone rounds (the rival in the round where both rest, and a round of
-     * drawn opponents): an odd zone of 5 or more. Any other zone form plays as one table. */
+     * drawn opponents): an odd zone of 5 or more. */
     int z = n / 2;
     f->zones = r->zones == 2 && n % 2 == 0 && z % 2 == 1 && z >= 5 && f->meet == 1 && f->extra == 2 ? 2 : 0;
     if (f->zones) {
         f->rounds = z + 1;
         f->matches = z - 1 + 2;
     } else if (f->halves && f->extra == 1 && f->meet == 1 && n % 2 == 0) {
-        /* 2027 on (gap row 49): one round-robin of n clubs and the derby round (n rounds), the Apertura the first
-         * n / 2 rounds and the Clausura the rest, each a table of its own. */
+        /* 2027 on (gap row 49): one round-robin of n clubs and the derby round (n rounds), the Apertura the first n /
+         * 2 rounds and the Clausura the rest, each a table of its own. */
         f->split = 1;
         f->rounds = n / 2;
         f->matches = n / 2;
@@ -166,9 +166,8 @@ static void put_template(uint32_t count_at, uint32_t old, uint32_t tmpl, int rou
 
 static int in_schedule;
 
-/* The records of a template with one round on each day: the class can date two rounds on one day (the Apertura of 2025
- * makes 21 and 28 September twice: Date 0x54a2d0 snaps each date to its weekday), which the plan refuses. The block
- * keeps its size; returns the records left. */
+/* The records of a template with one round on each day: the class can date two rounds on one day (the Apertura of
+ * 2025 makes 21 and 28 September twice. */
 static int one_a_day(uint32_t block, int have, int base)
 {
     int days[SEASON_TEMPLATE_MAX], n = 0;
@@ -195,8 +194,7 @@ static void no_room(uint32_t self)
 }
 
 /* Before the Apertura's dates: 1 when the Clausura's dates (create_schedule(0), the same call that create_stages
- * 0x405a0b makes later) hold the rounds of a half, so both halves take the row or neither does (D4). The plan is
- * pure (season_template_plan), so the Clausura's own call then gives the same dates. */
+ * 0x405a0b makes later) hold the rounds of a half, so both halves take the row or neither does (D4). */
 static int clausura_room(uint32_t self, const Form *f, int base)
 {
     uint32_t scratch = season_sizes_game_malloc(16);
@@ -272,8 +270,7 @@ void season_arg_schedule(uint32_t self, int stage, uint32_t count_at)
         if (t) put_template(count_at, old, t, f.rounds);
         else if (stage == -1) no_room(self);
         else {
-            /* The Apertura has its dates; a Clausura with none would leave the season short. The class's own dates
-             * stay and the stage plays the class's fixtures (create_stages then counts its rows as the class). */
+            /* The Apertura has its dates; a Clausura with none would leave the season short. */
             wr16(g_mem, count_at, (uint16_t)left);
             fprintf(stderr, "recomp: league sizes: arg_prm %d: no room for the Clausura's %d rounds\n", base, f.rounds);
         }
@@ -333,8 +330,8 @@ static int list_season(int season, int kind)
     return best;
 }
 
-/* 1 when every drawn pair of a list is one of its rival pairs (2016: the rivals meet again in fecha 12), read from the
- * list alone, not from the clubs that a game holds. */
+/* 1 when every drawn pair of a list is one of its rival pairs (2016: the rivals meet again in fecha 12), read from
+ * the list alone, not from the clubs that a game holds. */
 static int list_twice(int season)
 {
     int draws = 0;
@@ -389,8 +386,7 @@ int season_arg_stage_kind(uint32_t obj, int *season)
     if (season) *season = f.season;
     static struct { uint32_t obj; int year; } noted;
     if (season_changing_rules() && (noted.obj != obj || noted.year != (int16_t)rd16(g_mem, obj + COMP_YEAR))) {
-        /* 0.7.4 slice 20 (season_arg_po.h): the play-offs of the row, and their ties as a text. Once an edition: a play-off
-         * that is not played drops its form. */
+        /* 0.7.4 slice 20 (season_arg_po.h): the play-offs of the row, and their ties as a text. */
         char form[200];
         noted.obj = obj;
         noted.year = (int16_t)rd16(g_mem, obj + COMP_YEAR);
@@ -481,9 +477,7 @@ static int zones_plan(const Form *f, const uint32_t *club, int n, int round[][SE
         order[j] = i;
     }
     if (draw_at < 0 || draw_at > z) draw_at = z / 2;
-    /* Drawn opponents for the clubs of no pair: a club of zone B not drawn yet and not the rival. When the last
-     * clubs are left with their rivals only, every club of the zone takes the club after its rival instead (a
-     * matching apart from the rivals). */
+    /* Drawn opponents for the clubs of no pair: a club of zone B not drawn yet and not the rival. */
     int ok = 1, twice = rs >= 0 && ds == rs && list_twice(ds);
     if (twice)      /* the list meets each rival twice (2016, fecha 12): every club does */
         for (int i = 0; i < z; i++) draw_b[i] = rival_b[i];
@@ -553,8 +547,7 @@ static int derby_plan(const Form *f, const uint32_t *club, int n, int year, int 
 {
     int s = list_season(f->season, SEASON_ARG_DERBY), derby[MAX_CLUBS], derby_at = -1, perm[MAX_CLUBS];
     int listed[MAX_CLUBS], rep[MAX_CLUBS], kind = SEASON_ARG_DERBY;
-    /* 2027 on: each club meets its clásico again (LPF format of 29 October 2026). The sources give no pairs and no
-     * fecha: the pairs are the last known ones (the rivals of 2026), the round is the middle of the Clausura. */
+    /* 2027 on: each club meets its clásico again (LPF format of 29 October 2026). */
     if (f->split) {
         int r = list_season(f->season, SEASON_ARG_RIVAL);
         if (r > s) s = r, kind = SEASON_ARG_RIVAL;
@@ -714,9 +707,7 @@ uint32_t season_arg_fixtures(uint32_t league)
 
 /* ---- The stages ---- */
 
-/* ArgPrm::create_stages 0x405950 (thiscall, no argument): the Clausura stage gets the matches of a half, or in one
- * table is complete with no dates; the aggregate table gets the matches of the season. check_complete 0x689ad0 then
- * finds each complete (rows +0x11 against +0xa7 at 0x689b47..0x689b58; the stages at 0x689bbc..0x689be8). */
+/* ArgPrm. */
 void o_00405950(void);
 RT_WRAP(00405950, arg_create_stages)
 {
@@ -743,8 +734,8 @@ RT_WRAP(00405950, arg_create_stages)
             /* No room for the Clausura's rounds (season_arg_schedule): its rows count the class's matches. */
             wr16(g_mem, clausura + COMP_MATCHES, (uint16_t)((n - 1) * (int)g_mem[self + COMP_MEETINGS]));
         } else if (dates <= 1 && !f.halves) {
-            /* No dates (season_arg_schedule): complete, so check_complete returns 1 at once (0x689b09..0x689b11)
-             * and gives it no places, no prize money and no news. */
+            /* No dates (season_arg_schedule): complete, so check_complete returns 1 at once (0x689b09..0x689b11) and
+             * gives it no places, no prize money and no news. */
             wr32(g_mem, clausura + COMP_COMPLETE, 1);
         } else {
             wr16(g_mem, clausura + COMP_MATCHES, (uint16_t)f.matches);
@@ -753,8 +744,7 @@ RT_WRAP(00405950, arg_create_stages)
     if (readable(aggregate)) wr16(g_mem, aggregate + COMP_MATCHES, (uint16_t)(f.matches * (f.halves ? 2 : 1)));
 }
 
-/* League::record_season_honours 0x684640 (thiscall, no argument): ArgPrm::record_season_honours calls it for the
- * Clausura stage (vtable +0x30 at 0x405edc). A Clausura of no dates (one table) has no champion. */
+/* League::record_season_honours 0x684640 (thiscall, no argument). */
 void o_00684640(void);
 RT_WRAP(00684640, league_record_honours)
 {
@@ -798,7 +788,7 @@ static int in_division(uint32_t self, int32_t id)
 }
 
 /* A record of the second division whose club is in the Primera now and has matches of the last seasons in it
- * (season_sizes_arg.h). The matches are the s8 at +0xc, +0xf and +0x12 (0x409eb5..0x409ec3). */
+ * (season_sizes_arg.h). */
 static int record_absent(uint32_t self, uint32_t rec)
 {
     uint32_t prm = prm_object(), clubs = rd32(g_mem, CLUBS);
@@ -871,14 +861,8 @@ void season_arg_averages_fit(uint32_t self, int n, const char *file)
                 file, (int16_t)rd16(g_mem, self + COMP_YEAR), n, have, keep, stale);
 }
 
-/* ArgPrm::update_relegation_averages 0x406570 (thiscall (new_season), ret 4). At the end of a season (0, from
- * ArgPrm::record_season_honours 0x405cac) the records first take the count of the division: the original keeps the
- * count of its first season (+0x34 at 0x405f02), so the clubs of a grown division found no record and the last two
- * records were not the last two clubs. */
-/* The averages of the season just played, as ArgPrm::update_relegation_averages(0) left them at its end (each record's
- * +4, points over matches of three seasons, 0x4066dc..0x4066f8): start_new_season 0x405720 calls update(1) (0x40572e)
- * before the chain, which drops the oldest season (0x406669..0x4066a0) and sorts on the other two. The size step
- * (season_arg_step_order) ranks by these. */
+/* ArgPrm::update_relegation_averages 0x406570 (thiscall (new_season), ret 4). */
+/* The averages of the season just played, as ArgPrm. */
 static struct { uint32_t obj; int year, n; int32_t id[SNAP_MAX]; float avg[SNAP_MAX]; } snap;
 
 void o_00406570(void);
@@ -911,8 +895,7 @@ RT_WRAP(00406570, arg_update_averages)
 }
 
 /* ArgPrm::init_relegation_averages 0x405ef0 (thiscall, no argument), called by the constructor (0x404457): it writes
- * 20 records of 2001 clubs (the last at 0x406441) into a block of the count's records (0x405f0a). A season game with
- * fewer than 20 clubs (a database short of clubs, D12) gets the original's empty records instead. */
+ * 20 records of 2001 clubs (the last at 0x406441) into a block of the count's records (0x405f0a). */
 void o_00405ef0(void);
 RT_WRAP(00405ef0, arg_init_averages)
 {
@@ -940,15 +923,7 @@ void season_arg_averages_empty(uint32_t self, int n)
     wr16(g_mem, self + AVERAGE_COUNT, (uint16_t)(block ? n : 0));
 }
 
-/* The clubs that go down at the end of a season of the rules row (gap row 54; research notes of 15 November 2026 from
- * RSSSF arg02 to arg2026, es and en Wikipedia): the worst averages, then (from the 2023 season) the worst club of the
- * annual table that the averages did not send down. Rows are the game's editions (row 2014 the 2015 season, row 2015
- * the 2016 tournament, row 2016 the 2016/17 season, row 2022 the 2023 season). Rows to 2011 also had a promoción of
- * the 17th and 18th of the averages against the second division: rows 2002 to 2011 play it as two ties of the Primera
- * (season_arg_stages.c promo_advance), the 2001 edition as the second division's own ties (0x408910). Its losers go
- * down after the clubs of arg_down (arg_record_honours). Rows
- * from 2026 take the 2027 format (one by the averages, one by the annual table). The counts are
- * season_arg_down_places (season_arg_plan.c). */
+/* The clubs that go down at the end of a season of the rules row. */
 #define F_SORT_TABLE 0x006827d0u    /* League::sort_table, thiscall (rows or 0), ret 4 */
 #define F_RECORD_HONOURS 0x00684640u
 #define F_ADD_HISTORY 0x004afce0u   /* cdecl (object, 1st, 2nd, 3rd, host): a row of the history (0x4afd4d..0x4afd7b) */
@@ -957,12 +932,9 @@ void season_arg_averages_empty(uint32_t self, int n)
 #define STATUS_DOWN 3               /* 0x405e4f */
 
 /* The clubs that go down at the end of the season of an ArgPrm (arg_down): the worst averages first, then the worst
- * club of the annual table that the averages kept. It first brings the averages to the season's points with
- * update_relegation_averages(0) (vtable +0x34, as 0x405cb0): that call only rewrites each club's slot of the current
- * season from the annual table and sorts (0x406589..0x40671b), so a second call gives the same records. Returns the
- * count (0 on unwinding), with the count by the averages, the lowest average kept and the annual table's place. */
-/* The clubs of the division by the averages as the records hold them, the worst first (the records are sorted, the last
- * the worst). 0.7.4 slice 20: a tie-break match between two level clubs puts its loser at the worse place. */
+ * club of the annual table that the averages kept. */
+/* The clubs of the division by the averages as the records hold them, the worst first (the records are sorted, the
+ * last the worst). 0.7.4 slice 20: a tie-break match between two level clubs puts its loser at the worse place. */
 static int avg_order(uint32_t self, int32_t *id, float *av, int max)
 {
     uint32_t recs = rd32(g_mem, self + AVERAGES), clubs = rd32(g_mem, CLUBS), w, l;
@@ -1061,13 +1033,7 @@ int season_arg_promo_primera(uint32_t self, uint32_t *club)
     return 2;
 }
 
-/* Items 286 and 291: the moves of a season that the place bytes do not hold.
- * The Primera: ArgPrm::set_up_rules writes 0 relegation places (0x4056d1), because the class sends down by its averages:
- * the row's direct places, or the last two records of the class (0x405cb3, 0x405d6a). A loser of the promoción goes down
- * after them (arg_record_honours), so the 17th and 18th of the averages are its 2 play-off places to row 2011.
- * The second division in the class's form (2001/02): the Apertura's winner (+0xbe 1) and the Reducido's winner (status 0
- * at 0x408d54) go up; 2 go down by the averages (0x408666) and the size step sends down the surplus over the next row.
- * In one table of rows 2002 to 2011 the two clubs after the direct places play the Primera's promoción (promo_advance). */
+/* Items 286 and 291: the moves of a season that the place bytes do not hold. */
 void season_arg_report_places(uint32_t obj, int *up, int *po_up, int *po_down, int *down)
 {
     int year = readable(obj) ? (int16_t)rd16(g_mem, obj + COMP_YEAR) : 0;
@@ -1102,8 +1068,7 @@ void season_arg_report_places(uint32_t obj, int *up, int *po_up, int *po_down, i
     }
 }
 
-/* Item 291: the row of 2001/02 sends down the worst coefficients. The records hold each club's average (+4, as
- * season_arg_step_order reads the Primera's); a club with no record goes after those that have one. */
+/* Item 291: the row of 2001/02 sends down the worst coefficients. */
 void season_arg_second_step_order(uint32_t obj, uint32_t *club, int n)
 {
     if (!season_sizes_on() || !readable(obj) || n < 1 || n > SNAP_MAX) return;
@@ -1139,8 +1104,8 @@ void season_arg_second_step_order(uint32_t obj, uint32_t *club, int n)
                 (int16_t)rd16(g_mem, obj + COMP_YEAR), rd32(g_mem, club[n - 1]), n > 1 ? rd32(g_mem, club[n - 2]) : 0u);
 }
 
-/* The clubs (club records) that will go down at the end of the season, for the Clausura's knockout (gap row of
- * art. 14.1.2 of the LPF reglamento 2025 and 2026: a club in the relegation zone does not play it). Returns the count. */
+/* The clubs (club records) that will go down at the end of the season, for the Clausura's knockout (gap row of art.
+ * 14.1.2 of the LPF reglamento 2025 and 2026: a club in the relegation zone does not play it). */
 int season_arg_relegated(uint32_t self, uint32_t *club, int max)
 {
     int n = (int16_t)rd16(g_mem, self + COMP_CLUBS);
@@ -1154,11 +1119,7 @@ int season_arg_relegated(uint32_t self, uint32_t *club, int max)
     return k;
 }
 
-/* ArgPrm::record_season_honours 0x405ca0 (thiscall, no argument): the original sends down the clubs of the last two
- * records of the averages (+0x34 - 2 and - 1 at 0x405cb3, 0x405d6a): vtable +0x40 (club, 3, -1, 0, 0) and +0x68 (club,
- * -2, place, place, place), status 3 in the rows of the league, stages[0] and stages[1] (0x405e23..0x405ec8), then
- * League::record_season_honours 0x684640 for the league and stages[0] +0x30. In a season game with the sizes on the
- * same steps run for the clubs of the row (arg_down). */
+/* ArgPrm. */
 void o_00405ca0(void);
 RT_WRAP(00405ca0, arg_record_honours)
 {
@@ -1242,9 +1203,8 @@ RT_WRAP(00405ca0, arg_record_honours)
         }
         fprintf(stderr, "\n");
     }
-    /* 0.7.4 slice 20: after a Superfinal the half of its winner comes last, so that the newest title is the winner's: the
-     * Supercopa Argentina of the next year takes it (season_new_cups.c), as in 2013 and 2014. The 2012/13 Superfinal is a
-     * league title of its own (es.wikipedia Copa Campeonato; that of 2013/14 a national cup). */
+    /* 0.7.4 slice 20: after a Superfinal the half of its winner comes last, so that the newest title is the winner's:
+     * the Supercopa Argentina of the next year takes it (season_new_cups.c), as in 2013 and 2014. */
     uint32_t clausura = rd32(g_mem, stages), sw = 0, sl = 0, first_row = 0;
     int super = season_arg_stage_kind(self, NULL) == SEASON_ARG_KO_SUPER && season_arg_po_superfinal_result(self, &sw, &sl);
     if (super) first_row = season_po_row_of(self, sw) == 0;
@@ -1322,9 +1282,7 @@ uint32_t rt_arg_count(uint32_t original)
 
 /* ---- The size step (D13) ---- */
 
-/* ArgPrm::process_promotion_relegation_chain 0x4067f0 (thiscall (arg), ret 4; vtable +0xb0, called by
- * start_new_season 0x405737): it moves the clubs itself (0x6830b0 at 0x406864, 0x6831a0 at 0x4068bc), not through
- * league_promote_and_relegate 0x689c80, so the step gets the pair here. */
+/* ArgPrm. */
 void o_004067f0(void);
 RT_WRAP(004067f0, arg_chain)
 {
@@ -1334,9 +1292,7 @@ RT_WRAP(004067f0, arg_chain)
         int32_t id = (int32_t)rd32(g_mem, KEY_SECOND);
         if (readable(table) && id >= 0) season_arg_reducido_chain(rd32(g_mem, table + 4u * (uint32_t)id));
         /* The promoción's winners of the second division go up: status 0 in its table (0x406839); its losers stay
-         * down: 0xfe, as the second division's own ties (0x408cd0). Its stages still exist here (start_new_season
-         * frees them after the chain, 0x4057b5). With the sizes off arg_record_honours sent no loser down, so no
-         * winner goes up either. */
+         * down: 0xfe, as the second division's own ties (0x408cd0). */
         uint32_t pd[2], pu[2], tw[2], tl[2];
         int np = season_arg_promo_results(self, pd, pu), nt = season_arg_promo_ties(self, tw, tl);
         uint32_t objects = rd32(g_mem, COMP_OBJECTS);
@@ -1353,8 +1309,7 @@ RT_WRAP(004067f0, arg_chain)
         }
     }
     if (season_sizes_on() && is_prm(self) && logging()) {
-        /* The clubs the chain moves: ArgPrm rows of status 3 go down (0x406895), ArgSecond rows of status 0 or 5 go
-         * up (0x406839); 0xfe marks the clubs a promoción kept (0x408cd0). */
+        /* The clubs the chain moves. */
         uint32_t objects = rd32(g_mem, COMP_OBJECTS);
         int32_t key = (int32_t)rd32(g_mem, KEY_SECOND);
         uint32_t lg[2] = {self, readable(objects) && key >= 0 ? rd32(g_mem, objects + 4u * (uint32_t)key) : 0};

@@ -1,10 +1,4 @@
-/* The regions and the final ties of the Japanese transition season of 2026 (season_jap_vision_plan.h).
- *
- * The regions: "J1 100 Year Vision League" (Wikipedia, read 2 December 2026): East the ten clubs of the capital area,
- * Kashima, Mito, Urawa, Chiba, Kashiwa, FC Tokyo, Verdy, Machida, Kawasaki and Yokohama F. Marinos; West the ten others.
- * "J2/J3 100 Year Vision League" (Wikipedia, read 2 December 2026, "Participating clubs"): East A, East B, West A and
- * West B of ten, 20 J2 and 20 J3 clubs. The towns stand from the north-east to the south-west, so a J1
- * of the real clubs gives the real regions and any other set of clubs two regions by the map. */
+/* The regions and the final ties of the Japanese transition season of 2026 (season_jap_vision_plan.h). */
 #include "season_jap_vision_plan.h"
 
 #include <stddef.h>
@@ -72,9 +66,7 @@ void jap_vision_tie(int ties, int rank, int legs, int list[2])
 }
 
 /* "Participating clubs" of the J2/J3 page, by a part of the name of their records; then the 20 clubs of the J1 page. */
-/* A '/' parts the names of one record in the databases: its own and earlier ones (Kagoshima 28, Nagano 7733, Nara 7759,
- * Akita 349, Fukushima 4222, Kumamoto 6205, Gifu 4385, Okayama 8184 and Yamaguchi 12978 got the club's name later); '='
- * the whole name. */
+/* A '/' parts the names of one record in the databases. */
 static const char *const REAL[JAP_VISION_REAL] = {
     "vanraure", "blaublitz/=akita", "vegalta", "montedio", "tochigi sc/tochigi s.c.", "tochigi city/tochigi uva",
     "thespa/thespakusatsu", "yokohama fc", "bellmare", "sagamihara",
@@ -89,9 +81,7 @@ static const char *const REAL[JAP_VISION_REAL] = {
     "sanfrecce", "avispa", "v-varen",
 };
 
-/* A second, youth, school or university team of the databases: "Gamba Osaka U-23", "FC Tokyo 23", "FC Gifu II", "Tokushima
- * Vortis High School", "Hachinohe University" (Tochigi City itself is in the University League of the December 2025 data,
- * so the division does not tell). */
+/* A second, youth, school or university team of the databases. */
 int jap_vision_other(const char *name)
 {
     static const char *const WORDS[] = {"reserves", "u-", "23", "ii", "high", "school", "university"};

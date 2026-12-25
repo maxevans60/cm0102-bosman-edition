@@ -1,27 +1,7 @@
-/* Native Shortlist_Manager::staff_interest_in_joining_club 0x846920 (native.h, slice N-join, issue 76).
- *
- * thiscall (this, Staff *staff, Club *club, int check_wages, char mode, char squad_status, uint32_t *out_reasons),
- * ret 0x18, float result in st0 (here: double). 3829 instructions, translated block by block with the original's
- * addresses as labels (L_xxxxxx). The frame: ebp = sp - 4; esp = ebp & ~7 (A); the SEH record at A - 0xc; after
- * the sub 0xe4 and the pushes of ebx, esi and edi the frame base FR = A - 0xfc. "[FR + n]" below is the original's
- * [esp + n] at a point with no pushed arguments. A callee entered after k pushes has sp = FR - 4k - 4.
- *
- * Stack slots that stay in g_mem (a callee reads or writes them): the two Date objects at FR + 0x98 and FR + 0x90
- * (Date::Date 0x54a110, later Date arguments), the Date::sub_days result at FR + 0x44, and the others named where
- * they are used. All other locals are C variables. The SEH record (fs:[0]) is not written: the original restores
- * it before each return, and an unwinding through this function stops native code (nx_call).
- *
- * Reads of g_mem: the staff record (staff + 0x00 .. 0x6d), the staff's nation (staff + 0x61) and preferences
- * (staff + 0x69), the clubs (club + 0x00 .. 0x1df), club nations (+0x53), the contract records (get_contract), the
- * contract table [0xae2d0c] + id * 0x4f, the club table [0xae23b4], the date [0xae2c90], the nation ids
- * [0x9d0118], [0x9d011c], [0x9cf2ac], [0x9cf51c], [0x9cf360], [0x9cf6f8], the tables [0xae2d14], [0xae23d0], the
- * x87 constants of .rdata (0x967878 ..).
- * Writes of g_mem outside the stack: [0xae1080] (the contract of the staff, 0x846a58) and *out_reasons. All other
- * writes come from the callees. */
+/* Native Shortlist_Manager. */
 #include "native.h"
 
-/* The x87 rounds each operation. Clang on arm64 fuses a * b + c into one fma by default (-ffp-contract=on), which
- * rounds once: switch that off for this file. */
+/* The x87 rounds each operation. */
 #pragma STDC FP_CONTRACT OFF
 
 NATIVE_IMPL(00846920);
@@ -49,12 +29,8 @@ void f_0085e410(void); /* STAFF_CONTRACT::STAFF_CONTRACT */
 void f_00864550(void); /* STAFF_CONTRACT::default_staff_contract */
 void f_005968d0(void); /* Finance::get_max_wage */
 
-/* Own copies of four pure leaves (they read only; the slice N-job may add them to the set as well, so they stay static
- * here). Each takes (a, b) as the original's [esp + 4], [esp + 8].
- * 0x547d30 staff_dislikes_club(staff, club): [[staff + 0x65] + 0x10 / 0x14 / 0x18] == club.
- * 0x547d60 staff_favours_club(staff, club): [[staff + 0x65] + 0x4 / 0x8 / 0xc] == club.
- * 0x547810 (a, b): [[b + 0x65] + 0x1c / 0x20 / 0x24] == a.  0x547840 (a, b): [[b + 0x65] + 0x28 / 0x2c / 0x30] == a.
- * A null pointer in any operand gives 0. */
+/* Own copies of four pure leaves (they read only; the slice N-job may add them to the set as well, so they stay
+ * static here). */
 static inline uint32_t pref3(uint32_t owner, uint32_t v, uint32_t off)
 {
     if (!owner || !v) return 0;
@@ -76,22 +52,15 @@ static inline double join_dist(uint32_t c1, uint32_t c2)
 }
 
 /* The stack image (the brief of 6 December, second round): the native code leaves the stack words that the original
- * leaves, because later code reads stack bytes below its esp that earlier calls left. Three parts:
- * - the frame FR .. FR + 0xff: a local copy fb, loaded from g_mem at the entry, written where the original writes
- *   its frame (I32 .. IF64 with the original's address in a comment), refreshed after a callee that writes into it
- *   (FB_SYNC), and written back at each return (RET);
- * - the words below FR: the arguments and return address of each call (PUT, nx_call), the _ftol frames (FT), and
- *   the callees' own words;
- * - the kept registers at each call (KS): a callee pushes them, so they are set to the original's ebx, esi, edi and
- *   ebp at that call. RET puts the caller's values back, as the original's pops do. */
+ * leaves, because later code reads stack bytes below its esp that earlier calls left. */
 static inline void fbw(uint8_t *fb, uint32_t o, const void *v, size_t n) { memcpy(fb + o, v, n); }
 static inline void put_args(uint32_t sp, uint32_t ra, int k, const uint32_t *a)
 {
     NW32(sp, ra);
     for (int i = 0; i < k; i++) NW32(sp + 4u + 4u * (uint32_t)i, a[i]);
 }
-/* _ftol 0x945640 called at esp B from site: its return address, the push of ebp, the two control words and the
- * fistp qword (0x945640..0x945659). */
+/* _ftol 0x945640 called at esp B from site: its return address, the push of ebp, the two control words and the fistp
+ * qword (0x945640..0x945659). */
 static inline int64_t ftol_at(uint32_t B, uint32_t site, uint32_t ebp, double v)
 {
     int64_t r = n_ftol64(v);
@@ -1545,8 +1514,7 @@ L_84899d:
             st = st + (double)(int16_t)d44s * (double)f5c;
             st = st + (double)(int16_t)c;
             st = st + (double)(int16_t)sv;
-            /* 0x848e89: [FR + 0x58] from g_mem. When club is the contract club, this call never wrote it (0x847dc4 is
-             * on the other path): the original reads the bytes a previous call left there. */
+            /* 0x848e89: [FR + 0x58] from g_mem. */
             float f58;
             memcpy(&f58, fb + 0x58, 4);
             st = st / (double)f58;

@@ -1,5 +1,4 @@
-/* The rounds of a play-off ladder and the ladder of a division in a season (0.7.4 slice 2, season_ladder.h). Host
- * code: no game memory, so the unit test tests/seasons/test_season_ladder.c runs it alone. */
+/* The rounds of a play-off ladder and the ladder of a division in a season (0.7.4 slice 2, season_ladder.h). */
 #include "season_ladder.h"
 #include "season_rules.h"
 

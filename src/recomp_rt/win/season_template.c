@@ -111,9 +111,7 @@ int season_template_plan_from(int base_year, const int *days, int count, int rou
         snprintf(why, (size_t)why_size, "%d class dates for %d rounds", count, rounds);
         return 0;
     }
-    /* The class's dates in the order of the calendar. A class date snaps to its weekday (Date 0x54a2d0), so it can
-     * fall before the date ahead of it: PorSecond 2013/14 makes Sunday 2 March 2014 and then Saturday 1 March. The
-     * plan works on the sorted dates; "from" names the class's own index again at the end. */
+    /* The class's dates in the order of the calendar. */
     int order[SEASON_TEMPLATE_MAX], sorted[SEASON_TEMPLATE_MAX];
     for (int i = 0; i < count; i++) {
         int j = i;
@@ -121,9 +119,8 @@ int season_template_plan_from(int base_year, const int *days, int count, int rou
         order[j] = i;
     }
     for (int i = 0; i < count; i++) sorted[i] = days[order[i]];
-    /* Two class dates on one day (ItaSerB 2003/04 makes 18 January 2004 twice, ItaSerC1a 2013/14 2 March 2014):
-     * a plan that kept both would play two rounds on one day. A shuffled or sequential plan uses the first record of
-     * the day and drops the other. The halves of a mirrored template cannot lose a date, so it keeps the class's. */
+    /* Two class dates on one day (ItaSerB 2003/04 makes 18 January 2004 twice, ItaSerC1a 2013/14 2 March 2014): a
+     * plan that kept both would play two rounds on one day. */
     int distinct = 0;
     for (int i = 0; i < count; i++) {
         if (distinct && sorted[i] == sorted[distinct - 1]) {

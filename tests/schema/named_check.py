@@ -6,7 +6,7 @@ Usage:
 
 Reads the 3.9.68 database through the last named record of each record (named_records, tools/schema/make_schema.c)
 and compares values with what the game's screens show for them in a game from start.sav (Arsenal, 14.7.01).
-docs/research/2026-12-15-named-bytes.md lists the screens. A wrong offset or type of a named field fails here.
+the research notes lists the screens. A wrong offset or type of a named field fails here.
 Exit code 0 when all agree, 1 when one differs, 77 (skip) when the folder has no 3.9.68 data.
 """
 import json
@@ -122,7 +122,7 @@ def main(argv):
                                 for p in ("winner", "runner_up", "third")],
                  [("Matthews", 47), (None, 44), ("Kopa", 33)])
 
-    # club_names_1 (slice GE3, docs/research/2026-12-23-club-finances.md). Arsenal > Finances & Info: Status
+    # club_names_1 (slice GE3, the research notes). Arsenal > Finances & Info: Status
     # Professional. The rest are the 3.9.68 values that the research's new game carries over: the starting balance
     # from cash, the attendances in the save's club.dat, Man Utd the one PLC of the Premier Division clubs below.
     club = {r["name"]: r for r in read("club.dat", "club")}
@@ -135,7 +135,7 @@ def main(argv):
     want("Man Utd PLC and crowd", (united["plc"] != 0, united["average_attendance"]), (True, 67674))
     want("owns_stadium in the data", sorted({r["owns_stadium"] for r in club.values()}), [0])
     want("training facilities", sorted({r["training_facilities"] for r in club.values()}) == list(range(21)), True)
-    # Non-player rows (slice GE1, docs/research/2026-12-23-non-player-attributes.md). The plain values reach the save
+    # Non-player rows (slice GE1, the research notes). The plain values reach the save
     # of a new game as they are: in start.sav Arsène Wenger's profile shows Level of Discipline 10 and Working With
     # Youngsters 20, and his row holds Preferred Formation 3 (4-4-2 on the profile, 0x87b90d). The relative values
     # are database ratings. Every field of three rows is checked, so a field at a wrong offset fails. The non-player

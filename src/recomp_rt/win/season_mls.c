@@ -1,23 +1,4 @@
-/* The MLS with clubs that the original does not know (0.6.0 slice 18).
- *
- * The UsaMls class plays three groups of 4 clubs (UsaMls::create_table 0x908560 sets 4 at 0x908572 and takes the
- * clubs of group 0x413, UsaMls::create_second_division_stage 0x908fc0 takes 0x47b, 0x9091e0 takes 0x414). The
- * group of a club comes from usa_mls_get_club_division 0x909ec0, which knows the 12 MLS clubs of the original by
- * their key ids (0x9d037c..0x9d03a8, compares at 0x909ee5..0x909f6b) and stops at usa_mls.cpp 1819 (push 0x71b
- * at 0x909f96, box 0x5e8290 at 0x909fbe) for any other club whose division is the American Major League (key id
- * [0x9cf590], compare at 0x909edd). usa_mls_get_club_all_star_conference 0x90a000 does the same for the two
- * All-Star conferences (0x413 and 0x414, stop at usa_mls.cpp 1859, push 0x743 at 0x90a0d6).
- *
- * The club moves of a season game (season_clubs.c) put the real MLS clubs of the season into the division, up to
- * the 12 that the class takes. So the runtime gives each club that the original does not know a free place:
- * - a club of another division, or a known club, goes to the original (the same result in every game);
- * - an unknown club of the MLS takes the group with the fewest clubs that has fewer than 4 (ties: 0x413, 0x47b,
- *   0x414), counting the clubs of the division in the order of the club table, the known clubs first with their
- *   own group. So every group holds 4 clubs when the division holds 12. A club after the 12th gets 0, the value
- *   of a club that is not in the MLS: no group takes it;
- * - its All-Star conference: 0x413 for group 0x413, 0x414 for group 0x414, and for group 0x47b the conference
- *   with fewer clubs (the original splits group 0x47b 2 and 2).
- * The base game holds only the 12 known clubs, so it never reaches the new path. */
+/* The MLS with clubs that the original does not know (0.6.0 slice 18). */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -157,18 +138,7 @@ RT_WRAP(0090a000, mls_club_conference)
     rt_ret_cdecl((rd32(g_mem, club) & 0xffff0000u) | conference);
 }
 
-/* The MLS play-off rounds in a season game (rule O284, row arg-usa-218). UsaMls::create_schedule 0x9072d0 writes
- * the play-off and final round records with flag 0x20 in the match flags (+0x0d 0x230 at 0x907fe7 and 0x908068,
- * +0x0f 0x30 at 0x908003 and 0x90808b, +0x11 0x20 at 0x908009 and 0x908091, the final +0x0d 0x220 at 0x9081c2;
- * cup round record doc, section 2). With 0x20, CM3_MATCH_ENGINE::period_completed 0x6bd930 starts the run-in
- * shootout (state 1 at 0x6bdb1c) in place of penalties (flag 0x1, state 4 at 0x6bdaf7). In it both sides can miss
- * every kick: Kansas City Wizards v Washington DC United (2021 start, October 2021 database, day 287 of 2023) was
- * still 0-0 after 127 kicks a side, the signed kick counter (+0x8e9f) wrapped, kick % 11 read before the taker
- * order (0x6be931..0x6be96a) and the taker became an object that is no player (match_pl.cpp 4885 at 0x6f4731). A
- * run with three substitutes forced met the same 0-0 run-in (San Jose Earthquakes v Atlanta United FC, 40 kicks).
- * MLS dropped the shootout for the 2000 season; from 2002/03 its play-offs go to extra time and then penalties
- * (row arg-usa-218). In a season game the flag becomes 0x3; the base game keeps 0x20 (Q152). The seasons.py sites
- * call this; the init_match wrap (season_match_grid.c) maps a fixture made before (an older save's table). */
+/* The MLS play-off rounds in a season game (rule O284, row arg-usa-218). */
 uint32_t rt_mls_round_flags(uint32_t flags)
 {
     if (!(flags & 0x20u) || !season_code_on() || (season_start_year() == SEASON_FIRST_YEAR && !season_changing_rules()))
@@ -176,29 +146,7 @@ uint32_t rt_mls_round_flags(uint32_t flags)
     return (flags & ~0x20u) | 0x3u;
 }
 
-/* ======== The MLS of real life from 2002 (0.7.2 gap row 7) ========
- *
- * In a season game whose sizes run (season_sizes_on: a changing-rules game, or a start after 2001), an MLS edition
- * of 2002 or later plays the real season (season_mls_plan.h): one table of the division's clubs (the row's count,
- * season_clubs.c class_size), the conference tables as two League_Stages with no fixtures of their own, the
- * unbalanced regular season planned in C, and the play-off by conference. The base game (a 2001 start with fixed
- * rules) keeps the original's form in every season, so the same-save set is unchanged.
- *
- * The original's pieces (re-mls notes, run-logs/0.7.2-gap07/re-mls.md):
- * - UsaMls::create_table 0x908560: +0x3e = 4, +0xb1 = new(0xec), League::init_table_row 0x687430 (thiscall: row,
- *   club, 0, 0) for each club of division +4 and group 0x413 (0x908604..0x90862e).
- * - UsaMls::create_season_fixtures 0x9086e0: the fixture prototype (0x9087eb..0x9088e0), one fixture a match through
- *   Stadium::set_fixture_venue 0x85c260 (this [0xdd7ef4]; record +0x3d, &fixture, +0x24) and
- *   FIXTURE_MANAGER::add_fixture 0x5aa680 (this [0xae2a58]; &fixture, 1) (0x908bf7..0x908c27); at the end the
- *   template of stage -1 (32 records) in +0xba and +0x3a = 0x413 (0x908db9..0x908de3).
- * - The stages 0x908fc0 and 0x9091e0: League_Stage::League_Stage 0x68b100 (new 0xee, 22 arguments); with no template
- *   it makes no fixtures (0x68b3ad..0x68b3b5) and keeps one record of today (0x68b46c..0x68b495). UsaMls::add_result
- *   0x9099d0 gives each result to the main table and to both stages while +0x30 is 1, and a table counts the row of
- *   each of its clubs on its own (League::apply_result_to_table 0x685f60), so the stages are the conference tables.
- * - UsaMls::get_club_array 0x909a40 (12 clubs) and UsaMls::set_predicted_positions 0x909bb0 (places 1, 4, 7, 10 of
- *   three tables, Comp_Stats 0x4a2540) take a table of N in the new form.
- * - UsaMls::create_playoff_stage 0x9094c0: Cup_Stage::Cup_Stage 0x522e00 of 8 clubs with the template of stage 2
- *   (vtable +0x3c, 0x9096d4), stages[2], Cup::set_up_round 0x51c800 (0x9097ac). */
+/* ======== The MLS of real life from 2002. */
 
 #define MLS_VTABLE 0x970844u
 #define F_MALLOC 0x00944e46u
@@ -249,8 +197,9 @@ static int club_group(uint32_t club, int season) { return season_mls_group(club_
 #define COMP_DATES 0xa9u
 #define COMP_TABLE 0xb1u
 #define COMP_TEMPLATE 0xbau
-#define MLS_STAGES 12                 /* the stage array of the new form: 2 tables, at most 4 rounds (a series round
-                                       * 3 stages, at most 2 of them), the final */
+#define MLS_STAGES 12                 /* the stage array of the new form: 2 tables, at most 4 rounds (a series round 3
+                                       * stages, at most 2 of them), the final.
+                                       * */
 #define F_DRAW_DATE 0x00521e60u       /* cup_set_round_draw_date, cdecl (table, round, day, month, year+, weekday, year) */
 #define F_MATCH_DATE 0x00521eb0u      /* cup_set_round_match_date, cdecl (+ a7, year, venue) */
 #define NO_WEEKDAY 0xffffffffu
@@ -305,26 +254,18 @@ static int form_season(uint32_t obj)
 {
     int edition = !season_changing_rules() || season_change_is_creating() ? season_start_year()
                                                                           : (int16_t)rd16(g_mem, obj + COMP_YEAR);
-    /* 0.7.4 slice 22: from the calendar move edition Y is the season Y-Y+1, the real season after the sprint season of
-     * 2027 for Y 2027 (season_calendar_move.h), so its form is that of the year it ends in. */
+    /* 0.7.4 slice 22: from the calendar move edition Y is the season Y-Y+1, the real season after the sprint season
+     * of 2027 for Y 2027 (season_calendar_move.h), so its form is that of the year it ends in. */
     return edition + (season_move_state_of(obj, "usa_mls") == SEASON_MOVE_AFTER);
 }
 
 static int in_table(uint32_t table_obj, uint32_t club);
 static uint32_t row_club(uint32_t obj, int i);
 static const MlsPlayoff *star_playoff;  /* while mls_all_star_squads has put its rows in the tables (below): the
-                                           play-off of the edition, as playoff_of gave it before */
+                                         * play-off of the edition, as
+                                         * playoff_of gave it before. */
 
-/* The play-off of the edition; a save of an earlier build keeps its own (season_mls_playoff_saved). A season of
- * 2027-28 or later that a build before the divisions made has the tables of that build: two conference tables of
- * the new form (stage 0 holds fewer clubs than the main object), or the original's three tables of 4 (the main
- * object and stages 0 and 1 each hold 4 other clubs of a league of 12, so stage 0 lacks the main object's first
- * club). In the divisions, stage 0 and the main object each hold every club. While the All-Star rows are in the
- * tables the answer from before stays (star_playoff). Such a season plays on with the
- * play-off of 2026, the form that the build gave it. Up to 0.8.2 only the first case was seen: the save of issue
- * 207 (0.7.2, MLS 2030 in the original's tables) took the divisions, its All-Star squads came from stage 1 alone (4
- * West clubs, no East club), and UsaMlsAllStars::select_squads stopped at usa_mls_all_stars..cpp 476 (fewer than
- * 30 players, 0x90abe4) on day 204 of 2030 (F341). */
+/* The play-off of the edition; a save of an earlier build keeps its own (season_mls_playoff_saved). */
 #define MLS_LAST_CONFERENCES 2026
 static const MlsPlayoff *playoff_of(uint32_t obj)
 {
@@ -356,10 +297,7 @@ static int divisions_on(uint32_t obj)
 }
 
 /* 1 when stage 0 is the real Division Series table: a league of 5 divisions of 6 has the plan of the real schedule
- * (season_mls_plan) and make_season gives stage 0 its 10 matches a club (+0xa7, fewer than stage 1's). Another league
- * (a database that lacks a club) has unequal division matches, and a table whose clubs play different counts never
- * completes: its stage 0 has the match count of stage 1 and takes every match, and the division winners are the best
- * club of each division in the one table. The save keeps +0xa7, so a loaded game keeps its choice. */
+ * (season_mls_plan) and make_season gives stage 0 its 10 matches a club (+0xa7, fewer than stage 1's). */
 static int series_real(uint32_t obj)
 {
     if (!divisions_on(obj)) return 0;
@@ -368,8 +306,8 @@ static int series_real(uint32_t obj)
     return readable(s0) && readable(s1) && (int16_t)rd16(g_mem, s0 + COMP_MATCHES) < (int16_t)rd16(g_mem, s1 + COMP_MATCHES);
 }
 
-/* The club count of the division in a season of the new form: the count of its row (row Y - 1 holds the real
- * season Y, season_sizes_edition), at most MLS_MAX_CLUBS. -1 when the original's form plays. */
+/* The club count of the division in a season of the new form: the count of its row (row Y - 1 holds the real season
+ * Y, season_sizes_edition), at most MLS_MAX_CLUBS. -1 when the original's form plays. */
 static int row_clubs(int season)
 {
     int s = season_rules_last_season(season_sizes_edition("usa_mls", season), "usa_mls");
@@ -415,8 +353,7 @@ static int in_table(uint32_t table_obj, uint32_t club)
     return 0;
 }
 
-/* The conference of a club in the new form: GROUP_A (East) or GROUP_C (West) by the conference stage that holds it,
- * else by its name; 0 when the original answers. */
+/* The conference of a club in the new form. */
 static uint32_t star_club[4];           /* the clubs of stage 0's rows while select_squads runs (its wrap below) */
 static int star_conf[4];
 
@@ -435,11 +372,7 @@ static int new_conference(uint32_t club)
     return club_conference(club, form_season(obj)) == MLS_WEST ? GROUP_C : GROUP_A;
 }
 
-/* The clubs that fold and join at the season change (0.7.3 slice 6, issue 157, decision L7). UsaMls::start_new_season
- * 0x908e00 adds 1 to the edition (0x908e68), calls set_up_rules (0x908e6e) and then create_table (0x908eac), so the
- * wrap of create_table sees the new edition before any table of it exists (season_closed_step.h). Only with changing
- * rules on, and never at a new game: the club moves apply the same plan to the first edition (season_clubs.c
- * closed_moves). */
+/* The clubs that fold and join at the season change (0.7.3 slice 6, issue 157, decision L7). */
 static void closed_step(uint32_t obj)
 {
     if (!season_changing_rules() || season_change_is_creating()) return;
@@ -454,8 +387,7 @@ void o_00909a40(void);
 void o_00909bb0(void);
 void o_009094c0(void);
 
-/* UsaMls::create_table 0x908560, thiscall, returns 1 when the table is full. New form: every club of the division,
- * in the order of the club table, up to MLS_MAX_CLUBS. */
+/* UsaMls::create_table 0x908560, thiscall, returns 1 when the table is full. */
 RT_WRAP(00908560, mls_create_table)
 {
     uint32_t obj = cpu.ecx;
@@ -470,8 +402,8 @@ RT_WRAP(00908560, mls_create_table)
     for (int i = 0; i < count; i++) n += rd32(g_mem, table + (uint32_t)i * CLUB_SIZE + CLUB_DIVISION) == rec;
     if (n > MLS_MAX_CLUBS) n = MLS_MAX_CLUBS;
     wr16(g_mem, obj + COMP_CLUBS, (uint16_t)n);
-    /* +0xa7, the matches of a club, before the rows: a row keeps one byte a match in a block of +0xa7 bytes (the
-     * load sizes it so, League::load_from_temp_file 0x688c59..0x688c61); set_up_rules wrote 32 (0x908660). */
+    /* +0xa7, the matches of a club, before the rows: a row keeps one byte a match in a block of +0xa7 bytes (the load
+     * sizes it so, League::load_from_temp_file 0x688c59..0x688c61); set_up_rules wrote 32 (0x908660). */
     const MlsSchedule *sched = season_mls_schedule(form_season(obj));
     if (sched) {
         /* sort_table writes the block at the match that a club played (0x682b0f): the most that the plan can give. */
@@ -498,8 +430,7 @@ RT_WRAP(00908560, mls_create_table)
     }
     int edition = (int16_t)rd16(g_mem, obj + COMP_YEAR);
     fprintf(stderr, "recomp: mls: %d table of %d clubs (season %d form)\n", edition, k, form_season(obj));
-    /* closed_step brings the league to its row. This line names an edition that still differs: a human manages a
-     * club that folded, or a club of a custom database is missing. The run check (league_size_run.py) fails on it. */
+    /* closed_step brings the league to its row. */
     int want = row_clubs(form_season(obj));
     if (want > 0 && k != want)
         fprintf(stderr, "recomp: mls: %d: %d clubs, the row %d: %s\n", edition, k, want,
@@ -508,8 +439,7 @@ RT_WRAP(00908560, mls_create_table)
 }
 
 /* One conference table: a League_Stage of the conference's clubs with no template, so no fixtures (0x68b3b5).
- * matches: the matches of a club in it (+0xa7 of the stage). A stage is complete when every row's played byte (+0x11)
- * is at least +0xa7 (0x689b47..0x689b64), and the play-off starts only then. */
+ * matches: the matches of a club in it (+0xa7 of the stage). */
 static int make_stage(uint32_t obj, int index, const uint32_t *clubs, int n, uint16_t group, int matches)
 {
     uint32_t list = game_malloc((uint32_t)(n > 0 ? n : 1) * 4u);
@@ -686,7 +616,8 @@ static int make_season(uint32_t obj)
         if (plan.games[i] < low) low = plan.games[i];
     if (s->divisions) {
         /* 2027-28: stage 0 the Division Series table (every club, only the matches inside a division count, the
-         * add_result wrap below) and stage 1 the one table of the regular season (every club, every match). */
+         * add_result wrap below) and stage 1 the one table of the regular season (every club, every match).
+         * */
         int series = plan.real ? plan.own * (MLS_DIVISION_CLUBS - 1) : games;
         if (!make_stage(obj, 0, clubs, n, GROUP_A, series) || !make_stage(obj, 1, clubs, n, GROUP_C, games)) return 0;
         int in[MLS_MAX_GROUPS] = {0};
@@ -771,20 +702,7 @@ RT_WRAP(00909bb0, mls_predicted)
     rt_ret_stdcall(0, 0);
 }
 
-/* UsaMlsAllStars::select_squads 0x90a980, thiscall, ret 0. It reads the MLS object ([0xadadfc][[0x9cf590]],
- * 0x90a99b..0x90a9bd) and 4 rows (0x90aa1b, row step 0x3b at 0x90ab7d) of three tables. The East squad takes every
- * club of the main table's rows (+0xb1, 0x90aaf2..0x90aafc) and the clubs of stage 0's rows that are East (0x90a000
- * gives 0x413, 0x90aab1..0x90aacb). The West squad takes every club of stage 1's rows (0x90aceb..0x90acf5) and the
- * clubs of stage 0's rows that are West (0x414, 0x90acaa..0x90acc4). The players of each club's squad (+0xd7, 50
- * slots) who are fit and free join the list (0x90aaff..0x90ab50), and 0x6e2000 picks the squad from it (0x90ac8e).
- * In the new form the main table holds every club and stage 0 is the East table, so an East club in the first 4 rows
- * of both gave its players twice, and MATCH_MAN::pick_team 0x6dbc50 stopped at match_man..cpp 1225 (a player twice in
- * the pick, test 0x6dd3c1) on day 214 of 2002 (run1 of gap row 7).
- * New form: for the call, the three tables read 4 rows each that hold no club twice: the main table the first 4
- * clubs of the East table, stage 0 the 5th and 6th clubs of each conference table, stage 1 the first 4 clubs of the
- * West table. So each squad comes from the best 6 clubs of its conference. A missing club is an empty club record
- * (no players, no division: 0x90a000 gives 0 at 0x90a00f). While the call runs, the conference of a club of stage
- * 0's rows is the table it came from. The tables are set back after the call. */
+/* UsaMlsAllStars::select_squads 0x90a980, thiscall, ret 0. */
 void o_0090a980(void);
 
 static void put_rows(uint32_t rows, const uint32_t *clubs, uint32_t empty)
@@ -802,8 +720,7 @@ RT_WRAP(0090a980, mls_all_star_squads)
         return;
     }
     uint32_t east = rd32(g_mem, stages), west = rd32(g_mem, stages + 4);
-    /* 2027-28: no conferences. The game's All-Star match stays East v West: the clubs of the one table by their
-     * conference of 2027 (season_mls_conference), the best 6 of each. */
+    /* 2027-28: no conferences. */
     uint32_t by_conf[2][6] = {{0}};
     int divisions = divisions_on(obj);
     if (divisions) {
@@ -852,11 +769,8 @@ RT_WRAP(0090a980, mls_all_star_squads)
             form_season(obj));
 }
 
-/* ---- The play-off of the new form ----
- * Stage 2 is the first round, each round its own Cup_Stage at the next index, the final at +0x2c - 1. A round's
- * clubs come from the conference tables (stages 0 and 1, which the play-off results do not change) and from the
- * stages of the rounds before: the clubs that had a bye and the entries still in (state 1, as
- * create_final_stage 0x9097d0 reads them, 0x909882..0x90988e). */
+/* ---- The play-off of the new form ---- Stage 2 is the first round, each round its own Cup_Stage at the next index,
+ * the final at +0x2c - 1. */
 
 static int leap(int y) { return (y % 4 == 0 && y % 100 != 0) || y % 400 == 0; }
 
@@ -909,11 +823,7 @@ static int seed_of(const Brackets *b, int c, uint32_t club)
 #define ROW_POINTS 0x19u
 
 /* The clubs in the order of the regular season: the rows of both conference tables by points, goal difference and
- * goals for (East first when level). The play-off cannot use the main table: UsaMls::add_result gives every result to
- * it (League::add_result 0x685d30 at 0x9099eb) and to the stages only while +0x30 is 1 (0x9099f0..0x9099f8). Each
- * round reads the brackets again (left_before), so with the main table the wild clubs of a later round were not the
- * clubs of round one: in 2002 (6 wild clubs) the West tie San Jose Earthquakes v Miami Fusion FC was no tie of the
- * stage, both had lost, and the West sent no club to the final round (run5tie of gap row 7). */
+ * goals for (East first when level). */
 static int regular_order(uint32_t obj, uint32_t *out)
 {
     uint32_t stages = rd32(g_mem, obj + COMP_STAGES);
@@ -974,8 +884,7 @@ static int table_points(uint32_t st, uint32_t club)
     return -1;
 }
 
-/* 2027-28: the division winners, each the first club of its division in the Division Series table (stage 0). A
- * division with no club in the table has none (0). */
+/* 2027-28: the division winners, each the first club of its division in the Division Series table (stage 0). */
 static void division_winners(uint32_t obj, uint32_t win[MLS_MAX_GROUPS])
 {
     uint32_t order[MLS_MAX_CLUBS];
@@ -987,9 +896,7 @@ static void division_winners(uint32_t obj, uint32_t win[MLS_MAX_GROUPS])
     }
 }
 
-/* The brackets: the best clubs of each conference table, then the wild clubs in the order of the regular season,
- * each into its own conference's bracket while that bracket is under the size of season_mls_playoff_rounds, else
- * the other. */
+/* The brackets. */
 static int brackets(uint32_t obj, Brackets *b, int targets[4])
 {
     const MlsPlayoff *p = playoff_of(obj);
@@ -1064,7 +971,7 @@ static uint32_t stage_at(uint32_t obj, int index)
 }
 
 /* The side (0 a, 1 b, -1 open) of a tie of a series round that goes on, from its first `games` games (0.7.4 slice 19,
- * item P72). The first game is stage `first`. In a points series a game that marks both clubs is a draw. */
+ * item P72). */
 static int series_side(uint32_t obj, const MlsPlayoff *p, int first, int games, uint32_t a, uint32_t b, int *result)
 {
     int wins[2] = {0, 0};
@@ -1096,10 +1003,7 @@ static int series_games(uint32_t obj, const MlsPlayoff *p, const Brackets *left,
     return games;
 }
 
-/* The legs of the round to t clubs in this edition. A game saved by a build before the series (0.7.4 slice 19) in
- * such a season holds the stage count of its two-leg rounds, 3 + rounds (the count of the series is at least one more:
- * season_mls_stage_count, less one for each series with no third game), and League::load 0x688e44 gave its array that
- * many slots: its season plays on with two legs. */
+/* The legs of the round to t clubs in this edition. */
 static int round_legs(uint32_t obj, const MlsPlayoff *p, int t, int rounds)
 {
     int legs = season_mls_round_legs(p, t);
@@ -1118,8 +1022,8 @@ static void seed_sort(const Brackets *all, int c, Brackets *b)
         }
 }
 
-/* The clubs of bracket c after the round to t clubs at stage `index`: the byes, then each tie's winner in the place of
- * its better club. Returns the ties whose winner is not known. */
+/* The clubs of bracket c after the round to t clubs at stage `index`: the byes, then each tie's winner in the place
+ * of its better club. */
 static int round_winners(uint32_t obj, const MlsPlayoff *p, const Brackets *left, int c, int t, int index, int series,
                          int games, Brackets *out, int log)
 {
@@ -1155,11 +1059,8 @@ static int round_winners(uint32_t obj, const MlsPlayoff *p, const Brackets *left
     return bad;
 }
 
-/* The clubs still in each bracket before round r: the clubs with a bye and the winners of each round before it, in seed
- * order where the round re-seeds (season_mls_reseeds), else in the order of the bracket. A round that a 0.7.3 game
- * re-seeded and that a save holds does not fit the fixed bracket: its ties are then those of the seed order. Returns the
- * stage index of round r's first stage: a round of one match or two legs is one stage, a series round (MLS_SERIES) as
- * many as it needs (series_games). */
+/* The clubs still in each bracket before round r: the clubs with a bye and the winners of each round before it, in
+ * seed order where the round re-seeds (season_mls_reseeds), else in the order of the bracket. */
 static int left_before(uint32_t obj, const MlsPlayoff *p, const Brackets *all, const int *targets, int rounds, int r,
                        Brackets *left)
 {
@@ -1185,12 +1086,10 @@ static int left_before(uint32_t obj, const MlsPlayoff *p, const Brackets *all, c
 }
 
 /* Builds one Cup_Stage at `index` of k clubs (fixed pairs: list[0] v list[1], ...) with round 0 of the template of
- * stage `tstage` (2: two legs, 3: one match), dated from today. level: what a level match does. LEVEL_PENS goes straight
- * to penalties (match flags 0x1 without the extra time 0x2: CM3_MATCH_ENGINE::period_completed 0x6bd930 tests 0x2 at
- * 0x6bdaab, then 0x1 at 0x6bdadb). LEVEL_GOLDEN has extra time with the golden goal (0x80, 0x6d4269) and then penalties,
- * LEVEL_DRAW the same with no penalties: a level match marks both clubs (no replays, +0x20 0; 0x51a6e0..0x51a7fe). */
-#define MLS_GOLDEN_2003 2003            /* golden goals in the two-leg ties and the conference finals ("2003 Major League
-                                         * Soccer season"; the golden goal ended in 2004) */
+ * stage `tstage` (2: two legs, 3: one match), dated from today. level: what a level match does. */
+#define MLS_GOLDEN_2003 2003            /* golden goals in the two-leg ties and the conference finals ("2003 Major
+                                         * League Soccer season"; the golden
+                                         * goal ended in 2004). */
 enum { LEVEL_TEMPLATE = 0, LEVEL_PENS = 1, LEVEL_GOLDEN = 2, LEVEL_DRAW = 3 };
 
 static int build_stage(uint32_t obj, int index, const uint32_t *clubs, int k, int legs, int tstage, uint32_t venue,
@@ -1219,9 +1118,7 @@ static int build_stage(uint32_t obj, int index, const uint32_t *clubs, int k, in
     round_dates(table, 1, legs == 2 ? 3 : 4, a7, venue, year);
     if (rt_unwinding) return 0;
     if (legs == 2) {
-        /* a tie on aggregate, as the original's two-leg rounds (the play-off template of the Nations League,
-         * 0x57d4ba..: +0x0d 0, +0x0f 3): the template of stage 2 has 0x230 and 0x30 (0x907fe7, 0x908003), and 0x10
-         * decides each leg alone (cup round record doc, section 2). The round bits 0x100..0x400 stay. */
+        /* a tie on aggregate, as the original's two-leg rounds. */
         g_mem[table + 0x21] = 2;
         g_mem[table + 0x22] = 4;
         wr16(g_mem, table + 0x0d, rd16(g_mem, table + 0x0d) & 0x0f00u);
@@ -1271,11 +1168,7 @@ static void by_seed(const Brackets *all, int c, uint32_t *better, uint32_t *wors
     }
 }
 
-/* Builds game g (0 to 3) of the series round to t clubs at `index`: each tie still open, the odd-numbered games at the
- * better seed, game 2 at the worse (the 2002 season page and the 2023 to 2025 pages), the fourth game of a points series
- * at the better seed. 2002: a level game is a draw after a sudden-death period, and the third game of clubs level on
- * points goes on to penalties (the stage has the penalties bit then, and season_mls_fixture takes it off the other
- * ties). From 2023 a level game goes straight to penalties. */
+/* Builds game g. */
 static int build_series_game(uint32_t obj, const MlsPlayoff *p, int index, int first, int g, const Brackets *all,
                              const Brackets *left, int t)
 {
@@ -1379,7 +1272,7 @@ static int build_playoff(uint32_t obj, int index)
                         t, seed_of(&all, c, better) + 1, win_str(better + CLUB_NAME), seed_of(&all, c, worse) + 1,
                         win_str(worse + CLUB_NAME));
                 /* the first listed club plays at home in the first match: the better club in a one-match tie, the
-                 * worse club in a two-leg tie (the better hosts the second leg) */
+                 * worse club in a two-leg tie (the better hosts the second leg). */
                 list[k++] = legs == 2 ? worse : better;
                 list[k++] = legs == 2 ? better : worse;
             }
@@ -1397,9 +1290,7 @@ static int build_playoff(uint32_t obj, int index)
     return 0;
 }
 
-/* From the wrap of the fixture add 0x5aa680 (season_kind_cup_breaks.c), before the original: a game of a points series
- * whose stage has the penalties bit for another tie (build_series_game) loses it when a level game of its own tie is a
- * draw. The fixture: +0x14 the competition record, +0x1c and +0x20 the clubs, +0x38 the match flags, +0x42 the stage. */
+/* From the wrap of the fixture add 0x5aa680. */
 void season_mls_fixture(uint32_t f)
 {
     if (!readable(f) || (rd16(g_mem, f + 0x38) & 0x83u) != 0x83u) return;
@@ -1428,11 +1319,7 @@ void season_mls_fixture(uint32_t f)
     }
 }
 
-/* UsaMls::add_result 0x9099d0, thiscall (fixture, a2), ret 8, returns 1. It gives the result to the main table
- * (League::add_result 0x685d30 at 0x9099eb) and, while +0x30 is 1 (0x9099f0..0x9099fa), with the stats pointer +0x8
- * cleared (0x909a03) to stage 0 (fixture +0x42 = 0, vtable +4 at 0x909a11) and to stage 1 (+0x42 = 1, 0x909a22); then
- * +0x8 again (0x909a25). 2027-28: stage 0 is the Division Series table, so a match of clubs of two divisions goes to
- * the main table and stage 1 only. The fixture: +0x1c and +0x20 the clubs (make_season). */
+/* UsaMls::add_result 0x9099d0, thiscall (fixture, a2), ret 8, returns 1. */
 void o_009099d0(void);
 
 RT_WRAP(009099d0, mls_add_result)
@@ -1463,7 +1350,7 @@ RT_WRAP(009099d0, mls_add_result)
 }
 
 /* The names of the two tables of 2027-28 (stage name ids 0x413 and 0x414, make_season) on the screens of the MLS
- * (season_round_names_game.c): the Division Series and the one table. NULL: the original's name. */
+ * (season_round_names_game.c): the Division Series and the one table. */
 const char *season_mls_stage_name(uint32_t obj, int id)
 {
     if (!readable(obj) || rd32(g_mem, obj) != MLS_VTABLE || !divisions_on(obj)) return NULL;
@@ -1482,8 +1369,7 @@ RT_WRAP(00909400, mls_advance)
         return;
     }
     /* +0x30 moves on only when the stage is built: the save reads the type byte of stages 0..+0x30 (0x689912..
-     * 0x68992f) and start_new_season deletes them (0x908e38..0x908e46). With no stage the play-off ends here
-     * (+0x2c = now + 1). */
+     * 0x68992f) and start_new_season deletes them (0x908e38..0x908e46). */
     int ok = build_playoff(obj, now + 1);
     if (rt_unwinding) return;
     if (ok) {
@@ -1511,11 +1397,7 @@ RT_WRAP(009094c0, mls_playoff)
     rt_ret_stdcall(0, 0);
 }
 
-/* Slot +0x30, 0x401b90: a jump to slot +0x30 of stage 3 (the class's final, 0x909923). In the new form the final is the
- * last stage, a Cup_Stage of two clubs with +0x51 0x14 (as the class's, 0x9098ef; the rounds and the games of a series
- * have 0x12; constructor 0x522e74, in the save at 0x521277). When the play-off ended before its final (mls_advance), the
- * League's honours (0x684640, which reads rows 0 to 2) in the order of the regular season: the main table holds the
- * play-off results too. */
+/* Slot +0x30, 0x401b90: a jump to slot +0x30 of stage 3 (the class's final, 0x909923). */
 int season_mls_honours(uint32_t obj)
 {
     if (!new_form(obj)) return 0;
@@ -1543,8 +1425,7 @@ int season_mls_honours(uint32_t obj)
 }
 
 /* The functions that read a stage number take 2 for the play-off and 3 or more for the final (0x908206, 0x908277,
- * 0x90836d, 0x909de2). In the new form a round at index 2 to +0x2c - 2 is the play-off (2) and +0x2c - 1 the final
- * (3). */
+ * 0x90836d, 0x909de2). */
 static void map_stage_arg(uint32_t obj, int arg)
 {
     if (!new_form(obj)) return;
@@ -1575,14 +1456,7 @@ RT_WRAP(00909dd0, mls_club_progress)   /* (club, stage, result, position, finish
     o_00909dd0();
 }
 
-/* UsaOpenCup::collect_entrants 0x90b530, thiscall, ret 0. It sets 32 entrants (+0x3e, 0x90b544), allocates 32
- * entries of 6 bytes (0x90b613..0x90b622), fills 10 clubs of each of two lower competitions (0x90b6a3..0x90b718)
- * and then every club whose division (+0x57) is the MLS (0x90b731..0x90b767), with no limit. The class held 12, so
- * the cup had 32. With the real count of the MLS (29 from 2023) the clubs after the 12th wrote past the block, and
- * MATCH_DAY::MATCH_DAY 0x6b3c10 got a block of the zone from the broken small list (0x6b3e18, "free of 0x51000145",
- * day 80 of 2025 in run3b and run4diag of gap row 7). While the call runs, the MLS clubs after the first 12 of the
- * club table have no division, so the cup keeps its 32. ConChamp::select_qualified_clubs (0x4c1247) and
- * ConMercCup::select_invited_clubs (0x4c2714) take the first 12 in the same way. */
+/* UsaOpenCup::collect_entrants 0x90b530, thiscall, ret 0. */
 void o_0090b530(void);
 
 #define OPEN_CUP_MLS 12

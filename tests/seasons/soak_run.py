@@ -142,7 +142,7 @@ def folders(work):
 def settings(user, rules, database, option="3.9.68"):
     import custom_database_run as cdr
     # sound = off: the intro of each leg takes 5.5 s in place of 20 s (the game waits for its sounds, 0x5cce15), and
-    # the game is the same (docs/research/2026-12-05-speed-hotspots.md).
+    # the game is the same.
     lines = ["display = classic", f"changing_rules = {rules}", "faster_days = on", "sound = off"]
     if database:                               # a leg with a database never falls back to the base data
         database = rrc.database_folder(database)

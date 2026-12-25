@@ -1,37 +1,4 @@
-/* Star players (0.8.0 slice 15, issue 123; docs/research/2026-12-02-colours-stars-0.8.0.md).
- *
- * A small star at the right end of the name of each of the three best players in the squad list. The
- * list is the original's squad screen 0x456900 (club_screen_draw_squad_tab); a name is a cell button
- * 0x8040a0 made at 0x45ba84 (the site of foreign.c), with the staff record in its data. Option
- * star_players, on by default.
- *
- * The three best players: the best XI rating of the picker (picker_ratings, picker.c; pick_score.h): a
- * player's rating is his best value over the 11 slots of the manager's current tactic, from the key
- * attributes that the viewer's screens show (a hidden attribute counts for nothing, Q111). Injured and
- * suspended players count: the star shows the key players of the squad, not the eleven of the next
- * match. The rating only reads player records and the attribute getters: no fixture search and no
- * availability test, which allocate on the game's heap. star_rank.h takes the three with the highest
- * rating, a tie to the lower staff address.
- *
- * Option star_style (0.8.5, issue 249): star (default) is the yellow star. asterisk marks the names as the
- * original marks the three best players of a club that no human manages: a "*" after the name, in white
- * [0xae31a2] where the name would have the normal grey [0xae3184] (0x45ba4c to 0x45ba66). The original skips
- * this for a human's club, by 0x600a50(club, 0, 1, 0, 0) (0x45b822): only there does the runtime mark. The
- * runtime does not add the "*" to the text: the game keeps the picture of each character that it draws from the
- * first draw on (0x5b1ba0, allocations at 0x5b1c52 and 0x5b1ee9), so a "*" of its own moves the game's
- * memory (measured, widescreen). The runtime draws the "*" on the draw surface after the name, as it draws the
- * star. Another colour of a name (on loan, foreign player) stays, and the "*" has that colour. A club that no
- * human manages keeps the original's own "*" and gets no yellow star in this style.
- *
- * Display only: the runtime changes no game record and no text of the list. It draws the star on the
- * game's draw surface after the game draws the name widget (views_widget_drawn, as the stars of Best XI).
- * The ranking runs once for each build of the list, at its first name. A mark is the display, the widget
- * number and the staff record of a name (star_rank.h). The display reset 0x55f7c0 (names.c) forgets the
- * marks of that display and the ranking, and a mark counts only while the top screen is the squad screen
- * node 0x454900 with tab 1 (0x456900 is a callee of it, called at 0x455266). The squad list puts two names in one row (0x45c013), so the marks do not depend on rows.
- * Nothing is measured with the game's text engine (names.c: that moves the game's memory). The star is
- * drawn before names.c takes the hash of the widget, so covered() (clickable names) counts it as drawn text.
- */
+/* Star players (0.8.0 slice 15, issue 123; docs/research/2026-12-02-colours-stars-0.8.0.md). */
 #include "win.h"
 #include "draw.h"
 #include "options.h"
@@ -111,8 +78,8 @@ static int human_club(uint32_t club)
     return r != 0;
 }
 
-/* White in place of the grey of the name that the cell button is about to make, as the original gives its own
- * three best names (0x45ba4c to 0x45ba66). Returns the colour that the name gets. */
+/* White in place of the grey of the name that the cell button is about to make, as the original gives its own three
+ * best names (0x45ba4c to 0x45ba66). */
 static uint16_t white_name(void)
 {
     uint16_t colour = (uint16_t)rt_arg(7);
@@ -149,9 +116,8 @@ void star_players_forget(uint32_t display)
     cache.valid = 0;
 }
 
-/* Called by the cell button wrap (assistant.c) before the original: (area, column, row, style, colour,
- * text_flags, font, text_colour, text, id, data). Returns the staff record of a name that gets a star or a
- * "*", else 0. The squad's club is the caller's [esp + 0x14] (0x45ba24), 11 arguments above it (foreign.c). */
+/* Called by the cell button wrap (assistant.c) before the original: (area, column, row, style, colour, text_flags,
+ * font, text_colour, text, id, data). */
 uint32_t star_players_before(void)
 {
     if (rd32(g_mem, cpu.esp) != rt_site_squad_name || !options_bool(OPT_STAR_PLAYERS)) return 0;

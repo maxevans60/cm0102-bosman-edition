@@ -62,38 +62,20 @@ typedef struct area {
     s32 has_scrollbar;                    /* 0xbed */
 } area_t;
 
-/*
- * FUN_00402ac0. Fills a zeroed area. An area with an owner widget is a popup
- * area: it starts with no size, one column and no rows, and each widget that
- * goes into it makes it larger. See scrman_area_create for the weight tables.
- */
+/* FUN_00402ac0. */
 void area_init(area_t *area, struct area *areas, widget_t *widgets, s16 index,
                s32 x1, s32 y1, s32 x2, s32 y2,
                u8 column_count, const u8 *column_weights,
                u8 row_count, const u8 *row_weights,
                u32 flags, u16 colour, s16 owner_widget);
 
-/*
- * FUN_00403200. Puts a widget of the screen manager into the area, after the
- * widgets with the same or a lower row. An area with AREA_GRID_ONLY or with
- * 1200 widgets takes none.
- */
+/* FUN_00403200. */
 void area_add_widget(area_t *area, s16 widget);
 
-/*
- * FUN_00403350. Splits the area into columns and rows by weight and sets up
- * the scrollbar when there are more rows than fit. The original faults when
- * the weights of two or more columns or rows are all 0. The scrollbar setup
- * drops the saved screen of the scrollbar without freeing it, as the
- * original does, so call area_release first when the area was drawn.
- */
+/* FUN_00403350. */
 void area_layout(area_t *area);
 
-/*
- * FUN_00402e70. Draws the panel, then each widget that is in view at its
- * place in the grid, then the scrollbar (FUN_00403c80). `redraw` drops the
- * saved screens and captures them again.
- */
+/* FUN_00402e70. */
 void area_draw(area_t *area, bool redraw);
 
 /*
@@ -102,23 +84,13 @@ void area_draw(area_t *area, bool redraw);
  */
 void area_release(area_t *area);
 
-/*
- * DAT_00ad9c58. The scrollbar that the keys and the wheel use
- * (scrman_scroll_key). The scrollbar setup of area_layout (FUN_00403600)
- * sets it, so it is the scrollbar of the last area laid out with one.
- */
+/* DAT_00ad9c58. */
 extern area_scrollbar_t *g_key_scrollbar;
 
 /* FUN_00403c80. Draws the scrollbar, after it saves the screen under it. */
 void area_draw_scrollbar(area_t *area);
 
-/*
- * FUN_00403ee0. Moves the first row in view by `rows` (down for a positive
- * number), as far as the list goes, then places, draws and flips the rows in
- * view. Up, it goes back to the first widget of the row it reaches. Does not
- * touch the scrollbar. The original then sends the row to the network
- * players (FUN_00800330). The port does not.
- */
+/* FUN_00403ee0. */
 void area_scroll(area_t *area, s32 rows);
 
 /* FUN_004032e0. The row of the first widget in view, or 0 with no scrollbar. */

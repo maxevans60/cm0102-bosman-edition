@@ -1,28 +1,5 @@
 /* The Oceania club competition in its real form of each edition (0.7.4 slice 28, item C30, issue 193): the
- * OceaniaClubChamp object plays the chain of its year (season_club_chain.h, file oceania_club_champ). Research, sources
- * and decisions: docs/research/2026-12-02-concacaf-ofc.md.
- *
- * The class (OceaniaClubChamp, a League, vtable 0x96e018). The constructor 0x796fd0 loads a save (League::load 0x687b10
- * at 0x79706a) or sets +0x30 = -1, +0x2c = 2 and a stage array of 8 bytes (0x79707c..0x797090), +0x45 = 0, and the rules
- * (slot 35, set_up_rules 0x7979b0). start_new_season 0x797d60 frees the table, deletes the stages 0 to +0x30, steps
- * +0x40 (0x797dbe; one year in a season game, seasons.py), clears +0x30 and +0x45 and calls slot 35. update_for_date
- * 0x797b40 makes the groups on the start date (+0xb6, +0xb8) while +0x45 is 0, then runs League::update_for_date
- * 0x6847c0, which updates the stages 0 to +0x30 (0x6848df..0x684901), and once the object's own table is complete
- * (+0xdd, League::check_complete 0x689ad0) and every stage up to +0x30 is, calls slot 10 (advance_stage 0x797df0) while
- * +0x30 is below +0x2c - 1 (0x6849d1..0x6849e0), else ends the season (honours, slot 12 0x595160, and +0x4c).
- *
- * In a season with a chain:
- *   - set_up_rules also makes the chain's stages (season_chain_set_up);
- *   - update_for_date gives the object an own table with no club from 10 days before the first match (a table with no
- *     club is complete at once, 0x689b3d..0x689b66, as the own group of ItaCup in season_cup_engine.c), then League's
- *     update plays the stages; slot 10 is the chain's, slot 12 the final's;
- *   - the clubs are picked for each phase on its draw day: the clubs of the nations of the row by league, else by
- *     reputation, never a club that a stage of the edition already holds. Every nation of the rows has enough clubs in
- *     the databases of 2001 to 2025 (checked by the nation of each club), so a place is never open; the draw of a step
- *     with fewer clubs fails the format check (season_shape_fail);
- *   - the texts and staff records with a stage number (slots 18 and 17) take the final as the class's knockout (stage 1)
- *     and no other stage; the progress codes (slot 26) are not set;
- *   - the next edition starts on its own day, 25 days before its first match. */
+ * OceaniaClubChamp object plays the chain of its year (season_club_chain.h, file oceania_club_champ). */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -195,10 +172,8 @@ uint32_t season_ofc_champ_final(uint32_t obj)
     return c ? season_chain_last(obj, c) : 0;
 }
 
-/* A chain whose draw failed ends with the stages it made (season_club_chain_game.c failed), and slot 1, which 0x595160
- * jumps through, is empty or a step of the chain. An edition of the class in a game with chains (an older save) has its
- * clubs in the object's own table (+0x3e; the table of a chain edition has none) and its knockout in slot 1 (0x798050,
- * called at 0x797e72). */
+/* A chain whose draw failed ends with the stages it made (season_club_chain_game.c failed), and slot 1, which
+ * 0x595160 jumps through, is empty or a step of the chain. */
 int season_ofc_champ_no_winner(uint32_t obj)
 {
     if (!chain(obj) || season_ofc_champ_final(obj)) return 0;

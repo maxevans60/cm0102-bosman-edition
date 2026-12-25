@@ -1,27 +1,4 @@
-/* Squad numbers 1 to 99 (GitHub issue 140, 0.7.3 slice 13). The patches are in tools/recomp/squad_numbers.py.
- *
- * A squad number is the signed byte +0x3a of a contract: positive at a human club, negative at another (0x85a639).
- * The option squad_numbers_99 (off by default) decides which NEW numbers the game gives:
- * - a new game keeps database numbers up to 99 in place of cutting them to 50, in the contract build (0x4c78bc..0x4c78c5)
- *   and in the loader (0x859f6b..0x859f6f);
- * - allocate_squad_number 0x85a470 gives 51 to 99 when 1 to 50 are all taken;
- * - a transfer (0x8ca7c7) carries a number above 50 to the new club only with the option on.
- *
- * The two tables of the original hold 50 numbers and have no bounds check, so they widen in both modes. A save made
- * with the option on must load with it off: the game keeps those numbers and gives no new ones above 50.
- * - allocate_squad_number 0x85a470: 50 flag bytes on the stack, written at 0x85a500. Number 53 reaches the pointer list
- *   at [esp + 0x50] that the same loop goes on to read.
- * - assign_club_squad_numbers 0x859fe0: int[50] at [esp + 0x110], read at 0x85a293 and written at 0x85a328. Number 51
- *   reaches the squad list at [esp + 0x1d8].
- * Numbers 1 to 50 stay in the original's stack tables, so a game with no higher number runs as the original. Numbers
- * 51 to 99 go in the tables below. Neither function calls itself. assign calls allocate at 0x85a3de, and each has its
- * own table.
- *
- * Network games: a joiner runs only ScreenManager::run_network_client 0x7fdc00, so these rules run on the host and
- * use the host's setting.
- *
- * Test switch RECOMP_TEST_SQUAD_NUMBERS=1: the checks at the end of this file run at the first human turn.
- * =screen: the squad numbers screen logs its buttons and each number above 50 with its holder. */
+/* Squad numbers 1 to 99 (GitHub issue 140, 0.7.3 slice 13). */
 #include "win.h"
 #include "options.h"
 #include "../rt.h"
@@ -100,8 +77,7 @@ uint32_t rt_squad_allocate_mark(uint32_t number)
     return 1;
 }
 
-/* Marks the numbers above 50 of every contract at the club or its linked club. The list of 0x541f90 holds at most 50
- * players (0x54201c), and they hold 1 to 50 here, so a number above 50 belongs to a player outside the list. */
+/* Marks the numbers above 50 of every contract at the club or its linked club. */
 static void mark_contracts(uint32_t club)
 {
     uint32_t args[3] = {club, 0, 1};
@@ -134,17 +110,13 @@ uint32_t rt_squad_allocate_high(uint32_t club)
     return 0;
 }
 
-/* 0x8ca7c7: the number that a moving player takes to his new club (saved at 0x8c9dfe and 0x8c9f1c). With the option
- * off a number above 50 stays behind, because the game gives no new number above 50. He has no number at the new club,
- * as a player who had none before the move (0x8c9782). */
+/* 0x8ca7c7: the number that a moving player takes to his new club (saved at 0x8c9dfe and 0x8c9f1c). */
 uint32_t rt_squad_carried(uint32_t number)
 {
     return abs((int8_t)number) > (int32_t)rt_squad_number_top() ? number & 0xffffff00u : number;
 }
 
-/* The squad numbers screen, squad_numbers_screen_build 0x475520. The original draws two strips of 25 number buttons in
- * classic positions: y 210 to 230 above the player list and y 515 to 535 below it (0x477640..0x4776a7). With the option
- * on each strip has two rows: 1 to 50 above the list and 51 to 99 below it. */
+/* The squad numbers screen, squad_numbers_screen_build 0x475520. */
 enum {
     STRIP_LEFT = 0x6e, STRIP_RIGHT = 0x30c, STRIP_COLUMNS = 25, STRIP_ROWS = 2,
     TOP_STRIP = 210, BOTTOM_STRIP_END = 535, STRIP_HEIGHT = 42, STRIP_GAP = 5,
@@ -251,8 +223,7 @@ void rt_selection_leave(uint32_t staff)
     cpu = saved;
 }
 
-/* A save from before that repair can hold such a person in the selection. The squad numbers screen lists the squad only,
- * and its Submit button (0x47bd62..0x47bda8) refuses a selected player with no number. Exactly those leave here. */
+/* A save from before that repair can hold such a person in the selection. */
 static void drop_left_selections(uint32_t club)
 {
     Cpu saved = cpu;
@@ -474,7 +445,7 @@ static void check_carried(void)
 }
 
 /* =screen: opens the squad numbers screen of the human club with the slots of open_squad_numbers_screen 0x475070
- * (0x475136..0x475296). Slot 0 is a person of the club, because the screen reads only his club (+0x39, 0x47aa26). */
+ * (0x475136..0x475296). */
 static void open_numbers_screen(void)
 {
     uint32_t club = find_club(1), person = 0;
@@ -484,8 +455,7 @@ static void open_numbers_screen(void)
         fprintf(stderr, "recomp: squad numbers screen: FAIL no player of the human club\n");
         return;
     }
-    /* The handler leaves a confirmed (negative) number alone (0x47ba06), so the player who holds 1 gets none. With the
-     * option off he gets 75, as in a save made with the option on. */
+    /* The handler leaves a confirmed (negative) number alone (0x47ba06), so the player who holds 1 gets none. */
     int on = rt_squad_number_top() > LOW_TOP;
     for (int i = 0; i < 50; i++) {
         uint32_t p = squad_slot(club, i);

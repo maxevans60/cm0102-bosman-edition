@@ -1,9 +1,4 @@
-/* The match days of the CONCACAF World Cup qualifying in the 2026 shape (item 214, season_concacaf26_days.c).
- *   2026: the real days (22 and 26 March 2024; 5, 8 and 11 June 2024, 6 and 10 June 2025; 4 and 8 September,
- *   9 and 13 October, 13 and 18 November 2025), each a day of the FIFA days list.
- *   2030 to 2302: the window rule on the FIFA days list; every day is a FIFA day, the rounds come in order, two
- *   rounds of a stage at least 3 days apart, the legs of a tie 3 to 6 days apart, the draw before the first leg,
- *   and nothing of the autumn of W - 2 (the Nations League's league phase of item 209 takes W - 4 and W - 3). */
+/* The match days of the CONCACAF World Cup qualifying in the 2026 shape. */
 #include "season_concacaf26_days.h"
 #include "season_uefa_days.h"
 
@@ -68,7 +63,8 @@ int main(void)
     check_order(2026, &p);
 
     /* 2030: the windows March 2028 23 to 28, June 2028 1 to 6, March 2029 22 to 27, June 2029 7 to 12, then 27
-     * September to 2 October, 4 to 9 October and 15 to 20 November 2029; each pair its first day and 4 days later */
+     * September to 2 October, 4 to 9 October and 15 to 20 November 2029; each pair its first day and 4 days
+     * later. */
     CHECK(season_cc26_days(2030, table, NULL, &p) == 1 && !p.real, "2030: no plan");
     CHECK(p.first[0] == day(2028, 3, 23) && p.first[1] == day(2028, 3, 27), "2030 first round");
     CHECK(p.second[0] == day(2028, 6, 1) && p.second[1] == day(2028, 6, 5) && p.second[2] == day(2029, 3, 22) &&

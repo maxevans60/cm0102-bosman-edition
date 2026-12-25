@@ -1,55 +1,5 @@
 /* The K League of two stages and a championship, 2004 to 2006 (0.7.4 slice 4, item S02; rows aus-jap-kor-327 to -329,
- * seasons 2003/04 to 2005/06 of the rules table).
- *
- * Real life (en.wikipedia.org 2004, 2005 and 2006 K League and their Championship pages): 13, 13 and 14 clubs. Each
- * stage is one round robin (12, 12 and 13 rounds). The overall table holds both stages. The championship takes the two
- * stage winners and the best two clubs of the overall table that are not stage winners (2004: Suwon won stage 2 and was
- * top overall, so the 3rd, Jeonnam, played; 2006: the 4th, FC Seoul). Semi-finals of one match at the stage winners'
- * grounds: the stage winner with the better overall place plays the lower of the two others (2004 Pohang v Ulsan, Suwon
- * v Jeonnam; 2005 Busan v Incheon, Seongnam v Ulsan; 2006 Seongnam v FC Seoul, Suwon v Pohang). A final of two legs,
- * the first at the winner of the first stage winner's semi-final (Pohang, Incheon, Seongnam). The final's winner is the
- * champion (Suwon on penalties after 0-0 and 0-0, Ulsan 6-3, Seongnam 3-1).
- *
- * The original. KorLeague (vtable 0x96cdd0) is a plain league: add_result +0x04 League::add_result 0x685d30,
- * advance_stage +0x28 the empty 0x5a8f60, honours +0x30 0x684640, result handler +0x44 0x686940, final places +0xa4
- * 0x68aa30. KorLeague::set_up_rules 0x66bcc0 does not write the rule flags +0xd9, so they keep League::League's 3
- * (0x6822a7). 0.7.2 plays these rows as one table of the same matches (twice the row's meetings, season_sizes_asia.c).
- *
- * How (the model is JapJ1: create_half_season_stage 0x663c20, add_result 0x663940, the result handler 0x663db0):
- * - set_up_rules (season_kor_stages_rules): the stage count +0x2c 3 (two stage tables and the championship), no stage
- *   yet (+0x30 -1), the rule flags +0xd9 with 0x40 and without 0x1. 0x40: league_next_schedule_round 0x68a030 takes the
- *   dates in order (0x68a081..0x68a08f), so fixture round r of League::create_fixtures 0x6835c0 is on date r - 1, and
- *   the first n' - 1 rounds play each pair once (the grid round is r mod (n' - 1), 0x683b14..0x683b26; the home side
- *   turns in the second half, 0x683b56..0x683b71). Without 0x1 update_positions_and_status 0x684cd0 gives the top row no
- *   champion status and code 5 (0x684dc0), as JapJ1's flags 8 (0x6636b2). A season of one table that follows takes
- *   0x1 back and loses 0x40 (a K League object has 0x40 only from here).
- * - Each league result (the wrap of 0x685d30): the stage table of its half takes it too (season_po_table_add), the half
- *   by the match's date index +0x34 below n' - 1 (as JapJ1 0x66395a with its 15). Each stage table is made at the
- *   first result of its half, of the clubs of the table then, each club with n - 1 matches (season_po_table_make).
- * - The day the table and both stage tables are complete, advance_stage makes the championship in stages[2]
- *   (season_po_stage_four, season_po_knockout_make): semi-finals of one match on day 4, the final's legs on days 8
- *   and 12. Its winner (result code 1) gets the champion status 5 in the table and the title record (Staff_Records::
- *   add_league_champions_record 0x868c50, as the base handler's code 5, 0x686948..0x686957); the finalist (code 2) the
- *   record of JapJ1's finalist (0x86c000, as 0x664077..0x66408f). The stage tables' codes move nothing.
- * - The honours (0x684640) and the final places (0x68aa30, the AFC places) take the winner first and the finalist
- *   second.
- * - No time for the championship before the season change (its update day): the overall table's top club is the
- *   champion (status 5 and the record), the nearest form (Q247).
- * Save and load: the stages and +0x2c, +0x30 and +0xd9 are in the League save 0x6891c0 and load 0x687b10. A save of an
- * earlier build in such a season has +0x2c 0 and plays its season as one table.
- *
- * The championship play-off of the top six, 2007 to 2011 (0.7.4 slice 19, item S03; rows aus-jap-kor-330 to -334,
- * seasons 2006/07 to 2010/11). Real life (en.wikipedia.org 2007 to 2011 K League Championship pages): 3rd v 6th and 4th v 5th,
- * the two winners, then the 2nd, one match each at the better place with extra time and penalties; a final of two legs
- * against the 1st, who has the second leg (2008 Suwon, 2009 and 2011 Jeonbuk). The final's winner is the champion
- * (2007 Pohang, 5th). One table of the row's meetings, then the ties of season_finals_plan.h fin_plan_kor_six, each a
- * knockout of 2 (season_finals.c) in stages 0 to 4: set_up_rules gives the stage count +0x2c 5 and drops the champion
- * flag 0x1 of +0xd9 (as the stage seasons); advance_stage builds each batch when the stages before it are complete;
- * the final's winner gets the champion status and the title record, the finalist the finalist record; the honours and
- * the final places take them first and second. With fewer days to the season change than the ties need, the top of
- * the table is the champion (the nearest form, as the stage seasons).
- *
- * The base game and RECOMP_KOR_STAGES=off (tests): nothing here acts (season_game_changes). */
+ * seasons 2003/04 to 2005/06 of the rules table). */
 #include "win.h"
 #include "season_change.h"
 #include "season_cups.h"
@@ -161,8 +111,7 @@ static int stage_slots(uint32_t obj, int count)
     return 1;
 }
 
-/* set_up_rules of a title play-off season: one table with no champion row, then five ties. A season after a stage
- * season takes off the dates in order. The note: the table's `table title`. */
+/* set_up_rules of a title play-off season: one table with no champion row, then five ties. */
 static void title_rules(uint32_t obj, int season, uint16_t flags)
 {
     if (!stage_slots(obj, KOR_TITLE_STAGES)) return;
@@ -187,9 +136,8 @@ static int played(uint32_t obj)
     return 0;
 }
 
-/* The form note of a stage season (play_off_forms.tsv), from season_po_stage_four for both orders of the stage winners
- * in the overall table (the end line of the rules report comes before the championship is drawn): A the first stage's
- * winner and B the other at home, each with its rank of the two, v the better (X1) or the lower (X2) of the others. */
+/* The form note of a stage season (play_off_forms.tsv), from season_po_stage_four for both orders of the stage
+ * winners in the overall table (the end line of the rules report comes before the championship is drawn). */
 static void stage_form(uint32_t obj, int season)
 {
     char form[80] = "";
@@ -207,12 +155,7 @@ static void stage_form(uint32_t obj, int season)
 void season_kor_stages_rules(uint32_t obj)
 {
     if (!readable(obj) || rd32(g_mem, obj) != VT_KOR_LEAGUE) return;
-    /* set_up_rules in the middle of a season: a start whose K League season is under way (the September 2005 database)
-     * plays the start season up to the game's date, and then the new_game pass of season_sizes.c (sizes_new_game) runs
-     * the rules again. The stages made for this edition stay: a reset made the first stage table again from that day,
-     * with fewer matches than it counts, so the season never ended (0.7.4 slice 19, run a-kor05: the K League stayed
-     * in its 2005 edition). At a season change KorLeague::start_new_season 0x66bd60 frees the table (League::free_table
-     * 0x687970 at 0x66bd7a) before set_up_rules (0x66bdae), so no row has a match there; it does not reset +0x30. */
+    /* set_up_rules in the middle of a season. */
     if ((int32_t)rd32(g_mem, obj + COMP_STAGE_LAST) >= 0 && played(obj)) return;
     int season = season_sizes_row_season(obj, "kor_league");
     uint16_t flags = rd16(g_mem, obj + RULE_FLAGS);
@@ -233,8 +176,7 @@ void season_kor_stages_rules(uint32_t obj)
      * table back too. */
     if (!on() || !stage_row(season)) {
         if (flags & FLAG_IN_ORDER) {
-            /* The season after a stage season: one table again, with its champion row. The stages of last season
-             * stay in the heap (as season_playoffs.c drop_stage); the save reads none of them now. */
+            /* The season after a stage season: one table again, with its champion row. */
             wr16(g_mem, obj + RULE_FLAGS, (uint16_t)((flags & ~FLAG_IN_ORDER) | FLAG_CHAMPION));
             wr32(g_mem, obj + COMP_STAGE_COUNT, 0);
             wr32(g_mem, obj + COMP_STAGE_LAST, 0xffffffffu);

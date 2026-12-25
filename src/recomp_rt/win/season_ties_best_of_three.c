@@ -1,15 +1,4 @@
-/* Best-of-three ties, the game part (season_best_of_three.h).
- *
- * The original plays a level two-leg tie with no penalties in its second leg again: the tie code 0x51f2f0 returns 4,
- * and process_fixture makes a third match from the second leg's fixture (0x51ac80) with the round's +0x11 flags. A
- * best-of-three round uses that: its second leg has no extra time, penalties or away goals. The one case where real life
- * differs is one win each with a level or unlevel aggregate, so the four leg scores of the tie (+0x14, +0x15, +0x1e,
- * +0x1f) are set to 0 around the call and put back after it. A win and a draw, or two wins, keep the aggregate, which
- * gives the same club.
- *
- * The third match copies the second leg with its sides swapped, unless the fixture's flag 0x2000 is set (0x51ad97), so
- * the flag is set on the played second leg when that leg's home side hosts the third match. That also puts the third
- * match 4 days after the second leg, not 7 (0x51acb8). */
+/* Best-of-three ties, the game part (season_best_of_three.h). */
 #include "win.h"
 #include "season_best_of_three.h"
 #include "season_europe_po.h"

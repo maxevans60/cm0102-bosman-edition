@@ -14,7 +14,7 @@ store takes the count of the data (IreFirst 0x63591f, IrePrm 0x63a74f store a re
 set_up_rules row. PolFirst 0x7c9469 also stores a register, but it holds 8 (0x7c945a): two groups of 8, so the
 class takes 16 in every season (CLASS_SIZE of season_clubs.c). set_up_rules (vtable +0x8c) writes the promotion and relegation places
 +0xbe..+0xc1; the runtime wraps it (season_size_wraps.c, made by tools/seasons/make_size_wraps.py) and sets the
-places of the season after it. Evidence: docs/research/2026-10-18-league-sizes.md.
+places of the season after it. Evidence: the research notes.
 
 The group classes (BelThird, FraLower, SpaLower, SpaSecondB, PorSecondB, SweSecond, TurSecondB, ItaSerC2a..c,
 BraNatThird, GerRegional), FinFirst (the North and South groups are two objects of one class, 0x593a82, while
@@ -90,7 +90,7 @@ def _imm(n):
 # The largest count that a class holds: its largest constant. Most classes allocate the table for that count
 # (push n x 0x3b before the store, for example 0x574a2b for EngPrm) and their date template has exactly the
 # rounds of that count (create_schedule, for example D = 38 at 0x57369a for EngPrm). A bigger count needs new
-# code (docs/research/2026-10-18-league-sizes.md, "Leagues whose size change the code cannot hold").
+# code (the research notes, "Leagues whose size change the code cannot hold").
 CAPS = {f: max(n for _a, _r, n in stores) for _c, f, _u, stores in CLASSES if stores}
 
 # Classes whose table and date template the runtime makes for any count up to a cap (GitHub issue 106; 0.7.2 league
@@ -410,7 +410,7 @@ DATES = {
 #   Ligue 2 [0x9cf5d0] (0x5bad74) and Ligue 1 [0x9cf5cc] (0x5baddd). These three are whole instructions (CUP_INSNS):
 #   the register plus rt_cup_add(0xb8, register, ...) is 222 less both divisions (the original's sum in the base
 #   game). The compare after each add sets the flags again (0x5bab96, 0x5bac42, 0x5bacf5).
-# Evidence and the other cups: docs/research/2026-10-18-league-sizes.md, "Cups".
+# Evidence and the other cups: the research notes, "Cups".
 PATCHES = {
     0x7CE2F8: (0x300, "rt_cup_room(0x300u, 164u, 0x9cf610u, 0x9cf60cu, 0u)"),
     0x7CE3A6: (0x300, "rt_cup_room(0x300u, 164u, 0x9cf610u, 0x9cf60cu, 0u)"),

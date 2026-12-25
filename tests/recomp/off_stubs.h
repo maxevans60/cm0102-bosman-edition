@@ -1,15 +1,5 @@
-/* The runtime functions that recompiled game code calls for a fix or an option, as the test programs of
- * tests/recomp have them: every one gives the answer of the original. The tests compare with the Unicorn run of
- * the original, so a fix that changes the game must stay off here.
- *
- *   rt_load_all_rows        0 rows: the load-all-players option is off, the original's table sizes.
- *   rt_net_classic_x/y,
- *   rt_net_screen_x/y       the value as it is: classic 800 x 600, where the network scale is the identity.
- *   rt_net_rect_in16        no change to the four words.
- *   rt_text_size            the value as it is: normal text size.
- *   rt_permit_loan_played   0: a loan player who did not play still counts as missed, as in the original.
- *   rt_squad_allocate_*     begin does nothing, mark 0 and high 0: only the original's numbers 1 to 50.
- */
+/* The runtime functions that recompiled game code calls for a fix or an option, as the test programs of tests/recomp
+ * have them: every one gives the answer of the original. */
 #ifndef TESTS_RECOMP_OFF_STUBS_H
 #define TESTS_RECOMP_OFF_STUBS_H
 #include "rt.h"

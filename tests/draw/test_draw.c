@@ -1,5 +1,5 @@
-/* Test of the runtime draw code for the Team views screen (draw.c): lines, filled polygons and the
- * pitch, on a buffer in host memory. Build and run draw_test, or ctest -R draw. */
+/* Test of the runtime draw code for the Team views screen (draw.c): lines, filled polygons and the pitch, on a buffer
+ * in host memory. */
 #include "draw.h"
 
 #include <stdio.h>

@@ -3,12 +3,8 @@
 
 #include "cm_types.h"
 
-/*
- * The date of Date.cpp (si\code), 8 bytes as in the records of the
- * database. `day` is the day of the year, 0 for 1 Jan. The original writes
- * `leap` as an int, and the weekday reads it as an int, so a value in the
- * upper half also counts as a leap year.
- */
+/* The date of Date.cpp (si\code), 8 bytes as in the records of the database. `day` is the day of the year, 0 for 1
+ * Jan. */
 typedef struct {
     s16 day;
     u16 year;
@@ -20,13 +16,8 @@ _Static_assert(sizeof(cm_date_t) == 8, "a date is 8 bytes");
 /* The days of the week that the weekday functions use. */
 enum { DATE_MONDAY = 0, DATE_SATURDAY = 5, DATE_SUNDAY = 6 };
 
-/*
- * FUN_00549f70, the constructor: day 1 to 31 of month 0 (January) to 11 of
- * `year`. A day or month out of range shows an error box (Date.cpp 0x34,
- * 0x3b), clears g_left_held and becomes 1 or 0. The day is not checked
- * against the month, so 31 Feb is 3 Mar. With `weekday` not -1, the date
- * moves to the nearest day with that weekday (date_to_weekday). Returns `d`.
- */
+/* FUN_00549f70, the constructor: day 1 to 31 of month 0 (January) to 11 of `year`. A day or month out of range shows
+ * an error box (Date.cpp 0x34, 0x3b), clears g_left_held and becomes 1 or 0. */
 cm_date_t *date_init(cm_date_t *d, s16 day, s8 month, u16 year, s16 weekday);
 
 /* FUN_0054a130. As date_init, with error lines 0x72 and 0x79. */

@@ -1,23 +1,4 @@
-/* The two legs of a qualifying tie (item 207 of 0.6.2). Pure code (season_tie_legs.h).
- *
- * Cup::create_tie_fixtures 0x51cb90 dates a tie's first leg from its round record (+3 day, +5 year offset,
- * 0x51ce6c..0x51ce7c) and the second leg the gap byte +0x22 later (0x51d13c..0x51d175). The snap of single
- * qualifiers (season_friendly_dates.c) does not move these legs one by one, as the second leg could then come before
- * the first. So the second leg kept its template day: in a 2021 start (run set a2021s1, replay of 2031 to 2033) a
- * CONCACAF round had its first leg on day 156 of 2032 and a gap of 14, so the second leg fell on day 170, after the
- * June window (days 154 to 159), and add_fixture's clash move (0x5aaa25) took it to day 167.
- *
- * Real life: both legs of a qualifying tie are played in one FIFA window, in order. In the CONCACAF first round of the
- * 2026 cycle Anguilla v Turks and Caicos Islands played its legs on 22 and 26 March 2024, in the March window
- * (en.wikipedia.org, "2026 FIFA World Cup qualification (CONCACAF)", read 9 November 2026).
- *
- * The rule. Both legs on FIFA days of one window (every day from the first leg to the second a FIFA day), the second
- * SEASON_TIE_GAP_MIN to SEASON_TIE_GAP_MAX days after the first, the first leg on or after `first` (today + 2), the
- * second leg no later than its own day or the last day of the FIFA window that holds its own day, and before `draw`
- * (the next round's draw, so it keeps its day). The window bound lets a round of days 65 and 79 of 2032 (the March
- * window: 77 to 82) play on 77 and 80. Of these pairs the first leg nearest its own day wins (the earlier of two at
- * one distance), with the second leg on its own day when the pair allows it, else the earliest. A pair the sides cannot play (free) is passed over; when no pair is free the nearest
- * pair is taken all the same. A tie already on such a pair keeps its days. */
+/* The two legs of a qualifying tie (item 207 of 0.6.2). */
 #include "season_tie_legs.h"
 
 /* 1 when b is SEASON_TIE_GAP_MIN to SEASON_TIE_GAP_MAX days after a and every day from a to b is a FIFA day. */

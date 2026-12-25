@@ -1,24 +1,4 @@
-/* Stale bid marks of the computer clubs' shortlists (issue 290, 0.8.8).
- *
- * A club's shortlist entry is 9 bytes at [mgr + 0xdc] + club id * 9: +0 the 40 slots of 0x25 bytes, +4 the state.
- * A slot with a bid holds the person at +0xf and the number of the offer at +0x17, the index in the offer list of
- * the transfer manager [0xde1f54] (+0 the pointers, +4 the size; the offer holds the person at +0xc). Player and
- * staff slots use the same list (0x84a9c2). The offer holds the id of the club that made it at +8. A club that appoints a new manager gets state 2 (0x694cd2) and takes a
- * fresh look at its squad only when no slot holds a bid (0x83cc35). In state 2 it gets no transfer budget.
- *
- * The fault. When a bid ends, the transfer manager calls clear_bid_markers_for_player 0x84aeb0, which clears the
- * number only for a club in state 1 (0x84aec6). A bid that was open when the manager changed kept its number for
- * ever, so the club stayed in state 2 and signed nobody new: its squad fell to a few players.
- *
- * shortlist_marks_bid_ended does the work of 0x84aeb0 for a club in state 2 (the source of the fault).
- * shortlist_marks_drop repairs a saved game: in a club in state 2 it clears each slot whose number names no offer
- * of this club for the slot's person (a free number can go to another club's bid), before count_slots_with_bids
- * 0x844540.
- *
- * Both work for computer clubs only. The original repairs a human club's slots itself, 20 days after the new
- * manager (0x844591), so the callers ask shortlist_marks_computer_club first. It reads what 0x600a50 reads at
- * 0x600a99: the manager at club +0xcf is human when its id is at least [0xae2364] - 16. It does not call 0x600a50,
- * because a call leaves new data on the game's stack and moved a part of the saved staff history. */
+/* Stale bid marks of the computer clubs' shortlists (issue 290, 0.8.8). */
 #include "shortlist_marks.h"
 
 #include <string.h>

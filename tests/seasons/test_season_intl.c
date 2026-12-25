@@ -1,12 +1,5 @@
-/* Test of the editions of the international finals (0.6.0 slice 27, src/recomp_rt/win/season_intl_rules.c and
- * the table season_intl_table.c that tools/seasons/make_intl.py makes).
- *
- * Usage: season_intl_test
- * The test gives the season state itself (start year, changing rules, season code). The checks: the base game
- * and RECOMP_SEASON_CODE=off keep the original's years and flags; the first edition of a later start season;
- * the next edition with changing rules on and the original's step with it off; the Confederations Cup waits
- * after 2017; the Tokyo Olympics in 2020 (Q366); the golden goal to the 2003 Confederations Cup and none at
- * Euro 2004 (Q367); the hosts of some editions. */
+/* Test of the editions of the international finals (0.6.0 slice 27, src/recomp_rt/win/season_intl_rules.c and the
+ * table season_intl_table.c that tools/seasons/make_intl.py makes). */
 #include "season.h"
 #include "season_intl.h"
 
@@ -146,8 +139,8 @@ int main(void)
     game(1, 2030, 1);
     CHECK(rt_intl_first_year(INTL_WORLD_CUP, 2030) == 2034, "2030: the World Cup continues every 4 years");
 
-    /* After the table (0.6.2 decision A, open items 1, 13, 15, 32 and 34): each class continues on its last
-     * cycle with the last edition's format; the ended Confederations Cup waits for the never year 2999. */
+    /* After the table (0.6.2 decision A, open items 1, 13, 15, 32 and 34): each class continues on its last cycle
+     * with the last edition's format; the ended Confederations Cup waits for the never year 2999. */
     game(1, 2001, 1);
     CHECK(rt_intl_next_year(INTL_WORLD_CUP, 2030, 4) == 2034, "after the table: World Cup 2034");
     CHECK(rt_intl_next_year(INTL_EURO, 2028, 4) == 2032, "after the table: Euro 2032");
@@ -218,10 +211,8 @@ int main(void)
     a = season_intl_rule_edition("world_cup", 2302);
     CHECK(a && a->teams == 48, "2298 off: the start season's 48 teams");
 
-    /* No class waits after its table (the idle year 2200 of 0.6.0 and 0.6.1): from every start with changing
-     * rules on, each next edition comes on the class's cycle, and only the Confederations Cup ends. With changing
-     * rules off the first edition of a start after the table is on the class's cycle too (then the original's
-     * step, checked above). */
+    /* No class waits after its table (the idle year 2200 of 0.6.0 and 0.6.1): from every start with changing rules
+     * on, each next edition comes on the class's cycle, and only the Confederations Cup ends. */
     {
         static const int cycle[INTL_CLASSES] = {4, 4, 0, 4, 2, 4, 4, 4};
         int waits = 0;
@@ -240,7 +231,7 @@ int main(void)
                     for (int k = 0; k < 120 && y < 2400u; k++) {
                         uint32_t n = rt_intl_next_year(c, y, cycle[c] ? (uint32_t)cycle[c] : 2u);
                         if (c == INTL_CONFED) {
-                            if (rules && y > 2017 && y != 2999) waits++;     /* off: every 2 years (Q232) */
+                            if (rules && y > 2017 && y != 2999) waits++;     /* off: every 2 years */
                         } else if (n <= y || (y > 2030 && rules && n - y != (uint32_t)cycle[c])) {
                             waits++;
                         }
@@ -254,13 +245,7 @@ int main(void)
 
     /* Open item 96: after its table an edition takes the first day of the table's last edition in another year, so
      * the day falls on any weekday, and Date::Date then moves each template date up to 3 days to its weekday code
-     * (0x54a2d0). The template codes of neighbouring rounds differ by a day in places (the knockout of 48 at 8 days
-     * from the original's), so in some years one date moved 3 days forward and the next 3 days back: the World Cup
-     * of 2066 met its groups with its round of 32, and the game moved matches a week at a time to 4 August. The shift
-     * of such an edition keeps the first group day on the template's weekday code (0 Monday to 6 Sunday: World Cup
-     * 4 at 0x92c335, Euro 6 at 0x57ac35, Copa America 3 at 0x5e09a5, ACN 6 at 0x401385, Asian Cup 4 at 0x40eba5, OFC
-     * 4 in November at 0x798c23 and 0 in June at 0x798f7e, Confederations Cup 5 at 0x58b601, Olympics 2 at
-     * 0x79f875). */
+     * (0x54a2d0). */
     {
         static const struct { uint32_t cls; int day, month0, code; } first[] = {
             {INTL_WORLD_CUP, 12, 5, 4}, {INTL_EURO, 9, 5, 6}, {INTL_COPA, 6, 6, 3}, {INTL_ACN, 8, 1, 6},
@@ -289,11 +274,7 @@ int main(void)
         CHECK(n > 300 && off == 0, "%s", text);
 
         /* The fault itself: the World Cup of 48 with each date moved to its code as Date::Date does (0x54a2d0, as
-         * season_weekday_date). The first and last days of each knockout round (day, month from 0, code:
-         * season_wc48.c knockout_template) must keep their order, each round's first day before its last. With 8
-         * June on a Tuesday (2038, 2066, 2094) the round of 32 got 26 June as its first and its last day, and the
-         * game moved its 16 matches a week at a time. Groups I to L end 2 days after the third matchday of A to D
-         * (24 June, code 2). */
+         * season_weekday_date). */
         static const int ko[6][2][3] = {
             {{27, 5, 5}, {3, 6, 5}}, {{4, 6, 4}, {8, 6, 1}}, {{9, 6, 2}, {12, 6, 5}},
             {{13, 6, 6}, {16, 6, 2}}, {{17, 6, 3}, {18, 6, 4}}, {{18, 6, 4}, {19, 6, 5}},
@@ -326,10 +307,7 @@ int main(void)
     game(1, 2001, 0);
     CHECK(season_intl_date_shift(INTL_ACN, 2019) == 0, "base game: no date shift");
     /* 0.6.2 open items 157 to 159: the original's Confederations Cup plays from 29 July (0x58b601) to 9 August
-     * (0x58b984) of every odd year, in the European club qualifiers and its own Club World Championship. The real
-     * editions played in June (2003: 18 to 29 June). With the fix of group confed every edition of the base game
-     * starts on the Saturday on or before 18 June, by a whole shift that Date::Date's weekday move keeps, and its
-     * last match (9 August, code 2: 0x58b984) is in June too. */
+     * (0x58b984) of every odd year, in the European club qualifiers and its own Club World Championship. */
     {
         int bad = 0, bad_year = 0;
         for (int y = 2003; y <= 2301; y += 2) {
@@ -409,8 +387,7 @@ int main(void)
         CHECK(c < 0 || (c == 0 && a->year < b->year), "table order at %s", b->row);
     }
 
-    /* Nation records (the names of the databases' nation.dat, O188). October 2022: a dead Yugoslavia (continent
-     * Europe) beside Serbia, dead FYR of Macedonia and Swaziland beside North Macedonia and eSwatini. */
+    /* Nation records (the names of the databases' nation.dat, O188). */
     static const char *const oct2022[] = {"Yugoslavia", "Serbia", "Montenegro", "FYR of Macedonia",
                                           "North Macedonia", "Swaziland", "eSwatini", "Czech Republic", "Turkey",
                                           "Kosovo", NULL};
@@ -449,8 +426,8 @@ int main(void)
     CHECK(!season_intl_uefa_from("Gibraltar") && !season_intl_uefa_from("Serbia") && !season_intl_uefa_from(NULL),
           "no other nation");
 
-    /* The days of the finals that a qualifier of a confederation does not take (0.6.2 slice 6, faults 2 and 19:
-     * the CAF qualifiers of 26 January 2013 met the ACN of 19 January to 10 February 2013 in long game seed 6). */
+    /* The days of the finals that a qualifier of a confederation does not take (0.6.2 slice 6, faults 2 and 19: the
+     * CAF qualifiers of 26 January 2013 met the ACN of 19 January to 10 February 2013 in long game seed 6). */
     game(1, 2001, 0);
     CHECK(!season_intl_finals_busy(SEASON_CONF_AFRICA, 2013, doy_of(2013, 1, 26)), "base game: no finals days");
     game(1, 2001, 1);
@@ -483,7 +460,7 @@ int main(void)
     CHECK(!season_intl_finals_busy(SEASON_CONF_AFRICA, 2013, doy_of(2013, 1, 26)), "2013 off: ACN 2013 lies before");
 
     /* The days of the CONCACAF Gold Cup (open item 55): its own editions (season_nl_table.c), every two years after
-     * the last. The game asks only when it has a Gold Cup object (season_gold_cup.c). */
+     * the last. */
     game(1, 2001, 0);
     CHECK(!season_intl_gold_busy(2017, doy_of(2017, 7, 10)), "base game: no Gold Cup days");
     game(1, 2001, 1);

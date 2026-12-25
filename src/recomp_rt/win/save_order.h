@@ -1,11 +1,5 @@
 /* The order of saved games on the front screen (0.8.0 slice 19, issues 77 and 78), as pure functions that
- * tests/savename can run on their own.
- *
- * The load list of the original (the file dialog build 0x58f7c0) shows the files in the order of its directory
- * search (file_find_first 0x4c0aa0, which calls FindFirstFileA). The runtime puts the find of a *.sav mask in
- * this order: the newest save first. The button Restore Last Saved Game takes the first save of the same find
- * that the list would accept and that the load would not refuse: a .sav with the archive header, not
- * temp_save_file.sav (which the game writes first and renames), not a folder. */
+ * tests/savename can run on their own. */
 #ifndef RECOMP_SAVE_ORDER_H
 #define RECOMP_SAVE_ORDER_H
 
@@ -19,8 +13,7 @@ typedef struct {
     int64_t mtime, mtime_ns;    /* seconds and 0 to 999999999 */
 } SaveEntry;
 
-/* Newer first. Two saves of the same time go by name without regard to case, then by the bytes of the name, so
- * that the order does not depend on the order of the folder. */
+/* Newer first. */
 static inline int save_order_cmp(const SaveEntry *a, const SaveEntry *b)
 {
     if (a->mtime != b->mtime) return a->mtime > b->mtime ? -1 : 1;
@@ -42,9 +35,7 @@ static inline int save_loadable_name(const char *name)
     return save_has_ending(name) && strcasecmp(name, "temp_save_file.sav");
 }
 
-/* The path of a name in a folder, as _makepath 0x945b13 joins them (0x59087e): one backslash between them, none
- * when the folder is empty or ends in a backslash or slash. 1 when the result is shorter than max bytes (the path
- * string of the file dialog has 0x104 with the end) and fits room. */
+/* The path of a name in a folder, as _makepath 0x945b13 joins them. */
 static inline int save_join(char *out, size_t room, size_t max, const char *folder, const char *name)
 {
     size_t fl = strlen(folder), nl = strlen(name);
@@ -58,9 +49,8 @@ static inline int save_join(char *out, size_t room, size_t max, const char *fold
 }
 
 #define SAVE_ARCHIVE_ID 0x16
-/* The test of the list (check_saved_game_file 0x838e10, 0x9331c0 zget_archive_id): the file starts with 12 bytes,
- * the first dword is 1 to 4 (1 and 2 are read as 3 and 4) and the second is the archive id of a saved game, 0x16.
- * A file with fewer than 12 bytes, a zero-byte file and a file of another kind fail. got is the bytes read. */
+/* The test of the list (check_saved_game_file 0x838e10, 0x9331c0 zget_archive_id): the file starts with 12 bytes, the
+ * first dword is 1 to 4 (1 and 2 are read as 3 and 4) and the second is the archive id of a saved game, 0x16. */
 static inline int save_header_ok(const unsigned char *h, size_t got)
 {
     if (got < 12) return 0;

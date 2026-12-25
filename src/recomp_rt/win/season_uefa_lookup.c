@@ -1,5 +1,4 @@
-/* The lookups of the UEFA formats table (season_uefa.h). It reads only the table and the season of the game
- * (season.h), so the ctest season_uefa links it with stand-ins of those three functions. */
+/* The lookups of the UEFA formats table (season_uefa.h). */
 #include "season.h"
 #include "season_uefa.h"
 
@@ -145,8 +144,7 @@ int season_uefa_access_ecl_league_cup(int season, const char *name) { return lea
 
 /* ---- Entry codes and round sizes (slice 23) ---- */
 
-/* The code of a token of the access list. Champions League: the plain Q1, Q2 and PR rounds are for champions
- * only, so they are the Champions Path. A plain PO or Q3 too. */
+/* The code of a token of the access list. */
 int season_uefa_code(char comp, const char *tok, int n)
 {
     static const struct { const char *t; int cl, el, ecl; } map[] = {
@@ -168,7 +166,6 @@ int season_uefa_code(char comp, const char *tok, int n)
             return comp == 'c' ? map[i].cl : comp == 'k' ? map[i].ecl : map[i].el;
     return 0;
 }
-
 
 static const char *const CL_ROUND[SEASON_UEFA_CL_CODES][2] = {
     {NULL, NULL}, {"Groups", NULL}, {"PO LP", NULL}, {"PO CP", "PO"}, {"Q3 LP", NULL}, {"Q3 CP", "Q3"},
@@ -192,8 +189,7 @@ int season_uefa_code_clubs(const SeasonUefa *r, char comp, int code)
     return season_uefa_uc_level(r, EL_LEVEL[code - SEASON_UEFA_EL_G]);
 }
 
-/* The winners of a Champions League round of clubs clubs. The preliminary round is a tournament of semi-finals
- * and a final (rows uefa-138, uefa-139: "PR 4", one winner to Q1), so a quarter of its clubs go through. */
+/* The winners of a Champions League round of clubs clubs. */
 static int cl_winners(int code, int clubs) { return code == SEASON_UEFA_CL_PR ? clubs / 4 : clubs / 2; }
 
 /* The Champions League losers of round tok ("Q3", "Q3-LP", "PR") of the row. */
@@ -215,7 +211,7 @@ static int cl_losers(const SeasonUefa *r, const char *tok, int n)
 }
 
 /* Slice 24: the losers of the row's Champions League ("c:") and Europa League ("e:") rounds that enter Conference
- * League round ecl_code (ecl_drops). A Europa League round of all paths gives half its clubs. */
+ * League round ecl_code (ecl_drops). */
 static int ecl_dropped(const SeasonUefa *r, int ecl_code)
 {
     int sum = 0;
@@ -295,10 +291,6 @@ static int same_venue(const SeasonUefa *a, const SeasonUefa *b)
            !strcmp(a->sc_city, b->sc_city);
 }
 
-/* Q28. After the last table row the venue of each year is drawn from the venues of the table (the past finals),
- * never the venue of the year before: from the venue of year Y - 1, a step of 1 to n - 1 places along the list
- * of the n venues. The step is a fixed mix of the year, so the draw takes no game random number and a loaded game
- * gets the same venue again. */
 int season_uefa_super_cup_venue(int year, const char **stadium, const char **city)
 {
     const SeasonUefa *r = season_uefa_row(year);

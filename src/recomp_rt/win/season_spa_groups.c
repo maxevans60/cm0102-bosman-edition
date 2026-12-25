@@ -1,31 +1,4 @@
-/* The five groups of the Segunda División B 2020/21 (0.7.4 item S14; season_spa_groups.h).
- *
- * Real life (rows spa-156; es.wikipedia "Segunda División B de España 2020-21"; en.wikipedia "2020-21 Segunda División
- * B"): 102 clubs, five groups of 20, 21, 21, 20 and 20, each split into two subgroups (11 and 10 in the groups of 21).
- *
- * The original (SpaSecondB) holds four groups of 20. A club of the tier has the tier's record as its division (+0x57)
- * and its group's record as its tag (+0x60, B1 to B4, [0x9cf62c..0x9cf638]). The object's own table is group 1
- * (load_group_clubs 0x856cd0: 20 at 0x856ce2, the clubs of tag B1 at 0x856e0e..0x856e42), League_Stages in slots 0 to 2
- * are groups 2 to 4 (create_group_stage 0x857210, 20 at 0x857337 and 0x8573e7, the constructor 0x68b100 of 22 arguments
- * at 0x857448..0x85749e). The stage array has nine slots (0x855fa5). Slots 3 to 8 hold the play-offs of other seasons.
- *
- * How. In the season of the five groups:
- * - Group 5 is a League_Stage in slot 3, built with slot 2. Its clubs' tag is the tier's own record ("Spanish Second
- *   Division B"), which no club has as a tag otherwise, so no record is added and the save format stays.
- * - load_group_clubs and create_group_stage are done here with each group's own count.
- * - The clubs. At a new game in 2020/21 the club moves give the real groups (the lists of spa-clubs.tsv, group 5 in the
- *   tier's record). The merge of the first season and the deal below then set the tags. At the season change into
- *   2020/21 the refill (season_divisions.c, s14_refill) makes the size and calls the deal.
- * - The size. 102, less the real clubs that the start's database lacks by name (L27: a club that did not play there is
- *   not added in their place).
- * - The deal. Each club of the real season goes to its real group while it has room. The others fill the rest by
- *   latitude (0x53fd40, the compare of the original's deal at 0x85067f), the southern ones to groups 4, 5, 3, 2, 1.
- * - The subgroups: the real ones (season_spa_groups_sub, read by season_subgroups.c).
- * - Code that knows stages 0 to 2 as groups takes stage 3 as 2: create_schedule 0x856260 (cmp al, 3 at 0x85626a),
- *   the result handler 0x857b70 (0x857b77, season_spa_playoffs.c) and the news 0x857e20 (0x857e27). set_club_progress
- *   0x858460 is done here for the group stages. The stage's name code is 0x3e9 + 3 (0x8562a1). get_club_array 0x8581a0 and
- *   set_predicted_positions 0x8582f0 (three stages at 0x858277 and 0x85843c, all with the object's count) are done here
- *   for the five tables. */
+/* The five groups of the Segunda División B 2020/21 (0.7.4 item S14; season_spa_groups.h). */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -264,7 +237,7 @@ int season_spa_groups_load(uint32_t obj)
     if (!rec) return 0;
     if ((int16_t)rd16(g_mem, obj + OBJ_YEAR) == season_start_year()) {
         /* The merge of the first season (0x856cea..0x856d56): the clubs of the four group divisions join the tier's
-         * record, which the club moves gave the clubs of group 5. The deal gives the tags. */
+         * record, which the club moves gave the clubs of group 5. */
         int count = club_rows();
         for (int i = 0; i < count; i++) {
             uint32_t c = club_at(i), div = rd32(g_mem, c + CLUB_DIVISION);
@@ -387,8 +360,8 @@ void season_spa_groups_tags(uint32_t stage, int show)
 
 /* ---- The class's code ---- */
 
-/* SpaSecondB::set_predicted_positions 0x8582f0 (thiscall, ret): each table sorted by strength, its club i (0 the best)
- * gets position 5 i + 1 (the original 4 i + 1, 0x858418..0x858425). */
+/* SpaSecondB::set_predicted_positions 0x8582f0 (thiscall, ret): each table sorted by strength, its club i (0 the
+ * best) gets position 5 i + 1 (the original 4 i + 1, 0x858418..0x858425). */
 void o_008582f0(void);
 RT_WRAP(008582f0, spa_groups_positions)
 {
@@ -421,9 +394,8 @@ static int fifth(uint32_t obj, uint32_t stage_arg)
     return (int8_t)(stage_arg & 0xffu) == SPA_GROUPS_SLOT && season_now(obj);
 }
 
-/* SpaSecondB::create_schedule 0x856260 (thiscall (stage, &count, &code, &flag), ret 0x10): the fifth group's schedule is
- * the groups' with the next name code. Only for build_one: a save of an earlier build plays the class's play-off group of
- * stage 3 in 2020/21 (0x857570), and the load calls no create_schedule. */
+/* SpaSecondB::create_schedule 0x856260 (thiscall (stage, &count, &code, &flag), ret 0x10): the fifth group's schedule
+ * is the groups' with the next name code. */
 void o_00856260(void);
 RT_WRAP(00856260, spa_groups_schedule)
 {
@@ -442,9 +414,7 @@ RT_WRAP(00857e20, spa_groups_news)
     o_00857e20();
 }
 
-/* SpaSecondB::set_club_progress 0x858460, thiscall (club, stage, three places), ret 0x14: a group's places p become
- * 4 p - 3 of the 80 in the club's stats (+0x73 the place, +0x74 the best, 1 for 1 to 4, +0x75 the worst, 4 for 1 to 4,
- * 0x858476..0x8584b8). Of five groups 5 p - 4, the scale of the predicted positions. */
+/* SpaSecondB. */
 void o_00858460(void);
 RT_WRAP(00858460, spa_groups_progress)
 {

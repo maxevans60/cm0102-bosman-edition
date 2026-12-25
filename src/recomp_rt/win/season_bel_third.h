@@ -31,9 +31,7 @@ int season_bel_third_chain(uint32_t first);
 int season_bel_third_honours(uint32_t obj, uint32_t *saved, int max);
 void season_bel_third_final_places(uint32_t obj);
 
-/* The size step (season_sizes.c): the clubs that the division of rec holds in the edition (-1: not BelThird, or the
- * class's count); 1 for a Fourth Division that feeds it; 0 when the division may not take the club; the division that
- * its surplus goes to (0: none). */
+/* The size step. */
 int season_bel_third_want(uint32_t rec, int year);
 int season_bel_third_pool(uint32_t division);
 int season_bel_third_takes(uint32_t club, uint32_t rec);

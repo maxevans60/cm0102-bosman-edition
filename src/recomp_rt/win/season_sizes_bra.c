@@ -1,41 +1,5 @@
 /* Série A and Série B in two meetings with no play-off (0.7.2 league sizes, slice 17, D11; spec
- * docs/specs/2026-11-13-league-sizes-0.7.2-spec.md).
- *
- * The classes. BraNatFirst and BraNatSecond play one meeting (+0x3c 1 at 0x42a5af and 0x42cb83) on 27 dates
- * (create_schedule 0x429b50 and 0x42c140, D 0x1b at 0x429b8d and 0x42c17d), then a play-off of the top 4 as stage 0
- * (advance_stage 0x42a950 and 0x42cdd0, create_play_off_stage 0x42a9e0 and 0x42ce60). The constructors set the stage
- * count +0x2c to 1 and +0x30 to -1 (0x4298be, 0x4298c1) before set_up_rules (0x4298d5). start_new_season 0x42a640
- * sets +0x30 to -1 (0x42a6f2) and calls set_up_rules (vtable +0x8c, 0x42a6f9), and never writes +0x2c.
- *
- * The real leagues. Série A plays a double round robin with no play-off from 2003 (row 2002: rows are keyed one year
- * before the real season), Série B from 2006 (row 2005). The grown rows of league_sizes.py give the meetings of the
- * row (+0x3c 2) and the dates of the rounds: the wrap of create_schedule runs inside set_up_rules (vtable +0x3c,
- * 0x42a629 and 0x42cbfd). When the template has no room the class's meetings come back (season_sizes.c, D4).
- *
- * So after set_up_rules: with 2 meetings the league has no stage. The stage count goes to 0, as the 3. Liga in the
- * German Regionalliga class (season_divisions.c, ger_regional_south): with a count of 1 League::update_for_date
- * 0x6847c0 calls advance_stage when the table is complete and the play-off is played; with 0 the season ends as a
- * league's with no stages (the history, the honours and the complete flag). The destructor 0x429a90 and
- * start_new_season read the stage slots (+0xc) only while +0x30 >= 0 (0x429ae0..0x429aff, 0x42a6c8..0x42a6e8). The
- * save keeps +0x2c 0, and League::load 0x687b10 then makes no stage array (0x688e49); nothing reads +0xc then.
- * Série A also loses its 4 play-off places (+0xbe 4 at 0x42a5db): with no division above, the top 4 rows got the
- * play-off status (League::update_positions_and_status 0x684cd0 reads +0xbe at 0x684db0) and the news that they
- * qualify for the play-offs (BraNatFirst::build_fate_news_text 0x42ac70, result 6). A top league with no play-off
- * writes 0 there (EngPrm 0x574bb8, SpaFirst 0x84fe12). Série B keeps its places: they move its clubs up.
- *
- * The champion. update_positions_and_status gives the top row status 5 and the result code 5 only with bit 1 of the
- * rule flags +0xd9 (0x684dc0, 0x6850f2..0x685159); League::League sets 3 (0x6822a7), SpaFirst 0x43. The classes set
- * 8 and 2 (0x42a618, 0x42cbd8): their champion is the play-off winner (code 1 in stage 0, 0x42ac1c, row +0x37 5).
- * With no play-off the flags get bit 1, and Série A loses bit 8 (status 6 for the +0xbe rows, 0x6851dd..0x6851ff),
- * so the club on top of the table is the champion (D2). The result handlers (vtable +0x44, BraNatFirst 0x42abc0,
- * BraNatSecond 0x42d040) drop code 5 in the league stage (stage -1: codes 6 and 3 at 0x42abcf, 0x42abf6; codes 0
- * and 3 at 0x42d04f, 0x42d06f), so the wraps below hand code 5 to the base League handler 0x686940, which writes the
- * manager's title record (0x868c50 at 0x686957), as the classes do for their play-off winner (0x42ac3d).
- *
- * With 1 meeting (the base game, the rows of 2001 and the Série B rows 2002 to 2004, or no room for the dates) the
- * class plays its play-off as the original. The base game and RECOMP_LEAGUE_SIZES=off never change a league here
- * (season_sizes_rules calls season_sizes_bra_rules only with the size engine on, and the wraps below act only on a
- * Série A or B object whose stage count that function set to 0). */
+ * the research notes). */
 #include "win.h"
 #include "../rt_host.h"
 #include "season_bra_stage.h"
@@ -95,7 +59,7 @@ void season_sizes_bra_rules(uint32_t obj, const char *file)
         g_mem[obj + UP_PLAYOFF] = kind == PO_TITLE8 ? 0 : kind == PO_TIES ? 4 : 8;
         uint16_t flags = rd16(g_mem, obj + RULE_FLAGS);
         wr16(g_mem, obj + RULE_FLAGS, kind == PO_TIES ? flags | FLAG_CHAMPION : flags & (uint16_t)~FLAG_CHAMPION);
-        /* The format-row check (docs/research/2026-12-01-format-shapes.md). */
+        /* The format-row check. */
         if (kind == PO_TITLE8) season_shape_title(obj, season, TOP8_CLUBS);
         if (kind == PO_GROUPS) {
             season_shape_ladder(obj, season, TOP8_CLUBS);
@@ -122,17 +86,12 @@ void season_sizes_bra_rules(uint32_t obj, const char *file)
                     (int16_t)rd16(g_mem, obj + COMP_YEAR), meetings);
         return;
     }
-    /* One meeting after a season of two (no room for the dates): the play-off again, when the stage array is there
-     * (a loaded game of a two-meeting season has none, League::load 0x688e49, and keeps the table's end). The
-     * original's set_up_rules writes +0xbe 4 again. */
+    /* One meeting after a season of two (no room for the dates): the play-off again, when the stage array is there (a
+     * loaded game of a two-meeting season has none, League::load 0x688e49, and keeps the table's end). */
     if (count != 1 && readable(rd32(g_mem, obj + COMP_STAGES))) wr32(g_mem, obj + COMP_STAGE_COUNT, 1);
 }
 
-/* The dates. The classes play Sundays and Wednesdays from the first Sunday of August to early December (27 dates,
- * 0x429b50 and 0x42c140), with no gap over 7 days, so its 8 gaps of a week take the first new dates
- * (season_template.c). The real seasons begin in late March to May (Série A 2003 on 29 March, Série B 2006 in
- * April), so the earlier starts go back up to 13 weeks, to early May: Série A of 24 clubs (46 rounds) takes 11,
- * Série A and B of 20 (38 rounds) 3 (lead decision, slice 17). */
+/* The dates. */
 #define BRA_EARLIER 13
 
 int season_sizes_bra_earlier(const char *file)
@@ -142,10 +101,7 @@ int season_sizes_bra_earlier(const char *file)
                ? BRA_EARLIER : SEASON_TEMPLATE_EARLIER;
 }
 
-/* 1 for a Série A or B object that plays no play-off this season: its stage count is 0 (season_sizes_bra_rules). The
- * meetings are not read: a game loaded in a season of two meetings has no stage array (League::load 0x688e49), and
- * when the next season has no room for the dates the class's 1 meeting comes back with the count still 0
- * (season_sizes_bra_rules). The original 0x408eb0 would then jump through the absent stage 0. */
+/* 1 for a Série A or B object that plays no play-off this season: its stage count is 0 (season_sizes_bra_rules). */
 static int no_playoff(uint32_t obj)
 {
     if (!readable(obj) || rd32(g_mem, obj + COMP_STAGE_COUNT) != 0) return 0;
@@ -193,46 +149,7 @@ RT_WRAP(0042abc0, bra_first_result)
     result(o_0042abc0);
 }
 
-/* The Série B play-offs of the rules table (gap rows 56 and 57, open item 249; real life wins over D2 and D11).
- *
- * The class's play-off. BraNatSecond::advance_stage 0x42cdd0 sets +0x30 to 0 and calls create_play_off_stage
- * 0x42ce60 (0x42ce4b..0x42ce53). That takes rows 0, 3, 1 and 2 of the table (0x42cef3..0x42cf27), gets the round
- * table of stage 0 from create_schedule (vtable +0x3c, 0x42cf35: 2 rounds of 0x68 bytes, 0x42c8c4; the semi-finals
- * with round id 0x82, fixed pairs 0x200, 2 legs 4 days apart, 0x42c96c..0x42c9b7, and the final 0x96, 0x42c9eb..
- * 0x42ca55), builds the Cup_Stage (0x522e00 at 0x42cf79: parent, 4 clubs, the list, the round count, [this+4], the
- * round table, the year, 0, 1, the second count of create_schedule, 0x14, 0, 0, 0, 0), stores it as stage 0
- * (0x42cf91), frees the round table (0x42cf93), sets up round 0 (Cup::set_up_round 0x51c800 at 0x42d010), frees the
- * list and sets +0x30 to 0 (0x42d01e). Its places: 4 up (+0xbe 4 at 0x42cbae, +0xbf 0 at 0x42cbb5), so the play-off
- * decides the title only (code 1 in stage 0: status 5 and the title record 0x868c50, 0x42d098..0x42d0ba).
- *
- * The real play-offs:
- * - Rows 2001 to 2004 (Série B 2002 to 2005): the top 8 play for 2 places with no direct place. 2002: two-legged
- *   quarter-finals, semi-finals and final, the finalists promoted. 2003 to 2005: two groups of 4 and a final group
- *   of 4, its top 2 promoted (0.7.4 slice 21, below). The 2002 form: 1 v 8, 4 v 5, 2 v 7, 3 v 6, the winners of the
- *   first two and of the last two meet (fixed pairs). Places: +0xbe 0, +0xbf 8, so League::update_positions_and_status 0x684cd0 gives
- *   the 8 rows status 1, the play-off status (0x685204..0x685213), and none moves up. The final's winner gets code 1
- *   (status 5 and the title record, the class's own code) and its loser code 2 (BraNatSecond::build_fate_news_text
- *   0x42d0d0: "loses its final", 0x42d1eb); the wrap gives the loser status 0 and both the promotion record.
- * - Rows 2025 on (Série B 2026 on): the champion and the runner-up go up, then 3rd v 6th and 4th v 5th in two legs,
- *   both winners go up. The stage is one round of the class's semi-finals (round count 1). A round of two ties as
- *   the last round gives code 1 to each tie's winner: the I liga's play-off of 3rd and 4th against the Ekstraklasa's
- *   13th and 14th is one such round (PolSecond::create_schedule 0x7cb4a0, one round with 2 ties at 0x7cbdc1..
- *   0x7cbdc5), and PolSecond's handler 0x7cc490 gives each tie's code-1 club status 0 and the promotion record
- *   (0x7cc58a..0x7cc5bc). Places: +0xbe 2, +0xbf 4 (status 1 for rows 3 to 6). The champion is the top of the table
- *   (bit 1 of the rule flags, as with no play-off), so the honours are the League's and code 1 of the play-off writes
- *   no title record: the wrap gives status 0 and the promotion record. Its news is the league stage's promotion
- *   text (code 0 of stage -1, BraNatSecond::build_fate_news_text to Comp 0x48c6d0, 0x42d0dd..0x42d10b).
- *
- * Status 0 and 5 move up (league_promote_and_relegate 0x689c80, 0x689d47..0x689d4e), so each play-off sends 2 clubs
- * up. The dates start from the day the
- * table is complete. The play-off must end before the season change of the league's entry: the Brazilian entry
- * changes late in the year, after 1 October, where season_playoffs_hold does not wait (LATE_DAY), and the change
- * runs only when every stage is complete (Comp::all_stages_complete 0x48ce10): a match the game moves past the update
- * day would keep the whole Brazilian chain in its old season for a year (the Segunda's final of 2012,
- * season_playoffs.c). So the play-off needs 5 days spare before the update day. With fewer days left, or a missing
- * club, the places go up directly (the nearest form, 0.6.0 Q247): rows 0 and 1, or 2 and 3. A game loaded in a
- * season of two meetings has no stage array (League::load makes it only for +0x2c > 0, 0x688e3a..0x688e5b), so
- * season_sizes_bra_rules makes one of one empty slot, as season_playoffs_rules does. */
+/* The Série B play-offs of the rules table (gap rows 56 and 57, open item 249; real life wins over D2 and D11). */
 #define ROW_TABLE 0xb1u
 #define ROW_SIZE 0x3bu
 #define ROW_STATUS 0x37u
@@ -293,8 +210,8 @@ static int playoff_now(uint32_t self)
 {
     int k = playoff_kind(self), count = k == PO_CLASS ? 0 : (int32_t)rd32(g_mem, self + COMP_STAGE_COUNT);
     if (k == PO_TITLE8) return count == 3 ? k : PO_CLASS;
-    /* A save of a build before 0.7.4 slice 21 in an edition of the groups holds count 1 (set_up_rules does not run at a
-     * load): it plays its top-8 knockout to the end. */
+    /* A save of a build before 0.7.4 slice 21 in an edition of the groups holds count 1 (set_up_rules does not run at
+     * a load): it plays its top-8 knockout to the end. */
     if (k == PO_GROUPS && count == 1) k = PO_TOP8;
     if (k == PO_GROUPS) return (count == 4 || count == 3) && g_mem[self + UP_PLAYOFF] ? k : PO_CLASS;
     return count == 1 && g_mem[self + UP_PLAYOFF] ? k : PO_CLASS;
@@ -433,9 +350,7 @@ static void build_playoff(uint32_t self, int k)
         return;
     }
     if (!top8) {
-        /* Série B 2026 on: the better place at home in the second leg, and up on a level aggregate with no extra time
-         * and no penalties (pt.wikipedia.org "Campeonato Brasileiro de Futebol de 2026 - Série B", its playoffs
-         * section, citing the CBF's specific rules of the competition; read 2 December 2026). */
+        /* Série B 2026 on. */
         uint32_t stage = season_bra_ties(self, 0, clubs, n, BRA_ROUND_SF, BRA_LEVEL_BETTER, 1, 3, LEG_DAYS);
         if (rt_unwinding) return;
         if (!stage) {
@@ -525,29 +440,7 @@ static void build_playoff(uint32_t self, int k)
                     "finalists go up\n", year, first + 1, first + n, (int16_t)rd16(g_mem, GAME_DATE));
 }
 
-/* ---- Série A's title knockout (P71) and Série B's groups (S15), 0.7.4 slice 21 ----
- *
- * Real life (pages read 2 December 2026):
- * - Série A 2002 (row 2001/02): 26 clubs in one round robin, the top 8 to quarter-finals 1 v 8, 2 v 7, 3 v 6 and 4 v 5,
- *   then semi-finals and a final. Every tie has two legs; the club with the better first stage has the second leg at
- *   home and goes through on a level aggregate (pt.wikipedia.org "Campeonato Brasileiro de Futebol de 2002";
- *   en.wikipedia.org "2002 Campeonato Brasileiro Série A"). The semi-finals were Santos (8th) v Grêmio (5th) and
- *   Corinthians (3rd) v Fluminense (7th): the winners of 1 v 8 and 4 v 5, and of 2 v 7 and 3 v 6.
- * - Série B 2003 to 2005 (rows 2002/03 to 2004/05): the top 8 of one round robin in two groups of 4, home and away; the
- *   top 2 of each in a final group of 4, home and away; its winner is the champion and its top 2 go up
- *   (pt.wikipedia.org and en.wikipedia.org, the season pages). In all three seasons group A held the 1st, 4th, 5th and
- *   8th of the first stage and group B the 2nd, 3rd, 6th and 7th.
- *
- * The stages. Série A: one Cup_Stage for each round, slots 0 to 2, stage count 3 (League::update_for_date 0x6847c0
- * calls advance_stage 0x42a950 after each complete stage while +0x30 < +0x2c - 1, 0x6849d1..0x6849e3). The class's
- * result, news and honours code reads stage 0 as its play-off (0x42ac14, 0x42ac79, 0x408eb0), so the wraps give the
- * final's codes as stage 0 and drop those of the rounds before it. Série B: the two groups in slots 0 and 1, the final
- * group in slot 2, stage count 4; the advance after the final group settles: the winner gets status 5 (champion, moves
- * up), the runner-up status 0, and the count goes to 3, so the season ends the next day with its stages kept.
- *
- * Dates: the date template plans 8 (Série A) or 14 (Série B) more dates than the first stage has rounds, and the first
- * stage takes the first ones (season_sizes.c, season_sizes_bra_extra), so the knockout (three rounds of 8 days) and the
- * groups (12 rounds on Sundays and Wednesdays) end before the class's last date or soon after it. */
+/* ---- Série A's title knockout. */
 #define TITLE_ROUND_DAYS 8          /* the advance, the draw on day 1, the legs on days 3 and 7 */
 #define SPARE_DAYS 5
 #define F_CHAMPIONS_RECORD 0x00868c50u  /* Staff_Records::add_league_champions_record, thiscall (club, record) */
@@ -573,7 +466,7 @@ static void champion(uint32_t self, uint32_t club)
 }
 
 /* The second stage cannot be played on (no time, a club or a stage missing): the table decides and the season closes.
- * The notes of 0 clubs fail the format-row check. */
+ * */
 static void table_decides(uint32_t self, int k, const char *why)
 {
     const char *file = season_change_file(self);
@@ -601,7 +494,7 @@ static int top_eight(uint32_t self, uint32_t *c)
 }
 
 /* The ties of a round after the quarter-finals from its winners: the pairs of the bracket, the lower place at home
- * first. Returns 1, or 0 when the winners give no pairs. */
+ * first. */
 static int next_ties(uint32_t self, const uint32_t *win, int n, uint32_t *list)
 {
     static const int half[TOP8_CLUBS] = {0, 1, 1, 0, 0, 1, 1, 0};    /* the bracket half of each place */
@@ -792,8 +685,7 @@ RT_WRAP(0042d040, bra_second_result)
     }
 }
 
-/* The news (thiscall: club index, result, stage, 7 more; ret 0x28). The ties of rows 2025 on: the winners get the
- * league stage's promotion text (code 0 of stage -1, 0x42d0dd..0x42d10b), the losers no text. */
+/* The news (thiscall: club index, result, stage, 7 more; ret 0x28). */
 void o_0042d0d0(void);
 RT_WRAP(0042d0d0, bra_second_news)
 {
@@ -815,13 +707,7 @@ RT_WRAP(0042d0d0, bra_second_news)
     o_0042d0d0();
 }
 
-/* The honours. League::update_for_date 0x6847c0 calls vtable +0x30 when the season is complete (0x684a8f). The
- * Brazilian classes hold 0x408eb0 there, which jumps to +0x30 of stage 0 (0x408eb0..0x408eb7: [this+0xc][0]), the
- * play-off; the base League holds record_season_honours 0x684640, which takes rows 0 and 1 of the table +0xb1
- * (0x68465b..0x68465d). With no play-off stage 0 is not there (a jump to 0), so a Série A or B season with no
- * play-off takes the League's, as the OFC Nations Cup with no stage (season_intl_ofc.c). Série B from row 2025 has
- * a play-off for places only, so its honours are the League's too. So does an edition of one table of the Argentine
- * second division (ArgSecond holds 0x408eb0 too, slice 16). Other classes that hold 0x408eb0 keep it. */
+/* The honours. */
 void o_00408eb0(void);
 RT_WRAP(00408eb0, staged_honours)
 {

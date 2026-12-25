@@ -1,17 +1,4 @@
-/* The description line of the Options box (forum request, Max 15 Dec 2026: the options must explain themselves in
- * the game).
- *
- * While the box is the top screen and the mouse is over the row of an option, the place under the rows and above
- * Close (option_help_layout.h) shows the description of that option (options_description, the text of settings.txt
- * and the site too). options_screen_help_at (options_screen.c) says which row is under the mouse.
- *
- * Display only, as the name underline (names.c): the line goes on the frame that the runtime shows and on the screen
- * dumps, never into the game's screen or memory. It draws with the runtime's own pixel font (help_font.c), not with the
- * game's text: text that the game draws fills its glyph cache and changes the game (the * of star_style, obs 077), and
- * the description changes with the mouse. So the same clicks give the same game whatever the mouse passes over.
- *
- * Test switch: RECOMP_OPTION_HELP=off draws nothing, for picture runs that compare with reference pictures (obs 080).
- * RECOMP_OPTION_HELP_LOG=1 prints each change of the line. */
+/* The description line of the Options box. */
 #include "win.h"
 #include "options.h"
 #include "help_font.h"

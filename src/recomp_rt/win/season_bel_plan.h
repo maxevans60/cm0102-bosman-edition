@@ -13,8 +13,8 @@ typedef struct {
     int po1_free;       /* 1: no match when the cup winner ends in Play-off I (its league place goes on to the 5th) */
 } SeasonBelForm;
 
-/* 1 and the form for a season with a match for a European place (row year: 2009 for 2009/10), else 0. final_legs 0: one
- * Europe play-off group, whose first club plays the match. */
+/* 1 and the form for a season with a match for a European place (row year: 2009 for 2009/10), else 0. final_legs 0:
+ * one Europe play-off group, whose first club plays the match. */
 int season_bel_form(int season, SeasonBelForm *f);
 
 /* The place of the Play-off I club in the Europa League play-off. cup_winner_place: the cup winner's final place in
@@ -76,8 +76,8 @@ int season_bel_weekly(int season);
 /* The winter break in days of `rounds` weekly rounds from a first day (days from 1 January of the first year). */
 int season_bel_winter_break(int season, int first, int rounds);
 
-/* The club that goes down from a play-out group: the index of the lowest of n clubs in table order (points[k]). half[k] 1:
- * its start points were rounded up, so it stands below the others on its points. */
+/* The club that goes down from a play-out group: the index of the lowest of n clubs in table order (points[k]).
+ * half[k] 1: its start points were rounded up, so it stands below the others on its points. */
 int season_bel_playout_last(const int *points, const int *half, int n);
 
 #endif

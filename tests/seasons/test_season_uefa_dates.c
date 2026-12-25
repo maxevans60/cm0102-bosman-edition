@@ -1,6 +1,4 @@
-/* The UEFA knockout dates (O259, O378 review): the rows of a season, and the dates of a season after the table (its
- * last row moved 364 days a year, 7 days more when it drifts over 3 days, a final after 31 May on 31 May).
- * ctest season_uefa_dates. */
+/* The UEFA knockout dates. */
 #include "season_uefa.h"
 
 #include <stdio.h>
@@ -42,8 +40,8 @@ int main(void)
     /* A season before the table (the Conference League before 2021/22): none, the format's dates stay. */
     CHECK(!season_uefa_ko_date('k', 2015, SEASON_UEFA_KO_PO));
     CHECK(!season_uefa_ko_date('u', 2002, SEASON_UEFA_KO_R16));
-    /* The last season of the table, and the seasons after it: each round in every competition has a date, on the
-     * last row's weekday, within 3 days of its calendar day, a final by 31 May, and the rounds in order. */
+    /* The last season of the table, and the seasons after it: each round in every competition has a date, on the last
+     * row's weekday, within 3 days of its calendar day, a final by 31 May, and the rounds in order. */
     for (int c = 0; c < 3; c++) {
         char comp = "cuk"[c];
         for (int s = 2027; s <= 2060; s++) {

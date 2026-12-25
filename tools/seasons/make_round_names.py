@@ -42,7 +42,8 @@ def fail(n, text):
 
 
 def rows():
-    files = {os.path.basename(p)[:-len(".cpp.md")].lower() for p in glob.glob(os.path.join(FUNCTION_MAP, "*.cpp.md"))}
+    with open(os.path.join(FUNCTION_MAP, "names.tsv"), newline="", encoding="utf-8") as f:
+        files = {r["file"][:-len(".cpp")].lower() for r in csv.DictReader(f, delimiter="\t") if r["file"].endswith(".cpp")}
     win = os.path.join(ROOT, "src", "recomp_rt", "win")
     for p in [os.path.join(win, "season_comps.c")] + glob.glob(os.path.join(win, "*.h")):
         with open(p, encoding="utf-8") as f:

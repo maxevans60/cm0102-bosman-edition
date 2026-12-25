@@ -1,6 +1,4 @@
-/* The finals series and title play-offs of 0.7.4 slice 19: season_finals_plan.c. The worked checks are real seasons
- * (their pages are in the comments of the rules rows and of season_aus_finals.c, season_kor_stages.c and
- * season_jap_title.c). */
+/* The finals series and title play-offs of 0.7.4 slice 19: season_finals_plan.c. */
 #include "season_finals_plan.h"
 
 #include <stdio.h>
@@ -60,9 +58,7 @@ int main(void)
                                            "grand final", 2002, &p), 0);
     same("unknown", fin_plan_aus("unknown", 2027, &p), 0);
 
-    /* NSL 2003/04: Perth 0, Parramatta 1, Adelaide 2, Marconi 3, South Melbourne 4, Brisbane 5 (the page of the
-     * season): legs at Parramatta then Perth, at Adelaide then Brisbane, at Marconi then South Melbourne; one match in
-     * the minor semi-final (at Adelaide), the preliminary final at Perth, the grand final at Parramatta. */
+    /* NSL 2003/04. */
     same("nsl 2003/04 form", fin_plan_aus("top six to a finals series (elimination finals and major semi-final of two "
                                           "legs, minor semi-final of one match, preliminary final, grand final)", 2003,
                                           &p), 1);
@@ -86,8 +82,7 @@ int main(void)
     same("a-league page batch", fin_batch_end(&p, 0), 2);
     tie("a-league page 2005/06", &p, 0, win, lose, 0, 1, 2);   /* first leg at Adelaide, the 1st */
     tie("a-league page 2005/06", &p, 1, win, lose, 3, 2, 2);   /* first leg at Newcastle, the 4th */
-    /* 2005/06: Sydney (1) beat Adelaide (0), Central Coast (2) beat Newcastle (3), Central Coast won at Adelaide,
-     * Sydney won the grand final at home. */
+    /* 2005/06. */
     win[0] = 1, lose[0] = 0, win[1] = 2, lose[1] = 3;
     tie("a-league page", &p, 2, win, lose, 0, 2, 1);
     win[2] = 2, lose[2] = 0;
@@ -115,8 +110,7 @@ int main(void)
     same("a-league top six ties", p.n, 5);
     same("a-league top six semi legs", p.tie[2].legs, 1);
 
-    /* A-League 2021/22: Melbourne City 0, Melbourne Victory 1, Western United 2, Adelaide 3, Central Coast 4,
-     * Wellington 5. Western United won the grand final at City. */
+    /* A-League 2021/22. */
     same("a-league 2021/22", fin_plan_aus("top six; 3rd to 6th play single-leg elimination finals; two-legged "
                                           "semi-finals; grand final", 2021, &p), 1);
     memset(win, -1, sizeof win);
@@ -158,8 +152,7 @@ int main(void)
     fin_plan_text(&p, text, sizeof text);
     same("k league text", strcmp(text, "3v6.1a,4v5.1a,W1vW2.1h,2vW3.1a,1vW4.2a"), 0);
 
-    /* J1 2015: Hiroshima 0 (second stage), Urawa 1 (first stage), Gamba 2. Gamba won at Urawa, Hiroshima won the final
-     * with the second leg at home. */
+    /* J1 2015. */
     int q[5];
     same("j1 2015 clubs", fin_plan_j1(2015, 18, 1, 0, q, &p), 3);
     same("j1 2015 q", q[0] * 100 + q[1] * 10 + q[2], 12);
@@ -171,8 +164,7 @@ int main(void)
     tie("j1 2015", &p, 1, win, lose, 2, 0, 2);
     same("j1 2015 final", p.n, 2);
     same("j1 2015 level", p.tie[0].level + p.tie[1].level, 0);
-    /* 2016: Urawa 0 (second stage), Kawasaki 1, Kashima 2 (first stage): at Kawasaki, the better place. 2015's rule
-     * gives the match to the 3rd, a stage winner. */
+    /* 2016. */
     same("j1 2016 clubs", fin_plan_j1(2016, 18, 2, 0, q, &p), 3);
     tie("j1 2016", &p, 0, win, lose, 1, 2, 1);
     same("j1 2016 semi level", p.tie[0].level, FIN_LEVEL_HOME);

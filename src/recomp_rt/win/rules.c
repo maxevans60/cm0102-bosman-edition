@@ -1,16 +1,4 @@
-/* The rule options of a game (rules.h).
- *
- * The part bosman_rules.dat of a save, version 1, 136 bytes, little endian:
- *   +0  u32 format version (1)
- *   +4  u32 length of the part in bytes (136)
- *   +8  128 bytes, one for each id of rules_list.h: 0 off, else the value. Id 126 is a mark, not a rule option
- *       (rules.h): 1 when set.
- * The part is written only when a byte is not 0, so a save with every rule option off has no such part. A byte of an
- * id that this version does not know, and a value that its row does not have, count as off, stay in the game and go
- * back into its saves. A later version only adds fields after the bytes and makes the length larger: this version
- * keeps the version and the bytes after +136 and writes them back. A part that ends early is damaged, and its game is
- * not loaded (season.c). The container, the order of the writes and the proof that the original skips our parts:
- * season.c and docs/research/2026-12-02-rule-options-0.8.0.md. */
+/* The rule options of a game (rules.h). */
 #include "rules.h"
 #include "save_part.h"
 #include "season.h"
@@ -80,8 +68,8 @@ int rule_next_word(const RuleRow *r)
 }
 int rule_game_word(const RuleRow *r) { return word_of(r, now.value[r->id]); }
 
-/* RECOMP_RULE_LOG=1 (a test aid): at exit, one line for each rule option with the number of times that the code of its
- * sites got an answer that is not 0. A plain count: only the game's thread asks. */
+/* RECOMP_RULE_LOG=1 (a test aid): at exit, one line for each rule option with the number of times that the code of
+ * its sites got an answer that is not 0. */
 static unsigned long long reached[RULE_IDS];
 
 static void rule_log_end(void)
@@ -101,8 +89,8 @@ static int rule_log(void)
     return on;
 }
 
-/* Hot (no_work_permits: 3.8 bn calls in a season), so the byte of the game is read first, and the answer of a byte
- * is kept: the row and its words never change. */
+/* Hot (no_work_permits: 3.8 bn calls in a season), so the byte of the game is read first, and the answer of a byte is
+ * kept: the row and its words never change. */
 int rule_value(int id)
 {
     static uint8_t seen_byte[RULE_IDS], answer[RULE_IDS];
@@ -134,7 +122,7 @@ void rules_free(RuleSet *set)
 }
 
 /* RECOMP_RULES_SET=key=on,key=2,... (a test aid): a loaded game or a new game gets these rule options as well, so a
- * test can play a saved game with a rule option on. A word is on a row's list of words (rule_word). */
+ * test can play a saved game with a rule option on. */
 static void test_set(void)
 {
     const char *v = getenv("RECOMP_RULES_SET");
@@ -196,8 +184,7 @@ static void log_rules(const char *what)
     }
 }
 
-/* The rule options that act at the load of the database, before the game is made: Start New Game loads the data
- * again when one of them is not as at the last load (season_dates.c). */
+/* The rule options that act at the load of the database, before the game is made. */
 static const int data_rules[] = {RULE_LOAD_ALL_PLAYERS, RULE_REAL_PLAYERS};
 #define DATA_RULES ((int)(sizeof data_rules / sizeof data_rules[0]))
 static int loaded_with[DATA_RULES];

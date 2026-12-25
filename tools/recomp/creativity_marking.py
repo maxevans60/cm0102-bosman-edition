@@ -1,5 +1,5 @@
 """The rule option "Creativity and marking fixes" (0.8.0 slice 11; src/recomp_rt/win/creativity_marking.c). The doc is
-docs/research/2026-12-02-creativity-marking-0.8.0.md.
+the research notes.
 
 Creativity. MATCH_PLAYER::calc_match_attributes 0x6ec010 takes a player's Creativity byte +0x43 (0x6eda08) into the
 local [esp + 0x28]. A byte of 10 or less goes in as it is (0x6eda0d to 0x6eda57). Above 10, a CA under 80 gives

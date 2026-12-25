@@ -1,8 +1,4 @@
-/* No Turkish text goes through two lookups. The drawn text of the game takes three steps in turkish.c (text_codes): the
- * screen table (data/turkish/texts.tsv, tr_screen_text), the club and stadium names (tr_places), and the nation,
- * continent and competition names (data/turkish/nations.tsv, tr_names). A text that two steps hold must give the
- * same Turkish in both, and the Turkish of one step must not be changed by the next. Every row of every table runs
- * through the same steps as the game draws it. */
+/* No Turkish text goes through two lookups. */
 #include "turkish_data.h"
 
 #include <stdio.h>
@@ -51,10 +47,7 @@ static void run(const char *in)
         if (tr_names(again, sizeof again, turkish_nations, turkish_nation_count) && strcmp(again, screen))
             fail("names step changes a Turkish text", in, screen, again);
     }
-    /* 3. A drawn Turkish text is noted when the game makes it (tr_own_note: the arg rooms, the drawn room, the language
-     * lookup) and then left out of the steps (tr_own_has). A second pass over the same text may follow (a wrapped
-     * text box, the width call): it must find the note and not look the text up again ("National" is the Turkish of
-     * one row and the English key of another). */
+    /* 3. */
     if (draw(in, once, sizeof once)) {
         unsigned addr = 0x40000u + (unsigned)(checked % 100) * 0x1000u;
         tr_own_note(addr, once);
@@ -124,10 +117,9 @@ static void review(void)
     own_drawn("olympics in own text", "Olympic Games", "Olimpiyat Oyunlar\x90");
 }
 
-/* 0.8.16: the competition names with an accented letter ("Brazilian S\xe3o Paulo State Championship", the file holds the
- * ones of club_comp.dat and nation_comp.dat of every database in the test folder and of 3.9.68, in 1252 bytes). No row
- * may match a part of a word, so no output holds a piece of such a word: each word of the name with an accent stays
- * whole in the output, or the whole name has its row. */
+/* 0.8.16: the competition names with an accented letter ("Brazilian S\xe3o Paulo State Championship", the file holds
+ * the ones of club_comp.dat and nation_comp.dat of every database in the test folder and of 3.9.68, in 1252 bytes).
+ * */
 static void accents(const char *file)
 {
     FILE *f = fopen(file, "rb");
@@ -190,8 +182,7 @@ int main(int argc, char **argv)
     /* The Turkish of the language texts (text.tsv) comes into the game as a text and is drawn through the steps
      * above: none of them may take it for an English text of its own. */
     /* The game notes each text that the language lookup gives (tr_own_note) and leaves a noted text out of the steps
-     * (text_codes in turkish.c). Each row of text.tsv, noted at its own address, is left alone, also as a wrapped piece
-     * (from a later address). Without the note, three of them collide with a text of texts.tsv. */
+     * (text_codes in turkish.c). */
     int collide = 0;
     for (size_t i = 0; i < turkish_text_count; i++) {
         const char *text = turkish_texts[i].text;

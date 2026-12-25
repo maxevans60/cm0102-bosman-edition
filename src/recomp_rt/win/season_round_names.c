@@ -1,5 +1,4 @@
-/* The lookup of the real round names (season_round_names.h). It reads only the table, so the ctest
- * season_round_names links it without the game. */
+/* The lookup of the real round names (season_round_names.h). */
 #include "season_round_names.h"
 
 #include <string.h>

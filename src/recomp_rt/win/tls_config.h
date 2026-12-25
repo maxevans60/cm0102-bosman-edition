@@ -1,9 +1,5 @@
 /* The mbedTLS settings of Bosman Edition (secure.c), read after mbedTLS's own default settings
- * (MBEDTLS_USER_CONFIG_FILE, set in CMakeLists.txt).
- *
- * TLS 1.2 only. mbedTLS 3.6 does TLS 1.3 through its PSA crypto layer, whose key store is shared by all
- * threads and is not safe without MBEDTLS_THREADING_C. The lobby thread and the relay threads each make
- * connections at the same time. TLS 1.2 keeps all state in each connection. Cloudflare serves TLS 1.2. */
+ * (MBEDTLS_USER_CONFIG_FILE, set in CMakeLists.txt). */
 #undef MBEDTLS_SSL_PROTO_TLS1_3
 #undef MBEDTLS_SSL_TLS1_3_COMPATIBILITY_MODE
 #undef MBEDTLS_USE_PSA_CRYPTO

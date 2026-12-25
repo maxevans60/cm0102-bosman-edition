@@ -11,8 +11,9 @@
 #define ROW_SIZE 0x10cu
 #define ROW_NAME 8u
 #define NAME_SIZE 260u
-#define MAX_PARTS 999u             /* zopen 0x9326e0 refuses a new part when the count is 999: 0x932a3e
-                                      cmp edi, 0x3e7 and jl to the add (bytes 81 ff e7 03 00 00 7c 26) */
+#define MAX_PARTS 999u             /* zopen 0x9326e0 refuses a new part when the count is 999: 0x932a3e cmp edi, 0x3e7
+                                    * and jl to the add (bytes 81 ff e7 03 00 00 7c
+                                    * 26). */
 
 static int read_at(int fd, int64_t at, void *buf, uint32_t n)
 {
@@ -85,8 +86,7 @@ int save_part_add(const char *host, const char *name, const uint8_t *data, uint3
     int64_t end = host_seek(fd, 0, SEEK_END);
     /* The row holds an unsigned 32-bit offset: the part must end below 4 GB, as the parts of the game (files.c). */
     if (end < 12 + (int64_t)HEADER_ROWS * ROW_SIZE || end + n > 0xfffffffe) goto done;
-    /* The bytes first, then the row, then the count: a write that stops half way leaves the old file whole.
-     * A part that is there already gets the new bytes at the end, and its row points to them. */
+    /* The bytes first, then the row, then the count: a write that stops half way leaves the old file whole. */
     if (!write_at(fd, end, stored, n)) goto done;
     memset(row, 0, sizeof row);
     put32(row, (uint32_t)end);

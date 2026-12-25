@@ -1,13 +1,5 @@
 /* The saved teams of issue 67 (saved_teams.c) as data and as the text of their file, without game memory, so that
- * tests/teams can test them.
- *
- * A saved team is a name, the club and team (0 first team, 1 reserves) it belongs to, the staff ids of the selection
- * slots (0 to 10 the eleven, 11 and up the substitutes, -1 an empty slot) and the slot of the captain. The file sits
- * next to the save: "<save>.teams" for "<save>.sav". One line a team, its fields split by tabs:
- *
- *     team <tab> name <tab> club id <tab> team <tab> captain slot <tab> 20 staff ids split by spaces
- *
- * Lines that start with "#" and lines that do not parse are skipped. The save file itself never changes. */
+ * tests/teams can test them. */
 #ifndef RECOMP_SAVED_TEAMS_FILE_H
 #define RECOMP_SAVED_TEAMS_FILE_H
 
@@ -62,8 +54,7 @@ static inline int st_find(const SavedTeams *st, const char *name, int32_t club, 
     return -1;
 }
 
-/* Puts t in: in place of the team of the same name of its club and team, else at the end. Returns its index, or -1
- * when its club and team have ST_CLUB teams, the game has ST_MAX, or the name is empty. */
+/* Puts t in: in place of the team of the same name of its club and team, else at the end. */
 static inline int st_put(SavedTeams *st, const SavedTeam *t)
 {
     if (!t->name[0]) return -1;

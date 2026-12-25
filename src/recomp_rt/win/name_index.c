@@ -1,27 +1,4 @@
-/* The name index of a season game (0.7.4 slice 32, issue 202, spec L3).
- *
- * The original picks the first name and the surname of a new player from the rows of his nation in the name
- * tables. database_build_nation_name_index 0x539750 (the function map calls the same address by this name; the
- * code reads the three tables) makes one entry of 0x24 bytes for each nation at [0xae2338]: for the first names
- * the first row at +0, the sum of the weights at +0xc and the count of rows at +0x18, for the second names +4,
- * +0x10 and +0x1c, for the common names +8, +0x14 and +0x20. It reads each table once in row order and writes
- * the entry of a nation when a row of another nation follows (second names 0x5398b6..0x5398dc, first names
- * 0x539988..0x5399ad, common names 0x539a57..0x539a7d). So it takes one run of rows for a nation, the last one,
- * and it expects all rows of a nation in one run. The 3.9.68 data and the community databases are sorted by
- * nation. The own databases of 2004/05 and 2006/07 hold names that were added at the end of the tables. In the
- * 2006/07 database Poland has 2653 surnames in one run and two more rows at the end (rows 131838 and 131857 of
- * 131887), so Poland has one surname in the index.
- *
- * database_pick_second_name_for_nation 0x53a1b0 uses the nation's own rows only with more than 100 of them. With
- * fewer it follows the language group at nation +0x77 (the nations of a group are found by a jump table at
- * 0x53a528, Poland is group 18 and the only nation of it), finds no other nation of the group in 40 tries (the test
- * at 0x53a497 reads the first name count at +0x18) and takes a random row of the whole surname table (0x53a4bc), or
- * a surname of the last nation tried (0x53a4f9). The first name picks the same way (0x539c60, own rows over 100 at
- * +0x18). So the Polish new players of that database have surnames of any nation. The base game reads the same code: the base
- * 3.9.68 data is sorted, so nothing shows there.
- *
- * The fix gives each nation the longest of its runs. It acts in a season game only (L3): the base game keeps the
- * original, and so does a database that is sorted by nation (no nation has two runs, so nothing changes). */
+/* The name index of a season game (0.7.4 slice 32, issue 202, spec L3). */
 #include "win.h"
 #include "name_index_rule.h"
 #include "season_names.h"

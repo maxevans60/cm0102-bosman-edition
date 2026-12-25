@@ -16,13 +16,7 @@ typedef int32_t  s32;
 #define CM_INTERNAL_HEIGHT 600
 #define CM_BPP             16
 
-/*
- * RGN image header: 48 bytes on disk, matches a DirectDraw-style
- * BITMAPINFOHEADER with RGB565 colour masks.
- *
- * On disk the pixels pointer slot holds a placeholder.
- * The loader overwrites it with a pointer to the allocated pixel buffer.
- */
+/* RGN image header: 48 bytes on disk, matches a DirectDraw-style BITMAPINFOHEADER with RGB565 colour masks. */
 typedef struct {
     s32 width;
     s32 height;

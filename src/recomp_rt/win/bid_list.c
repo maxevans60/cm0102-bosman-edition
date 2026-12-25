@@ -1,14 +1,4 @@
-/* More amounts in the bid list (0.8.0 slice 30, issue 217; docs/research/2026-12-02-screen-extras-0.8.0.md).
- *
- * The bid screen 0x8e9760 puts the same ten amounts in the popups of the fee and of the two appearance fees, in
- * the loop 0x8ec2b8..0x8ec343: esi is the index, 0x43f720 turns pounds into the player's currency and back, and the
- * item (id 6, 0x11 or 0x16) has the amount as its data. The input 0x8ec420 stores that data, so an added item
- * needs no change there. The runtime adds its amounts with the same calls, after the original's item that comes
- * before them. No heap block: the number and the pounds use the end of the text buffer.
- *
- * 20 items of 21 pixels can fit neither below nor above their button. 0x403760 then gives a negative y, which
- * the area check 0x403b73 refuses. The popup of such a button goes beside it, from the top of the screen at the
- * lowest, as the original does for the popup of a popup item. No popup of the original has a negative y there. */
+/* More amounts in the bid list (0.8.0 slice 30, issue 217; docs/research/2026-12-02-screen-extras-0.8.0.md). */
 #include "win.h"
 #include "bid_list.h"
 #include "inflation.h"

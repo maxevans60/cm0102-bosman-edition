@@ -1,11 +1,5 @@
 /* Future test, step 1 (games to 2300): every season function that reads no game memory, stepped from 2001 to 2300,
- * with the days round 28 February 2100, 2200 and 2300 (not leap years).
- *
- * Usage: future_2300_test KNOWN_FAULTS.tsv
- * Each check has a key. A check that fails prints "FAULT key: detail". The test passes when the failed keys are the
- * keys of the known-fault list: a new fault fails the test, and so does a known fault that no longer fails (remove
- * it from the list). The expected rules are those of tests/seasons/future/competitions.tsv and the after-table rule:
- * after its last table edition a competition continues on its last cycle. */
+ * with the days round 28 February 2100, 2200 and 2300 (not leap years). */
 #include "season.h"
 #include "season_intl.h"
 #include "season_nl.h"
@@ -294,7 +288,7 @@ static void test_uefa(void)
             }
         }
     }
-    /* The UEFA Super Cup venue (Q28): the row's venue to the last table row, then each year a venue of an earlier
+    /* The UEFA Super Cup venue: the row's venue to the last table row, then each year a venue of an earlier
      * row, never the venue of the year before. */
     for (int rules = 0; rules <= 1; rules++) {
         game(2013, rules);
@@ -351,8 +345,8 @@ static void test_uefa(void)
                 prev_leg = leg;
             }
         }
-        /* Every season to 2060, then every fourth and the seasons round each century: the FIFA day lookup costs
-         * more each year after its table (3 ms a call at 2300), so every season to 2300 takes 25 seconds. */
+        /* Every season to 2060, then every fourth and the seasons round each century: the FIFA day lookup costs more
+         * each year after its table (3 ms a call at 2300), so every season to 2300 takes 25 seconds. */
         for (int s = 2024; s <= END_YEAR; s += s < 2060 || s % 100 >= 98 || s % 100 <= 1 ? 1 : 4) {
             int wd;
             const SeasonLeagueDay *days = season_uefa_league_days(comps[c] == 'u' ? 'e' : comps[c], s, &wd);
@@ -377,8 +371,7 @@ static void test_uefa(void)
 
 /* ---- Domestic cup formats (season_cups.c, season_cups_table.c) ---- */
 
-/* Every cup of the table keeps its last format to 2300. The fall-back of the cup kind to the start year after
- * 2099 (season_kind_cups.c cup_season) reads game memory: the fast run checks it. */
+/* Every cup of the table keeps its last format to 2300. */
 static void test_cups(void)
 {
     for (int i = 0; i < season_cup_row_count; i++) {
@@ -397,9 +390,8 @@ static void test_cups(void)
 
 /* ---- Year limits (season_years.c, 0.6.2 slice 1) ---- */
 
-/* From each start to END_YEAR: a competition takes the rules of its own year with changing rules on, the start
- * year's with them off, and the season hooks run in every season after the start with changing rules on. Faults 6,
- * 10 and 25 of 0.6.2 failed here at 2100. The season part and its news: ctest season_part. */
+/* From each start to END_YEAR: a competition takes the rules of its own year with changing rules on, the start year's
+ * with them off, and the season hooks run in every season after the start with changing rules on. */
 static void test_years(void)
 {
     static const int starts[] = {2001, 2002, 2025, 2098, 2099, 2198, 2298, 2300};

@@ -1,26 +1,4 @@
-/* KERNEL32 files and folders over the host file system.
- *
- * Paths: on macOS C:\ is the host root, so the original's folder /Users/max/Projects/cm0102/clean-3968 is
- * C:\Users\max\Projects\cm0102\clean-3968. On Windows each drive is the host drive of that letter. The CD drive
- * (D:\ on macOS, a letter that Windows does not use there, host_cd_drive) is the folder that holds the
- * player's own cm0102.exe, which the CD check looks for (inventory 4.6). A relative path starts at
- * the current folder, which WinMain sets from the registry value Location. Each part of a path is
- * matched without regard to case, as Windows does; a part that does not exist keeps its spelling
- * (a new file).
- *
- * Writes: the game folder is never changed. A path has two host forms: H in the game folder and U in the
- * user folder (win_user_dir) under the same relative path. A read looks at U, then at H. A file opened
- * for writing, created or renamed to lives in U (a file that exists only in H is copied to U first when
- * it is opened for update). A folder is created in U. A delete or rename acts on U only. A file search
- * lists U and H, U winning on equal names. A path outside the game folder maps to U/_outside/<path>.
- *
- * Saved games: when the option save_folder names a folder, a file *.sav in the game folder maps to that
- * folder (save_dir) and not to U, and a search of the game folder lists the *.sav files of that folder
- * only. The game writes temp_save_file.sav and renames it to the name of the player, so both stay in
- * the same folder. Other files (settings.txt, game.cfg) stay in U. The runtime changes a save of U only
- * for the option save_backups (save_backup below): it keeps a copy of a save that the game writes over.
- * A Delete of a save without a new save, as the Delete button of the load list makes, deletes the
- * file and makes no backup. */
+/* KERNEL32 files and folders over the host file system. */
 #include "win.h"
 #include "host.h"
 #include "options.h"
@@ -60,9 +38,7 @@ static int in_game_dir(const char *host, size_t gl)
     return same && (host[gl] == '/' || host[gl] == 0);
 }
 
-/* The folder for saved games from the option save_folder, or NULL for the normal folder. Resolved at the
- * first call, after options_load. A leading ~ is the home folder. The folder is created when it is
- * missing. When that fails, a message goes to stderr and the normal folder stays in use. */
+/* The folder for saved games from the option save_folder, or NULL for the normal folder. */
 static char refused[1100];    /* the save_folder that the system refused, for the message of the start */
 static const char *save_dir(void)
 {
@@ -126,9 +102,8 @@ const char *win_save_folder(void)
     return d ? d : win_user_dir;
 }
 
-/* The folder of the tactic files and of the training files (issue 286): in the save folder when the game set it
- * up as the player's folder, else in the user folder, where an earlier version put them. A "Do not copy" keeps
- * them where they were. */
+/* The folder of the tactic files and of the training files (issue 286): in the save folder when the game set it up as
+ * the player's folder, else in the user folder, where an earlier version put them. */
 static const char *subfolder_root(void)
 {
     static int marked = -1;
@@ -144,9 +119,7 @@ void win_player_subfolder(const char *name, char *out, size_t room)
     snprintf(out, room, "%s/%s", subfolder_root(), name);
 }
 
-/* A new install puts the player's files in Documents (issue 286). An install with files in the user folder keeps
- * them there, and a folder that the player chose stays. Test runs with their own user folder stay in it, unless
- * RECOMP_DOCUMENTS_DIR names a Documents folder. */
+/* A new install puts the player's files in Documents (issue 286). */
 void win_player_folder_start(void)
 {
     const char *test_docs = getenv("RECOMP_DOCUMENTS_DIR"), *test_user = getenv("RECOMP_USER_DIR");
@@ -248,16 +221,7 @@ static int copy_file(const char *from, const char *to)
     return ok;
 }
 
-/* Save backups (option save_backups). Before a new save takes the place of an old one, the old file goes to
- * backups/<name>.1.sav in its folder. The game does this in two calls: it deletes the old save, then renames
- * temp_save_file.sav to the name (trace of a save over samesave.sav). So the delete makes a backup only when
- * temp_save_file.sav lies beside the save (temp_save_beside). The Delete button of the load list has no
- * new save and no backup. backups/<name>.2.sav and .3.sav are the older copies,
- * and the copy older than .3 is deleted. The file temp_save_file.sav, which the game writes first and then
- * renames, gets no backups. Only a file in backups/ is ever deleted here: when a step fails, a message goes
- * to stderr and the game goes on as without the option. h is the host form of the file in the game folder,
- * u its user form (the save folder or the user folder). copy = 1 copies the save and keeps it in place.
- * The result is 1 when the backup is made. */
+/* Save backups (option save_backups). */
 #define SAVE_BACKUPS 3
 
 /* 1 when temp_save_file.sav lies in the folder of the user form u of a save. */
@@ -352,8 +316,7 @@ static void full_path(const char *in, char *out, size_t room)
     for (int i = 0; i < n && len < room; i++) len += (size_t)snprintf(out + len, room - len, "\\%s", parts[i]);
 }
 
-/* The host folder of a drive's root, or NULL for a drive that does not exist. On macOS C: is the
- * host root (""); on Windows a drive is the host drive ("E:"). */
+/* The host folder of a drive's root, or NULL for a drive that does not exist. */
 static const char *drive_root(char drive, char *buf, size_t room)
 {
     if (drive == host_cd_drive()) {
@@ -367,10 +330,7 @@ static const char *drive_root(char drive, char *buf, size_t room)
     return NULL;
 }
 
-/* The game's names are in code page 1252 ("Copa Am\xe9rica"). A host file name is UTF-8, and macOS refuses a
- * name that is not (0.6.0: a league writes "<long name>_<id>.tmp", League::save_to_temp_file 0x6891c0 at
- * 0x689234, and stops at league.cpp 5095 when the open fails). So win_host_path gives a part that is not
- * UTF-8 to cp1252_to_utf8 (cp1252.h). */
+/* The game's names are in code page 1252 ("Copa Am\xe9rica"). */
 
 int win_host_path(const char *winpath, char *out, size_t room)
 {
@@ -386,8 +346,8 @@ int win_host_path(const char *winpath, char *out, size_t room)
         while (pl > 1 && (part[pl - 1] == '.' || part[pl - 1] == ' ')) part[--pl] = 0;
         char found[256], utf8[1024];
         ci_lookup(len ? out : "", part, found, sizeof found);
-        /* On Linux a file can have a name that is not UTF-8 (written by an older version); the lookup above
-         * finds it first. macOS has no such files. */
+        /* On Linux a file can have a name that is not UTF-8 (written by an older version); the lookup above finds it
+         * first. macOS has no such files. */
         int turkish = tr_session();         /* Turkish letters in a game string (turkish_text.h) */
         if (!found[0] && (turkish || !utf8_ok(part))) {
             if (turkish) tr_path_part(part, utf8, sizeof utf8);
@@ -412,18 +372,7 @@ void win_windows_path(const char *host, char *out, size_t room)
     if (len == 2 && room > 3) snprintf(out + 2, room - 2, "\\");
 }
 
-
-/* The data set (#39): a folder of other database files. A file Data/<name> of the game folder that also
- * exists in that folder is read from there. Every other file and every write is unchanged.
- * - The option database chooses the folder: 3.9.68 is the clean files' own Data, 3.9.60 and 3.9.65 are
- *   the folders Data-3.9.60 and Data-3.9.65 of the game folder (tools/clean_files/make_clean_files.py,
- *   DATA_SET_FOLDERS). The Setup Game screen sets the option (database.c).
- * - The value folder:<name> is a folder of Databases in the save folder (dbfolders.h).
- * - The test switch RECOMP_DATA_DIR names any folder, for example a 3.9.60 data set that
- *   make_clean_files.py --data-3960 made. It wins over the option.
- * A missing folder gets a message, and the game reads its own Data.
- * Pictures (.rgn) always come from the game's own Data (Q205): an Update Team folder has its own intro
- * pictures, for example its logo.RGN and eidos.RGN. */
+/* The data set (#39): a folder of other database files. */
 static int data_dir_known;
 static char data_dir[1024];
 
@@ -499,10 +448,7 @@ static void data_dir_swap(char *h, size_t room)
     if (exists(alt) && strlen(alt) < room) snprintf(h, room, "%s", alt);
 }
 
-/* The intro logo (Q206 to Q208): the game shows Data/logo.rgn, the Sports Interactive logo, first in its
- * intro. When the game folder has Data/bosman_logo.rgn (tools/release/make_intro_logo.py, in the
- * downloads only), the game reads that file in its place. Both pictures are 520x520, so the original
- * allocates the same memory. Without the file the game shows its own logo. */
+/* The intro logo: the game shows Data/logo.rgn, the Sports Interactive logo, first in its intro. */
 static void intro_logo_swap(char *h, size_t room)
 {
     size_t gl = strlen(win_game_dir);
@@ -523,8 +469,8 @@ static int win_paths(const char *name, char *h, char *u, size_t room)
     return 1;
 }
 
-/* The host path that a read of the Windows path name opens: the user form U when it exists, else the game
- * folder form H. 0 when neither exists. The season part of a save (season.c) uses it. */
+/* The host path that a read of the Windows path name opens: the user form U when it exists, else the game folder form
+ * H. 0 when neither exists. */
 int win_existing_file(const char *name, char *out, size_t room)
 {
     char h[2048], u[2048];
@@ -541,14 +487,8 @@ int win_existing_file(const char *name, char *out, size_t room)
 static int fds[MAX_FILES];
 static int fd_used[MAX_FILES];
 
-/* Saves above 2 GB. The save container keeps the offset of each part in an unsigned 32-bit word (savfile.py),
- * and the game's C library passes file positions as signed 32-bit values. The seek and tell sites take them as
- * unsigned (tools/recomp/save_size.py, SetFilePointer below), so positions reach FILE_LIMIT. A write that
- * would take a file past WRITE_LIMIT writes nothing and fails as on a full disk. WRITE_LIMIT leaves room for the
- * season part that season.c adds after the save (at most 2 MB stored), so that part always fits. During a save (win_save_begin to
- * win_save_end) such a write makes the save fail: the game cannot delete or rename a .sav file, so the earlier
- * save stays as it was, and win_save_end deletes the file that grew too large. A file below 2 GB takes the same
- * path as before. */
+/* Saves above 2 GB. The save container keeps the offset of each part in an unsigned 32-bit word (savfile.py), and the
+ * game's C library passes file positions as signed 32-bit values. */
 #define FILE_LIMIT 0xfffffffeu     /* 0xffffffff is the error result of SetFilePointer and ftell */
 #define WRITE_LIMIT (FILE_LIMIT - 0x200000u)
 static char *fd_path[MAX_FILES];   /* the host path of a handle that may write, or NULL */
@@ -610,39 +550,14 @@ static int mem_slot(uint32_t h)
 
 int win_is_file_handle(uint32_t h) { return fd_of(h) >= 0 || mem_slot(h) >= 0; }
 
-/* Kept files. At the season change PlayerStats::end_season_for_key_nation 0x7c1350 archives the records
- * of each player. archive_player_stats 0x7c5fe0 calls FILE_LLIST::add_node 0x58e340 for each record. add_node
- * opens "player stats history.tmp" for read and write (0x58e5c1), appends, and closes it. These opens and
- * closes took about 5 % of a Tier A year (the profile of 0.6.2 slice 3). So while 0x7c1350 runs, a closed
- * handle of that file, opened with OPEN_EXISTING for read and write, keeps its host file open. The next
- * CreateFileA of the same host path with the same flags takes it at position 0, as a new open does. It is one
- * host file, read and written by the same calls, so the bytes are the same. A delete or rename of the path,
- * an unwind out of 0x7c1350 and its end close the kept file. RECOMP_KEEP_FILES=0 closes it at once.
- *
- * Item 151: the constructor PlayerStats::PlayerStats 0x7bfd50 ("Player histories" of a new game) also keeps the
- * file. Through FILE_LLIST::add_node_list 0x58e9b0 it opens the file 16,816 times in a 2025/26 start with four
- * nations, each time for write with OPEN_ALWAYS (access 0x40000000, disposition 4), and the opens with their
- * path lookups took about half of the step. A handle opened for write with OPEN_EXISTING or OPEN_ALWAYS keeps
- * its host file at the close, with the game's name, access and disposition. A new CreateFileA with the same
- * name, access and disposition takes the kept file at position 0 without the path lookup: the file exists
- * (the game closed it a moment ago), so the slow path would find the same user-folder file, set no flag of
- * a new file, and give ERROR_ALREADY_EXISTS for OPEN_ALWAYS. Every DeleteFileA, MoveFileA, CreateDirectoryA and
- * SetCurrentDirectoryA closes all kept files, since a path lookup may then give another file. A handle for read
- * is kept too (the last "Initialising game data", FOG_OF_WAR_MAP 0x5aff00), but only a file of the user folder:
- * a read of a file that exists only in the game folder would find the user-folder copy once a write makes one.
- * A new or cleared memory file closes the kept files too, since a read open would then take the memory file. */
+/* Kept files. */
 #define KEEP_NAME "player stats history.tmp"
 #define KEEP_MAX 4
 static struct { char *path; int fd; int flags; char *name; uint32_t access, disposition; } kept[KEEP_MAX];
 static char *fd_keep[MAX_FILES];              /* the host path of a handle of KEEP_NAME in the user folder */
 
-/* The check of native.h (native_check.c) forks a child that runs the recompiled code while the parent runs the
- * native code. The two processes share the files, and the offset of each file open at the fork (the kept handles too). A write of the
- * child (select_euro_registered_players 0x85aae0 appends 48 bytes to a file through 0x6e2000) moves the end of
- * the file, the parent then appends after it, and the game keeps the position in memory. So the parent saves the
- * offset of each open file before the fork; the child notes the size of each file before its first write to it,
- * in a block that both processes share; after the child ends, the parent cuts each such file back to that size
- * and puts the offsets back, before its own run. Only POSIX hosts run the check. */
+/* The check of native.h (native_check.c) forks a child that runs the recompiled code while the parent runs the native
+ * code. */
 #ifndef _WIN32
 #include <sys/mman.h>
 #include <unistd.h>
@@ -779,10 +694,7 @@ void o_007bfd50(void);
 
 void o_005aff00(void);
 
-/* FOG_OF_WAR_MAP::FOG_OF_WAR_MAP 0x5aff00 (item 151): the last "Initialising game data" of a new game reads the
- * history of each player through PlayerStats::build_career_history 0x7c3e40 and FILE_LLIST::get_nodes 0x58f120,
- * which opens the file for read (access 0x80000000, OPEN_EXISTING) 14,706 times in a 2025/26 start with four
- * nations. */
+/* FOG_OF_WAR_MAP. */
 RT_WRAP(005aff00, keep_files_fog)
 {
     if (!keep_depth++) keep_esp = cpu.esp;
@@ -1033,10 +945,7 @@ RT_IMPORT(WriteFile)
     rt_ret_stdcall(put == count, 5);
 }
 
-/* The distance of a SetFilePointer call without a high word. Windows takes it as signed, so the game's C
- * library (_lseek 0x94c552, from fseek 0x946a22 and ftell 0x946aae) cannot reach a position from 2 GB on. A move
- * from the start of the file to a negative distance fails on Windows, and the game makes none below 2 GB, so the
- * runtime takes the distance of FILE_BEGIN as unsigned: positions up to 4 GB. A relative move stays signed. */
+/* The distance of a SetFilePointer call without a high word. */
 static int64_t seek_distance(uint32_t low, uint32_t method)
 {
     return method == 0 ? (int64_t)low : (int64_t)(int32_t)low;
@@ -1156,8 +1065,7 @@ int win_save_end(void)
     return deleted ? 2 : 1;
 }
 
-/* Delete and rename act on the user folder only. A file that exists only in the game folder stays. A save
- * that the game deletes to make room for a new one goes to backups/; a save that the player deletes does not. */
+/* Delete and rename act on the user folder only. */
 RT_IMPORT(DeleteFileA)
 {
     const char *name = win_str(rt_arg(0));
@@ -1406,8 +1314,7 @@ static void find_add_dir(Find *f, const char *host, const char *mask, int is_roo
     const char *name;
     while ((name = host_readdir(d))) {
         if (is_root && (!strcmp(name, ".") || !strcmp(name, ".."))) continue;
-        /* After Turkish, the game gets a name in its own bytes, so that the load list draws it. A name with a
-         * character that has no byte stays UTF-8. The host path keeps the name of the file. */
+        /* After Turkish, the game gets a name in its own bytes, so that the load list draws it. */
         char game[1024];
         const char *as_game = tr_session() && tr_game_bytes(name, game, sizeof game) ? game : name;
         if (!wild_match(mask, as_game)) continue;
@@ -1428,7 +1335,7 @@ static void find_add_dir(Find *f, const char *host, const char *mask, int is_roo
 }
 
 /* The load list shows the newest save first (0.8.0 slice 19, issue 78): a find of the mask *.sav puts its names in
- * the order of save_order.h. The file dialog 0x58f7c0 lists them in the order of the find. */
+ * the order of save_order.h. */
 typedef struct { char *name, *path; SaveEntry e; } SortRow;
 
 static int sort_row_cmp(const void *a, const void *b)
@@ -1473,8 +1380,8 @@ static Find *find_open(const char *pattern)
     int is_root = strlen(dirpart) <= 3;
     const char *sd = save_dir();
     int game_dir = sd && (HOST_FOLDS_CASE ? !strcasecmp(h, win_game_dir) : !strcmp(h, win_game_dir));
-    /* The game looks for its tactics and training folders in the listing of the game folder (issue 286): without
-     * this it does not see them, fails to make them again and stops with "utils.cpp 652". */
+    /* The game looks for its tactics and training folders in the listing of the game folder (issue 286): without this
+     * it does not see them, fails to make them again and stops with "utils.cpp 652". */
     if (game_dir && subfolder_root() != win_user_dir) find_add_dir(f, subfolder_root(), mask, 0, SUBFOLDERS_ONLY);
     find_add_dir(f, u, mask, is_root, game_dir ? SAV_SKIP : SAV_ALL);   /* the user folder first: it wins on equal names */
     find_add_dir(f, h, mask, is_root, game_dir ? SAV_SKIP : SAV_ALL);
@@ -1513,10 +1420,7 @@ static int save_file_header_ok(const char *host)
     return save_header_ok(h, got);
 }
 
-/* The newest saved game of a Windows folder that the button Restore Last Saved Game can load: the first name of the
- * find for *.sav (newest first) that the list would show (a .sav with the archive header: check_saved_game_file
- * 0x838e10 at 0x58fd7b) and that accept (when not NULL) takes for its Windows path. Its file name goes in name.
- * 1 when there is one, 0 when not. */
+/* The newest saved game of a Windows folder that the button Restore Last Saved Game can load. */
 int win_newest_save(const char *winfolder, char *name, size_t room, int (*accept)(const char *winpath))
 {
     char pattern[1100], path[0x104];

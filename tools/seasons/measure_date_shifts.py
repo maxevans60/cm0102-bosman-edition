@@ -11,7 +11,7 @@ moves), databases-date-shifts-careers.tsv (one bit per staff row: the careers th
 databases-date-shifts-nation-comps.tsv (the nation competitions whose rows need another shift than the other
 nation rows of their database).
 Without it the tool prints the rows. tools/seasons/make_dates_table.py makes the C table from them. The
-decisions and the evidence: docs/research/2026-10-17-season-date-shifts.md.
+decisions and the evidence: the research notes.
 
 The Update Team databases expect the original start in 2001, so they store dates early by some years. The
 shift of a field is the number of years that the game adds so that the date is the real date again. The tool

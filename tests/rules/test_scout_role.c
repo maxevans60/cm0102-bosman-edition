@@ -1,6 +1,5 @@
 /* Test of the rule option scout_role_offers (issue 234, src/recomp_rt/win/scout_role_rule.c): with it on, the Job
- * Description list of the Offer Contract screen has a Scout row for every staff member but a physio.
- * Usage: scout_role_test */
+ * Description list of the Offer Contract screen has a Scout row for every staff member but a physio. */
 #include "scout_role_rule.h"
 
 #include <stdio.h>

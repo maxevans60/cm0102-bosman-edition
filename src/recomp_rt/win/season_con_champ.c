@@ -1,30 +1,5 @@
 /* The CONCACAF Champions Cup in its real form of each edition (0.7.4 slice 28, item C29, issue 193): the ConChamp
- * object plays the chain of its year (season_club_chain.h, file con_champ). Research, sources and decisions:
- * docs/research/2026-12-02-concacaf-ofc.md.
- *
- * The class (ConChamp, a Cup, vtable 0x968aa0). The constructor 0x4c0c40 sets +0x2c = 0 (0x4c0c9b) and +0x30 = -1,
- * loads a save (0x4c0cb3) or makes the club list +0xa7 of +0x3e clubs (0x4c0cc0..0x4c0cd4) and the round table
- * through vtable +0x3c (stage -1, &+0x3c, &+0x3a, 0x4c0d22), then map_fixture_tree 0x518790 (0x4c0d2d).
- * start_new_season 0x4c1440 frees the list and the table, adds 1 to +0x40 (0x4c14e2), clears +0xb1 (0x4c14ef), makes
- * the list again (0x4c14f5) and calls slots 35 (set_up_rounds 0x4c15f0: the same +0x3c call) and 37. The list gets its
- * clubs at the first update while its first place is empty (update_for_date 0x4c1620: 0x4c1637, 0x4c164a), which then
- * runs Cup::update_for_date 0x51f890. Slot 10 (advance_stage) is the empty 0x5a8f60, slot 12 the Cup's honours
- * 0x519a90, slot 17 0x519890 and slot 18 Comp's 0x48c6d0, which takes a group item with no tie (0x48c6d7).
- *
- * In a season with a chain:
- *   - the club count (seasons.py, 0x4c0cc2, 0x4c0cc4, 0x4c11af) is the chain's list;
- *   - the picker gives the chain's clubs: the clubs of each nation of the row in the order of their league (the MLS
- *     and the US Open Cup winners first, as the original's slots; a nation with no league in the game by reputation),
- *     the clubs of the real entrants table below for the places of the regional cups (CAM the Central American, CAR
- *     the Caribbean) and of Canada, whose clubs of the MLS are clubs of the United States in the databases; after
- *     the table CAM and CAR take the clubs of their region (nation +0x75 = 7, 0x4c125f, without Mexico, the United
- *     States and Canada; 6, 0x4c1285) by reputation. A place whose club is not in the database stays empty (L28,
- *     logged): season_club_chain_game.c plays the step without it;
- *   - the round table is one round that the cup never plays, and the stages of the chain play
- *     (season_club_chain_game.c), through the wraps of 0x5a8f60 and 0x519a90 (season_uefa_cup.c) and 0x519890
- *     (season_cup_groups.c);
- *   - the next edition starts on its own day, 25 days before its first match (season_chain_start), and its clubs are
- *     picked again 12 days before it. */
+ * object plays the chain of its year (season_club_chain.h, file con_champ). */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -119,8 +94,7 @@ static int region_code(const char *code)
 }
 
 /* The clubs that had the places of the regional cups and of Canada, by the year of the object: the pages of the
- * editions (year + 1; from 2008/09 to 2016/17 the season), table "Teams". The nation, then texts of the long or the
- * short name ("?" any letter, "/" another text). The first club of an edition from 2024 is the one with the bye. */
+ * editions (year + 1; from 2008/09 to 2016/17 the season), table "Teams". */
 static const struct { int year; const char *code, *clubs; } entrants[] = {
     {2001, "CAM", "GUA y Deportivo Municipal/CSD Municipal;CRC Saprissa;HON Olimpia;GUA Comunicaciones;PAN Tauro;CRC Alajuelense"},
     {2001, "CAR", "TRI Defence Force;TRI W Connection/Williams Connection"},
@@ -167,7 +141,8 @@ static const struct { int year; const char *code, *clubs; } entrants[] = {
                   "CRC Cartagin;PAN San Miguelito"},
     {2025, "CAR", "JAM Mount Pleasant;DOM O&M;TRI Defence Force"},
     /* 2027: the finals and the third place of the Caribbean Cup are still to come (page read on 2 December 2026): the
-     * first finalist of each cup takes the bye (inference), and the third place of the Caribbean goes by reputation. */
+     * first finalist of each cup takes the bye (inference), and the third place of the Caribbean goes by
+     * reputation. */
     {2026, "CAM", "CRC Alajuelense;CRC Cartagin;HON Motagua;HON Olimpia;CRC Saprissa;HON Marath?n"},
     {2026, "CAR", "JAM Mount Pleasant;JAM Portmore United"},
 };
@@ -195,8 +170,7 @@ static int has_name(uint32_t club, const char *p)
     }
 }
 
-/* The club of entrant text p ("CRC Saprissa"), the highest reputation first, that is not in skip, or 0. A club of
- * Canada or Puerto Rico may be a club of the United States. */
+/* The club of entrant text p ("CRC Saprissa"), the highest reputation first, that is not in skip, or 0. */
 static uint32_t named_club(const char *p, const uint32_t *skip, int n)
 {
     char code[4] = {p[0], p[1], p[2], 0};
@@ -330,7 +304,7 @@ void season_con_champ_update(uint32_t obj)
 }
 
 /* After create_round_table 0x4c0f00 (its wrap in season_club_cups.c), the class's table in cpu.eax: in a chain season
- * the one round that the cup never plays. Returns 1 when it gave one. */
+ * the one round that the cup never plays. */
 int season_con_champ_rounds(uint32_t obj, int stage, uint32_t count_ptr)
 {
     if (!season_con_champ_is(obj) || stage != -1) return 0;

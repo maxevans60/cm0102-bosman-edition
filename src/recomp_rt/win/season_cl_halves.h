@@ -1,19 +1,4 @@
-/* The halves of the Champions League group draw (fault F525, season_uefa_qual.c cl_group_draw_guard).
- *
- * EuropeanCup::draw_phase1_groups 0x585290 puts 32 clubs in 4 pots of 8 (the sorted table) into 8 groups, pot by pot
- * (0x585528..0x5856c3). It picks a club of the pot at random (0x90cfc0 at 0x585564, again at 0x585583 while the club is
- * put), gives a club with no half a half at random (0x5855b7: below c2 + c1 the half 2, else 1, c2 and c1 the places
- * left of the half 2 and 1, 4 each less the clubs with a half), gives its partner (a club of its nation) the other
- * half, and puts the club in the first free place of its pot in the four groups of its half. A partner of a later pot
- * is forced to the other half with no test of the places (0x585650). When a half of a pot gets 5 clubs, the fifth is
- * put in no group and its group row stays empty (0x585693): the box Database.cpp 13126 in the group draw news
- * (0x5857f4).
- *
- * The original's random choices stay. clh_pick and clh_half change a choice only when the original's choice leaves no
- * way to finish the draw, whatever the later random numbers are (clh_go searches every pick and every half of the
- * rest of the draw, as the code above does them). Then they give another club or the other half that has a way. Pure
- * functions of the halves and partners, so that tests/seasons/test_cl_draw_halves.c can run the draw many times.
- * Nothing here reads the game's memory. */
+/* The halves of the Champions League group draw (fault F525, season_uefa_qual.c cl_group_draw_guard). */
 #ifndef SEASON_CL_HALVES_H
 #define SEASON_CL_HALVES_H
 
@@ -67,9 +52,8 @@ static inline int clh_apply(Clh *s, const int *partner, int i, int h)
     return 1;
 }
 
-/* The later pots, without the order of their picks: 1 when their halves can be completed with at most 4 clubs of a half
- * in a pot and the partners of different pots in different halves (a pair of one pot is free). This is
- * wider than the draw (a lucky order is assumed), so a 0 means that the draw cannot end well. */
+/* The later pots, without the order of their picks: 1 when their halves can be completed with at most 4 clubs of a
+ * half in a pot and the partners of different pots in different halves (a pair of one pot is free). */
 static inline int clh_fill(int8_t *h, const int8_t *start, const int *partner, int i, int from_pot)
 {
     if (i == CLH_N) return 1;
@@ -109,7 +93,7 @@ static inline uint64_t clh_hash(const Clh *s)
 }
 
 /* 1 when the draw can be finished from the state s: the pot of its first club with an unput club is picked on, then
- * the next pots. Every pick and every half the random numbers can give is tried. */
+ * the next pots. */
 static inline int clh_go(const Clh *s, const int *partner, int depth)
 {
     int pot = 0;
@@ -163,9 +147,7 @@ static inline int clh_pick_ok(const Clh *s, const int *partner, int i)
     return 0;
 }
 
-/* The club to pick: orig, the club of the original's random number, unless the draw cannot be finished after it.
- * Then the first club of the pot after which it can be finished. A club that is put already is the original's pick
- * again (it picks once more). */
+/* The club to pick: orig, the club of the original's random number, unless the draw cannot be finished after it. */
 static inline int clh_pick(const Clh *s, const int *partner, int orig)
 {
     if (s->placed >> orig & 1 || clh_pick_ok(s, partner, orig)) return orig;
@@ -176,7 +158,7 @@ static inline int clh_pick(const Clh *s, const int *partner, int orig)
 }
 
 /* The half for club i (no half yet): orig, the half of the original's random number, unless the draw cannot be
- * finished with it. Then the other half, when the random number can give it and the draw can be finished. */
+ * finished with it. */
 static inline int clh_half(const Clh *s, const int *partner, int i, int orig)
 {
     int pot = i / 8, c1 = clh_left(s, pot, 1), c2 = clh_left(s, pot, 2);

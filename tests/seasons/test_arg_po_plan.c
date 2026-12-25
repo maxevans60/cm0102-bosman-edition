@@ -1,5 +1,5 @@
 /* The Argentine play-offs of 0.7.4 slice 20 (season_arg_po_plan.c) against the real seasons of
- * docs/research/2026-12-02-argentina-play-offs.md. */
+ * the research notes. */
 #include "season_arg_po.h"
 #include "season_sizes_arg.h"
 
@@ -16,8 +16,7 @@ static void halves(void)
     SeasonArgHalves h;
     int red;
     CHECK(!season_arg_halves_of(2001, &red) && !season_arg_halves_of(2007, &red), "only rows 2002 to 2006");
-    /* 2003/04: Instituto (Apertura, 2nd), Almagro (Clausura, 4th); Huracán de Tres Arroyos (1st) in the second final;
-     * Argentinos Juniors (3rd) v Godoy Cruz (5th). */
+    /* 2003/04. */
     CHECK(season_arg_halves_of(2003, &red) && red == 2 && season_arg_halves_pick(20, 1, 3, red, &h) && !h.twice &&
           h.final[0] == 1 && h.final[1] == 3 && h.second == 0 && h.red[0] == 2 && h.red[1] == 4 && h.promo < 0, "2003/04");
     /* 2004/05: Gimnasia de Jujuy (1st) and Tiro Federal (2nd); Huracán (3rd); the Reducido of the 4th to the 7th. */
@@ -61,12 +60,10 @@ static void liguilla(void)
 {
     int f[SEASON_ARG_LIG_FIRST][2], s[4][2];
     season_arg_liguilla_first(f);
-    /* 2015: Racing (4th) v Estudiantes (7th), Independiente (5th) v Belgrano (6th); Banfield (8th) v Argentinos Juniors
-     * (20th) to Unión (14th) v Aldosivi (15th), with the 9th left out. */
+    /* 2015. */
     CHECK(f[0][0] == 0 && f[0][1] == 3 && f[1][0] == 1 && f[1][1] == 2, "Pre-Libertadores");
     CHECK(f[2][0] == 4 && f[2][1] == 15 && f[7][0] == 9 && f[7][1] == 10, "Pre-Sudamericana");
-    /* The second round of 2015: Belgrano (list 2), Estudiantes (3), Banfield (4), Gimnasia (7), Lanús (8), Aldosivi (10),
-     * Olimpo (13), Colón (14): Belgrano v Colón, Estudiantes v Olimpo, Banfield v Aldosivi, Gimnasia v Lanús. */
+    /* The second round of 2015. */
     const int in[8] = {14, 3, 2, 7, 10, 8, 4, 13};
     season_arg_liguilla_second(in, s);
     CHECK(s[0][0] == 2 && s[0][1] == 14 && s[1][0] == 3 && s[1][1] == 13 && s[2][0] == 4 && s[2][1] == 10 &&

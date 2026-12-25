@@ -1,41 +1,4 @@
-/* The Ekstraklasa in its real format of each season (GitHub issue 92, 0.6.2 open item 221).
- *
- * The original's PolFirst plays the 2001/02 format in every season: two groups of 8, then a championship group and
- * a relegation group of 8. The rules table (pol_first, docs/research/rules-0.6.0/gre-pol-cro.tsv) gives one table
- * from 2002/03 (16 clubs, 14 in 2003/04 and 2004/05, 18 from 2021/22) and from 2013/14 to 2019/20 a split after 30
- * rounds: the top 8 and the bottom 8 play 7 more matches, with the points halved (rounded up) to 2016/17 and kept
- * in full from 2017/18 (en.wikipedia.org, Ekstraklasa: "The 2016-17 season was the last when teams started an
- * extra round with half the points"). With changing rules on, this module plays that format. The 2001/02 row, the
- * base game and changing rules off keep the original.
- *
- * The class (vtable 0x96e360):
- * - the constructor 0x7c8a80 allocates 2 stage slots at +0xc (0x7c8b06..0x7c8b1f, +0x2c = 2, +0x30 = -1), calls
- *   set_up_rules 0x7c9690 (which asks vtable +0x3c, create_schedule 0x7c8df0, for stage -1 at 0x7c9727),
- *   create_table 0x7c9450, create_fixtures 0x6835c0, the sort 0x6827d0 and create_second_group_stage 0x7c9900,
- *   then sorts the 16 club slots at +0xee (qsort count 16 at 0x7c8ce5) and sets 16 predicted positions (loop to
- *   16, cmp di, 0x10 at 0x7c8d09). start_new_season 0x7c9740 runs the same steps after the promotion chain;
- * - create_table puts 8 clubs in the object's own table (group A: +0x3e = 8 at 0x7c9469, 0x1d8 bytes at
- *   0x7c945f) and all 16 in the slot list +0xee by their last place (0x7c95a0..0x7c963d);
- * - create_second_group_stage makes group B, a League_Stage of slots 8 to 15, in stage slot 0 and sets +0x30 = 0;
- * - advance_stage 0x7c9ad0 moves +0x30 on and at 1 calls create_final_stage 0x7c9b60: one League_Stage of 16 in
- *   slot 1 (the top 4 of each group, then the bottom 4; club +0x60 the record of the championship group [0x9cf814]
- *   or the relegation group [0x9cf818]; points halved at 0x7c9df5..0x7c9e18; 14 matches, +0xa7 0xe at 0x7c9d54;
- *   places 0, 0, 2, 2 from the stack at 0x7c9b85..0x7c9b92), the order 0x7ca450 at +0xa3 (championship group
- *   first), and the fixtures of two League_Stages of 8 that it deletes again (0x7c9f4e, 0x7c9ffb);
- * - process_promotion_relegation_chain 0x7ca490 (vtable +0xb0) and PolSecond::create_play_off_stage 0x7cc290
- *   (0x7cc33a..0x7cc34f) read stage slot 1 as the final table.
- *
- * One table: create_table takes every club of the division (+0x3e and +0xee as long as the division), the date
- * template is the original's two templates (stage -1, 14 dates from July, and stage 1, 14 dates to June) with
- * extra midweek rounds (or fewer) for 2 (n - 1) rounds, and there is no stage: +0x2c = 0 and +0x30 = -1, as the
- * 3. Liga (season_divisions.c). Stage slot 1 holds the object itself, so the promotion chain and PolSecond read
- * its table. The status functions 0x7ca2a0, 0x7ca320 and 0x7ca3f0 treat stage -1 as the first group stage ("qualify
- * for championship group" news for the leader, 0x9b549c), so in one table they get stage 1, as the final table.
- *
- * The split: the same first 30 rounds with +0x2c = 1. When they end, League::update_for_date 0x6847c0 calls
- * advance_stage (+0x30 from -1 to 0), and this module makes the final stage as create_final_stage does, from the
- * table: the top 8 and the others, 7 matches (each pair once), points halved or kept by the season, the places of
- * the season (+0xc0, +0xc1). It goes in slot 0 and slot 1. */
+/* The Ekstraklasa in its real format of each season (GitHub issue 92, 0.6.2 open item 221). */
 #include "win.h"
 #include "season.h"
 #include "season_league.h"
@@ -137,8 +100,8 @@ static void game_free(uint32_t p)
     call_cdecl(F_FREE, 1, a);
 }
 
-/* The format of a season (its start year): the rules table row of pol_first (after its last row the row stays,
- * Q248). The 2001/02 row ("two groups of 8") and a season with no row are the original's. */
+/* The format of a season (its start year): the rules table row of pol_first.
+ * */
 static int format_of(int year)
 {
     int s = season_rules_last_season(year, "pol_first");
@@ -164,18 +127,7 @@ static int halved(int year)
 
 /* ---- the exchange with the I liga ---- */
 
-/* The exchange of a season with the I liga (pol_second), from the rules table rows of both (docs/research/rules-0.6.0/
- * gre-pol-cro.tsv, each row with its sources): the Ekstraklasa's direct relegation places (down) and its play-off
- * places against the I liga (po, the encoded relegation play-off count of season_league_table.c); the I liga's direct
- * promotion places (up), its relegation places (ps_down), and its play-off: against the Ekstraklasa (vs, as many pairs
- * as the Ekstraklasa's play-off places: 2 in 2002/03, 1 from 2003/04 to 2008/09) or its own (own: 3rd to 6th for one
- * place from 2019/20, the encoded 4 promotion play-off places from the place after the direct ones). 2008/09 keeps
- * its play-off of 1 pair: the matches of Cracovia (14th) and Korona Kielce (3rd), 13 and 17 June 2009, were put off
- * over a protest of LKS Lodz and then cancelled after the punishment of Widzew Lodz (rsssf.org/tablesp/pol09.html,
- * read 12 November 2026; the PZPN decision of 12 June 2009, sportowefakty.wp.pl/pilka-nozna/81500/baraze-odwolane),
- * an event the game has no means to model. The I liga's relegation play-offs against the third tier (2003/04 to 2006/07,
- * 2008/09, 2014/15 to 2017/18) have no opponent in the game, whose third tier is a pool of clubs: those places stay up.
- * Returns 0 when a row is missing or holds no count. */
+/* The exchange of a season with the I liga. */
 typedef struct { int down, po, up, vs, own, ps_down; } Exchange;
 
 static const SeasonLeagueRule *league_rule(const char *file, int season)
@@ -202,8 +154,8 @@ static int exchange_of(int year, Exchange *x)
     return x->down + x->po <= 6 && x->up + x->vs <= 6;
 }
 
-/* The I liga clubs that the season sends up: direct, and one more after its own play-off (the play-off pairs with
- * the Ekstraklasa swap clubs and change no size). */
+/* The I liga clubs that the season sends up: direct, and one more after its own play-off (the play-off pairs with the
+ * Ekstraklasa swap clubs and change no size). */
 static int sent_up(const Exchange *x) { return x->up + x->own; }
 
 static int switched_on(void)
@@ -252,8 +204,7 @@ static int club_count(uint32_t obj)
     return n < MIN_CLUBS ? 0 : n > MAX_CLUBS ? MAX_CLUBS : n;
 }
 
-/* The rounds of the first phase: 2 (n - 1) for an even n, a round more for an odd n (a club rests). The split adds
- * the rounds of its top group, each pair once. */
+/* The rounds of the first phase: 2 (n - 1) for an even n, a round more for an odd n (a club rests). */
 static int first_rounds(int n) { return 2 * (n + (n & 1) - 1); }
 /* The matches of a club in the first phase: 2 (n - 1). With an odd n a club rests one of the 2n dates of each meeting. */
 static int first_matches(int n) { return 2 * (n - 1); }
@@ -289,9 +240,8 @@ static int original_dates(uint32_t self, int stage, uint8_t *out, int at)
 static int day_of(const uint8_t *d) { return (int16_t)(d[0] | d[1] << 8); }
 static int year_of(const uint8_t *d) { return (int16_t)(d[2] | d[3] << 8); }
 
-/* The season's dates in order: the original's 28, with extra rounds on the Wednesday after a date whose next date
- * is at least a week later in the same year (as the 3. Liga, season_divisions.c), spread over the season, or with
- * dates taken out at even points. Returns the count (want), or 0. */
+/* The season's dates in order: the original's 28, with extra rounds on the Wednesday after a date whose next date is
+ * at least a week later in the same year (as the 3. */
 static int season_dates(uint32_t self, uint8_t *out, int want)
 {
     static uint8_t base[MAX_DATES * DATE_SIZE];
@@ -330,8 +280,7 @@ static int season_dates(uint32_t self, uint8_t *out, int want)
     return 0;
 }
 
-/* PolFirst::create_schedule 0x7c8df0 (thiscall: stage, &count, &code, &flag; ret 0x10). One table and the split:
- * stage -1 gets the first phase's dates, stage 1 (the split) the last 7. */
+/* PolFirst::create_schedule 0x7c8df0 (thiscall: stage, &count, &code, &flag; ret 0x10). */
 void o_007c8df0(void);
 RT_WRAP(007c8df0, pol_first_schedule)
 {
@@ -363,11 +312,7 @@ RT_WRAP(007c8df0, pol_first_schedule)
 
 /* ---- the table ---- */
 
-/* 0.7.4 slice 17, item P44: the notes of the format-row check (season_shape.h) for a season of the 2001/02 row, which
- * plays the original: two groups of 8, then the championship and relegation groups (create_second_group_stage
- * 0x7c9900, create_final_stage 0x7c9b60). The final stage's 13th and 14th get status 2 (places 0, 0, 2, 2 at
- * 0x7c9b85..0x7c9b92) and play the I liga's 3rd and 4th in PolSecond::create_play_off_stage 0x7cc290 (0x7cc300..
- * 0x7cc375): the relegation group's 5th and 6th, as row gre-pol-cro-190 gives. Notes only: the original plays on. */
+/* 0.7.4 slice 17, item P44. */
 static void note_original(uint32_t self)
 {
     if (!switched_on() || !is_pol_first(self)) return;
@@ -377,8 +322,7 @@ static void note_original(uint32_t self)
     season_shape_playout(self, s, 2);
 }
 
-/* PolFirst::create_table 0x7c9450 (thiscall, returns 1, ret 0). One table and the split: every club of the
- * division in the table and in the slot list +0xee, in the order of the club table; the TV rights as 0x7c966c. */
+/* PolFirst::create_table 0x7c9450 (thiscall, returns 1, ret 0). */
 void o_007c9450(void);
 RT_WRAP(007c9450, pol_first_table)
 {
@@ -402,10 +346,7 @@ RT_WRAP(007c9450, pol_first_table)
     wr32(g_mem, self + OBJ_SLOTS, slots);
     wr16(g_mem, self + OBJ_CLUBS, (uint16_t)n);
     wr16(g_mem, self + OBJ_MATCHES, 0xffffu);     /* check_complete counts (n - 1) x meetings again */
-    /* The places of the season's exchange (the original's final table has 0, 0, 2, 2 at 0x7c9b85..0x7c9b92):
-     * set_up_rules gives the object 4 up for its group (+0xbe at 0x7c96d9) and 0 for the others (0x7c96e1..0x7c96ed),
-     * and the season code sets none for pol_first (the I liga has a floor, season_sizes.c). The play-off rows (status
-     * 2) go to PolSecond::create_play_off_stage 0x7cc290 (0x7cc34f). Without a row the original's 2 and 2 stay. */
+    /* The places of the season's exchange. */
     Exchange x;
     int year = (int16_t)rd16(g_mem, self + OBJ_YEAR), real = exchange_of(year, &x);
     g_mem[self + 0xbe] = 0, g_mem[self + 0xbf] = 0;
@@ -463,13 +404,7 @@ RT_WRAP(007c9900, pol_first_group_b)
 
 /* ---- the split ---- */
 
-/* One League_Stage of the clubs of list, with the arguments of create_final_stage (0x7c9d41..0x7c9d90 and
- * 0x7c9f00..0x7c9f4e): parent, clubs, list, meetings, record, round table, match days, +0xc2, +0xc3, +0xc4, order
- * +0xc5, places, year, stage index, 0, 0x14, 1, 0, 3, the matches of a club, then the prize fund and 1 (the 16) or
- * 0 and 2 (the groups). The stage index goes to the fixtures (+0x42), and League code finds a fixture's stage by it
- * in the slots 0 to +0x30 (0x685ddb..0x685dfa, box "league.cpp 3214" at 0x685e5e when it is above +0x30). The original
- * passes 1 for its final stage in slot 1. In this module's form the split stage is in slot 0 with +0x30 0, so its index
- * is 0 (an index of 1 gave the box in a 2013/14 game, day 101 of 2014). */
+/* One League_Stage of the clubs of list, with the arguments of create_final_stage. */
 static uint32_t make_stage(uint32_t self, int n, uint32_t list, int meetings, uint32_t dates, int days,
                            uint32_t places, uint32_t matches, uint32_t a20, uint32_t a21)
 {
@@ -483,9 +418,7 @@ static uint32_t make_stage(uint32_t self, int n, uint32_t list, int meetings, ui
     return rt_unwinding ? 0 : obj;
 }
 
-/* The final stage of the split (advance_stage to stage 0): the top 8 of the table in the championship round, the
- * others in the relegation round, each pair once; the statistics of the 30 rounds with the points halved (rounded
- * up, as 0x7c9df5..0x7c9e18) or kept. */
+/* The final stage of the split. */
 static void make_split(uint32_t self)
 {
     int n = (int16_t)rd16(g_mem, self + OBJ_CLUBS), year = (int16_t)rd16(g_mem, self + OBJ_YEAR);
@@ -503,7 +436,7 @@ static void make_split(uint32_t self)
         if (readable(club)) wr32(g_mem, club + CLUB_GROUP, i < SPLIT_TOP ? champions : relegation);
     }
     /* The places of the final table: the object's (0, 0, 2, 2, set in create_table as the original passes them from
-     * the stack). The bytes sit on the game stack, as the original's. */
+     * the stack). */
     uint32_t saved_esp = cpu.esp;
     cpu.esp -= 8;
     uint32_t places = cpu.esp;
@@ -543,8 +476,8 @@ static void make_split(uint32_t self)
     wr32(g_mem, stage + OBJ_ORDER_FN, POL_ORDER);
     call_this(F_SORT, stage, 1, zero);
     if (rt_unwinding) return;
-    /* The fixtures: a League_Stage of each round with the season's last 7 dates, each pair once; the original
-     * deletes its two at once (vtable +0, flag 1, 0x7c9f62..0x7c9f68), and so does this. */
+    /* The fixtures: a League_Stage of each round with the season's last 7 dates, each pair once; the original deletes
+     * its two at once (vtable +0, flag 1, 0x7c9f62..0x7c9f68), and so does this. */
     uint32_t count_at = 0;
     cpu.esp -= 16;
     count_at = cpu.esp;
@@ -584,9 +517,7 @@ RT_WRAP(007c9ad0, pol_first_advance)
 
 /* ---- loads and the status functions ---- */
 
-/* PolFirst::PolFirst 0x7c8a80 (thiscall: year, record; ret 8). After a load League::load 0x687b10 makes a stage
- * array of +0x2c slots (0x688e44..0x688e5b) and loads the stages to +0x30: here the array of 2 again, with the
- * final stage's order (as 0x7c8aee..0x7c8af4 does for slot 1 of the original). */
+/* PolFirst::PolFirst 0x7c8a80 (thiscall: year, record; ret 8). */
 void o_007c8a80(void);
 RT_WRAP(007c8a80, pol_first_ctor)
 {
@@ -604,8 +535,8 @@ RT_WRAP(007c8a80, pol_first_ctor)
     if (!rt_unwinding) cpu.eax = keep;
 }
 
-/* The status functions with a stage argument treat a stage below 1 as the original's groups: stage -1 of one table
- * is the final table (stage 1), and so is stage 0 of the split (its stage index, make_stage). */
+/* The status functions with a stage argument treat a stage below 1 as the original's groups: stage -1 of one table is
+ * the final table (stage 1), and so is stage 0 of the split (its stage index, make_stage). */
 static void stage_one(int index)
 {
     if (!ours(cpu.ecx)) return;
@@ -636,7 +567,8 @@ RT_WRAP(007ca3f0, pol_first_progress)         /* (club, stage, code 1, code 2, c
 }
 
 /* The constructor's predicted positions (qsort count at 0x7c8ce5, loop at 0x7c8d09) and set_predicted_positions
- * 0x7ca1e0 (0x7ca264, 0x7ca288) take 16 slots: in this module's form the clubs of the table (tools/recomp/pol_first.py). */
+ * 0x7ca1e0 (0x7ca264, 0x7ca288) take 16 slots: in this module's form the clubs of the table
+ * (tools/recomp/pol_first.py). */
 uint32_t rt_pol_first_slots(uint32_t obj, uint32_t original)
 {
     if (!ours(obj)) return original;
@@ -644,8 +576,8 @@ uint32_t rt_pol_first_slots(uint32_t obj, uint32_t original)
     return n >= MIN_CLUBS && n <= MAX_CLUBS ? (uint32_t)n : original;
 }
 
-/* The club count of the Polish First Division at the club moves of a new game in a season (season_clubs.c): the
- * row's count in one table or the split, else -1 (the class's 16). */
+/* The club count of the Polish First Division at the club moves of a new game in a season (season_clubs.c): the row's
+ * count in one table or the split, else -1 (the class's 16). */
 int season_pol_first_clubs(int season)
 {
     if (!switched_on() || format_of(season) == ORIGINAL) return -1;
@@ -668,8 +600,7 @@ static int second_exchange(uint32_t obj, Exchange *x)
 }
 
 /* PolSecond::create_table 0x7cbdf0 (thiscall, returns 1, ret 0), after set_up_rules 0x7cbf40 (2 up, 2 to the
- * play-off, 4 down at 0x7cbf92..0x7cbfaf; 6 in 2001): the season's places. The play-off stage (+0x2c 1 from the
- * constructor, 0x7cb23d) stays when a play-off is played, else no stage, as the 3. Liga (season_divisions.c). */
+ * play-off, 4 down at 0x7cbf92..0x7cbfaf; 6 in 2001): the season's places. */
 void o_007cbdf0(void);
 RT_WRAP(007cbdf0, pol_second_table)
 {
@@ -694,9 +625,7 @@ RT_WRAP(007cbdf0, pol_second_table)
     cpu.eax = keep;
 }
 
-/* PolSecond::create_play_off_stage 0x7cc290 (thiscall, ret 0). Its own play-off (3rd to 6th for one place) is the
- * play-off of slice 19 (season_playoffs.c: two-leg semi-finals 6th v 3rd and 5th v 4th, then the final). The play-off
- * against the Ekstraklasa is the original's, with 2 clubs when 1 pair plays (tools/recomp/pol_first.py). */
+/* PolSecond::create_play_off_stage 0x7cc290 (thiscall, ret 0). */
 void o_007cc290(void);
 RT_WRAP(007cc290, pol_second_playoff)
 {
@@ -706,10 +635,8 @@ RT_WRAP(007cc290, pol_second_playoff)
     if (rt_unwinding) return;
     Exchange x;
     if (second_exchange(self, &x) && x.own) {
-        /* PolSecond::advance_stage 0x7cc1c0 sets +0x30 to 0 (0x7cc276..0x7cc281) before it calls this function, so the
-         * stage is built whatever +0x30 holds. The slot is cleared first: a play-off that is not built (a direct
-         * promotion, no time left) leaves no stage, as the 3. Liga (season_divisions.c): +0x2c 0 and +0x30 -1, or
-         * League::update_for_date 0x6847c0 calls the stage of an empty slot each day (0x6848f8, call to 0x1). */
+        /* PolSecond::advance_stage 0x7cc1c0 sets +0x30 to 0 (0x7cc276..0x7cc281) before it calls this function, so
+         * the stage is built whatever +0x30 holds. */
         uint32_t slots = rd32(g_mem, self + OBJ_STAGES);
         if (readable(slots)) wr32(g_mem, slots, 0);
         season_playoffs_build_for(self);
@@ -724,9 +651,7 @@ RT_WRAP(007cc290, pol_second_playoff)
     o_007cc290();
 }
 
-/* PolSecond +0x44, the result handler 0x7cc490 (club, code, stage, ...; ret 0x18): a result of its own play-off goes
- * to the English handler, as season_playoffs.c does, so only the final's winner goes up (0x7cc490 gives status 0 to
- * each winner of the I liga, 0x7cc5bc). */
+/* PolSecond +0x44, the result handler 0x7cc490. */
 void o_007cc490(void);
 RT_WRAP(007cc490, pol_second_result)
 {
@@ -747,9 +672,7 @@ uint32_t rt_pol_playoff_clubs(uint32_t obj, uint32_t original)
 
 /* The round table of the play-off against the Ekstraklasa (PolSecond::create_schedule 0x7cb4a0, stage 0, for
  * create_play_off_stage at 0x7cc390): 4 teams (+0x18, 0x7cbdc1), 2 ties (+0x1a, 0x7cbdc5) and 4 new teams (+0x1c,
- * 0x7cbdcb). With 1 pair the stage holds 2 clubs, and Cup::draw_round 0x51c410 moves the draw on each day while a
- * team slot of the round is empty (0x51c47c..0x51c549): the play-off of 2003/04 was never drawn, the I liga never
- * ended and the Polish season change failed from 2004 (a 2002 game, day 230 of 2004). 1 pair: 2 teams, 1 tie. */
+ * 0x7cbdcb). */
 void season_pol_first_playoff_round(uint32_t obj, uint32_t t)
 {
     Exchange x;
@@ -759,8 +682,8 @@ void season_pol_first_playoff_round(uint32_t obj, uint32_t t)
     wr16(g_mem, t + 0x1c, 2);
 }
 
-/* The chain 0x7ca490 moves the clubs in pairs (push 1 at 0x7ca4cc, the object in esi): in this module's form each club
- * moves on its own, so the division takes the size of the season (16 to 14 in 2003/04, 18 from 2021/22). */
+/* The chain 0x7ca490 moves the clubs in pairs (push 1 at 0x7ca4cc, the object in esi): in this module's form each
+ * club moves on its own, so the division takes the size of the season (16 to 14 in 2003/04, 18 from 2021/22). */
 uint32_t rt_pol_first_pairwise(uint32_t obj, uint32_t original)
 {
     return ours(obj) ? 0u : original;
@@ -778,10 +701,8 @@ int season_pol_first_moves_alone(uint32_t upper)
     return obj && upper == split_stage(obj);
 }
 
-/* 0x7ca030 (start_new_season, the object in ebx) takes 4 clubs of the Polish third tier, a pool (cmp si, 4 at 0x7ca132,
- * push 4 at 0x7ca13c, mov edi, 4 at 0x7ca14a) and sends the I liga's relegation places down. In this module's form it
- * takes as many as keep the I liga at its size: its relegation places, plus the clubs it sent up, less the clubs the
- * Ekstraklasa sent down (the season that ends: +0x40 before start_new_season adds 1 at 0x7c9791). */
+/* 0x7ca030 (start_new_season, the object in ebx) takes 4 clubs of the Polish third tier, a pool (cmp si, 4 at
+ * 0x7ca132, push 4 at 0x7ca13c, mov edi, 4 at 0x7ca14a) and sends the I liga's relegation places down. */
 uint32_t rt_pol_lower_intake(uint32_t obj, uint32_t original)
 {
     Exchange x;
@@ -815,8 +736,7 @@ static uint32_t split_stage(uint32_t obj)
 static uint32_t index_match(uint32_t t, int match) { return match ? g_mem[t + 0x44] : (g_mem[t + 0x44] + 1u) & 0xffu; }
 
 /* Club_History::record_comp_season 0x442e80 (cmp at 0x442f95): the final table is recorded, the object in one table,
- * the split stage in the split. Without these the history of the clubs had no Ekstraklasa season (the review of
- * 12 November 2026: the object's +0x44 is 0xff, the split stage's 0). */
+ * the split stage in the split. */
 uint32_t rt_pol_history_index(uint32_t t, uint32_t original)
 {
     uint32_t obj = pol_object();
@@ -841,8 +761,7 @@ uint32_t rt_pol_split_index(uint32_t t, uint32_t original)
 }
 
 /* The matches of a club before the final table (0x44301e, 0x49216d, and half of them at 0x49217c for the home and
- * away views): none in one table, the 30 rounds (2 (n - 1)) before the split. The split stage's rows count only its
- * own 7 matches, as League::check_complete 0x689ad0 tests them against +0xa7. */
+ * away views): none in one table, the 30 rounds (2 (n - 1)) before the split. */
 uint32_t rt_pol_played_before(uint32_t t, uint32_t original)
 {
     uint32_t obj = pol_object();
@@ -853,10 +772,7 @@ uint32_t rt_pol_played_before(uint32_t t, uint32_t original)
     return original == 7u ? before / 2u : before;
 }
 
-/* The honours of the season (vtable +0x30 0x595160, a jump to slot +0x30 of stage 1 at 0x595168): in one table slot 1
- * is the object itself, so the jump came back to 0x595160 until the stack ran out (a 2025/26 game, day 135 of 2026,
- * from League::update_for_date 0x6847c0 at the season's end). One table takes League::record_season_honours 0x684640,
- * as a league with no stage. */
+/* The honours of the season. */
 #define F_HONOURS 0x00684640u
 int season_pol_first_honours(uint32_t obj)
 {

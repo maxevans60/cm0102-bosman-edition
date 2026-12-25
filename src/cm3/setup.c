@@ -82,11 +82,8 @@ s32 setup_input(s32 clicked)
         screen_stack_set_slot(st, 0, 0, false);
         return SCREEN_REBUILD;
     }
-    /*
-     * Not ported: "-load" on the command line, the files quick_start.cfg and
-     * auto_setup.cfg, and the answers of the load and quick start dialogs
-     * (codes 4, 5 and 6 after a pop).
-     */
+    /* Not ported: "-load" on the command line, the files quick_start.cfg and auto_setup.cfg, and the answers of the
+     * load and quick start dialogs (codes 4, 5 and 6 after a pop). */
     id = screen_stack_clicked_id(st, (s16)clicked);
     /* FUN_0081ce00. The original ends the program when the load fails. */
     if (id == 1) return setup_start_new_game() ? SCREEN_REBUILD : SCREEN_QUIT;
@@ -134,7 +131,6 @@ bool setup_default_leagues(void)
     return true;
 }
 
-
 u8 g_real_players = 1;
 u8 g_attribute_masking = 1;
 
@@ -161,10 +157,8 @@ bool setup_start_new_game(void)
     screen_stack_t *st = &g_screen_stack;
 
     if (!g_nations) {
-        /*
-         * The original checks the free memory first (FUN_007a1710) and
-         * pushes the "No Memory" screen under 50 MB. The port does not.
-         */
+        /* The original checks the free memory first (FUN_007a1710) and pushes the "No Memory" screen under 50 MB. The
+         * port does not. */
         if (!database_load(g_data_dir)) {
             /* "Setup.cpp" line 0x688 error box, then exit(-1). */
             fprintf(stderr, "cm0102: the database in %s does not load\n", g_data_dir);
@@ -218,11 +212,8 @@ void select_leagues_build(void)
     s16 area, list;
     s32 row = 0;
 
-    /*
-     * The original also sets DAT_00dd7124 to 0 and takes the free memory
-     * in MB / 7, at least 1, for the "Select All" limit. The port acts as
-     * if memory is enough.
-     */
+    /* The original also sets DAT_00dd7124 to 0 and takes the free memory in MB / 7, at least 1, for the "Select All"
+     * limit. */
     pick_background();
     text_format(g_title_buffer, sizeof(g_title_buffer), "Championship Manager 2001/02");
     screen_heading(st, GUI_COLOUR_RED, GUI_COLOUR_LIGHT_GREY, g_title_buffer);
@@ -332,12 +323,7 @@ static nation_t *first_selected(bool exact)
     return NULL;
 }
 
-/*
- * A nation with no flags becomes a selected league. The original checks
- * the memory first (0x81dfc2): with as many leagues as the free memory in
- * MB / 7, DAT_009cd1fc set and no "-dontcheckram", it shows "Not enough
- * memory" and changes nothing. The port does not.
- */
+/* A nation with no flags becomes a selected league. */
 static void select_nation(nation_t *n)
 {
     g_leagues_to_load++;
@@ -457,11 +443,7 @@ s32 select_leagues_input(s32 clicked)
         }
         return SCREEN_REBUILD_11;
     case SCREEN_FORWARD:
-        /*
-         * "Next". With more than one nation the original pushes "Select
-         * Start Season", with one it creates the game (FUN_00828110).
-         * Neither is ported.
-         */
+        /* "Next". */
         if (g_selected_nations == 0) return 0;
         return SCREEN_REBUILD;
     default:

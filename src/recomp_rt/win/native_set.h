@@ -1,9 +1,5 @@
-/* The native set (native.h): NFN(address, stack arguments, 1 when the callee pops them, U32 or F64 result, wrapped).
- * The conventions come from the function map and are checked against the code by the native writer of each one. */
-/* The fifth column. 0: native_stubs.c wraps the function. 1: another runtime file wraps it (RT_WRAP) and calls
- * NATIVE_OR where it called o_; native code calls it through that wrapper. 2: the same, but n_ also does what the
- * wrapper adds, so native code calls n_ directly.
- * No include guard: native.h and native_stubs.c include it with their own NFN. */
+/* The native set (native.h). */
+/* The fifth column. 0. */
 /* shortlist_manager.cpp */
 NFN(0083a730, 1, 1, U32, 1)   /* Shortlist_Manager::update_club_shortlist, thiscall (club) */
 NFN(00844660, 2, 1, U32, 0)   /* shortlist_manager_release_club_slot_targets, stdcall (club, entry) */
@@ -84,8 +80,8 @@ NFN(006c3aa0, 0, 1, U32, 0)   /* CM3_MATCH_ENGINE::update_offside_lines, thiscal
 NFN(006c4130, 1, 1, U32, 0)   /* CM3_MATCH_ENGINE::get_offside_margin, thiscall (engine; player) */
 /* match_pl.cpp (N2 A1, nmatch_pl.c) */
 NFN(00717410, 0, 1, U32, 0)   /* MATCH_PLAYER::get_position, thiscall (player) */
-/* match_eng.cpp and match_pl.cpp (N2 A2, native copies made at build time by tools/native/native_tr.py from the
- * list tools/native/nmatch_pass.txt) */
+/* match_eng.cpp and match_pl.cpp (N2 A2, native copies made at build time by tools/native/native_tr.py from the list
+ * tools/native/nmatch_pass.txt). */
 NFN(006c6a30, 8, 1, U32, 0)   /* CM3_MATCH_ENGINE::find_best_pass_receiver, thiscall (engine; 8 words) */
 NFN(006bce80, 4, 1, U32, 0)   /* CM3_MATCH_ENGINE::choose_move_cell, thiscall (engine; player, col, row, flags) */
 NFN(006f9f90, 6, 1, U32, 0)   /* MATCH_PLAYER::is_cell_in_view, thiscall (player; 6 words) */

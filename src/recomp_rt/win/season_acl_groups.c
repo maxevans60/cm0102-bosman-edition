@@ -1,33 +1,4 @@
-/* The AFC Champions League in its groups-first form (0.7.4 slice 27, item C24, issue 193): from 2002/03 the
- * AsiaClubChamp object plays groups, then a knockout, on the cup group engine of 0.6.0 (season_cup_groups.c), with
- * the formats and dates of season_club_groups.c. 2001/02 keeps the original's zones (the last Asian Club
- * Championship), and so does the base game (2001/02, changing rules off) and RECOMP_SEASON_CODE=off (Q152, Q342).
- *
- * The class (AsiaClubChamp, a Cup, vtable 0x9674d4, ctor 0x40aae0; docs/research/2026-12-02-afc-conmebol-cups.md):
- *   - The constructor sets +0x2c = 4 stages and +0x30 = -1, calls select_qualified_clubs 0x40b950 (32 Club pointers
- *     at +0xb2: West 0 to 15, East 16 to 31, 0x40b6ca, 0x40bf33), build_team_table 0x40b620 (+0x3e = 16 and the
- *     6-byte team list +0xa7 of the first 16), create_round_table 0x40ae90 through vtable +0x3c (stage -1, &+0x3c,
- *     &+0x3a, NULL), then create_second_zone_cup_stage 0x40bec0 (stage 0, a Cup_Stage of the East, +0x30 = 0 at
- *     0x40c048), frees +0xb2 (0x40acb1), map_fixture_tree 0x518790 and rank_teams 0x40c720.
- *   - start_new_season 0x40b700 frees the season's tables and stages up to +0x30, sets +0x30 = -1, adds 1 to +0x40
- *     (0x40b7e1), then 0x40b950, 0x40b620, slot 35 0x40d800 (the same +0x3c (-1) call), slot 37 0x518790, 0x40bec0,
- *     the free of +0xb2 and slot 23 (rank_teams).
- *   - Its own slots read the stages by their fixed places (stage 0 the East zone, 1 and 2 the groups, 3 the final
- *     knockout): advance_stage 0x40c070 (slot 10, builds the groups at +0x30 = 1 with 0x40c110 and the semi-finals at
- *     3 with 0x40c3d0), the honours 0x401b90 (slot 12, a jump to slot 12 of stage 3, shared with AfricanNations),
- *     staff records 0x40c5b0 (slot 17), the fate text 0x40b460 (slot 18) and rank_teams 0x40c720 (slot 23).
- *
- * In a season with a chain (season_club_chain.h, file asia_club_champ) the wraps below give:
- *   - build_team_table: the chain's club list, by the places of each nation (season_chain_fill_afc, slice i1). The
- *     holder has its own place in the editions of 2004 to 2008 (source H), so the list leaves it out.
- *   - create_round_table (stage -1, the cup's own +0x3c): one round that the cup never plays, then the chain's stages
- *     (season_chain_set_up) and the note of the format-row check.
- *   - create_second_zone_cup_stage and rank_teams: not run. advance_stage: the chain. The honours: slot 12 of the
- *     last stage. Staff records and fate text: the Cup's and Comp's own (0x519890, 0x48c6d0).
- * The start: the entry starts every Asian cup on 28 August. An edition of a calendar year (2004 to 2022) starts in
- * January and one of a season in July or August, 25 days before its first match (season_chain_start); the pass of
- * 28 August waits for it (season_chain_waits). A save holds +0x2c, +0x30 and the stages (Cup::save_cup_to_disk
- * 0x5210f0); Cup::load_from_disk 0x51fc00 makes the stage array of the saved count (0x520c69..0x520c92). */
+/* The AFC Champions League in its groups-first form. */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -279,8 +250,7 @@ RT_WRAP(0040c720, acl_rank)
     o_0040c720();
 }
 
-/* build_fate_news_text, slot 18 (10 arguments, ret 0x28): Comp's text in a group season (as season_cup_groups.c for
- * the EFL Trophy: a group item has no tie). */
+/* build_fate_news_text, slot 18 (10 arguments, ret 0x28). */
 RT_WRAP(0040b460, acl_fate_text)
 {
     if (playing(cpu.ecx)) {
@@ -290,8 +260,8 @@ RT_WRAP(0040b460, acl_fate_text)
     o_0040b460();
 }
 
-/* update_staff_records_for_status, slot 17 (6 arguments, ret 0x18): the Cup's in a group season (it reads the
- * round table +0xa3 at a group round's index otherwise). */
+/* update_staff_records_for_status, slot 17 (6 arguments, ret 0x18): the Cup's in a group season (it reads the round
+ * table +0xa3 at a group round's index otherwise). */
 RT_WRAP(0040c5b0, acl_staff_records)
 {
     const SeasonChain *c = playing(cpu.ecx);

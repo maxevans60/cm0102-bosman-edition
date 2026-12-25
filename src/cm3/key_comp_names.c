@@ -1,8 +1,5 @@
-/* The competition names of set_key_ids 0x601a40 for the runtime (src/recomp_rt/win/season_load_check.c), from
- * the generated key table (key_ids_table.c). Kept apart so that the runtime does not include the port's headers.
- * Each entry of the club comp chain (match_club_comp_key_id 0x60efd0, which set_key_ids calls for the club comps
- * and then the nation comps) is the address of a name in cm0102.exe and the one or two key ids that a record of
- * that name sets. */
+/* The competition names of set_key_ids 0x601a40 for the runtime (src/recomp_rt/win/season_load_check.c), from the
+ * generated key table (key_ids_table.c). */
 #include "key_index.h"
 
 #include <stdint.h>

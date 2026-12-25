@@ -1,9 +1,4 @@
-/* The days of the South American section of World Cup qualifying (open item 163 of 0.6.2, season_conmebol_days.c).
- * Every cycle from 2006 to 2302 with 14, 16 and 18 rounds: each round on a FIFA day (or a real matchday), at least
- * 3 days after the one before, in the span, after the day the section is made; with a finals stand-in that holds
- * every 10 June to 20 July, none of the window rule in it. 18 rounds of 2006, 2010, 2014, 2018 and 2026 take the
- * real first and last matchday; 2014 (run set a2002s3, whose 1 August 2012 met the Copa Sudamericana) has the real
- * days. The 2098 cycle has no round in July or August 2096 (a2006s3). The fields of a round record. */
+/* The days of the South American section of World Cup qualifying (open item 163 of 0.6.2, season_conmebol_days.c). */
 #include "season_conmebol_days.h"
 #include "season_uefa_days.h"
 
@@ -102,9 +97,7 @@ int main(void)
     n = season_conmebol_days(2014, 18, season_abs_day(2012, 1, 1), NULL, out);
     CHECK(n == 18 && out[0] >= season_abs_day(2012, 1, 1), "2014 made in 2012: a round before it");
 
-    /* A 2018 section made on 1 December 2015, after its real first day: the windows to 10 October 2017 hold too
-     * few rounds, so 0 (the caller then keeps the template, end_by_october);
-     * a window rule cycle ends in the last FIFA window of its span (2030: September 2029 or later). */
+    /* A 2018 section made on 1 December 2015, after its real first day. */
     n = season_conmebol_days(2018, 18, season_abs_day(2015, 12, 1), NULL, out);
     CHECK(n == 0, "2018 made late: %d placed, want 0 (the windows from December 2015 hold fewer than 18: the template)", n);
     n = season_conmebol_days(2030, 14, season_abs_day(2026, 7, 20), NULL, out);
@@ -118,8 +111,7 @@ int main(void)
     n = season_conmebol_days(2022, 18, season_abs_day(2018, 7, 20), NULL, out);
     CHECK(n == 18 && out[17] <= last, "2022: %d placed", n);
 
-    /* Round record fields: Friday 7 October 2011, campaign year 2012 (base): day 279, year -1, midweek 2; Saturday
-     * 2 June 2012: day 153, year 0, weekend 1; Sunday 13 October 2002 (base 2004): weekend 1. */
+    /* Round record fields. */
     int doy, off, flag;
     season_conmebol_round_fields(season_abs_day(2011, 10, 7), 2012, &doy, &off, &flag);
     CHECK(doy == 279 && off == -1 && flag == 2, "7 October 2011: %d %d %d", doy, off, flag);
@@ -130,10 +122,7 @@ int main(void)
     season_conmebol_round_fields(season_abs_day(2025, 9, 9), 2024, &doy, &off, &flag);
     CHECK(flag == 2 && off == 1, "9 September 2025 (Tuesday): %d %d %d", doy, off, flag);
 
-    /* The make day (WcSouthAmericanLeague::update_for_date 0x921160 makes the fixtures on it, 0x92123a). The
-     * original's: the Saturday near 25 January of the campaign year (28 January 2012). With the real first round of
-     * 7 October 2011: 9 September 2011, so no round lies before it (FIXTURE_MANAGER::add_fixture 0x5aa680 moves
-     * such a round, 0x5aa729). A section made late: tomorrow. A first round after the original's: the original's. */
+    /* The make day (WcSouthAmericanLeague::update_for_date 0x921160 makes the fixtures on it, 0x92123a). */
     long orig = season_abs_day(2012, 1, 28), today = season_abs_day(2010, 7, 25);
     CHECK(season_conmebol_make_day(season_abs_day(2011, 10, 7), orig, today) == season_abs_day(2011, 9, 9),
           "make day of the 2014 real cycle");

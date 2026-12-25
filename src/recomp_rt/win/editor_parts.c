@@ -1,8 +1,4 @@
-/* The save parts of Bosman Editor: the schema mark and the edited part (editor_parts.h has their layouts).
- *
- * season.c calls editor_parts_load at each load, before the original's load runs, and editor_parts_write with the other
- * parts of the runtime at each save. waits.c adds the mark to the text of an error box, display_report.c a line to the
- * report. None of this touches the game's memory: the state lives here, and the box text in runtime memory. */
+/* The save parts of Bosman Editor. */
 #include "editor_parts.h"
 #include "save_part.h"
 

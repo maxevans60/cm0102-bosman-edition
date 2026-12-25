@@ -1,5 +1,5 @@
-/* The lookup of the UEFA knockout dates (season_uefa.h): the row of a season, or for a season after the table its last
- * row moved to the season's weekdays. Pure C, no game memory, so tests/seasons/test_season_uefa_dates.c checks it. */
+/* The lookup of the UEFA knockout dates (season_uefa.h): the row of a season, or for a season after the table its
+ * last row moved to the season's weekdays. */
 #include "season_uefa.h"
 
 #include <stddef.h>
@@ -25,9 +25,8 @@ static void date_of(long z, int *y, int *m, int *d)
     *y = (int)(yoe + era * 400 + (*m <= 2));
 }
 
-/* A date of the row of season `from` moved to season `to`: 364 days a year keeps the weekday, and 7 days more
- * each time the date has come more than 3 days before the same day of the month (O378 review). Month 0 to 11 and year
- * offset from the season's first year, as the table's fields. */
+/* A date of the row of season `from` moved to season `to`: 364 days a year keeps the weekday, and 7 days more each
+ * time the date has come more than 3 days before the same day of the month (O378 review). */
 static void carry(int from, int to, int day, int month, int year_off, int *nd, int *nm, int *ny_off)
 {
     int y = from + year_off, k = to - from;
@@ -47,9 +46,8 @@ const SeasonUefaKoDate *season_uefa_ko_date(char comp, int season, int round)
         if (d->season == season) return d;
         if (!last || d->season > last->season) last = d;
     }
-    /* A season after the table (it ends with 2027/28, the last one UEFA has dates for): the last row's dates moved
-     * to the season's weekdays, as tools/seasons/make_uefa_dates.py carries 2026/27 into 2027/28 (Q547 update).
-     * An earlier season with no row (a format before the table) keeps the format's dates. */
+    /* A season after the table (it ends with 2027/28, the last one UEFA has dates for): the last row's dates moved to
+     * the season's weekdays, as tools/seasons/make_uefa_dates.py carries 2026/27 into 2027/28. */
     if (!last || season <= last->season) return NULL;
     static SeasonUefaKoDate out;
     out = *last;

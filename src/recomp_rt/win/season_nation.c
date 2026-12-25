@@ -67,10 +67,8 @@ int season_nation_state_at(const char *nation, int season, int moved, SeasonNati
     int found = 0, row = season_nation_row_season(nation, season, moved);
     memset(out, 0, sizeof *out);
     out->windows = out->squad_non_eu = out->squad_foreign = out->sign_non_eu = out->sign_foreign = SEASON_NATION_KEEP;
-    /* A format file of version 2 with a nation row of this nation (Bosman Editor G5, Q673): from its start year Y on,
-     * the table's rows give no foreign player value, and the file's rows give them. Both count by the row season (for
-     * Ireland after its move, the game season less one, as its competition rows), so a row copied from the table keeps
-     * its seasons. The table's rows are cut at the row season of Y. The windows and the permit rule stay the table's. */
+    /* A format file of version 2 with a nation row of this nation: from its start year Y on,
+     * the table's rows give no foreign player value, and the file's rows give them. */
     int from = file_counts(nation, season) ? season_nation_row_season(nation, season_rules_formats_year(), moved) : 0;
     for (int i = 0; nation && i < season_nation_rule_count; i++) {
         const SeasonNationRule *r = &season_nation_rules[i];

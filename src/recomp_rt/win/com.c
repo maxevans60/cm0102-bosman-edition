@@ -1,6 +1,5 @@
-/* COM objects for the original: a vtable in flat memory whose slots hold fake addresses of host
- * functions (rt_host_fn). A slot without a replacement stops the program with the interface and the
- * offset of the method. */
+/* COM objects for the original: a vtable in flat memory whose slots hold fake addresses of host functions
+ * (rt_host_fn). */
 #include "win.h"
 
 #include <stdlib.h>

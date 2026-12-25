@@ -408,7 +408,7 @@ TEXT_050_RUN = ("text-0.5.0", {"faster_days": "off", "_against": "ref-0.5.0",
 
 # The parts of a saved game that depend on where the game's memory blocks sit (Q152): any change of memory
 # layout, even opening one of the original's own screens, changes them after a few days. Research of slices 3
-# and 7 (docs/research/2026-10-15-attribute-groups.md) found these five and no others.
+# and 7 found these five and no others.
 LAYOUT_PARTS = ("fifa_rankings.dat", "general.dat", "national_teams.dat", "staff history.tmp", "transfer.dat")
 
 # The match check (--match): the steps after the load of prematch.sav (fixtures.LOAD_STEPS), positions
@@ -669,7 +669,7 @@ CUSTOM_DB = None
 #   claim (season_code_on, season.c, Q342) is that a base game with the switch gives the same save as without it.
 #   A season game with the switch is a game in another year.
 # - kinds-base: the season change calls the rule kinds in every season game (season_game_changes, season_names.c;
-#   docs/research/2026-10-17-season-change.md) and in no base game. With the test kind that writes the game in
+#   the research notes) and in no base game. With the test kind that writes the game in
 #   every hook (RECOMP_SEASON_CHANGE_TEST=write) a season game changes by design.
 BASE_GAME_RUNS = ("season-code-off", "kinds-base")
 BASE_GAME = (2001, 0)       # SEASON_FIRST_YEAR (season.h), changing rules off
@@ -1282,7 +1282,7 @@ PAIR_KEEP = {"RECOMP_ORIGINAL_FAULTS": "keep:club_regulars,callup_counts"}
 # Issue 145 and 165 (0.7.3 slice 15, docs/research/history-rows/): in a new 2001 game with changing rules on, the
 # corrected rows write the 8 Greek Super Cup rows of 1980 to 1996 (the lists part of apply_rows, season_history.c).
 # The history table grows by 8 rows for them (0x527f60), and the game then plays differently from the 0.7.2 build.
-# The mechanism is not known. The difference is the planned change of play of docs/research/history-rows/README.md. With the lists part off (RECOMP_HISTORY_ROWS=fhc) rules-on-q48 equals
+# The mechanism is not known. The difference is the planned change of play of the research notes. With the lists part off (RECOMP_HISTORY_ROWS=fhc) rules-on-q48 equals
 # rules-on-q48-ref, and with only the lists part on it differs (lead bisect point 5795241a, 19 November 2026). So
 # rules-on-q48 runs with the lists part off, and tests/seasons/history_rows_run.py (run r2001) checks the rows.
 HISTORY_ROWS_NO_LISTS = {"RECOMP_HISTORY_ROWS": "fhc"}

@@ -6,10 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 
-/* WSOCK32 by ordinal (0.7.0 slice 2, #45): real sockets through net_core.c. The ordinals are those of the
- * game's import table 0x967214..0x967258 (docs/research/2026-10-27-network-code-reading.md, section 0):
- * 12 is ioctlsocket and 51 is gethostbyaddr. A Windows sockaddr_in is 16 bytes: family (u16), port
- * (big-endian), address (network order), 8 zero bytes. */
+/* WSOCK32 by ordinal (0.7.0 slice 2, #45): real sockets through net_core.c. */
 #define SOCKET_ERROR 0xffffffffu
 #define FIONBIO 0x8004667eu
 #define FIONREAD 0x4004667fu
@@ -26,8 +23,7 @@ static int get_addr(uint32_t p, uint32_t len, uint32_t *addr, uint16_t *port)
     return 1;
 }
 
-/* Writes a sockaddr_in and its length, where the game asks for them. The input value of the length is
- * not read: recvfrom's caller 0x77af20 never sets it (0x77af90). */
+/* Writes a sockaddr_in and its length, where the game asks for them. */
 static void put_addr(uint32_t p, uint32_t len_p, uint32_t addr, uint16_t port)
 {
     if (!p) return;
@@ -44,8 +40,7 @@ RT_IMPORT(WSOCK32_ord115)                                                       
     net_lobby_install();
     if (nc_start() < 0) rt_ret_stdcall(HN_SYSNOTREADY, 2);
     else {
-        /* WSADATA: wVersion, wHighVersion, then text the game does not read. The game keeps 398 bytes for
-         * it at TcpIp + 0x328, before the "Winsock started" flag at + 0x4b6, so the runtime writes 398. */
+        /* WSADATA: wVersion, wHighVersion, then text the game does not read. */
         if (data) {
             memset(g_mem + data, 0, 398);
             wr16(g_mem, data, 0x0101);
@@ -74,9 +69,7 @@ RT_IMPORT(WSOCK32_ord57)                                                        
     win_put_str(buf, name, (uint32_t)len);
     rt_ret_stdcall(0, 2);
 }
-/* gethostbyaddr: an entry for every IPv4 address, with the address as its name, and no DNS look-up. The
- * game only tests the result for null (TcpIp::can_resolve_address 0x8aee00), and a look-up that waits
- * froze the game list. */
+/* gethostbyaddr: an entry for every IPv4 address, with the address as its name, and no DNS look-up. */
 RT_IMPORT(WSOCK32_ord51)
 {
     static uint32_t entry;         /* hostent (16 bytes), name (16), aliases {0}, list {addr, 0}, addr */
@@ -184,13 +177,8 @@ RT_IMPORT(WSOCK32_ord9)                                                         
     rt_ret_stdcall(((v & 0xff) << 8) | (v >> 8), 1);
 }
 
-/* TcpIp::scan_adapter_addresses 0x8aee20, stdcall (table, short *count), ret 8 (0x8af28b); ECX holds the
- * TcpIp object and is not used. The original runs ipconfig (or winipcfg, ip.exe) into ~net.out through
- * system 0x9473ea, may switch a full-screen game to an 800x600 window, and reads the text back by line
- * count (section 5 of the research note). This gives the same table from the system's own list: for each
- * IPv4 adapter that is up, not loopback and not 0, 32 bytes with a sockaddr_in of the address at +0
- * (0x8af114..0x8af130) and one of the subnet broadcast at +16 (0x8af22c..0x8af267), family 2, port 0. At
- * most 20 entries, the size of the table in TcpIp (+8) and on the callers' stacks (0x77a980, 0x8ae370). */
+/* TcpIp::scan_adapter_addresses 0x8aee20, stdcall (table, short *count), ret 8 (0x8af28b); ECX holds the TcpIp object
+ * and is not used. */
 RT_REPLACE(008aee20, scan_adapter_addresses)
 {
     uint32_t table = rt_arg(0), count = rt_arg(1), addr[20], bcast[20];
@@ -207,9 +195,8 @@ RT_REPLACE(008aee20, scan_adapter_addresses)
     rt_ret_stdcall(0, 2);
 }
 
-/* Printing: the print function 0x84c830 is replaced by the PDF writer (print_pdf.c), so PrintDlgA and
- * the GDI32 calls are not reached; they fail. EnumPrintersA answers that one printer exists (0x84c7f0
- * returns "returned != 0"), so the default of Print To is Printer, which the game shows as PDF. */
+/* Printing: the print function 0x84c830 is replaced by the PDF writer (print_pdf.c), so PrintDlgA and the GDI32 calls
+ * are not reached; they fail. */
 RT_IMPORT(EnumPrintersA)
 {
     if (rt_arg(6)) wr32(g_mem, rt_arg(6), 1);       /* returned: the number of printers */

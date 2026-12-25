@@ -1,5 +1,5 @@
 """native_from_gen.py: writes a native function n_XXXXXXXX (native.h) from the generated C of the recompiled one
-(build/recomp/gen/fn_*.c), for the native team selection (docs/research/2026-12-06-nm-teamsel.md).
+(build/recomp/gen/fn_*.c), for the native team selection.
 
 The integer code stays as the recompiler wrote it, instruction by instruction, so the native function writes the
 same bytes (the stack below esp too) and keeps the same registers. Three things change:
@@ -211,7 +211,7 @@ xin = " ".join(f"x{p} = fpu.st[(top0 - {p + 1}u) & 7u];" for p in range(maxd))
 callees = sorted({c.group(1) for l in body for c in [call_re.search(l)] if c and c.group(1) != FTOL})
 decls = "\n".join(f"void f_{c}(void);" for c in callees)
 hdr = f"""/* Written by tools/recomp/native_from_gen.py from the generated C of 0x{addr.lstrip('0')}. Do not edit: run the
- * script again (docs/research/2026-12-06-nm-teamsel.md). The comments are the original's instructions. */
+ * script again. The comments are the original's instructions. */
 #include "native.h"
 
 #pragma STDC FP_CONTRACT OFF

@@ -1,11 +1,5 @@
 /* The runtime heap (src/recomp_rt/heap.c) and a large array that grows by a little at each realloc (open item 182).
- * The staff contract array of the game (CONTRACT_MANAGER::get_free_staff_contract_space, 0x4c79a0) grows by 200 slots
- * of 80 bytes (16000 bytes) at each realloc and never gives a slot back (add_staff_contract, 0x4c7950, appends).
- * In a game of 220 years it holds 118 MB. Each realloc took a new block from the top, with small blocks of the game
- * allocated between the copies, so no old copy joined its neighbours and each stayed as a hole one step too small
- * for the next request: 113 MB of the arena a step, "heap full" in 2222 with 1700 MB free. The test grows such an
- * array in an arena of 1000 MB, with small live blocks between each two reallocs, and checks that the array neither
- * stops the heap nor moves more than a few times, and that its data stays whole. */
+ * */
 #include "rt.h"
 #include "rt_host.h"
 

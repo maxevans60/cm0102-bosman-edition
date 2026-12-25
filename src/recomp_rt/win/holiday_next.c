@@ -1,39 +1,5 @@
-/* Holiday until next match (#30): a left bar item that starts the original's holiday and ends it the
- * day before the next match of the player's club.
- *
- * The original holiday has no length: the "Go on holiday ?" screen has only settings, and the holiday
- * runs until the player clicks (Return from holiday). The runtime adds the item "Holiday until next
- * match" below Go on Holiday. A click shows the same confirm screen. Yes starts the holiday as usual,
- * through the setter 0x5fd2f0, and the runtime marks it. At each human turn of a marked holiday, the
- * runtime looks up the club's next unplayed fixture with the game's own search 0x5acbe0 (the one that
- * the squad screen's Next Match uses). When it is today or tomorrow, the runtime ends the holiday as
- * Return from holiday does: the setter with 0, then the saved team selection back when the setting "Use
- * current team selection when possible" is on (0x762612..0x76267b).
- * See docs/research/2026-10-15-holiday-next-match-inventory.md.
- *
- * Come back on a set date (RULE_HOLIDAY_RETURN_DATE, issue 211): with the rule option on, the "Go on holiday ?" box gets
- * a row "Come back on" with a date and the buttons No date, -7, -1, +1 and +7 days. The box is built by 0x6b2d80 and
- * takes its input in 0x6b3440 (the row's buttons are widgets of the runtime, answered in the wrap of the input, which
- * asks the box to build again, as the original's own rows do with -0xb). Yes starts the holiday as usual and keeps the
- * date. At each human turn of that holiday, on the date or at the evening turn before it, the holiday ends as a click
- * on Return from holiday ends it (holiday_end). A click on the holiday ends it at once as in the original, and the
- * date goes with it. Like the mark below, the date is runtime state: after a load the holiday goes on as in the
- * original.
- *
- * In a network game (hosting or joined) the row is not drawn and the date does nothing: a manager who left is on
- * holiday as Away, and that holiday must stay until he comes back.
- *
- * No club (issue 299, option holiday_job_offer): the item is "Holiday until a job offer". The holiday ends just
- * before the news of an offer is delivered (MANAGER_MANAGER::post_job_offer_to_human_news 0x6a4f80, its only caller
- * at 0x68fc68), so that the holiday does not answer it. The box greys every setting but Apply for manager position,
- * the only one that does something with no club.
- *
- * The job filters (rule options holiday_job_level and holiday_job_region): the holiday setting applies for every
- * vacant club through MANAGER_MANAGER::apply_for_job 0x69ca00 at 0x69c50b. A club outside the filter gets no
- * application.
- *
- * The mark is runtime state, not in the saved game: after a load the holiday goes on as in the original.
- * Days on holiday pass as on any holiday. The end changes nothing but the flag, as a click would. */
+/* Holiday until next match (#30): a left bar item that starts the original's holiday and ends it the day before the
+ * next match of the player's club. */
 #include "win.h"
 #include "rules.h"
 #include "options.h"
@@ -79,8 +45,7 @@ extern const uint32_t rt_site_holiday_item, rt_site_holiday_apply;
 #define COLOUR 0x5e4800u            /* cdecl (0, green, 0, 0): an RGB565 colour */
 #define TEXT_YELLOW 0xaebdecu       /* u16 colours of the Game Settings box */
 #define TEXT_LIGHT 0xae3154u
-#define RETURN_ID 0x7d3du           /* the buttons of the date row. The original uses no such id. The runtime's other screens use
-                                     * 0x7d3a to 0x7d3c (options_screen.c) and 0x7d3d (database.c): none is on this box */
+#define RETURN_ID 0x7d3du           /* the buttons of the date row. */
 #define REBUILD 0xfffffff5u         /* -0xb: build the box again */
 #define HOLIDAY_ID 0x3ef            /* Go on Holiday */
 #define NEXT_MATCH_ID 0x4b7         /* the new item; the original uses no such id */
@@ -136,8 +101,7 @@ static int serial(int day, int year)
     return n;
 }
 
-/* The next unplayed fixture of the club from today on, as a serial day, or -1. The search ends at the
- * last year the fixture store holds, so it never makes a new year block (0x5abf10). */
+/* The next unplayed fixture of the club from today on, as a serial day, or -1. */
 static int next_fixture(uint32_t club)
 {
     int day = (int16_t)rd16(g_mem, GAME_DAY), year = (int16_t)rd16(g_mem, GAME_DAY + 2);
@@ -275,7 +239,6 @@ RT_WRAP(005fd2f0, holiday_set)
     if (!value) return_day[slot] = 0;
 }
 
-
 /* ---- The date row of "Go on holiday ?" ---- */
 
 static uint32_t ui_scratch;
@@ -385,8 +348,8 @@ RT_WRAP(006b3440, holiday_box_input)
     o_006b3440();
 }
 
-/* The end of a holiday as Return from holiday ends it: the setter with 0, then the saved team selection back when
- * the setting "Use current team selection when possible" is on (0x762612..0x76267b). */
+/* The end of a holiday as Return from holiday ends it: the setter with 0, then the saved team selection back when the
+ * setting "Use current team selection when possible" is on (0x762612..0x76267b). */
 void holiday_end(uint32_t manager)
 {
     int slot = human_slot(manager);
@@ -420,8 +383,7 @@ void holiday_next_turn(void)
     uint32_t rec = record(slot);
     if (!rd32(g_mem, rec + ON_HOLIDAY)) { marked[slot] = 0; return_day[slot] = 0; return; }
     int today = serial((int16_t)rd16(g_mem, GAME_DAY), (int16_t)rd16(g_mem, GAME_DAY + 2));
-    /* A set return date: back on that day. The evening turn of the day before already counts, so that nothing of
-     * the day is played by the assistant (the date moves after the evening turn, 0x5cdc39). */
+    /* A set return date: back on that day. */
     if (return_day[slot] && rule_on(RULE_HOLIDAY_RETURN_DATE) && !net_session_hosting() && !net_session_joined()) {   /* an Away manager stays on holiday */
         int evening = (int8_t)g_mem[SLICE] == 2;
         if (today >= return_day[slot] || (evening && today + 1 >= return_day[slot])) {

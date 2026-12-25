@@ -8,16 +8,7 @@
 #include <strings.h>
 #include <time.h>
 
-/* The spelling of a name in a folder, ignoring case, for the path lookup of files.c (ci_lookup).
- *
- * Each file that the game opens looks up every part of its path. A read of the whole folder took 19 % of a
- * Tier A year (the profile of 0.6.2 slice 3), because the user folder holds hundreds of part files. So the
- * names of a folder are kept with its device, inode, modification time and change time. A lookup reads the
- * folder again when one of them changes. Creating, deleting or renaming an entry changes the times, by the
- * game or by the player outside the game. A tool can set the modification time, but not the change time.
- * A folder that changed within RECENT seconds of now is read at each lookup, so a change in the same tick
- * of a coarse clock (1 s on some file systems) is not missed. The result is the result of the read.
- * RECOMP_FOLDER_CACHE=0 reads the folder at each lookup, as before. */
+/* The spelling of a name in a folder, ignoring case, for the path lookup of files.c (ci_lookup). */
 #define CACHE_FOLDERS 64
 #define RECENT 2
 static int recent = RECENT;              /* seconds; tests set it (folder_names_recent) */

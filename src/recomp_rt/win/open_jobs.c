@@ -1,15 +1,4 @@
-/* All open jobs in one list (0.8.0 slice 30, issue 219; docs/research/2026-12-02-screen-extras-0.8.0.md).
- *
- * The Job Information screen (open 0x6b0a10, build 0x6b0b10, input 0x6b1790, leave 0x6b1980) lists the clubs of
- * one nation, or the national teams, with a View list of nations. Its slots: 0 the nation (-1 International), 1 the
- * rows (10 bytes: club, manager, s16 job security), 2 their count, 3 the page, 7 find the own club. The build makes
- * the rows only when slot 1 is 0. A row with no manager shows "Available".
- *
- * The View list gets "All open jobs" and, in a nation, "Open jobs in <nation>" (or "All jobs in <nation>"
- * again). The runtime keeps the choice in slot 8, which the original does not use on this screen: 0 the original's
- * list, 1 the open jobs of every nation and of the national teams, 2 those of the nation in slot 0. For 1 and 2 it
- * makes the rows before the build, with the original's own tests of a club (0x6b0fff..0x6b10b9), in a block of
- * the same allocator, so that the leave function frees it. Display only: the clubs are read. */
+/* All open jobs in one list (0.8.0 slice 30, issue 219; docs/research/2026-12-02-screen-extras-0.8.0.md). */
 #include "win.h"
 
 #include <stdio.h>
@@ -89,8 +78,8 @@ static const char *nation_name(uint32_t index) { return win_str(rd32(g_mem, NATI
 
 static uint32_t test(uint32_t fn, uint32_t club) { return call_cdecl(fn, 1, &club); }
 
-/* 1 for a club with an open job that the original would list in a nation (or, with no manager, under
- * International). nation: the only nation, or -1 for all. */
+/* 1 for a club with an open job that the original would list in a nation (or, with no manager, under International).
+ * nation: the only nation, or -1 for all. */
 static int open_job(uint32_t club, uint32_t nation)
 {
     if (rd32(g_mem, club + 0xcf) || !(test(MANAGEABLE, club) & 0xff)) return 0;

@@ -1,35 +1,5 @@
 /* Serie A's tie-break play-off from 2022/23 (0.7.4 slice 9, item P17; season_ita_rules.h ita_serie_a_tiebreak_form).
- *
- * The original. When two rows with equal points have different zones (the zones of season_sizes_ita.c from 2022/23:
- * the title row and the direct relegation rows), ItaSerA::create_tiebreak_playoffs 0x641a70 lists the clubs of each
- * such pair on its stack, the higher row first (list at [esp + 0x34], count at [esp + 0x14]: 0x641bc4..0x641bf2), sets
- * +0xee to the ties (0x641c8a) and asks create_schedule 0x6409b0 (vtable +0x3c, the call at 0x641cc1, return 0x641cc4)
- * for stage 0. That gives one round of two legs 3 days apart with extra time and penalties (0x6414a4..0x6414ec).
- * The list and the round go into a Cup_Stage (0x522e00 at 0x641d08), and Cup::set_up_round 0x51c800 (0x641d95) draws
- * the round at once: a tie is list slot 2t (at home first) v slot 2t + 1 (fixed pairs 0x200).
- *
- * Here, after create_schedule of stage 0 called from 0x641cc1, in a season game with changing rules on and a rules row
- * of 2022/23 or later, the round takes the real form, and for a two-leg relegation tie the two clubs of each tie swap
- * on the caller's list, so the club ahead is at home in the second leg. With the title tie and a relegation tie in one
- * season (FIGC C.U. 331/A and 244/A, points i and ii: one match, two legs) the caller's stage keeps the title tie and a
- * second stage plays the relegation ties (second_stage). The list is the caller's, read only in that
- * call (the return address 0x641cc4 below the caller's stack, which ret 0x10 left there), and the Cup_Stage copies it
- * after this. The format line notes the tie-break (season_shape_tiebreak).
- *
- * The return address is read below the stack pointer, in memory that the call no longer uses: no guest call may run
- * between the return of create_schedule and this test (season_sizes_schedule and its callers before it run host code
- * only), or the hook stops acting with no error.
- *
- * The base game and changing rules off: no change (the class's round, as 0.7.3). The hook sits behind the league
- * sizes (season_sizes_schedule returns at once with RECOMP_LEAGUE_SIZES=off), as the tie-break zones of 2022/23 on
- * that start this round (season_sizes_ita.c rt_ita_zone) do.
- *
- * From 2026/27 (slice 9b) the tie-break is not held when a club in it is a UEFA club competition finalist, and the
- * head-to-head table decides (FIGC C.U. 244/A of 27 May 2026, point iv; rows ita-427, ita-444). The game knows the
- * finalists in time: each final is drawn on the day after its semi-finals end (5 to 7 May in 2027, the UEFA dates
- * table), before the last Serie A round. When a finalist would play, rt_ita_zone gives every row of its level block
- * the zone of the block's first row (ita_serie_a_final_zone), so the original pairs none of them (0x6429d9..0x6429ed,
- * 0x641bba..0x641bbe), and season_ita_uefa_finalist below reads the final's two clubs. */
+ * */
 #include "win.h"
 #include "../rt_host.h"
 #include "season.h"
@@ -102,8 +72,8 @@ void season_ita_tiebreak_schedule(uint32_t obj, int stage, uint32_t count_at)
     if (!ita_serie_a_tiebreak_form(season, title, &f)) return;
     round_form(table, &f);
     if (title && ties > 1 && ita_serie_a_tiebreak_split(season)) {
-        /* Two forms in one season: this stage keeps the title tie, and the wrap of 0x641a70 below makes a second stage
-         * of the relegation ties. The caller gives its club count (ebp, 0x641c7c) to the Cup_Stage (0x641d04). */
+        /* Two forms in one season: this stage keeps the title tie, and the wrap of 0x641a70 below makes a second
+         * stage of the relegation ties. */
         second.obj = obj;
         second.clubs = listed - 2;
         for (int i = 0; i < second.clubs; i++) second.club[i] = rd32(g_mem, frame + LIST_AT + 8u + 4u * (uint32_t)i);
@@ -137,11 +107,7 @@ static uint32_t call_game(uint32_t fn, uint32_t self, int nargs, const uint32_t 
     return r;
 }
 
-/* The second stage (id 1) of the ties kept in `second`: the class's round of those ties (create_schedule stage 0 with
- * +0xee their number) in the two-leg form, the club ahead at home second, in a Cup_Stage made as 0x641ce2..0x641d08, in
- * slot 1 of the stage array. The result handler 0x641dc0 finds the tie by its clubs and takes any stage (0x641dc7), and
- * closes the table when no row has status 1 (0x641f4f..0x641f9b), so the title tie and these ties end in any order. The
- * stages go at the season's end: end_season 0x641700 frees the array and sets +0x2c 0 and +0x30 -1 (0x64177e..0x641795). */
+/* The second stage. */
 static void second_stage(uint32_t obj)
 {
     int ties = second.clubs / 2, all = (int8_t)g_mem[obj + COMP_TIES];

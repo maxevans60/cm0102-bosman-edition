@@ -23,10 +23,7 @@ s32 g_click_frames;
 #define WIDGET_RIGHT_CLICK 0x00000100 /* the right button presses it */
 #define WIDGET_DRAG        0x00000040
 
-/*
- * Entry i of the widget list of an area. An area with no widget in view has
- * first_visible -1, and the original then reads the field before the list.
- */
+/* Entry i of the widget list of an area. */
 static s16 list_entry(const area_t *area, s16 i)
 {
     return i == -1 ? area->unknown_210 : area->widget_index[i];
@@ -65,12 +62,7 @@ static void redraw_scrollbar(area_t *area)
     display_flip(bar->x1, bar->y1, bar->x2, bar->y2);
 }
 
-/*
- * FUN_00561f10. A click on the scrollbar of an area. The arrows move one row
- * and the track one page, once for each call while the button is held. A
- * click on the thumb starts the thumb drag (mode 2). Returns 1 when the
- * first row in view changed.
- */
+/* FUN_00561f10. */
 static s32 scrollbar_click(scrman_t *sm, s16 index)
 {
     area_t *area = &sm->areas[index];
@@ -130,12 +122,7 @@ static void sweep_widgets(scrman_t *sm, s16 from)
     }
 }
 
-/*
- * Walks the rows of an area that are in view, with unknown_b78 as the place
- * in the list. With `hit`, tests each button in the first pass, puts the
- * last one pressed into *hit, and stops at a text entry that finishes: it
- * returns that widget, else -1. Without `hit`, only calls the text entries.
- */
+/* Walks the rows of an area that are in view, with unknown_b78 as the place in the list. */
 static s16 walk_rows(scrman_t *sm, area_t *area, s16 pass, s16 *hit)
 {
     area->unknown_b78 = area->first_visible;
@@ -191,11 +178,8 @@ s16 scrman_hit_test(scrman_t *sm)
                 s16 done = walk_rows(sm, area, pass, &hit);
 
                 if (done != -1) {
-                    /*
-                     * The original also has a sweep for the first pass after
-                     * this one, but it starts after the last area, so it
-                     * never runs.
-                     */
+                    /* The original also has a sweep for the first pass after this one, but it starts after the last
+                     * area, so it never runs. */
                     for (s16 rest = k; rest < sm->area_count; rest++) {
                         area_t *other = &sm->areas[sm->area_order[rest]];
 

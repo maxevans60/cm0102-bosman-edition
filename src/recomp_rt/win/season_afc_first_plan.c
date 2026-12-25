@@ -1,12 +1,4 @@
-/* The plan and the days of the AFC first round (item 196, season_afc_first.h). Pure code.
- *
- * Real life (lead-notes research 196, rows of int-world.tsv wc_asia_league): the AFC played a two-leg first round
- * of its weakest nations, ordered by the FIFA ranking, before the groups: 2006 (14 teams), 2018 and 2022 (12),
- * 2026 (20). The game orders the round by the value its pot seeding uses: the national team's reputation (club
- * +0x80, compare_clubs_by_reputation_desc_nulls_last 0x4b07d0, the sort of the pool builder 0x913f60 at
- * 0x9141cf, whose order the draw 0x912bd0 deals into the pots). The days: 12 and 17 October 2023 in the 2026 cycle,
- * the latest of the real first rounds that falls in the game's time between the pool (25 July of c) and the draw of
- * the groups (25 March of c + 1). */
+/* The plan and the days of the AFC first round (item 196, season_afc_first.h). */
 #include "season_afc_first.h"
 #include "season_uefa_days.h"
 
@@ -58,8 +50,8 @@ int season_afc_first_days(int c, long today, long groups_draw, SeasonAfcFirstFre
     }
     qsort(days, (size_t)n, sizeof days[0], cmp_long);
     long last = groups_draw - AFC_FIRST_DRAW_GAP;
-    /* The passes: a free window from 1 October, a free window from August (the build day), the first window from
-     * 1 October, the first window from August. */
+    /* The passes: a free window from 1 October, a free window from August (the build day), the first window from 1
+     * October, the first window from August. */
     for (int pass = 0; pass < 4 && !found; pass++) {
         long from = pass % 2 == 0 ? season_abs_day(c, 10, 1) : season_abs_day(c, 8, 1);
         if (from < today + 8) from = today + 8;

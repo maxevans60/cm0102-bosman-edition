@@ -1,27 +1,4 @@
-/* Save names (#34, #139, #164): Save Game suggests "Club YYYY-MM-DD" from the player's club and the
- * game date, or "Nation YYYY-MM-DD" for a national team manager with no club. The player can edit the name
- * in the text entry as before.
- *
- * Save Game (side bar handler, menu item 0x3fe at 0x763eda) copies the last save name, game options
- * + 0x113, into the name buffer 0xdd6ed4 (0x763f2d..0x763f5f). It then calls the file dialog
- * FUN_0058f500 (cdecl, 14 arguments) at 0x763fb3 with the buffer as argument 5 and the save routine
- * 0x838e10 as argument 6. The wrap writes the suggested name into the buffer when the dialog is
- * opened with that buffer and that routine. Other dialogs (printouts, scout searches, the load dialogs and
- * Save Game Before Exit at 0x762c13, which pass another buffer) do not change.
- *
- * The club: the manager of the player slot that has the turn (0xb74c26 + slot * 0x300, slot at
- * 0xb77c7a), club pointer at manager + 0x39, short name at club + 0x38, long name at club + 4. The side
- * bar reads the same fields at 0x762ff0..0x763017.
- *
- * The nation: a manager with no club and the job 5 or 12 at manager + 0x28 manages the national team at
- * manager + 0x24 (MANAGER_MANAGER::appoint_manager_to_club reads both at 0x69ebeb..0x69ebf9). The team's
- * nation is at team + 0x53 and the nation's name at nation + 4 (0x460db4..0x460db7). A manager with a club and a national team
- * keeps the club's name. A manager with neither job keeps the original name.
- *
- * The club name is in code page 1252 (club.dat). The path code passes a name to the host as it is, and
- * a host path is UTF-8, so the suggestion is converted to UTF-8 (cp1252.h). Without that a club like
- * Köln or Málaga fails to save. After Turkish the suggestion stays in the game's bytes, so that the text entry
- * draws it, and the path code converts it (files.c). */
+/* Save names (#34, #139, #164). */
 #include "win.h"
 #include "cp1252.h"
 #include "turkish_text.h"

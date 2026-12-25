@@ -89,7 +89,7 @@ static int bottom_row(FntGlyph g, int height)
 }
 
 /* base on out, with the ink of mark at the rows [from, to) and columns [a, b], moved dy rows down and put with the
- * column a + dx. Widens out when the mark goes over the right edge. Returns the width, or 0. */
+ * column a + dx. */
 static int stamp(uint8_t *out, FntGlyph base, FntGlyph mark, int from, int to, int a, int b, int dx, int dy,
                  int height)
 {

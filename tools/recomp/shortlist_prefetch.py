@@ -1,5 +1,5 @@
 """Prefetch in the candidate loop of fill_shortlist_slot 0x83f3a0 (issue 76; src/recomp_rt/win/hot_dates.c,
-docs/research/2026-12-05-native-shortlist.md). At the head of the loop (0x83fa25, edx = the rows of 12 bytes,
+the research notes). At the head of the loop (0x83fa25, edx = the rows of 12 bytes,
 ecx = the row) rt_shortlist_prefetch asks the processor to load the staff record, its contract link and the contract
 of rows further on; at 0x842d97 rt_club_loop_prefetch does the same for the clubs of add_player_to_club_shortlists
 0x842c00. A prefetch reads nothing into the game and writes nothing, so the game stays the same."""

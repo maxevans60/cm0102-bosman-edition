@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The engine rows of the national cups, part 1, across a save (0.7.4 slice 23, issue 142; the rows in
-tools/seasons/cup_formats/den.tsv, rus.tsv, tur.tsv and jap.tsv, docs/research/2026-12-02-cups-part1-rows.md).
+tools/seasons/cup_formats/den.tsv, rus.tsv, tur.tsv and jap.tsv, the research notes).
 
 Usage:
     python3 tests/seasons/cups_part1_run.py <cm0102_recomp> <game folder> [--keep <folder>] [--year 2016]

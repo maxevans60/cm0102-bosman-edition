@@ -157,7 +157,7 @@ static void repair_due(void)
     CHECK(style_fix_repair_due(0, 1, 1, 1) == POS);
     CHECK(style_fix_repair_due(1, 1, 0, 0) == 0);          /* no marks: the refill cannot run */
     CHECK(style_fix_repair_due(0, 1, 0, 0) == POS);
-    for (int k = 0; k < 16; k++) {                         /* every case against Q689 */
+    for (int k = 0; k < 16; k++) {
         int pos = k & 1, on = k >> 1 & 1, done = k >> 2 & 1, marks = k >> 3 & 1;
         CHECK(style_fix_repair_due(pos, on, done, marks) == ((pos ? 0 : POS) | (on && !done && marks ? S : 0)));
     }

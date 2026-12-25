@@ -1,10 +1,5 @@
-/* The pitch on the player profile (option position_fit, issue 251): at the right of the attribute table, which
- * gets narrower for it, an upright pitch with a dot for each position and side (pitch_layout.h). A dot is green,
- * light green or yellow by the rating of picker_position_ratings; a position that the player cannot take has a grey
- * dot and a grey name. Each dot has its name under it. Screen only: nothing here writes game data (Q152).
- *
- * The pitch is one empty widget; the runtime draws the grass and the dots on the game's draw surface after the game
- * draws it, as the stars of Best XI. The names are widgets of the game, made after it. */
+/* The pitch on the player profile (option position_fit, issue 251): at the right of the attribute table, which gets
+ * narrower for it, an upright pitch with a dot for each position and side (pitch_layout.h). */
 #include "win.h"
 #include "options.h"
 #include "draw.h"

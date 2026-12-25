@@ -1,9 +1,6 @@
 /* The promotion of the Argentine second division's transition of 2014 (0.7.4 slice 22b; docs/research/
- * 2026-12-02-argentina-calendar.md): two zones of 11, two meetings, the first five of each zone go up, none goes down.
- * Clubs level on points on the line of the fifth place play for it at a neutral ground: one match between two clubs
- * (Huracan v Atletico Tucuman, extra time), a single round-robin between more (Zone A, three clubs). The zones are those
- * of season_arg_stages.c. The matches are ties of the league's stages, so a match of the round-robin that is level after
- * extra time goes to penalties and has a winner. */
+ * 2026-12-02-argentina-calendar.md): two zones of 11, two meetings, the first five of each zone go up, none goes
+ * down. */
 #include "win.h"
 #include "season.h"
 #include "season_arg_cal.h"
@@ -63,8 +60,7 @@ static int zones(uint32_t second, uint32_t in[2][MAX_CLUBS], int cnt[2])
     return cnt[0] > SEASON_ARG_TRANS_UP && cnt[1] > SEASON_ARG_TRANS_UP;
 }
 
-/* One zone: the level group of the line. Puts its clubs in their order by the ties played. Returns 1 with the pair of the
- * next tie, or 0 when the line is decided. */
+/* One zone: the level group of the line. */
 static int zone_line(uint32_t second, uint32_t *club, int n, uint32_t *a, uint32_t *b)
 {
     int points[MAX_CLUBS], from = 0, wins[MAX_CLUBS] = {0}, order[MAX_CLUBS], x, y, made, next = 0;

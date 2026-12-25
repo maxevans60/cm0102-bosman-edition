@@ -1,6 +1,6 @@
 /* The English names of the records (season_english.c): with the names in another language a record holds the
- * translated text, and a lookup by name reads eng.lng instead (issues 243 and 244, box Cup..cpp 1139).
- * ctest season_english. */
+ * translated text, and a lookup by name reads eng.lng instead (issues 243 and 244, box Cup..cpp 1139). ctest
+ * season_english. */
 #include "win.h"
 #include "season_english.h"
 #include "season_intl.h"

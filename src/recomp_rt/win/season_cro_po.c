@@ -1,36 +1,4 @@
-/* The Croatian promotion play-offs of two groups, 2001/02 to 2004/05 (0.7.4 slice 14, issue 187, item P47). The real
- * form and the sources: docs/research/2026-12-02-greece-croatia.md.
- *
- * Real life. 2001/02: the winner of the Druga HNL North plays the Prva HNL's 11th and the winner of the South its 12th,
- * two legs each, the first at the Druga HNL club. 2002/03 to 2004/05: the winners of the North and the South (the 1st of
- * each play-off group) play two legs, the winner goes up, and the loser plays the Prva HNL's 11th over two legs.
- * 2005/06: Belisce, the North's winner, had no licence. Both ties were cancelled, Sibenik (South) went up and Medimurje
- * (the 11th) stayed (en.wikipedia "2005-06 Croatian Second Football League", Promotion play-off; "2005-06 Croatian First
- * Football League", Relegation play-off; RSSSF kroa06). 0.8.3: the rows give the form of 2004/05 (Q272: the licence is an outcome), so the game plays form 2 in 2005/06. A row
- * with the text "none" plays form 3: no stage, and before the chain
- * the North's winner loses its status. It keeps the
- * title: code 5 writes only the title record (0x868c50 at 0x686957).
- *
- * Clubs level on points in the South and in the Prva HNL have their tie-break. Its result swaps the rows and their places
- * +4 (0x7ebd05, 0x7ebd56..0x7ebd62). The sort of season_po_order keeps the swap: the stage's maker sets the first
- * tie-break code +0xc5 to 6 (0x516339), and with that code the comparison of two clubs level on points is their place +4
- * (0x6832cc, 0x6833c6..0x6833d1; the sort 0x6827d0 goes there at 0x682835..0x68283c when +0xad is 0).
- *
- * The game. The North is CroA2a (vtable 0x969178) and the South CroA2b (0x96922c), the Prva HNL CroA1. CroA2a's
- * advance_stage 0x516060 makes only the tie-break stage of clubs level on points, which CroA2a::update_for_date 0x516360
- * starts with a stage count +0x2c of 0 (0x516385) and +0xe6 set (0x51638e). Its start_new_season frees the stage array
- * and sets +0x2c 0, +0x30 -1 and +0x4c 1 (0x515ed1..0x515f01) and set_up_rules sets +0xe6 (0x515e80). As in a season of
- * the tie of season_playoffs.c (tie_rules), the stage count of the play-offs keeps the tie-break out of the North's
- * season, and +0x4c and +0xe6 are cleared so that the season closes (League::update_for_date 0x6849e8, 0x684a1e). Clubs
- * level on points at the top of the North have their places by the table then.
- *
- * Both champions have status 5, and the chain 0x5150f0 moves the rows of status 0 and 5 up and 3 down (0x689c80), so the
- * settle takes status 5 from a champion that does not go up, in both tables, and gives a Prva HNL club that lost its tie
- * status 3. The stages sit in the North's object. The clubs of the South are another table's and the Prva HNL's a higher
- * one, as in the ties of season_playoffs.c.
- *
- * Save and load: as season_gre_po.c. The entry waits for the play-offs (season_playoffs_hold). Only a season game with
- * changing rules on. */
+/* The Croatian promotion play-offs of two groups, 2001/02 to 2004/05 (0.7.4 slice 14, issue 187, item P47). */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -188,8 +156,7 @@ static int fits(uint32_t obj, int ties)
     return l >= 0 && ties * (season_po_knockout_days(2, 1, 2) + 1) + MARGIN <= l;
 }
 
-/* The table and the tie-break of level clubs are over: CroA1 and CroA2b share CroA2a::update_for_date 0x516360, which
- * clears +0xe6 when no clubs are level (0x5163e5) or makes one stage (0x516400). */
+/* The table and the tie-break of level clubs are over. */
 static int done(uint32_t lg)
 {
     if (!season_playoffs_table_done(lg)) return 0;

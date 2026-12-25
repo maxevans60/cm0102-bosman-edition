@@ -3,7 +3,7 @@
 src/recomp_rt/win/season_cup_forms_rows.c. The language of a form: season_cup_forms.h. The columns: file (the cup),
 from (the first edition of the form), shift (edition E is in the rules row of season E - shift), form ("-": not
 played), late (the form of a game that starts after the first rounds of the edition, "-": the form), sources (the
-pages read, for a reader; docs/research/2026-12-02-new-cups.md).
+pages read, for a reader; the research notes).
 
 The real clubs of the editions (L33): new_cup_clubs.tsv (a club and its names in the season databases, ";" between them)
 and new_cup_entrants.tsv (the clubs of an edition and a label by their numbers, the count of the clubs on the page, the

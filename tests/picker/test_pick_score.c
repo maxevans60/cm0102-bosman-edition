@@ -1,6 +1,5 @@
-/* Test of the score of a player in a slot (src/recomp_rt/win/pick_score.h): a hidden attribute does not
- * count, a player whose key attributes are all hidden has no score, and he ranks after every player with a
- * score. Usage: pickscore_test */
+/* Test of the score of a player in a slot (src/recomp_rt/win/pick_score.h): a hidden attribute does not count, a
+ * player whose key attributes are all hidden has no score, and he ranks after every player with a score. */
 #include "pick_score.h"
 
 #include <stdio.h>

@@ -19,8 +19,8 @@ static int in_season(int end_from_today, const int *from_today, int n)
 
 int main(void)
 {
-    /* Panathinaikos 2028 (issue 225): league 7 May, cup final 17 May, nation's end 18 May, Champions League final
-     * 27 May. As days from 18 May: -11, -1, 0 (end), +9. */
+    /* Panathinaikos 2028 (issue 225): league 7 May, cup final 17 May, nation's end 18 May, Champions League final 27
+     * May. */
     for (int t = 1; t <= 9; t++) {                     /* 19 May to 27 May, the final's day too */
         int m[3] = {-11 - t, -1 - t, 9 - t};
         CHECK(in_season(-t, m, 3));

@@ -4,8 +4,8 @@
 
 #include <stdint.h>
 
-/* 1 when the return address of a call of 0x53d980 is in a club limit check: a check whose only use of the answer
- * is to refuse a foreign or non-EU player, or to count those a club holds. The same functions hold no other call. */
+/* 1 when the return address of a call of 0x53d980 is in a club limit check: a check whose only use of the answer is
+ * to refuse a foreign or non-EU player, or to count those a club holds. */
 static inline int foreign_limit_call(uint32_t ret)
 {
     return (ret > 0x8e8560u && ret < 0x8e8a60u)      /* TRANSFER_RULES::can_sign_player, can_make_offer 0x8e8800 */
@@ -15,11 +15,7 @@ static inline int foreign_limit_call(uint32_t ret)
         || ret == 0x8cec80u;                         /* can_club_bid_for_player 0x8ce990: Turkey's lower divisions */
 }
 
-/* Issue 239: 1 when the return address of a call of 0x53d980 is in a match squad count, where the person is in the
- * squad of the club whose nation is asked: the team sheet check 0x8cf880 (0x8cf937, 0x8cf955), the computer clubs'
- * squad restriction match_man_apply_squad_restriction 0x6e8910 (0x6e89c8 to 0x6e912b), the player status 0x4849f0
- * (0x484da1, 0x484e17, the "Fgn" status), the squad list 0x4841d0 (0x484272) and the squad figures 0x487840
- * (0x487b74, "Number Of Foreign Players"). */
+/* Issue 239. */
 static inline int foreign_squad_call(uint32_t ret)
 {
     return ret == 0x8cf93cu || ret == 0x8cf95au || (ret > 0x6e8910u && ret < 0x6e9452u) || ret == 0x484da6u ||
@@ -27,12 +23,7 @@ static inline int foreign_squad_call(uint32_t ret)
 }
 
 /* Issue 239: the MLS clubs of Canada (the databases hold them as clubs of the United States) by club name, with the
- * first MLS season of each (the long or the short name of a database, CF Montreal from 2021): Toronto FC 2007, Vancouver Whitecaps 2011, Montreal Impact (CF Montreal) 2012. Returns 1
- * when the club of this name plays as a Canadian MLS club in calendar year y. The MLS rules: a Canadian player is a
- * domestic player at a Canadian club from 2007 (Toronto FC: players with the right to work in Canada), and from 2011 a
- * US domestic player is one too (MLS, "US players deemed domestic for Canadian teams", 2011 season). A US player is
- * domestic in the game's foreign rule in every year (the club's nation is the United States), the mapping chosen for
- * 2007 to 2010, when Toronto FC had international places only for US players. A Canadian stays foreign at a US club. */
+ * first MLS season of each (the long or the short name of a database, CF Montreal from 2021). */
 static inline int foreign_mls_canada(const char *name, int y)
 {
     static const struct { const char *prefix; int from; } clubs[] = {

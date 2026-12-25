@@ -1,48 +1,5 @@
 /* Italy at its real league sizes (0.7.2 league sizes, slice 9; spec docs/specs/2026-11-13-league-sizes-0.7.2-spec.md,
- * D22). Serie A plays 20 from 2004/05, Serie B 24, 22 and 19, and the Serie C1 groups 19, 17 and 16 (the tables and
- * the date templates of the size engine: league_sizes.py GROWN). The code of the classes that reads a fixed count
- * takes the count of the table here (tools/recomp/league_sizes_ita.py names each site):
- *
- * - The tie-break zones of Serie A and Serie B. ItaSerA::update_for_date 0x642880 and
- *   ItaSerA::create_tiebreak_playoffs 0x641a70 build a stack array of 18 zone bytes (1 the title, 2 and 3 the European
- *   places of 0x905c60, 4 the word 0x404 after them, 5 the relegation places +0xc1 counting down from entry 17 at
- *   0x64299f and 0x641b6d) and start a tie-break when rows i and i + 1 have equal points and different zones
- *   (0x6429e3, 0x6429e7; 0x641bba, 0x641bbe). ItaSerB::update_for_date 0x647050 and
- *   ItaSerB::create_tiebreak_playoff_stage 0x646bb0 build 20 fixed entries (1, then 2 for entries 1 to 3, 3 for
- *   entries 16 to 19: 0x647057..0x647077, 0x646bd0..0x646bee) and compare at 0x647123, 0x647127 and 0x646c6d,
- *   0x646c71. A table of 20 in Serie A read 2 unwritten bytes and checked the relegation line at 15th; a Serie B of
- *   22 or 24 read the return address of 0x647050. Here each read gives the zone of the row for the count. Serie B
- *   with the sizes on takes the zones of the season's places to 2004/05 and none from 2005/06, when the head-to-head
- *   table replaced the tie-break match (season_ita_rules.h, gap row 30).
- * - The play-out rows of the C1 groups. ItaSerC1a::create_playoff_stages 0x64ba70 and
- *   ItaSerC1b::create_play_off_stages 0x64fc30 put the rows 16, 13, 15 and 14 (17th, 14th, 16th, 15th: +0x3b0,
- *   +0x2ff, +0x375, +0x33a at 0x64bc2c..0x64bc58 and 0x64fdec..0x64fe18, seeds 0x10, 0xd, 0xf, 0xe at
- *   0x64bc61..0x64bc70 and 0x64fe21..0x64fe30) into the play-out. Here they are the four rows above the last row of
- *   the count (with 20: 16th to 19th, as the Serie C play-out of 2014/15 on). set_club_progress 0x64bd80 and
- *   0x64ff40 give the clubs of those places the range 14th to 17th (0x64bdbe, 0x64bded, 0x64be29, 0x64be2d).
- * - The C1 regroup. ita_ser_a_regroup_serie_c1_clubs 0x642630 collects the clubs of C1/A and C1/B into a stack array
- *   of 36 (cmp dl, 0x24 at 0x64269c), sorts them by latitude (0x945333 with 0x53fd40 at 0x6426c2), gives the first 18
- *   to C1/B (cmp ax, 0x12 at 0x6426d4) and writes 36 (cmp ax, 0x24 at 0x64275f). With 33 clubs it wrote through 3
- *   slots that held no club. Here the array is a block of 64 and the loop writes the clubs it collected, the first
- *   ones to C1/B up to the count of its next row.
- * - The C2 exchange. ItaSerA::exchange_serie_c2_clubs_unplayed 0x641fc0 reads the rows of C1/A and C1/B to C1/A's
- *   count (movsx edi, word ptr [ecx + 0x3e] at 0x64210c; status at 0x642122 and 0x642161; League::get_table_row
- *   0x6826d0 has no bound). Here it reads each table to its own count.
- * - The fixed fixture lists. ItaSerA::create_fixed_fixtures 0x642a70, ItaSerB::set_up_fixed_fixtures 0x647230 and
- *   set_up_fixed_fixtures of C1/A 0x64be90 and C1/B 0x650100 allocate (clubs / 2) x match days entries of 16 bytes
- *   into +0xea (0x642a90..0x642aae, 0x647250..0x64726e, 0x64beb9, 0x650120..0x650130) and write the real 2001/02
- *   fixtures by club name (fixed_fixture_set_by_club_names 0x68aff0): 306, 380, 306 and 306 entries at fixed offsets
- *   (the last at +0x1310, +0x17b0). A Serie B of 19 (9 x 38 = 342 entries) wrote 38 entries past its block: a 2018
- *   game overwrote the heap header of the club records pool and stopped at file_llist.CPP 101. create_fixtures uses
- *   the list only when the year of its first date is the league's (0x68382e..0x68383d), a 2001 game at the real
- *   counts. Here a block too small for the list makes none (+0xea 0, as the builders leave it when a club is missing),
- *   as season_divisions_ita.c does for C2/B and C2/C.
- * - The Coppa Italia seeding pots. compare_clubs_by_seeding_pot 0x640590 ranks Serie B's places 3rd to 6th, 7th to
- *   14th and 15th to 18th, the 3rd-last of 20 (0x6405fe, 0x64068e). Here the last range ends at the 3rd-last of the
- *   last Serie B's count (gap row 32).
- *
- * The base game and a table at the class's count (18 in Serie A and C1, 20 in Serie B) keep the original's bytes
- * and paths (rule Q152). The regroup and the C2 exchange take the new code only in a season game with the sizes on. */
+ * D22). */
 #include "win.h"
 #include "../rt_host.h"
 #include "season.h"
@@ -90,20 +47,15 @@ uint32_t rt_ita_zone(uint32_t obj, uint32_t serie_b, uint32_t row, uint32_t at)
 {
     int n = count_of(obj), cls = serie_b ? SERIE_B_CLASS : SERIE_A_CLASS, i = (int)row;
     /* With the sizes on, the zones of the season's rules (season_rule_year: the start season's with changing rules
-     * off). Serie B: the zones of the season's places to 2004/05, none from 2005/06, when the head-to-head table
-     * settles a tie (season_ita_rules.h; gap row 30). At 20 clubs with 4 up and 4 down (2001/02 and 2002/03) these
-     * are the original's bytes. Serie A: open item 254. */
+     * off). */
     if (season_sizes_on() && n >= 2 && i >= 0 && i < n) {
         int year = season_rule_year((int16_t)rd16(g_mem, obj + YEAR));
         if (serie_b) return (uint32_t)ita_serie_b_zone(year, n, (int8_t)g_mem[obj + UP], (int8_t)g_mem[obj + DOWN], i);
-        /* Serie A with the sizes on: the zones of its era (open item 254). The original wrote bytes for its 18 rows
-         * only, so a row past them has no class byte. */
+        /* Serie A with the sizes on: the zones of its era (open item 254). */
         int down = (int8_t)g_mem[obj + DOWN];
         int zone = ita_serie_a_zone(year, n, down, i, i < SERIE_A_CLASS ? g_mem[at] : 0);
         if (year < ITA_SERIE_A_UEFA_FINAL_FIRST || !season_changing_rules()) return (uint32_t)zone;
-        /* From 2026/27 (0.7.4 slice 9b): no tie-break of a UEFA club competition finalist. The block of adjacent rows
-         * level on this row's points (s16 +0x19 of a row, as 0x6429d9..0x6429dd), its zones (the class byte of row j
-         * is at + j - i: the caller's array of 18 bytes, one per row, 0x6429e3 and 0x641bba) and its clubs. */
+        /* From 2026/27 (0.7.4 slice 9b): no tie-break of a UEFA club competition finalist. */
         uint32_t rows = rd32(g_mem, obj + TABLE);
         if (!readable(rows)) return (uint32_t)zone;
         int pts = (int16_t)rd16(g_mem, rows + (uint32_t)i * ROW_SIZE + ROW_POINTS), a = i, b = i;
@@ -126,7 +78,7 @@ uint32_t rt_ita_zone(uint32_t obj, uint32_t serie_b, uint32_t row, uint32_t at)
     if (n == cls || n < 2 || i < 0 || i >= n) return g_mem[at];
     if (!serie_b) {
         /* Serie A: the European entries of the original stay (rows 0 to 8 at most), the relegation entries count up
-         * from the last row of the table. An entry 5 that the original wrote for 18 rows goes back to 0. */
+         * from the last row of the table. */
         int down = (int8_t)g_mem[obj + DOWN];
         if (down > 0 && i >= n - down) return 5;
         if (i < cls) {
@@ -197,10 +149,7 @@ uint32_t rt_ita_playout_count(uint32_t obj, uint32_t original)
     return obj == po_obj ? (uint32_t)(2 * po.ties) : original;
 }
 
-/* A builder run of no tie (2013/14, or a points gap that drops both ties): the builder makes no play-out stage. The
- * stage constructor 0x522e00 fails on 0 clubs (Cup.cpp 149), so the stage's block (operator new 0xb2 at 0x64bc75,
- * kept at 0x64bc7d) reads as 0 and the builder skips the constructor (je at 0x64bc8e). The block is kept here and
- * freed by the builder wrap after the builder returns (season_sizes_ita_playout_block). */
+/* A builder run of no tie (2013/14, or a points gap that drops both ties): the builder makes no play-out stage. */
 static uint32_t po_block;
 
 int rt_ita_playout_none(uint32_t obj) { return obj == po_obj && po.ties <= 0; }
@@ -229,19 +178,11 @@ void season_sizes_ita_playout_template(uint32_t obj, int stage, uint32_t t)
     wr16(g_mem, t + 0x1c, (uint16_t)(2 * po.ties));
 }
 
-/* The places of a C1 group (and of group C in the Serie C era) in the season: the play-out places +0xc0 (2 for each
- * tie; the original 4 at 0x64b7c9) and the direct places +0xc1 (the original 1 at 0x64b7cf), so that
- * League::update_positions_and_status 0x684cd0 marks the season's rows. */
+/* The places of a C1 group. */
 void season_sizes_ita_playout_places(uint32_t obj)
 {
     if (!season_sizes_on() || !readable(obj)) return;
-    /* At a season start set_up_rules runs after League::free_table 0x687970 (start_new_season 0x64b830, 0x653c50) and
-     * before create_table, so the count +0x3e is 0 here: the count is then the one that create_table takes, after the
-     * chain and the regroup: for C1/A and C1/B the size engine's (season_sizes_count, at most the class's 18 when the
-     * dates keep the class, season_sizes_kept), for group C the clubs of its division (club +0x57, the record +4), at
-     * most 20, as the era's own count (0.7.4 slice 10: in 2013/14 the class's 4 play-out places and 1 direct place stayed, so
-     * the play-out rows had status 2 and the last row went down, where the rows have no play-out and no relegation;
-     * in 2017/18 the last row went down directly and played the play-out). */
+    /* At a season start set_up_rules runs after League. */
     int n = count_of(obj);
     if (n < 2 && season_ita_group(obj) == 2) {
         uint32_t rec = rd32(g_mem, obj + 4), table = rd32(g_mem, CLUBS);
@@ -265,12 +206,7 @@ void season_sizes_ita_playout_places(uint32_t obj)
                 win_str(rd32(g_mem, obj + 4) + 4), (int16_t)rd16(g_mem, obj + YEAR), p.ties, p.direct);
 }
 
-/* set_club_progress of C1/A 0x64bd80 and C1/B 0x64ff40 (the same code), thiscall (club, stage, place, best, worst)
- * ret 0x14: the progress record of the club (0x4a4850 on [this + 8]) gets the place +0x73, the best +0x74 and the
- * worst +0x75. In the league (stage -1) the places 2 to 5 range from 2 to 5 (the promotion play-off) and the
- * places 14 to 17 from 14 to 17 (the play-out); in the play-off (stage 0) all three go one down; in the play-out
- * (stage 1) the best is 14 for a winner (1) and 16 for a loser (2). With another count the play-out places move
- * with it. */
+/* set_club_progress of C1/A 0x64bd80 and C1/B 0x64ff40. */
 static void c1_progress(void (*original)(void))
 {
     uint32_t self = cpu.ecx;
@@ -383,10 +319,7 @@ static int cup_pot(uint32_t club)
     return ita_cup_pot(&c, cup_b_count);
 }
 
-/* compare_clubs_by_seeding_pot 0x640590, cdecl (Club **a, Club **b): the pot of a less the pot of b. The original
- * ends Serie B's third range at 18th, the 3rd-last of its 20 (0x6405fe, 0x64068e): with a last Serie B of 22, 24 or
- * 19 the range ends at its own 3rd-last (season_ita_rules.h, gap row 32). A last Serie B of 20 (or not known) keeps
- * the original. */
+/* compare_clubs_by_seeding_pot 0x640590, cdecl (Club **a, Club **b): the pot of a less the pot of b. */
 void o_00640590(void);
 RT_WRAP(00640590, ita_cup_pot_compare)
 {
@@ -473,10 +406,7 @@ int season_sizes_ita_regroup_begin(uint32_t serie_a)
         rg.block = p;
     }
     memset(g_mem + rg.block, 0, REGROUP_MAX * 4u);
-    /* C1/B's clubs for the season that ItaSerA starts (start_new_season adds 1 to +0x40 at 0x641789, after the
-     * regroup at 0x641743): its row with changing rules on, else the count of its last table (+0x3e of the C1/B
-     * object: the start season's count, Q232). Not the clubs it holds now: the C2 exchange before the regroup
-     * (0x64173c) relegates C1/B's clubs and puts all 6 C2 clubs into C1/A (0x6420db..0x642104). */
+    /* C1/B's clubs for the season that ItaSerA starts. */
     int year = (int16_t)rd16(g_mem, serie_a + 0x40) + 1;
     int b = season_changing_rules() ? season_sizes_clubs("ita_ser_c1b", year) : -1;
     if (b < 0) {

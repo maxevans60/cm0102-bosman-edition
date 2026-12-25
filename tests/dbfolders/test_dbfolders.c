@@ -94,7 +94,7 @@ int main(void)
     CHECK(dbfolders_path(tmpl, "../Databases/May 2026", d, sizeof d) == 0);   /* no path parts in a name */
     CHECK(dbfolders_path(tmpl, "gone", d, sizeof d) == 0);
 
-    /* Dated folders in the list come in date order, before the names with no date (Q174). */
+    /* Dated folders in the list come in date order, before the names with no date. */
     {
         char od[] = "/tmp/dbfolders_order_XXXXXX";
         if (!mkdtemp(od)) return 2;
@@ -252,7 +252,7 @@ int main(void)
     dbfolders_label("Update Team May 2026 Championship Edition", text, dbfolders_label_room(1920));
     CHECK(!strcmp(text, "Update Team May 2026 Championship Edition"));
 
-    /* The date in a folder name (Q174): a month (or Spring or Autumn) and a four-digit year. */
+    /* The date in a folder name: a month (or Spring or Autumn) and a four-digit year. */
     {
         int y = 0, m = 0;
         CHECK(dbfolders_date("May 2026", &y, &m) == 1 && y == 2026 && m == 5);
@@ -329,10 +329,7 @@ int main(void)
     unlink(d);
     rmdir(dbs);
     rmdir(tmpl);
-    /* The six Turkish letters on a button or in a path. An English session turns them into '?' and keeps the
-     * currency sign (0xa4). A Turkish session gives the letters their game bytes (turkish_text.h) and turns
-     * the currency sign, whose byte is the slot of s with cedilla, into '?'. The name is G-breve g-breve
-     * dotted-I dotless-i S-cedilla s-cedilla, then C-cedilla and O-diaeresis, which 1252 has. */
+    /* The six Turkish letters on a button or in a path. */
     const char *six = "\xc4\x9e\xc4\x9f\xc4\xb0\xc4\xb1\xc5\x9e\xc5\x9f \xc3\x87\xc3\x96 \xc2\xa4";
     dbfolders_label(six, text, sizeof text);
     CHECK(!strcmp(text, "?????? \xc7\xd6 \xa4"));

@@ -1,5 +1,4 @@
-/* The real forms of the Turkish third tier (2. Lig B Kategorisi, Lig B, TFF 2. Lig) by season, the part with no game
- * memory (0.7.4 slice 17b, item S11; ctest season_tur_b_plan). season_tur_groups.c plays them. */
+/* The real forms of the Turkish third tier (2. */
 #ifndef RECOMP_SEASON_TUR_B_PLAN_H
 #define RECOMP_SEASON_TUR_B_PLAN_H
 
@@ -53,7 +52,7 @@ const TurBForm *season_tur_b_form(int season);
 int season_tur_b_total(int season);
 
 /* The phases of the later stages (0 for ZONES), and the first and last stage slot of each: the groups after the own
- * table fill slots 0 to groups - 2. At most TUR_B_PHASES phases. */
+ * table fill slots 0 to groups - 2. */
 #define TUR_B_PHASES 4
 int season_tur_b_phases(const TurBForm *f, int *first, int *last);
 
@@ -69,8 +68,8 @@ void season_tur_b_text(const TurBForm *f, char *out, size_t n);
 /* The rounds of a double round robin of n clubs (a club rests when n is odd). */
 int season_tur_b_rounds(int n);
 
-/* The clubs of the real season by group (season_tur_b_table.c), from the seasons' lists. names: the long names that
- * a database gives the club, with "|" between them (Windows-1252). */
+/* The clubs of the real season by group (season_tur_b_table.c), from the seasons' lists. names: the long names that a
+ * database gives the club, with "|" between them (Windows-1252). */
 typedef struct {
     int16_t season;
     int8_t group;

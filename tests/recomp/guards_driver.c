@@ -1,17 +1,5 @@
-/* Runs one recompiled function of the original for tests/recomp/test_crashguards.py, and writes the memory
- * that the test compares with the Unicorn run of the original.
- *
- * Usage: guards_driver <cm0102.exe> <case file> <output folder>
- *
- * The case file is a list of 32-bit little-endian words:
- *   entry, ecx, flags (1 = the function returns a value in st(0)), nargs, args[nargs],
- *   nblocks, then per block: address, length, bytes (padded to 4),
- *   nqueues, then per queue: function address, count, values[count].
- * Page 0 is filled with 0xCC before the blocks, so that a NULL read gives a wrong value, not zeros.
- *
- * The functions that a guarded function calls are replaced by stubs (the test writes them as RT_REPLACE lines
- * that call guard_stub). A stub logs the call at GUARD_LOG and returns the next value of its queue, or 0.
- * The driver writes page0.bin, stack.bin, work.bin and image.bin, and prints "eax <x> esp <x> st0 <x>". */
+/* Runs one recompiled function of the original for tests/recomp/test_crashguards.py, and writes the memory that the
+ * test compares with the Unicorn run of the original. */
 #include "rt.h"
 #include "rt_host.h"
 #include "off_stubs.h"

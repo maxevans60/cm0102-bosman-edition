@@ -1,6 +1,5 @@
 /* The list of real new players and its rules, without game memory (0.8.0 slice 33, issue 208): for the runtime
- * (real_players.c) and the test (tests/seasons/test_real_players.c). The format of the list and where it comes from:
- * docs/research/2026-12-02-real-players-0.8.0.md. */
+ * (real_players.c) and the test (tests/seasons/test_real_players.c). */
 #ifndef REAL_PLAYERS_RULE_H
 #define REAL_PLAYERS_RULE_H
 
@@ -30,8 +29,7 @@ typedef struct {
     const char *nation, *other;
 } RealNation;
 
-/* Each takes over text, which stays with the rows and has a 0 after its size bytes. The rows are one block of
- * malloc. Returns the count, or -1 with the line and the reason of the first fault. */
+/* Each takes over text, which stays with the rows and has a 0 after its size bytes. */
 typedef struct { int line; const char *why; } RealFault;
 int real_players_parse(char *text, RealPlayer **rows, RealFault *fault);
 int real_clubs_parse(char *text, RealClub **rows, RealFault *fault);
@@ -53,21 +51,18 @@ int real_due(const RealPlayer *r, int start, int season);
 int real_before(const RealPlayer *list, int a, int b);
 
 /* 1 when this person of the game is the player: the same names (first and second, or the common name) and the same
- * birth date. The databases count 29 February or not, so the day can differ by one. 1 January (day 0) stands for an
- * unknown day in both. */
+ * birth date. */
 int real_same_person(const RealPlayer *r, const char *first, const char *second, const char *common, int year, int day);
 
 /* How well a club fits the first club of a player: 3 the long name, 2 an other long name, 0 no. nation is the name of
- * the nation of the club, which can be the other name of the list's nation (Serbia: Yugoslavia in 2001). */
+ * the nation of the club, which can be the other name of the list's nation (Serbia. */
 int real_club_match(const RealPlayer *r, const RealClub *clubs, int n, const RealNation *nations, int nn,
                     const char *name, const char *nation);
-/* The club of his nation when his own has no place: 1 when club b goes before club a. A club with a division goes
- * first, then the reputation that is nearest to ca * 50 (the measure of 0x7ad590). */
+/* The club of his nation when his own has no place: 1 when club b goes before club a. */
 int real_club_better(int a_division, int a_reputation, int b_division, int b_reputation, int ca);
 
 /* The database bytes of the player as the load 0x535a80 makes them, into a player row and the 8 mental bytes: the
- * positions, the sides, the feet, the unknown attributes, then the conversion by attr_ca. zone is nation +0x76. The
- * normalisations 0x538ec0 and 0x538bc0 come after it. */
+ * positions, the sides, the feet, the unknown attributes, then the conversion by attr_ca. zone is nation +0x76. */
 void real_player_make(const RealPlayer *r, int zone, uint8_t *player, uint8_t *mental, int (*random)(int));
 
 /* ---- The save part: the keys of the players who are closed, joined or held by the game at its start ---- */

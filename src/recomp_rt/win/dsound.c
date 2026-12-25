@@ -1,25 +1,4 @@
-/* DirectSound on SDL audio (inventory 2.2, columns-and-colours inventory section 3).
- *
- * The game's sound object (0x84ca80..0x84cf40) has ten slots. Each play loads one WAV file into a new
- * static buffer (0x84cd10): CreateSoundBuffer with the format of the file, Lock, one fread, Unlock.
- * Then SetPan, SetVolume and Play (0x84cbc0). The game asks GetStatus (mask 5) to know when a sound
- * ends (0x84cc80, 0x84cf00): the commentary waits for it (0x6d8c70). Stop, SetCurrentPosition(0) and
- * Release free a slot (0x84cb70).
- *
- * Here each buffer has a voice of a small mixer. At Unlock the voice converts the PCM once to the
- * format of the device (44100 Hz, stereo, signed 16 bit). The SDL audio callback mixes the voices
- * that play, and moves their positions. So GetStatus tells the truth: a sound plays for as long as
- * its samples take. The SDL dummy audio driver also takes the samples in real time.
- *
- * The settings file option "sound = off" opens no device. Then every buffer is silent and GetStatus
- * says "not playing", as in release 0.1.0. The game's own Sound On/Off setting needs nothing here:
- * with Sound Off the game makes no sound object (0x5d7c60).
- *
- * As in DirectSound without DSBCAPS_GLOBALFOCUS (the game's flags are 0xe2), the sounds are muted
- * while the window lacks focus. They go on in silence: the positions move, a loop keeps its place,
- * and GetStatus tells the truth, so the commentary keeps its pace.
- *
- * RECOMP_SOUND_LOG=1 (or RECOMP_TRACE) prints each load, play, stop and end of a sound on stderr. */
+/* DirectSound on SDL audio (inventory 2.2, columns-and-colours inventory section 3). */
 #include "win.h"
 #include "options.h"
 
@@ -375,8 +354,7 @@ static const WinMethod buffer_methods[] = {
     {0x4c, "Unlock", buf_Unlock}, {0, NULL, NULL},
 };
 
-/* CreateSoundBuffer(desc, &buffer, outer). DSBUFFERDESC: size, flags, bytes +8, reserved, format +0x10.
- * WAVEFORMATEX: tag, channels +2, rate +4, bytes per second +8, block align +0xc, bits +0xe. */
+/* CreateSoundBuffer(desc, &buffer, outer). */
 static void ds_CreateSoundBuffer(void)
 {
     uint32_t desc = rt_arg(1), out = rt_arg(2);
@@ -444,10 +422,8 @@ RT_IMPORT(DSOUND_ord1)
 
 void o_0084cd10(void);
 
-/* The load of a WAV file into slot n of the sound object, thiscall (char slot, char *path): 1 when
- * the slot has a new buffer. Evidence for the loader: docs/research/2026-10-14-import-inventory.md
- * and the columns-and-colours inventory (0x84cd10). The argument layout is an inference. The wrapper
- * only gives the buffer's voice the file name for the log. */
+/* The load of a WAV file into slot n of the sound object, thiscall (char slot, char *path): 1 when the slot has a new
+ * buffer. */
 RT_WRAP(0084cd10, sound_load)
 {
     uint32_t self = cpu.ecx;

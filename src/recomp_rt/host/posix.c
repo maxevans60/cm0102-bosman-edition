@@ -187,9 +187,8 @@ FILE *host_freopen(const char *utf8_path, const char *mode, FILE *stream)
 }
 
 #ifdef __linux__
-/* The game makes a host call for every call of the original, so it needs a deep stack (the Mac build
- * asks the linker for 256 MB). On Linux the stack limit is set before the program starts: raise it,
- * then start the program again. RECOMP_STACK_SET stops a second start. */
+/* The game makes a host call for every call of the original, so it needs a deep stack (the Mac build asks the linker
+ * for 256 MB). */
 __attribute__((constructor)) static void raise_stack(void)
 {
     const rlim_t want = 0x10000000;
@@ -323,8 +322,7 @@ int host_stderr_unread(void)
     return strstr(link, "/.xsession-errors") != NULL;
 }
 
-/* The folder picker: AppleScript's choose folder on a Mac, zenity or kdialog on Linux. Their answer is the
- * path on one line; a cancel gives no line. */
+/* The folder picker. */
 int host_pick_folder(const char *title, char *out, size_t room)
 {
     char cmd[512];
@@ -352,12 +350,8 @@ int host_pick_folder(const char *title, char *out, size_t room)
     return 1;
 }
 
-/* Open folder: "open <folder>" on a Mac, "xdg-open <folder>" on Linux, started with posix_spawn and its own
- * argument list, so a path with spaces or quotes needs no shell. The program is looked up on PATH first, so a
- * computer without it gives 0: posix_spawnp does not report a program it cannot run on every system (glibc in the
- * amd64 container of the Linux tests starts a child that exits with 127). The program is not waited for: xdg-open may run as long as the file manager. Each call collects the programs of
- * earlier calls that have ended. In an AppImage, the AppImage's own library folder leaves LD_LIBRARY_PATH (AppRun
- * puts it first), so the file manager uses the libraries of the system. */
+/* Open folder: "open <folder>" on a Mac, "xdg-open <folder>" on Linux, started with posix_spawn and its own argument
+ * list, so a path with spaces or quotes needs no shell. */
 extern char **environ;
 
 static char **open_folder_env(void)

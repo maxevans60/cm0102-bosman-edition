@@ -1,11 +1,5 @@
-/* The club name of the save name suggestion (savename.c), as a pure function that tests/savename can
- * run on its own.
- *
- * The game holds names in code page 1252: "Köln" is the bytes 4b f6 6c 6e (club.dat). The path code of
- * the runtime (files.c) passes the bytes of a path to the host as they are, and a host path is UTF-8.
- * A byte of 0x80 or more that is not UTF-8 makes the open fail (tested on macOS: the save stays
- * temp_save_file.sav). So the suggested name is converted to UTF-8, the form that a name typed by the
- * test script has. */
+/* The club name of the save name suggestion (savename.c), as a pure function that tests/savename can run on its own.
+ * */
 #ifndef RECOMP_CP1252_H
 #define RECOMP_CP1252_H
 
@@ -17,15 +11,15 @@ static const unsigned short cp1252_high[32] = {
     0x20ac, 0, 0x201a, 0x0192, 0x201e, 0x2026, 0x2020, 0x2021, 0x02c6, 0x2030, 0x0160, 0x2039, 0x0152, 0, 0x017d, 0,
     0, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014, 0x02dc, 0x2122, 0x0161, 0x203a, 0x0153, 0, 0x017e, 0x0178};
 
-/* The character code of a byte of game text for a font that holds Unicode: the code point of a byte 0x80 to
- * 0x9f that 1252 defines, and any other code as it is. */
+/* The character code of a byte of game text for a font that holds Unicode: the code point of a byte 0x80 to 0x9f that
+ * 1252 defines, and any other code as it is. */
 static inline unsigned short cp1252_glyph_code(unsigned short code)
 {
     return code >= 0x80 && code < 0xa0 && cp1252_high[code - 0x80] ? cp1252_high[code - 0x80] : code;
 }
 
-/* Copies a club name (code page 1252) to out as UTF-8: at most max characters and size - 1 bytes, without
- * the characters that a file name cannot hold on Windows and without trailing spaces. */
+/* Copies a club name (code page 1252) to out as UTF-8: at most max characters and size - 1 bytes, without the
+ * characters that a file name cannot hold on Windows and without trailing spaces. */
 static inline void cp1252_file_name(char *out, size_t size, const char *in, int max)
 {
     size_t n = 0;
@@ -47,10 +41,8 @@ static inline void cp1252_file_name(char *out, size_t size, const char *in, int 
     out[n] = 0;
 }
 
-/* A UTF-8 text as code page 1252 (for the game's message box): a character outside the code page, a
- * 4-byte sequence, a stray continuation byte and a cut sequence each become one '?'. A cut sequence ends
- * at the first byte that does not continue it, so the terminating zero is never passed. At most
- * room - 1 bytes. */
+/* A UTF-8 text as code page 1252 (for the game's message box): a character outside the code page, a 4-byte sequence,
+ * a stray continuation byte and a cut sequence each become one '?'. */
 static inline void cp1252_from_utf8(char *out, size_t room, const char *in)
 {
     size_t n = 0;
@@ -77,8 +69,8 @@ static inline void cp1252_from_utf8(char *out, size_t room, const char *in)
     out[n] = 0;
 }
 
-/* The length of the valid UTF-8 sequence at p (2 to 4 bytes), or 0 when p does not start one: a stray or
- * missing continuation byte, an overlong form (c0 aa), a surrogate or a code point over U+10FFFF. */
+/* The length of the valid UTF-8 sequence at p (2 to 4 bytes), or 0 when p does not start one: a stray or missing
+ * continuation byte, an overlong form (c0 aa), a surrogate or a code point over U+10FFFF. */
 static inline int utf8_sequence(const unsigned char *p)
 {
     unsigned c = p[0], cp, min;
@@ -106,9 +98,8 @@ static inline int utf8_ok(const char *s)
     return 1;
 }
 
-/* A file name part as UTF-8, byte by byte: a valid UTF-8 sequence stays as it is, and every other byte of
- * 0x80 or more is a code page 1252 character. The five bytes that 1252 does not define (0x81, 0x8d, 0x8f,
- * 0x90, 0x9d) take their Latin-1 code points. At most room - 1 bytes; a character that does not fit ends it. */
+/* A file name part as UTF-8, byte by byte: a valid UTF-8 sequence stays as it is, and every other byte of 0x80 or
+ * more is a code page 1252 character. */
 static inline void cp1252_to_utf8(const char *in, char *out, size_t room)
 {
     size_t n = 0;

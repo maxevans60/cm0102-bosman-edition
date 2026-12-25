@@ -1,15 +1,4 @@
-/* Bigger text for the items of the side bar (0.8.0 slice 18, issue 60).
- *
- * The side bar build 0x75db00 (Menubar.cpp, and its helpers 0x761260 and 0x7612c0 up to 0x7615d0) makes the date, the manager's
- * name, Continue Game, Competitions, Nations & Clubs, Find, Game Options and the other items as labels
- * (0x804100), buttons (0x8040a0) and widgets (0x55f990) in font 1 (the small font, 9 pixels). With
- * side_bar_text = large the runtime gives each of them font 3 (the medium font, 14 pixels) where it fits, by changing the
- * font argument before the original runs. It only changes how the text is drawn: no game memory is written.
- * The popup items of the bar's drop-downs (the widget style 0x10) keep their font, as do all other screens.
- * The item area is 129 pixels wide in widescreen mode (81 of 800), and a text gets 127, and the text draw 0x5e6d80 draws nothing of a word that is
- * wider than its box: "Competitions" in font 3 with text_size = large. So each text takes the largest of the fonts 3, 2
- * and 1 in which it fits in two lines, measured with the game's own text width.
- * Evidence: docs/research/2026-12-02-screen-fixes-0.8.0.md. */
+/* Bigger text for the items of the side bar (0.8.0 slice 18, issue 60). */
 #include "win.h"
 #include "options.h"
 #include "screen_text.h"
@@ -45,17 +34,16 @@ static uint32_t bar_font(uint32_t text, uint32_t classic_width)
     return (uint32_t)screen_bar_font(win_str(text), (int)width, measure);
 }
 
-/* Label create 0x804100 and cell button create 0x8040a0, thiscall: (area, column, row, style, colour,
- * text_flags, font, text_colour, text, ...). Called at the start of their wraps. */
+/* Label create 0x804100 and cell button create 0x8040a0, thiscall: (area, column, row, style, colour, text_flags,
+ * font, text_colour, text, ...). */
 void side_bar_cell_before(void)
 {
     if (!from_bar() || options_enum(OPT_SIDE_BAR_TEXT) != TEXT_LARGE) return;
     if (rt_arg(6) == FONT_SMALL) wr32(g_mem, cpu.esp + 4 + 4 * 6, bar_font(rt_arg(8), 0));
 }
 
-/* Widget create 0x55f990, thiscall, 18 arguments: (flags, x1, y1, x2, y2, column, row, style, colour,
- * highlight, ?, font, ...). The font of the build's text items is argument 11: the calls in the dossier of
- * 0x75db00 have 0x2c or 0xc, then 1, in arguments 10 and 11. */
+/* Widget create 0x55f990, thiscall, 18 arguments: (flags, x1, y1, x2, y2, column, row, style, colour, highlight, ?,
+ * font, ...). */
 void side_bar_widget_before(void)
 {
     if (!from_bar() || options_enum(OPT_SIDE_BAR_TEXT) != TEXT_LARGE) return;

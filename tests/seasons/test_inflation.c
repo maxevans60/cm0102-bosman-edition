@@ -365,8 +365,7 @@ static void frames(void)
     option_on = 1;
 }
 
-/* A new game: the database wages go to the level of the start season, once. Person 0 is a player, 1 is staff with a
- * kept wage of 1, 2 has no wage, 3 a wage above 15 x the rating, 4 the highest one that the test keeps. */
+/* A new game: the database wages go to the level of the start season, once. */
 static const int32_t db_wage[5] = { 700, 1, 0, 15001, 15000 };
 
 static void new_game(int season, int loaded)
@@ -429,9 +428,7 @@ static void first_wages(void)
     CHECK(rd32(g_mem, NEWC + 0x0cu) == 40000 && rd32(g_mem, PEOPLE + 0x4eu) == 40000, "a later contract: no second factor");
 }
 
-/* Issue 240: the first balance from the database cash. The sites 0x59633c and 0x5963b1 (tools/recomp/inflation.py)
- * give the cash plus its random tenth through rt_infl_income_d, as the table balance at 0x596509: every season database
- * holds its cash at the level of 2001 (docs/research/2026-12-08-inflation-start-level.md). */
+/* Issue 240: the first balance from the database cash. */
 static double first_balance(double cash, double random_part) { return rt_infl_income_d(cash + random_part); }
 
 static void first_cash(void)

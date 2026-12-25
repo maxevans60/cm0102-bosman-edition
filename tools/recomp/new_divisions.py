@@ -1,6 +1,6 @@
 """Club counts of the original that become run-time values for the new divisions (0.6.0 slice 20).
 
-INSNS replaces a whole instruction, as in league_sizes.py. Evidence: docs/research/2026-10-20-new-divisions.md.
+INSNS replaces a whole instruction, as in league_sizes.py. Evidence: the research notes.
 
 GerRegional::create_table 0x5dd7f0 stores 19 at 0x5dd801 (kept when +0x40 is 2000, je at 0x5dd807) and else
 18 at 0x5dd809, then sizes its table from +0x3e (0x5dd80f..0x5dd832) and takes the clubs of German Regional
@@ -18,7 +18,7 @@ PATCHES = {
 }
 
 # Slice 20b, Italy's Serie C of three groups (src/recomp_rt/win/season_divisions_ita.c, doc
-# docs/research/2026-10-20-ita-serie-c.md): C1/A, C1/B and C2/A hold 18 clubs (create_table allocates 18 rows of 0x3b
+# the research notes): C1/A, C1/B and C2/A hold 18 clubs (create_table allocates 18 rows of 0x3b
 # bytes, push 0x426 at 0x64b67b, 0x64f82b, 0x653a9b, the object in edi from 0x64b679, 0x64f829, 0x653a99); a group of
 # the Serie C holds up to 20. C2/A's count store 0x653aa2 (C1/A and C1/B store through slice 18). ItaSerA::
 # start_new_season 0x641700 reads C2/B and C2/C whenever C2/A exists: the loads of the C2/A object at 0x6418d5 (the

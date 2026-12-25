@@ -124,9 +124,7 @@ static void add(Text *t, const char *word)
     t->at += snprintf(t->buf + t->at, (size_t)(t->size - t->at), "%s%s", t->at ? "," : "", word);
 }
 
-/* A Reducido: the zone winners' final and the relegation tie of a zone row, the places, then a round each: the clubs,
- * the legs, the level rule (b the better club goes through, e extra time and penalties, p penalties at once), n at a
- * neutral ground. */
+/* A Reducido. */
 static void reducido_text(const SeasonArgReducido *s, Text *out)
 {
     char t[32];

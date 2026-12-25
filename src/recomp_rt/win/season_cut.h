@@ -1,11 +1,10 @@
 /* Which club leaves a division that holds more clubs than its class takes (0.8.8): the lowest reputation (club
- * +0x80), and a reserve or B side before any first team. The reputation rule is the same as the club table trim 0x5267c0, which keeps the clubs of highest reputation in a list per
- * nation (compare 0x526b3c..0x526b4b). 0x5267c0 does not rank divisions, and the tie order here is our own. */
+ * +0x80), and a reserve or B side before any first team. */
 #ifndef SEASON_CUT_H
 #define SEASON_CUT_H
 
 /* The index of the club that leaves, or -1. rep_of gives the reputation of club i, or SEASON_CUT_STAYS for a club
- * that cannot leave (another division, or a club that a list keeps). On a tie the later club leaves. */
+ * that cannot leave (another division, or a club that a list keeps). */
 #define SEASON_CUT_STAYS 0x10000
 
 /* The value rep_of gives for a club that can leave: a reserve side ranks below every first team. */

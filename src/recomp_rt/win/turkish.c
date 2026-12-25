@@ -1,17 +1,4 @@
-/* The grammar of a Turkish game: Turkish suffixes on names in real game text (turkish_lang.c makes the game
- * Turkish). Each hook only calls the original in another language.
- *
- * The grammar step 0x6701f0 (text, modifier before, modifier after, number, gender; returns a buffer). The
- * commentary 0x6d7b00 and report 0x6d8d10 call it for "<p1>{x}", langlib_sprintf 0x66f4e0 calls it for "word{x}"
- * in an English format and for "{x}" after a field of a translated one. A Turkish case as the modifier after
- * gives the name with its suffix. Every other modifier is one of English text, and works as in an English game.
- *
- * The byte to code step 0x5e5060 (u16 *out, const char *text): it only logs a marker that reaches the screen.
- * The slot bytes draw and measure as the Turkish letters in the glyph cache (font_cache.c), for the default
- * fonts.
- *
- * The format call 0x66f4e0 (out, format, ...). It puts the suffix on each case marker that is left in the
- * text. */
+/* The grammar of a Turkish game. */
 #include "win.h"
 #include "turkish.h"
 #include "season_names.h"
@@ -26,9 +13,8 @@
 #define NAME_ROOM 256           /* a commentary name has up to 200 bytes (0x6db2d0) */
 #define RESULTS 4               /* a result stays while the next names are formed */
 
-/* Where the commentary and the report turn the result into capitals (tags <tc>, <p1c>): each call site and
- * where its frame holds the tag. The capitals of the original make i into I, so the result goes in capitals
- * already. sp is the stack pointer before the return address of the call. */
+/* Where the commentary and the report turn the result into capitals (tags <tc>, <p1c>): each call site and where its
+ * frame holds the tag. */
 static int capitals_wanted(uint32_t site, uint32_t sp)
 {
     uint32_t after = sp + 0x14, tag;    /* the frame once the five arguments are gone */
@@ -63,8 +49,8 @@ RT_WRAP(006701f0, grammar_modifier)
     /* "{upper}" gives the first letter a capital. In a Turkish game the step's own toupper makes i into I. */
     int capital = turkish_on() && text && tr_wants_capital(before ? win_str(before) : "", after ? win_str(after) : "") &&
                   strlen(win_str(text)) < NAME_ROOM;
-    /* The other modifiers come from English text that has no Turkish: the step knows no language 13 and would
-     * drop them ("Arsenal{s}" would show without its "'s"). */
+    /* The other modifiers come from English text that has no Turkish: the step knows no language 13 and would drop
+     * them ("Arsenal{s}" would show without its "'s"). */
     if (c == TR_NONE && !capital) { turkish_as_english(o_006701f0); return; }
 
     wr8(g_mem, 0xb64804, 0);                /* the first write of 0x6701f0 (0x67021a) */
@@ -113,9 +99,7 @@ uint32_t turkish_screen_arg(uint32_t text, unsigned which)
     return room;
 }
 
-/* RECOMP_TURKISH_WIDTHS=<file> (tests and tools only): once, at the first drawn text, writes the width in pixels of the
- * English and of the Turkish text of every row of texts.tsv in each font, as the game measures it (the original width
- * function 0x5e5ad0). Lines: english, turkish, font, English width, Turkish width. tools/turkish/width_report.py reads it. */
+/* RECOMP_TURKISH_WIDTHS=<file>. */
 static void width_dump(void)
 {
     static int done;
@@ -135,10 +119,8 @@ static void width_dump(void)
         cpu = saved;
         if ((int32_t)w > 0 && (int32_t)w < 400) fonts[n++] = font;
     }
-    /* The width of each character (a line "#char", the byte, the font, the width in 1/100 pixel): a glyph has a fraction of
-     * a pixel in its advance, so a character is measured 40 times in a row. A lone space measures 0 (the game leaves out
-     * the spaces at the ends): the space is "a", 40 spaces and "a", less "aa". The sum of these gives the width of a text
-     * within a pixel or two (text_width.py --check). */
+    /* The width of each character (a line "#char", the byte, the font, the width in 1/100 pixel): a glyph has a
+     * fraction of a pixel in its advance, so a character is measured 40 times in a row. */
     for (int k = 0; k < n; k++)
         for (int c = 32; c < 256; c++) {
             int32_t total[2] = {0, 0};
@@ -185,12 +167,11 @@ RT_WRAP(005e5060, text_codes)
 {
     uint32_t text = rt_arg(1);
     if (turkish_on() && rd32(g_mem, cpu.esp) != 0x5e5aec) width_dump();
-    /* A brace on the screen is a marker that nothing took: the tests look for this line. The width step 0x5e5ad0
-     * also reads raw commentary templates (the call returns to 0x5e5aec), so only the other calls count. */
+    /* A brace on the screen is a marker that nothing took: the tests look for this line. */
     if (turkish_on() && rd32(g_mem, cpu.esp) != 0x5e5aec && text && strchr(win_str(text), '{'))
         log_text("brace", win_str(text));
     /* A text of the C code, a competition or a nation, and a club or stadium name, is drawn and measured in its
-     * Turkish spelling. The caller's text stays. */
+     * Turkish spelling. */
     static char shown[TURKISH_DRAWN_ROOM], texts[TURKISH_DRAWN_ROOM];
     /* The report key holds the texts on the screen. The width step is left out, as above. */
     int on_screen = turkish_on() && text && rd32(g_mem, cpu.esp) != 0x5e5aec;
@@ -201,9 +182,8 @@ RT_WRAP(005e5060, text_codes)
     if (own && turkish_screen_shown() && length < TURKISH_DRAWN_ROOM) {
         memcpy(shown, win_str(text), length + 1);
         if (tr_demonyms(&turkish_screen_table, shown, sizeof shown)) changed = 1;
-        /* A competition name that the format call took as a field stays in its stored English with the Turkish
-         * suffix ("Olympic Games'n\x90"); a club keeps its name (0.8.16). The text holds names of people, so only the
-         * competition rows look at it (a surname Holland is no nation). */
+        /* A competition name that the format call took as a field stays in its stored English with the Turkish suffix
+         * ("Olympic Games'n\x90"); a club keeps its name (0.8.16). */
         if (turkish_names_shown() &&
             tr_places_names(shown, sizeof shown, turkish_places, turkish_place_count, turkish_competitions, turkish_competition_count))
             changed = 1;
@@ -217,8 +197,7 @@ RT_WRAP(005e5060, text_codes)
             changed = 1;
         } else if (turkish_screen_shown() && tr_demonyms(&turkish_screen_table, shown, sizeof shown)) changed = 1;
         tr_screen_context(0);
-        /* A nation, continent or competition name has another length in Turkish ("Turkey", "Friendly"). A club or
-         * stadium name keeps its nation word ("FK Austria Vienna" is no "FK Avusturya Vienna"). */
+        /* A nation, continent or competition name has another length in Turkish ("Turkey", "Friendly"). */
         if (turkish_names_shown() && !turkish_person_text(text) &&     /* the name of a person ("Chris Holland") is no nation */
             tr_places_names(shown, sizeof shown, turkish_places, turkish_place_count, turkish_nations, turkish_nation_count))
             changed = 1;
@@ -239,7 +218,7 @@ RT_WRAP(005e5060, text_codes)
     uint32_t at = cpu.esp + 8;
     wr32(g_mem, at, drawn);
     o_005e5060();
-    /* The original keeps the length in this slot; a later read of the stack must find what it left (Q152). */
+    /* The original keeps the length in this slot; a later read of the stack must find what it left. */
     if (rd32(g_mem, at) == drawn) wr32(g_mem, at, text);
 }
 
@@ -252,14 +231,13 @@ RT_WRAP(0066f4e0, format_text)
     uint32_t out = rt_arg(0);
     unsigned hits = turkish_lookup_hits();
     o_0066f4e0();
-    /* A translated layout takes a marker after a field only if the English format of the field has one
-     * (0x66f6ef to 0x66f705). The others are still in the text here. */
+    /* A translated layout takes a marker after a field only if the English format of the field has one (0x66f6ef to
+     * 0x66f705). */
     if (!rt_unwinding && out) tr_fill_markers(win_str(out));
     if (!rt_unwinding && out && turkish_lookup_hits() != hits) tr_own_note(out, win_str(out));    /* a Turkish text */
 }
 
-/* The Turkish of a text for a message box of the host (SDL takes UTF-8), else the English text as it is. The text stays
- * valid until three more calls. */
+/* The Turkish of a text for a message box of the host (SDL takes UTF-8), else the English text as it is. */
 const char *turkish_box_text(const char *english)
 {
     static char out[4][2048];

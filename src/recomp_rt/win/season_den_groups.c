@@ -1,51 +1,4 @@
-/* The Danish 2nd Divisions in their real groups (0.7.4 slice 15b, issue 176, items S09 and P36). The forms and their
- * sources: season_den_second_plan.h.
- *
- * The original. DenSecond (vtable 0x969798) is a plain league of 16 clubs: create_table 0x554a40 takes the clubs of the
- * division [0x9cf5b4] (count 16 at 0x554a52, the rows at 0x554a4b), set_up_rules 0x554b60 writes 2 meetings (0x554b6a),
- * 3 up (0x554bab), 4 down (0x554bbd), the 1st Division above (0x554be1) and no division below (0x554be4), create_schedule
- * 0x554170 makes 30 dates (0x554197..0x5541b4). Its advance_stage +0x28 is the empty 0x5a8f60, its result handler +0x44
- * 0x686940, its final places +0xa4 0x68aa30. start_new_season 0x554c00 deletes the stages up to +0x30 (0x554c46..0x554c5c).
- * Nothing tests a group.
- *
- * Here. The class is a grown class of the size engine (tools/recomp/league_sizes.py), so the division holds the clubs of
- * its row (28, 32 or 24) and the chain moves them. All its clubs stay in the one table of the object, as the two
- * subgroups of a Segunda B group do (season_subgroups.c, which gives the addresses of the fixture list, the sort and the
- * end of the table):
- * - The groups. A new game takes the real groups of the season's list (season_den_groups_table.c). Any other season
- *   shares the clubs by the longitude of their city (club +0x69 the stadium, stadium +0x38 the city: as the compare
- *   0x53fd40 at 0x53fd76..0x53fd98 reads the latitude, city +0x23; the longitude is the double behind it, +0x2b: city.dat
- *   gives Copenhagen 55.667 and 12.583), from the west, as the real groups were regional (inference for the line).
- * - The fixtures are a fixed list (+0xea): the groups at the start of the season, the second stage once each club has
- *   played its group (the list once more, on the dates that the groups left).
- * - The table order (+0xa3) keeps the clubs of a group together, then those of a section of the second stage.
- * - The second stage of 2015/16 to 2017/18 carries only the results between clubs of the same new group: the rows' home
- *   and away figures are made again from the results of the group (League::add_result 0x685d30 gives each row its figures
- *   in 0x685f60: home +0x1f played, +0x20 won, +0x21 drawn, +0x22 lost, +0x23 goals for, +0x25 against, +0x27 points, the
- *   away figures from +0x2d; the goals of the match +0x43 and +0x44, or +0x47 and +0x48 when +0x47 is not -1,
- *   0x68601d..0x686042). Each club keeps them in its row (below).
- * - The state is in the save: each row's position array (row +9, +0xa7 bytes, init_table_row 0x687570). Its last byte
- *   holds 0x60 + the group, then 0x70 + 4 x the section + the group (0x78: no second stage, the group is the end).
- *   The 44 bytes before it hold the goals, with a carried second stage, of the matches against each club of the group: home goals for and against, away
- *   goals for and against, the clubs of the group in the order of their ids. The sort writes only index played - 1
- *   (0x682b0f), so +0xa7 is the matches played and those bytes.
- * - The places. League::update_positions_and_status 0x684cd0 reads +0xa7 as every club's matches (0x684f44), so with more
- *   bytes than matches it never settles a row and sets no status. The statuses are written here: at the last match and at
- *   the final places (before the chain 0x689c20 moves the clubs), with the best and worst place of each row (+0x39 and
- *   +0x3a) for the size step, which sends down the lowest by them. The places +0xbe, +0xc1 hold the row's counts. The
- *   season closes the day after (check_complete gets its target once the statuses stand).
- * - The ties (P36) are Cup_Stages of two clubs in the object's stage array, two legs, as season_den_playoffs.c: the
- *   promotion tie in slot 0, the relegation tie behind it. The season closes when they end.
- *
- * A second team may not go up (season_den_second.c), so the best placed club that may takes the place and the tie, as
- * en.wikipedia.org 2006-07 says ("Second squad teams were not eligible for promotion or allowed to play in the promotion
- * game").
- *
- * The season change: season_den_second.c sends the clubs of status 3 to A Lower Division, and the size step
- * (season_sizes.c) fills the division to its next row from there (A Lower Division is the nation's lower division,
- * season_sizes_nir.c). In the original refresh_second_division_clubs 0x553cb0 always takes 4 clubs.
- *
- * Only with changing rules and the league sizes on. RECOMP_DEN_GROUPS=off (tests) plays the class's one table of 16. */
+/* The Danish 2nd Divisions in their real groups (0.7.4 slice 15b, issue 176, items S09 and P36). */
 #include "win.h"
 #include "season_english.h"
 #include "../rt_host.h"
@@ -237,8 +190,8 @@ static int first_rounds(const Den2Plan *p, const int *size)
     return most;
 }
 
-/* The bytes of a row's positions: every match played, the results of the group (always there: 0x684cd0 takes the bytes
- * for matches, so no row can settle while KEPT more matches seem to be left), the state. */
+/* The bytes of a row's positions: every match played, the results of the group (always there: 0x684cd0 takes the
+ * bytes for matches, so no row can settle while KEPT more matches seem to be left), the state. */
 static int positions(int rounds) { return rounds + KEPT + 2; }
 
 /* The clubs of the division (create_table 0x554ae4..0x554b0f takes them in the order of the club table). */
@@ -482,8 +435,8 @@ static uint32_t make_list(uint32_t obj, const State *s, const Den2Rounds *r, int
 
 static Den2Rounds plan_rounds;
 
-/* No groups this edition (no room for the dates, or no memory): the class's one table, with no ties and the matches of its
- * round robin (never more than the rows' position arrays hold), so that the season closes. */
+/* No groups this edition (no room for the dates, or no memory): the class's one table, with no ties and the matches
+ * of its round robin (never more than the rows' position arrays hold), so that the season closes. */
 static uint32_t one_table(uint32_t obj, int n)
 {
     int all = (n - 1) * (int16_t)rd16(g_mem, obj + OBJ_MEETINGS), len = (int16_t)rd16(g_mem, obj + OBJ_MATCHES);
@@ -584,8 +537,7 @@ static void add_side(uint32_t side, int gf, int ga, int win, int draw)
     wr16(g_mem, side + 8, (uint16_t)(rd16(g_mem, side + 8) + pts));
 }
 
-/* The rows of the second stage: the results against the clubs of the same group and section only. The overall figures
- * are the sums of the home and away figures, as each result makes them (0x6864a9..0x6864b1 for the points). */
+/* The rows of the second stage: the results against the clubs of the same group and section only. */
 static void carry(uint32_t obj, const State *s, const int *section)
 {
     int win = (int8_t)g_mem[obj + OBJ_WIN], draw = (int8_t)g_mem[obj + OBJ_DRAW];
@@ -612,12 +564,7 @@ static void carry(uint32_t obj, const State *s, const int *section)
 
 /* ---- The second stage ---- */
 
-/* The days of the dates from r1 on, from 1 January of the edition's year, in order and all after today. The second stages
- * were played in the spring (en.wikipedia.org 2015-16 "in spring", da.wikipedia.org "Efter jul"; the tables of the groups
- * of 2018/19 end on 13 April): a first date in the edition's own year, when the others are in the next (the class's round
- * 15 is 8 November, 0x5544b8, and round 16 in the next year, 0x5544f6), goes 3 days after the first spring date, so
- * between it and the next. A date of today or earlier (a match of the groups was put back) goes 3 days after the one before it, also over
- * the year's end. */
+/* The days of the dates from r1 on, from 1 January of the edition's year, in order and all after today. */
 static void spring_dates(uint32_t copy, int r1, int dates, int year, int season)
 {
     int day[SEASON_TEMPLATE_MAX], moved = 0, n = dates - r1;
@@ -787,10 +734,8 @@ static void put_status(Wanted *w, uint32_t club, int status)
     if (i >= 0) w->want[i] = status;
 }
 
-/* The statuses of a finished table: 5 for a group's winner and 0 for the other clubs that go up, 3 down, 0xff the rest
- * (a second team's 0xfc stays: season_den_second.c). forced: a tie that did not end goes by the points. A new status
- * goes to the league's handler (vtable +0x40: the club, the status, the stage +0x44, 0, 0), as 0x684cd0 calls it when it
- * settles a row (0x68514d..0x685159, 0x6851a9..0x6851b5, 0x685261..0x68526d, 0x68529d). */
+/* The statuses of a finished table: 5 for a group's winner and 0 for the other clubs that go up, 3 down, 0xff the
+ * rest (a second team's 0xfc stays: season_den_second.c). forced: a tie that did not end goes by the points. */
 static void apply(uint32_t obj, const Den2Plan *p, const State *s, const Order *o, int forced)
 {
     Wanted w;
@@ -843,8 +788,8 @@ static void apply(uint32_t obj, const Den2Plan *p, const State *s, const Order *
     }
 }
 
-/* One place of the season: the row's best and worst place (the size step, season_den_second.c) and the club's last place,
- * which 0x68aa30 gave by the row (+0x5f, 0x68aa66..0x68aa6d). */
+/* One place of the season: the row's best and worst place (the size step, season_den_second.c) and the club's last
+ * place, which 0x68aa30 gave by the row (+0x5f, 0x68aa66..0x68aa6d). */
 static void put_place(uint32_t obj, uint32_t club, int place)
 {
     int r = season_po_row_of(obj, club);

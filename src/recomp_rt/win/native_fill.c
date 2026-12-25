@@ -1,36 +1,8 @@
-/* Native shortlist fill (issue 76, slice N-fill, docs/research/2026-12-06-native-fill.md): host C versions of
- * Shortlist_Manager::fill_shortlist_slot 0x83f3a0, shortlist_position_mask_to_index 0x83bd00 and
- * shortlist_manager_max_fee_for_squad_status 0x84b230 (native.h has the calling rule and the rules).
- *
- * 0x83bd00 shortlist_position_mask_to_index, stdcall (word mask), ret 4. Reads its jump tables 0x83be1c, 0x83be3c,
- * 0x83be7c, 0x83be9c. Writes nothing. eax: the index in al, the upper bytes as the original's arithmetic leaves them.
- *
- * 0x84b230 shortlist_manager_max_fee_for_squad_status, stdcall (club, unused, status byte), ret 0xc. Reads the jump
- * table 0x84b30c, the club +0x53 (its nation), the nation's word +0, the nations [0x9cf360], [0x9cf2e4], [0x9cf488],
- * [0x9cf314], [0x9cf300], the club's reputation word +0x80. Writes nothing. The wrapper of inflation.c scales eax.
- *
- * 0x83f3a0 fill_shortlist_slot, thiscall (slot, club, excluded staff), ret 0xc. The frame: ebp = sp - 4,
- * E = ((sp - 4) & ~7) - 0x114 is the esp of the body ([esp + n] below is E + n). Locals are C variables (vNN for
- * [esp + 0xNN]); g_mem gets only what a callee or a runtime hook reads: E + 0x10 (this, read by the turbo wrapper
- * of 0x669340), E + 0x8c (the row count, read by the prefetch hooks), the bsearch keys E + 0x18 and E + 0x4c, and
- * the out pointers E + 0x2c (0x840d80), E + 0x7c (0x84b6f0), E + 0x5c, E + 0x98, E + 0xb0 (Date::sub_days) and the
- * object E + 0xb8 (0x85e410, 0x864550). The SEH frame (fs:[0], 0x83f3ad..0x83f3b4, put back at each return) is not
- * made: fs:[0] ends as it began, and an unwinding through native code stops the program (nx_call).
- * Reads: the slot (+0 type, +1 position mask word, +3 minimum score, +7 budget, +0xb, +0xf, +0x13, +0x17, +0x24
- * flags), the club (+0, +0x53 nation, +0x57, +0x80 reputation, +0xcf, +0x1b3 seven staff pointers), the manager
- * (this +0, +0x10, the position lists +0x18 and +0x58, the counts +0x98), the rows (12 bytes: staff id, -, key +8),
- * the staff records [0xae23bc] + id * 0x6e (+0, +0x18, +0x1a, +0x22, +0x24, +0x28, +0x39, +0x3d, +0x3e, +0x40,
- * +0x52, +0x61, +0x69), the links [0xae2d0c] + id * 0x4f + 0xb, the contracts (+4, +0xc, +0x35, +0x45, +0x4e, +0x4f),
- * the clubs [0xae23b4] + i * 0x245, the dates 0xae2c90, 0xae2c92, the constants 0x967880..0x96f8b8, 0x9cf244..0x9cf4a8,
- * 0xadadfc, 0xae2364, 0xae2a38, 0xb63c98, 0xb63d28, 0xb67a44, 0xb6b7c8, 0xb7431c, 0xb74448, 0xde1f54.
- * Writes: [0xae1080] (the contract of get_contract, where the original stores it), slot +0xf (the chosen staff id
- * or -1), slot +0x24 bit 0 (the retry as a loan, 0x840d43), and all that the callees write.
- * Random calls: 0x83fff4, 0x840049, 0x840610, 0x8406a4, 0x8406ef, 0x840704, 0x840760, 0x84095e, 0x840980,
- * 0x840a11, 0x840b0e, 0x840b23, 0x840cea, 0x840d1c, 0x840d28, all through c_0090cfc0 with the original's sp. */
+/* Native shortlist fill. */
 #include "native.h"
 
-/* g_mem in a local: g_mem never changes, and the compiler would load it again after each store (no strict
- * aliasing in this build). Each function below starts with M. */
+/* g_mem in a local: g_mem never changes, and the compiler would load it again after each store (no strict aliasing in
+ * this build). */
 #undef NR8
 #undef NR16
 #undef NR32
@@ -171,9 +143,7 @@ static inline uint32_t club_of(uint32_t c) { uint8_t *const M = g_mem; return NR
 /* The link byte of a staff member: [0xae2d0c] + [staff] * 0x4f + 0xb (0x83fb44..0x83fb53 and the copies). */
 static inline uint8_t link_b(uint32_t staff) { uint8_t *const M = g_mem; return NR8(NR32(0xae2d0cu) + NR32(staff) * 0x4fu + 0xbu); }
 
-/* The stack image (native_leaves.c): before each call the native code writes the return address and the arguments
- * where the original pushes them, and sets ebx, esi and edi as the original has them, so that the callee pushes the
- * same words. The game reads such leftover stack bytes later. */
+/* The stack image. */
 static inline void stk(uint32_t sp, uint32_t ra, int k, const uint32_t *a)
 {
     uint8_t *const M = g_mem;
@@ -1293,13 +1263,8 @@ out:                                                     /* 0x840d69: pop edi, e
 #undef KK
 }
 
-/* ---- 0x8423f0 Shortlist_Manager::add_shortlist_entry, thiscall (staff, club), ret 8 ----
- * E = sp - 0x218 (sub esp 0x208, four pushes). Reads this +0, +4 (the two pair arrays), +8, +0xc (their room),
- * +0x10, +0x14 (their counts), the staff id +0 and the club id +0. Writes the arrays (a new pair at the end of each,
- * then qsort 0x945333 with the compares 0x757ea0 and 0x844740), the room and the counts, the link byte
- * [0xae2d0c] + id * 0x4f + 0xb (its low nibble + 1, 0x84270e..0x842731) when the club is not human, and what malloc
- * 0x944e46, realloc 0x945667 and qsort write. eax: the bsearch hit, the human result or the id with the old link
- * byte in al. An allocation that fails ends the original with a message box: native code stops there. */
+/* ---- 0x8423f0 Shortlist_Manager::add_shortlist_entry, thiscall (staff, club), ret 8 ---- E = sp - 0x218 (sub esp
+ * 0x208, four pushes). */
 NATIVE_IMPL(008423f0);
 void f_00944e46(void), f_00945667(void), f_00945333(void), f_00456740(void), f_005b7d20(void);
 
@@ -1367,16 +1332,8 @@ out:                                                     /* 0x842733..0x84273d *
     return ret;
 }
 
-/* ---- 0x843800 Shortlist_Manager::club_wants_player, thiscall (staff, club, value, add), ret 0x10 ----
- * E = sp - 0x30 (sub esp 0x20, four pushes); this is kept at E + 0x20. Looks for a slot of the club (the 40 slots of
- * 0x25 bytes at [[this + 0xdc] + club id * 9]) that the player fits and that he improves, and adds him when add is
- * set. Reads this +0, +0x10, +0xdc, the club's slot table (+4 state, +8 count, +0 slots), the slots (+0, +1, +3,
- * +0xf, +0x13, +0x17, +0x1b, +0x1f, +0x24), the staff (+0, +0x18, +0x1a, +0x39, +0x52, +0x61), the club (+0, +0x53,
- * +0x80, +0xcf), the contracts and clubs as 0x83f3a0, the constants 0x967890, 0x967898, 0x968930, 0x968a80,
- * 0x968f80, 0x9690a8, 0xae2a38, 0xb63d28, 0xde1f54. Writes [0xae1080] where the original stores it, the slot +0xf
- * (add), its frame and what the callees write. Random: 0x843a2a. eax: 1 when the club wants him, else 0. The
- * registers at the calls: ebx this (then the slot's current player or 0), ebp the staff (then the slot), edi the
- * club, esi the table, the position mask, the reputation, the slot's fee, the value or this. */
+/* ---- 0x843800 Shortlist_Manager::club_wants_player, thiscall (staff, club, value, add), ret 0x10 ---- E = sp - 0x30
+ * (sub esp 0x20, four pushes); this is kept at E + 0x20. */
 NATIVE_IMPL(00843800);
 
 /* The clamp of the price score in 0x843800 (0x843b53..0x843b9e and 0x843ce2..0x843d2d): st = 1 - d. */

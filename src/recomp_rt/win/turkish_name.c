@@ -180,8 +180,7 @@ int tr_names(char *s, size_t room, const struct TurkishPlace *names, size_t coun
 }
 
 /* A place name of the club table is shown whole and the names table does not look inside it ("FK Austria Vienna"
- * keeps Austria). Outside a club name, the names table works as in tr_names. One pass, so a club name does not stop
- * the nation or competition names of the same text (0.8.16). Returns 1 when the text changed. */
+ * keeps Austria). */
 int tr_places_names(char *s, size_t room, const struct TurkishPlace *places, size_t place_count,
                     const struct TurkishPlace *names, size_t name_count)
 {

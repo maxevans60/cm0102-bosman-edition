@@ -1,7 +1,4 @@
-/* Researched style marks (src/recomp_rt/win/style_marks.c, issue 289 slice 1).
- * Usage: style_marks_test <scratch folder, with an empty folder "set"> [<Data folder of the 3.9.68 database>]
- * With the Data folder, the marks of its non-player table must equal its non-blank style values, with the blank
- * counts of run-logs/087-drift3/FINDINGS.md (27,441 of 30,865 blank Attacking). */
+/* Researched style marks (src/recomp_rt/win/style_marks.c, issue 289 slice 1). */
 #include "style_marks.h"
 #include "save_part.h"
 
@@ -77,8 +74,7 @@ static void make_db(const char *dir)
         put32(r + 0x99, (uint32_t)people[i][3]);
         put32(r + 0x39, (uint32_t)-1);                  /* no club */
     }
-    /* Clubs (slice 5): John Collins of day 218 (all researched) manages club 2, Martin Delgado (Pressing blank) club
-     * 1, Ann Bell of record 3 is player-manager of club 0, and Zed Nobody (no record) manages club 0 too. */
+    /* Clubs (slice 5). */
     static const int club_of[PEOPLE][2] = {{-1, 0}, {1, 5}, {2, 5}, {0, 12}, {-1, 8}, {0, 5}};
     for (int i = 0; i < PEOPLE; i++) {
         uint8_t *r = staff + staff_at + i * 0x9d;
@@ -306,7 +302,7 @@ static void test_score(const StyleDb *db)
 }
 
 /* Which database a save without a first-day list takes (0.8.11): the scores that the game logs, first the database of
- * settings.txt. Before 0.8.11 the game took the first always. */
+ * settings.txt. */
 static void test_choose(void)
 {
     /* start.sav with settings.txt on October 2026: the game's Data, November 2007, December 2025. */
@@ -416,7 +412,7 @@ static void test_real(const char *data)
         return;
     }
     CHECK(style_db_people(db) == 30865);
-    /* The researched managers of clubs by band, counted apart by run-logs/088-style-rule2/dblist.py. */
+
     static const uint32_t want[STYLE_BANDS] = {43, 60, 85, 85, 67, 69, 50, 34, 18, 16};
     uint32_t ln = 0, per[STYLE_BANDS] = {0};
     const StyleFirstDay *l = style_db_list(db, &ln);
@@ -440,7 +436,7 @@ static void test_real(const char *data)
             wrong += researched != ((style_marks_get(i) >> b) & 1);
         }
     CHECK(wrong == 0);
-    /* The blank counts of the 3.9.68 files, counted apart by run-logs/088-style-marks/dbcheck.py. */
+
     CHECK(blank[0] == 27441 && blank[1] == 28393 && blank[2] == 26974 && blank[3] == 28566);
     for (int b = 0; b < STYLE_ATTRS; b++) CHECK(style_marks_total(b) == 30865 - blank[b]);
     printf("3.9.68: blank Attacking %u, Directness %u, Motivating %u, Pressing %u of 30865\n", blank[0], blank[1],

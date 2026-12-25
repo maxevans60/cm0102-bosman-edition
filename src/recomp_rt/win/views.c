@@ -1,23 +1,4 @@
-/* The Team views screen (spec 2026-10-15-features-0.4.0, slice 3; #22).
- *
- * A new screen of the runtime on the game's own screen stack. The "Team views" item of the Assistant
- * drop-down on a squad screen (assistant.c) calls views_open, which pushes the screen with the push of
- * the original 0x7fe600, flag 0, as the club screen does (0x453e2c). Its build and input functions are
- * host functions at fake addresses (rt_host_fn); the main loop 0x7fc7e0 calls them as it calls the
- * original's. So Back, the side bar and the history work as on any screen of the original.
- *
- * The frame copies the club screen 0x454900 (docs/research/2026-10-15-team-views-frame-inventory.md):
- * the club's background picture, the heading with the club's name in its colours, the side bar, a tab
- * bar with Best XI and Compare players, and the Back/Next bar. The Best XI tab (best_xi.c) makes the
- * original's own pitch on its side and a card for each slot over it. Best XI holds the Squad depth tab of
- * 0.4.0 since Max's play test of 0.6.0: each card shows the best three players of its slot (mockup
- * docs/research/mockups/2026-10-20-best-xi-depth.html, option A, in the original's look).
- *
- * Node slots of the screen: 0 club, 1 team (0 = first team), 2 the chosen tactic of Best XI, 4 tab (1 Best
- * XI, 2 Compare players; 3 was Compare players until the Squad depth tab went), 5 and 6 the heading
- * colours. Only numbers, so the screen needs no leave function (inventory section 5).
- *
- * The screen only reads the game. It never changes the team or any other data. */
+/* The Team views screen (spec 2026-10-15-features-0.4.0, slice 3; #22). */
 #include "win.h"
 #include "draw.h"
 #include "views.h"
@@ -64,7 +45,7 @@ static uint32_t scratch;            /* a block of the game's heap for the calls 
 #define TEXT_AT (TABS * TAB_ENTRY + 0x200u)   /* the text buffer of the Best XI tab */
 #define SCRATCH_SIZE (TEXT_AT + VIEWS_TEXT_SIZE)
 
-/* The stars of the Best XI cards (Q420): each a widget with no text; the runtime draws its stars after it. */
+/* The stars of the Best XI cards: each a widget with no text; the runtime draws its stars after it. */
 #define STAR_WIDGETS 40
 static struct { int widget, halves; } stars[STAR_WIDGETS];
 static int star_count;
@@ -77,8 +58,6 @@ void views_stars(int widget, int halves)
 }
 
 #define COMPARE_SLOT 8               /* node slots 8 and 9: the players of the Compare tab, 10 and 11 their pages */
-
-
 
 static uint32_t call_this(uint32_t fn, uint32_t self, int n, const uint32_t *args)
 {
@@ -206,8 +185,7 @@ static void views_build(void)
     rt_ret_cdecl(0);
 }
 
-/* The input of the screen: cdecl (s16 widget), returns the result for the main loop. A tab click
- * changes slot 4 and rebuilds, as the club input does for its tabs (0x467701). */
+/* The input of the screen: cdecl (s16 widget), returns the result for the main loop. */
 static void views_input(void)
 {
     int16_t w = (int16_t)rt_arg(0);
@@ -247,9 +225,7 @@ static int on_top(void)
     return node && rd32(g_mem, node) == build_fn();
 }
 
-/* The widget draw wrap (names.c) calls this after the game draws widget w (an address): the drawings of the
- * Compare tab, of the Choose Season screen and the stars of Best XI, on the game's draw surface, so the screen
- * dumps hold them too. */
+/* The widget draw wrap. */
 void views_widget_drawn(uint32_t w)
 {
     profile_pitch_widget_drawn(w);

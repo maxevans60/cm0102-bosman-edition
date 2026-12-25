@@ -1,4 +1,4 @@
-/* The signatures of the update files (game updates spec U1, Q658). The forms are in update_sig.h. */
+/* The signatures of the update files. The forms are in update_sig.h. */
 #include "update_sig.h"
 #include "update_key.h"
 

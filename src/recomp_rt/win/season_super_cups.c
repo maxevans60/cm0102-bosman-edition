@@ -1,22 +1,4 @@
-/* Super cups by season (0.6.0 slice 21c, docs/research/2026-10-18-cups-more.md, section 2): the four-club
- * Supercoppa Italiana (2023/24 to 2025/26) and Supercopa de Espana (from 2019/20), and the clubs of the new super
- * cups of slice 21c (season_comps.c), which take the class ItaSuper.
- *
- * The classes ItaSuper (vtable 0x96c8b8) and SpaSuper (vtable 0x96fd38) are the same code: the constructor
- * (0x65f670, 0x8586b0) and start_new_season (0x65fc90, 0x858cd0) call the team picker (init_team_list 0x65fa60,
- * select_teams 0x858aa0: +0x3e = 2 clubs in a list of 6-byte entries at +0xa7, from comp_util_get_latest_placed_club
- * 0x4afd80 of the league and the cup records) and then create_round_table (0x65f920, 0x858960; vtable +0x3c,
- * stage -1: one round, 0x68 bytes) and map_fixture_tree 0x518790. Both pickers are direct calls, so their wraps
- * test the cup and the season:
- * - a season whose rules table row gives 4 clubs (season_super_four): the picker's list becomes the four clubs
- *   (season_super_four_pick: a place that a club already holds goes to the next league club, O342) and the round
- *   table two rounds: semi-finals (code 130, flag 0x200, so the ties are the
- *   list's pairs, map_fixture_tree 0x519279) and the final (code 150), one match each, on the dates of the row;
- * - an object of a new super cup (season_comps.c, its own vtable copy): the picker takes the clubs of its nation.
- * The table is made only at a season start or a new game; a save keeps the list and the table (Cup::save_cup_to_disk
- * 0x5210f0, Cup::load_from_disk 0x51fc00), so a load changes nothing. The base game (2001/02, changing rules off)
- * and RECOMP_SEASON_CODE=off get none of it (Q152, Q342): the rules table has no four-club row before 2019 and the
- * wraps test season_game(). */
+/* Super cups by season. */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -39,7 +21,7 @@
 /* cup_set_round_draw_date, cdecl (table, round, day, month, year+, weekday, year) */
 #define F_DRAW_DATE 0x00521e60u
 #define F_MATCH_DATE 0x00521eb0u        /* cup_set_round_match_date, cdecl (table, round, day, month, year+, weekday,
-                                         * kick-off slot, year, venue) */
+                                         * kick-off slot, year, venue). */
 
 static int readable(uint32_t p) { return p >= 0x10000u && p < 0xfff00000u; }
 
@@ -50,7 +32,7 @@ static int season_game(void)
     return season_code_on() && (season_start_year() != SEASON_FIRST_YEAR || season_changing_rules());
 }
 
-/* The season of a cup: its year with changing rules on, the start year with changing rules off (Q232). */
+/* The season of a cup: its year with changing rules on, the start year with changing rules off. */
 static int cup_season(uint32_t cup)
 {
     return season_rule_year((int16_t)rd16(g_mem, cup + CUP_YEAR));
@@ -90,10 +72,7 @@ static uint32_t placed(uint32_t key_global, int place)
     return rt_unwinding || !readable(club) ? 0 : club;
 }
 
-/* The super cups: the class file or the file of a new competition, the key id globals of the league and the cup
- * whose clubs it takes (data map, docs/research/data-map/globals.tsv), and the club that meets the champion when
- * the champion also won the cup: 1 the cup runner-up (the original's ItaSuper 0x65fb6b and SpaSuper 0x858bab), 0
- * the league runner-up. */
+/* The super cups. */
 typedef struct {
     const char *file;
     uint32_t league, cup;
@@ -140,9 +119,7 @@ static void put_list(uint32_t cup, const uint32_t *clubs, int n)
 #define CLUB_LAST_PLACE 0x5fu           /* s8, the place in it (compare_clubs_by_seeding_pot 0x640590) */
 #define LEAGUE_MAX 48
 
-/* The league's clubs of the last season by place, for the places that the cup finalists leave (O342): the first
- * three of the history rows (comp_util_get_latest_placed_club), then the clubs whose last division (+0x5b) is the
- * league by their last place (+0x5f), as season_new_cups.c division_clubs orders them. Returns the count. */
+/* The league's clubs of the last season by place, for the places that the cup finalists leave. */
 static int league_order(uint32_t key_global, uint32_t *out)
 {
     int n = 0;
@@ -233,8 +210,8 @@ static void set_round(uint32_t r, int index, int code, int clubs, int fresh, uin
     g_mem[r + 0x22] = 0;
 }
 
-/* After create_round_table of a super cup: self is the cup, stage and count_ptr its first two arguments, the
- * table of one round is the result (cpu.eax). */
+/* After create_round_table of a super cup: self is the cup, stage and count_ptr its first two arguments, the table of
+ * one round is the result (cpu.eax). */
 static void rounds_made(uint32_t cup, uint32_t stage, uint32_t count_ptr)
 {
     if (stage != 0xffu || !season_game() || !readable(cup)) return;
@@ -243,8 +220,7 @@ static void rounds_made(uint32_t cup, uint32_t stage, uint32_t count_ptr)
     if ((!f || (int16_t)rd16(g_mem, cup + CUP_TEAMS) != 4) && !strncmp(file, "new_", 4)) {
         season_new_cups_rounds(cup, file, count_ptr);   /* a new cup of slice 21c: its rounds */
         /* Item 145: a new cup of a group season (the All-Ireland cup of 2004/05 to 2009/10) gets its stages, as the
-         * Cup classes of season_kind_cups.c. ItaSuper's constructor (0x65f739) and start_new_season (slot 35
-         * 0x858e70 at 0x65fd7d) both ask for stage -1 with the cup's own +0x3c. */
+         * Cup classes of season_kind_cups.c. */
         if (!rt_unwinding) season_cup_groups_table(cup, stage, count_ptr);
         return;
     }
@@ -284,8 +260,8 @@ RT_WRAP(0065fa60, super_ita_teams)
     uint32_t self = cpu.ecx;
     const char *file = season_game() && readable(self) ? file_of(self) : NULL;
     if (file && !strncmp(file, "new_", 4)) {
-        /* A new cup of slice 21c (an ItaSuper object): the clubs of its nation in place of the class's picker,
-         * which reads Italy's key ids (0x9cf570 at 0x65faee) and stops the game when Italy is not loaded. */
+        /* A new cup of slice 21c (an ItaSuper object): the clubs of its nation in place of the class's picker, which
+         * reads Italy's key ids (0x9cf570 at 0x65faee) and stops the game when Italy is not loaded. */
         Cpu saved = cpu;
         season_new_cups_teams(self, file);
         if (rt_unwinding) return;
@@ -321,8 +297,8 @@ RT_WRAP(00858960, super_spa_rounds)
     uint32_t self = cpu.ecx, stage = rt_arg(0) & 0xffu, count = rt_arg(1);
     o_00858960();
     if (!rt_unwinding) rounds_made(self, stage, count);
-    /* 0.7.4 slice 24 (item C22): a season of two clubs takes the type row of the cup table (cup_formats/spa.tsv:
-     * one match in 2018/19, where the class plays two legs). A four-club season keeps the rounds made above. */
+    /* 0.7.4 slice 24 (item C22): a season of two clubs takes the type row of the cup table (cup_formats/spa.tsv: one
+     * match in 2018/19, where the class plays two legs). */
     if (!rt_unwinding && readable(self) && (int16_t)rd16(g_mem, self + CUP_TEAMS) != 4)
         season_kind_cups_table(self, stage, count);
 }
@@ -363,14 +339,7 @@ void season_super_cups_trace(uint32_t cup, uint32_t today)
     fprintf(stderr, "recomp: super trace: day %08x %08x: %s\n", rd32(g_mem, today), rd32(g_mem, today + 4), line);
 }
 
-/* ---- The rules report (slice 21c) ----
- *
- * One line "cupmore" for each cup of this slice: season, phase, file, year (+0x40), clubs (+0x3e), rounds of its
- * round table (+0x3c), stage count (+0x2c), current stage (+0x30), the group stages (League_Stage, type byte 2 at
- * +0x43) and their clubs, the clubs and rounds of its knockout stage (Cup_Stage, type byte 1; +0x3e clubs, +0x3c
- * rounds), then the winners of the history rows of its record with the label years season and season + 1 (the
- * history table at [0xae23d4], 0x1a bytes a row, count [0xae237c]: +4 the record, +8 the label year, +0xa the
- * winner; club +4 the name), "-" for none. It only reads memory. */
+/* ---- The rules report. */
 #define COMP_TABLE 0xadadfcu
 #define COMP_SLOTS 0xadadf8u
 

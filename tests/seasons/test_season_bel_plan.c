@@ -1,5 +1,4 @@
-/* The rules of the Belgian play-offs by season (season_bel_plan.c). The facts are those of the rules in that file:
- * RSSSF belg2010 to belg2019 and the en, nl and fr Wikipedia season pages. */
+/* The rules of the Belgian play-offs by season (season_bel_plan.c). */
 #include "season_bel_plan.h"
 
 #include <stddef.h>
@@ -117,8 +116,8 @@ static void second_up(void)
 
 static void second_forms(void)
 {
-    /* season, kind, stages, first place, clubs, play-out clubs, the tie's top-flight place from the end, up, relegation
-     * play-off places, down, and the top flight's two counts. */
+    /* season, kind, stages, first place, clubs, play-out clubs, the tie's top-flight place from the end, up,
+     * relegation play-off places, down, and the top flight's two counts. */
     static const int row[][12] = {
         {2007, SEASON_BEL_CLASS, 0, 2, 4, 0, 0, -1, -1, -1, 0, 2},
         {2008, SEASON_BEL_QUALIFY, 3, 2, 4, 0, 0, -1, -1, -1, 2, 2},

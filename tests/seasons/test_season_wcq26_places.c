@@ -1,11 +1,5 @@
 /* Test of the World Cup qualifying places with hosts (0.6.2 slice 5, open item 59,
- * src/recomp_rt/win/season_wcq26_places.c).
- *
- * Usage: season_wcq26_places_test
- * The checks: every set of 0 to 6 hosts over the six confederations gives 48 teams (the direct places, the hosts
- * and the 2 of the play-off tournament), within the shapes' limits (UEFA keeps 12 groups and 1 path, so at most 3
- * European hosts; CAF keeps 5 groups, so at most 4 African hosts); the editions of the table and Saudi Arabia
- * 2034; the AFC places split over its two final groups of 5. */
+ * src/recomp_rt/win/season_wcq26_places.c). */
 #include "season_wcq26.h"
 
 #include <stdio.h>

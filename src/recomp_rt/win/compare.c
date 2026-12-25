@@ -1,34 +1,4 @@
-/* The comparison of two players with the polygon (#22, spec 2026-10-15-features-0.4.0, slice 6; Q110,
- * Q111, Q114 to Q117). Layout variant B of Max's prototype: player 1's attributes on the left, the
- * polygon in the middle, player 2's attributes on the right.
- *
- * Two screens build it: the original's "Compare two chosen players" screen (compare_screen.c) and the
- * Compare players tab of the Team views screen (views.c), where the name box of each side is a drop-down
- * with the squad.
- *
- * - The look is the original comparison screen's (0x876520, Max 2026-10-20: "make it seem identical font
- *   etc"; docs/research/2026-10-20-best-xi-original-look.md section 3, Q421): the names of the attributes in
- *   pale grey [0xae3184], the numbers in font 2 (the names stay in font 1, see font_of), rows of the height of
- *   font 2, player 1 in the original's P1
- *   colour (green [0xae31aa]) and player 2 in its P2 colour (red [0xae31a8]). The higher number of a pair
- *   shows in its player's colour, an equal pair in yellow [0xaebdec] and the lower number in pale grey, as
- *   the original colours its one number. A hidden value is "-" in the original's orange [0xaebdd4].
- * - Each side lists the profile's attribute groups (compare_layout.c, as the profile with
- *   attribute_groups on). When the rows do not fit in one column (classic mode), the groups go in two
- *   columns.
- * - The polygon has eight axes, each the average of its shown attributes; two goalkeepers get the
- *   goalkeeper axes. Player 1 is green, player 2 red; the shapes overlap with alpha. Under the polygon a
- *   table gives the value of each axis and is the legend.
- * - Only shown values: the profile's attribute getters (1 to 20). An attribute that the game masks for the
- *   viewer shows "-" and does not count (Q111).
- * - Every text fits its box (forum report of Tousled12, 2026-10-21): a name that is too long shortens to
- *   "F. Second" or the second name, the line under it splits into the club and "Positions, age N" on two
- *   lines (both sides), the legend's names and the screen's heading shorten (compare_layout.c). The test
- *   variable RECOMP_TEXT_CUT_LOG=1 (names.c) logs any text that is still wider than its box.
- *
- * The polygon, its grid and the frames go on the game's draw surface after the game draws their widgets
- * (compare_widget_drawn, from views_widget_drawn), so the screen dumps hold them too. The code only reads
- * the game's data. */
+/* The comparison of two players with the polygon. */
 #include "win.h"
 #include "draw.h"
 #include "views.h"
@@ -86,10 +56,7 @@
 #define FONT 1                      /* names and headings */
 #define NUMBER_FONT 2               /* the numbers, as the original's table (0x879a4f) */
 
-/* Same game (Q152): with every text in font 2 the same-save check of the comparison screen (same_save_views.py
- * --check compare) found more parts of the save moved than the screen's usual memory layout parts
- * (discipline.dat and match_stats_matches.tmp): the text engine keeps work memory for each glyph it draws.
- * Names in font 1 and numbers in font 2 keep the check to the usual parts. */
+/* Same game. */
 static uint32_t font_of(const char *text)
 {
     int number = text && *text;
@@ -119,14 +86,12 @@ static struct {
     int radius;                     /* screen pixels */
     int value[2][COMPARE_AXES];     /* tenths */
     int marks, mark[MARKS];         /* the widgets that get a white frame */
-    int backdrop;                   /* the widget over the middle panel that gets the dark fill (Q158) */
+    int backdrop;                   /* the widget over the middle panel that gets the dark fill */
 } shown;
 
 static uint32_t buf;                /* text buffer in the game's memory, VIEWS_TEXT_SIZE bytes */
 
-/* Forgets the comparison built last. Called when a screen or tab is built that is not a comparison: the
- * Team views screen keeps its build function across its tabs, so the polygon and the frames of the old
- * comparison would draw on the new tab. */
+/* Forgets the comparison built last. */
 void compare_clear(void)
 {
     memset(&shown, 0, sizeof shown);
@@ -177,8 +142,8 @@ static int sy(int y) { return y * (int)rt_screen_h / 600; }
 static int cx_(int px) { return (px * 800 + (int)rt_screen_w - 1) / (int)rt_screen_w; }
 static int cy_(int px) { return (px * 600 + (int)rt_screen_h - 1) / (int)rt_screen_h; }
 
-/* A widget at a rectangle in screen pixels with a text. flags: 1 left, 0x40 right, 0xc centred. style
- * 0x30 fills the box with colour. Returns the widget's index. */
+/* A widget at a rectangle in screen pixels with a text. flags: 1 left, 0x40 right, 0xc centred. style 0x30 fills the
+ * box with colour. */
 static int text_at(int x1, int y1, int x2, int y2, uint32_t style, uint32_t colour, uint32_t text_colour,
                    uint32_t flags, const char *text, uint32_t id, uint32_t data)
 {
@@ -265,8 +230,8 @@ static void load(Player *p, uint32_t staff)
     signed char ratings[GROUP_RATINGS];
     for (int i = 0; i < GROUP_RATINGS; i++) ratings[i] = (signed char)rd8(g_mem, p->data + 0x0f + (uint32_t)i);
     p->keeper = groups_is_keeper(ratings);
-    /* The one masking rule of best XI, squad depth and the comparison (picker_shown_attribute): the value
-     * that the player's screens show, 0 when the game hides it from the viewer. */
+    /* The one masking rule of best XI, squad depth and the comparison (picker_shown_attribute): the value that the
+     * player's screens show, 0 when the game hides it from the viewer. */
     uint32_t viewer = human_manager();
     for (uint32_t k = 1; k <= 31; k++) {
         p->attr[k] = (uint8_t)picker_shown_attribute(viewer, staff, k);
@@ -289,9 +254,8 @@ static void load(Player *p, uint32_t staff)
     p->age = (int16_t)rd16(g_mem, staff + AGE);
 }
 
-/* The name box and the line under it for a side panel of w pixels (Tousled12, 2026-10-21): the name
- * shortens and the line splits into club and positions when they do not fit. The name box of the Compare
- * tab is a drop-down button, whose arrow takes ARROW_PX of its right end. Returns the lines (1 or 2). */
+/* The name box and the line under it for a side panel of w pixels (Tousled12, 2026-10-21): the name shortens and the
+ * line splits into club and positions when they do not fit. */
 #define ARROW_PX 16
 static int fit_texts(Player *p, int w, int dropdown)
 {
@@ -307,11 +271,8 @@ static int fit_texts(Player *p, int w, int dropdown)
     return compare_info_lines(p->club, p->pos, p->age, w - 8, width_cb, &font, p->line);
 }
 
-/* The squad drop-down of the Compare tab on the name box x1..y2 (screen pixels): a button with the
- * player's name and a popup with the club's players. A popup holds at most 30 widgets (0x4033fa). It opens
- * under its button when it fits above the screen's bottom (0x4039b5), else over the button, where it must
- * not pass the screen's top (0x403b73). Its items do not scale (21 pixels each). So the squad shows in
- * pages that fit under the name box, with an item for the page before and the page after. */
+/* The squad drop-down of the Compare tab on the name box x1..y2 (screen pixels): a button with the player's name and
+ * a popup with the club's players. */
 #define ITEM_PX 21
 #define PAGE_ITEM 100u              /* data of a page item: PAGE_ITEM + the page */
 static int page_size(int bottom)
@@ -367,8 +328,7 @@ static int groups_of(const int *rows, int n, Group *g)
     return k;
 }
 
-/* Shares the groups over two columns with the lowest tallest column, the groups of each column in their
- * order. Returns the bit mask of the groups in column 2. */
+/* Shares the groups over two columns with the lowest tallest column, the groups of each column in their order. */
 static unsigned two_columns(const Group *g, int k)
 {
     unsigned best = 0;
@@ -382,8 +342,7 @@ static unsigned two_columns(const Group *g, int k)
     return best;
 }
 
-/* The rows of one side. Each player has the layout of his own position: a goalkeeper's side shows
- * Goalkeeping, whoever stands on the other side. */
+/* The rows of one side. */
 typedef struct {
     int n, rows[COMPARE_ROWS], k, columns;
     Group g[8];
@@ -412,9 +371,8 @@ static int has_row(const Layout *l, int k)
     return 0;
 }
 
-/* One side i (0 left, 1 right): the name box (a drop-down when club is not 0, else a link to the
- * profile), the line under it and the rows. A white frame marks a number that is higher than the other
- * player's number of the same attribute, when the other side shows that attribute too. */
+/* One side i (0 left, 1 right): the name box (a drop-down when club is not 0, else a link to the profile), the line
+ * under it and the rows. */
 static void side(const Sides *s, const Player *me, const Player *other, int i, int x1, int y1, int x2, int y2,
                  uint32_t club, uint32_t id, int page)
 {
@@ -459,8 +417,7 @@ static void side(const Sides *s, const Player *me, const Player *other, int i, i
 static void middle(const Sides *s, const Player *p, int x1, int y1, int x2, int y2)
 {
     panel_at(x1, y1, x2, y2);
-    /* A dark fill over the whole middle panel, so the background picture does not show through behind
-     * the polygon (Q158). Its widget comes first, so the game draws the texts over it. */
+    /* A dark fill over the whole middle panel, so the background picture does not show through behind the polygon. */
     shown.backdrop = text_at(x1 + 1, y1 + 1, x2 - 1, y2 - 1, 0, 0, 0, 0xc, "", 0, 0);
     const CompareAxis *axes = compare_axes(s->keepers);
     int label_w = 0;
@@ -482,8 +439,8 @@ static void middle(const Sides *s, const Player *p, int x1, int y1, int x2, int 
     if (w2 > value_w) value_w = w2;
     value_w += ROW_PX + 10;
     if (value_w < 60) value_w = 60;
-    /* Classic mode: when the table does not fit the middle panel, it takes the short axis names and the
-     * value columns share the room that is left. */
+    /* Classic mode: when the table does not fit the middle panel, it takes the short axis names and the value columns
+     * share the room that is left. */
     int table_abbr = 0, tl = label_w;
     if (tl + 2 * value_w > x2 - x1 - 8) {
         table_abbr = 1;
@@ -523,8 +480,7 @@ static void middle(const Sides *s, const Player *p, int x1, int y1, int x2, int 
         }
     }
 
-    /* The polygon: the largest that leaves room for the axis names round it. When the names leave a
-     * radius under SMALL_PX (classic mode), the polygon gets the short names. */
+    /* The polygon: the largest that leaves room for the axis names round it. */
     int short_w = 0;
     for (int i = 0; i < COMPARE_AXES; i++) {
         int w = width_of(axes[i].abbr);
@@ -586,8 +542,8 @@ void compare_build(uint32_t text, uint32_t staff1, uint32_t staff2, int x1, int 
         }
         l->name_w += 8;
     }
-    /* The panels with one line under the names; when a line does not fit, two lines on both sides and the
-     * lists again for the row that they take. Two lines never make a panel narrower. */
+    /* The panels with one line under the names; when a line does not fit, two lines on both sides and the lists again
+     * for the row that they take. */
     int w = 0;
     s.lines = 1;
     for (int pass = 0; pass < 2; pass++) {
@@ -638,9 +594,7 @@ void compare_build(uint32_t text, uint32_t staff1, uint32_t staff2, int x1, int 
     }
 }
 
-/* The heading "Name ~ Name" of the comparison screen in the heading's font 7 (0x803f30), made to fit the
- * heading box x1..x2 of 800x600 numbers (Tousled12, 2026-10-21): the original's names when they fit, else
- * shorter names (compare_fit_heading). full1 and full2 are the original's heading names (0x53dba0). */
+/* The heading "Name ~ Name" of the comparison screen in the heading's font 7. */
 #define HEADING_FONT 7u
 void compare_heading(uint32_t text, uint32_t staff1, uint32_t staff2, const char *full1, const char *full2, int x1,
                      int x2, char *out, size_t size)
@@ -659,8 +613,7 @@ void compare_heading(uint32_t text, uint32_t staff1, uint32_t staff2, const char
                         width_cb, &font, out, size);
 }
 
-/* A click on a drop-down item of the Compare tab. A player: returns the side (1 or 2) with the staff
- * record in *value. A page item: returns 3 or 4 (side 1 or 2) with the page in *value. Else 0. */
+/* A click on a drop-down item of the Compare tab. */
 int compare_input(uint32_t club, uint32_t id, uint32_t data, uint32_t *value)
 {
     if (id != CHOOSE1_ID && id != CHOOSE2_ID) return 0;

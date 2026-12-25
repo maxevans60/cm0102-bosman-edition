@@ -3,30 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/*
- * RGN is SI's image format for CM 01/02.
- *
- * File layout (verified against shipped .RGN files and FUN_005e40d0):
- *   48-byte header (12 x s32), then raw 16-bit pixel data.
- *
- * Header fields:
- *   [0]  width
- *   [1]  height
- *   [2]  data_size       (width * height * 2)
- *   [3]  placeholder     (overwritten at runtime with pixel pointer)
- *   [4]  bits_per_pixel  (32)
- *   [5]  bytes_per_pixel (64)
- *   [6]  unused          (0)
- *   [7]  significant_bits(16)
- *   [8]  r_mask          (0xf800 for RGB565)
- *   [9]  g_mask / colour format (0x07e0 = RGB565, 0x03e0 = RGB555)
- *   [10] b_mask          (0x001f)
- *   [11] unused          (0)
- *
- * Pixel data: row-major, 16-bit, either RGB565 or RGB555.
- * The loader converts to RGB565 whenever the green mask of the file is not
- * that of RGB565, as the original does for an RGB565 display.
- */
+/* RGN is SI's image format for CM 01/02. */
 
 static void convert_rgb555_to_rgb565(u16 *pixels, s32 count)
 {
@@ -43,11 +20,7 @@ cm_image_t *rgn_load(const char *path)
     return rgn_load_into(path, NULL);
 }
 
-/*
- * FUN_005e40d0. Reads the pixels into `reuse` when it has the same width and
- * height, and returns it. The original then keeps the other header fields of
- * `reuse`. When that read fails, `reuse` is not freed.
- */
+/* FUN_005e40d0. */
 cm_image_t *rgn_load_into(const char *path, cm_image_t *reuse)
 {
     if (!path) return NULL;

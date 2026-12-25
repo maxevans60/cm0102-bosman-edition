@@ -1,9 +1,4 @@
-/* The Turkish people of every database (data/turkish/people, struct TurkishPeople in turkish_name.h).
- * Usage: turkish_people_test <data/turkish/people folder>
- * Each row of each database file is found by its stored names and its stored birth date in the table of that
- * database, and gives the Turkish names of the file. A changed birth day, year or common name finds nobody. A
- * database that the table does not know has no table. The year of a later database is stored shifted (Kerem
- * Akturkoglu, born 1998, is 1974 in December 2025), so he is in that table and not in the table of 3.9.68. */
+/* The Turkish people of every database (data/turkish/people, struct TurkishPeople in turkish_name.h). */
 #include "turkish_data.h"
 #include "turkish_text.h"
 
@@ -70,9 +65,7 @@ static void stored_names(const struct TurkishPeople *t, size_t i, char *out)
     sprintf(out, "%s\t%s\t%s", a, b, c);
 }
 
-/* A row with no birth date (year 0) is found by the names alone. The tables keep it only when the database holds
- * exactly one Turkish person with these stored names (repo_people.py), so no other row has its names. The index is
- * sorted by names, so the neighbours show it. */
+/* A row with no birth date (year 0) is found by the names alone. */
 static void check_dateless(const struct TurkishPeople *t)
 {
     char here[400], other[400];

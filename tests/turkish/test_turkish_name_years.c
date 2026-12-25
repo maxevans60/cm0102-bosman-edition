@@ -1,9 +1,5 @@
-/* Turkish people in a game whose dates of birth were moved (season_dates.c: a database of an earlier season plays in a
- * later one, +24 years in December 2025). The game holds the stored year plus the shift of its database; a stored day
- * from 29 February on is one day less in a year that is no leap year. The test makes that memory from every row of
- * every people table, finds the shift from the people (tr_person_vote), and counts the people found before (the stored
- * year, as 0.8.14 looked) and after (tr_person_shifted). A person must get his own names, never another's.
- * Usage: turkish_name_years_test */
+/* Turkish people in a game whose dates of birth were moved (season_dates.c: a database of an earlier season plays in
+ * a later one, +24 years in December 2025). */
 #include "season_dates.h"
 #include "turkish_data.h"
 

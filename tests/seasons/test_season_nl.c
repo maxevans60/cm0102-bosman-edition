@@ -1,13 +1,5 @@
 /* Test of the Nations League rules (0.6.0 slice 28, src/recomp_rt/win/season_nl_rules.c and the table
- * season_nl_table.c that tools/seasons/make_nl.py makes).
- *
- * Usage: season_nl_test
- * The checks: the editions of the table; the real leagues of each edition hold the sizes of the edition; the
- * leagues of 2020-21 from the final places of 2018-19 (the real 2020-21 leagues come out); relegation from
- * 2020-21; the four Euro 2020 play-off paths and their semi-finals from the 2018-19 ranking (the real paths
- * and pairs come out). The points, goal differences and goals of the rows below are test values that give the
- * real order of the overall ranking; only the group places are the real ones. The names are those of the game's
- * nation.dat (3.9.68 data), as the table writes them. */
+ * season_nl_table.c that tools/seasons/make_nl.py makes). */
 #include "season_nl.h"
 
 #include <stdio.h>
@@ -170,8 +162,7 @@ static void check_promotion(void)
     CHECK(size[0] == 16 && size[1] == 16 && size[2] == 16 && size[3] == 7, "2020-21 sizes %d %d %d %d", size[0],
           size[1], size[2], size[3]);
 
-    /* 2020-21 to 2022-23: the last of each A and B group go down, the B, C and D winners go up. Each league here
-     * is 4 groups of 4 (D: 2 groups); the places follow the nation order of each league. */
+    /* 2020-21 to 2022-23: the last of each A and B group go down, the B, C and D winners go up. */
     from = to;
     to = edition("UEFA", "2022-23");
     if (!to) { CHECK(0, "no 2022-23 edition"); return; }
@@ -234,10 +225,7 @@ static void check_paths(void)
           "too few nations: -1");
 }
 
-/* Part b: the CONCACAF moves with test places (nation ids 100 on, group places in order). 2022-23 to 2023-24:
- * no one goes down, the B and C winners go up, so the leagues grow to 16, 16 and 9. 2023-24 to 2024-25 (League A
- * of 2 groups of 6 and 4 byes, C32): the fifth and sixth of each A group and the last of each B group go down, the B and C winners and the best C
- * runner-up go up. */
+/* Part b. */
 static int concacaf_rows(const SeasonNlEdition *e, SeasonNlRow *rows)
 {
     int n = 0, nation = 100;
@@ -299,11 +287,7 @@ static void check_concacaf(void)
         CHECK(p == 0 ? up == 8 && down == 0 : up == 8 && down == 8, "CONCACAF %s: %d up, %d down", pairs[p][1], up, down);
     }
     /* Open item 183: a nation new to the competition (group place 0, its league from the table) joins the leagues
-     * through the same fill. The 2026-27 rules repeat after the table: leagues of 16, 16 and 9 in groups of 4, 4
-     * and 3, so no group holds more than four. Two new nations of real leagues A and B (Martinique and Guadeloupe,
-     * which a 0.6 save of 2035 holds with no continent until the load gives them one) find A and B full and play
-     * in C; the nations of the edition before keep their leagues. Before the fix the game put them into A and B
-     * on top (17 in four groups: a group of five, whose rounds after the sixth had no date). */
+     * through the same fill. */
     {
         const SeasonNlEdition *e = edition("CONCACAF", "2026-27");
         if (!e) {
@@ -331,8 +315,8 @@ static void check_concacaf(void)
             for (int l = 0; l < e->leagues; l++)
                 CHECK(l == 0 ? size[l] - e->byes <= 6 * e->groups[l] : size[l] <= 4 * e->groups[l], "league %c: %d nations in %d groups (a group of five)", 'A' + l,
                       size[l], e->groups[l]);
-            /* A short competition: the room that the nations of the edition before leave is in B (no C nations,
-             * three of B gone). Both new nations take it, the one of A because A is full. */
+            /* A short competition: the room that the nations of the edition before leave is in B (no C nations, three
+             * of B gone). */
             n = concacaf_rows(e, rows) - 12;
             rows[n++] = (SeasonNlRow){900, 0, 0, 0, 0, 0, 0, 0, 0};
             rows[n++] = (SeasonNlRow){901, 1, 0, 0, 0, 0, 0, 0, 0};
@@ -373,8 +357,8 @@ static int last_index(int n) { return n - 1; }
 static int rnd_state;
 static int cycle(int n) { return rnd_state++ % n; }
 
-/* Rows of an edition: every group full, nation id = league * 100 + group * 10 + place; the points fall with the group,
- * so group 1 ranks first at each place. */
+/* Rows of an edition: every group full, nation id = league * 100 + group * 10 + place; the points fall with the
+ * group, so group 1 ranks first at each place. */
 static int full_rows(const SeasonNlEdition *e, SeasonNlRow *rows)
 {
     int n = 0;
@@ -499,8 +483,8 @@ int main(void)
     CHECK(!season_gold_cup_matches_stale(-1, 1, 3), "-1: not worked out yet");
     CHECK(!season_gold_cup_matches_stale(3, 1, 0), "no table: left alone");
     CHECK(!season_gold_cup_matches_stale(5, 2, 3), "a count no meetings make: left alone");
-    /* Item 209: the CONCACAF Nations League after its table (last edition 2026) takes the autumns that the World
-     * Cup qualifying (W - 2 and W - 1) leaves free; UEFA keeps every second year. */
+    /* Item 209: the CONCACAF Nations League after its table (last edition 2026) takes the autumns that the World Cup
+     * qualifying (W - 2 and W - 1) leaves free; UEFA keeps every second year. */
     {
         static const int held[] = {2027, 2030, 2031, 2034, 2035};
         static const int not_held[] = {2026, 2028, 2029, 2032, 2033, 2036};
@@ -519,9 +503,7 @@ int main(void)
               !season_nl_held_after("UEFA", 2026, 2027, wc_years) &&
               season_nl_next_after("UEFA", 2026, 2026, wc_years) == 2028,
               "UEFA after its table: every second year (2028, 2032), not 2027");
-        /* The draw of an edition after the table: a CONCACAF edition in a year with no World Cup takes the spring
-         * draw of 2024-25 (6 May), more than 12 weeks before its first matchday (the friendlies, 0x5cbb00); one in
-         * a World Cup year the draw of 2026-27 (23 July); UEFA its last edition's. */
+        /* The draw of an edition after the table. */
         const SeasonNlEdition *d27 = season_nl_draw_of("CONCACAF", 2027, wc_years),
                               *d30 = season_nl_draw_of("CONCACAF", 2030, wc_years),
                               *d31 = season_nl_draw_of("CONCACAF", 2031, wc_years),
@@ -536,8 +518,7 @@ int main(void)
         CHECK(u28 && !strcmp(u28->edition, "2026-27"), "the draw of the UEFA 2028 edition: that of 2026-27");
     }
     /* Item 215: the game draws CONCACAF 2023-24 on 19 June 2023, the day after the 2022-23 final (real: 16 May,
-     * before the finals of 15 and 18 June). A friendly of 5 September 2023 is arranged on 13 June, before it, and
-     * meets the first matchday (7 September); one of 14 September is arranged after the draw. */
+     * before the finals of 15 and 18 June). */
     CHECK(season_nl_late_window("CONCACAF", 2023, 9, 5) && season_nl_late_window("CONCACAF", 2023, 9, 10),
           "a CONCACAF friendly of 5 or 10 September 2023 meets the late 2023-24 draw");
     CHECK(!season_nl_late_window("CONCACAF", 2023, 9, 15) && !season_nl_late_window("CONCACAF", 2023, 10, 12) &&

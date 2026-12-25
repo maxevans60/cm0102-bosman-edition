@@ -1,16 +1,4 @@
-/* Test of the update file signatures (src/recomp_rt/win/update_sig.c, game updates spec U1, Q658).
- *
- * Usage:
- *   update_sig_test                       the unit tests, with a test key pair made here from random bytes
- *   update_sig_test keygen <key-file>     writes a test private key in Sparkle's key file form (the base64 of a
- *                                         32-byte seed) and prints its public key in base64
- *   update_sig_test [-p] --ed-key-file <key-file> [--disable-signing-warning] <file>
- *                                         signs like Sparkle's sign_update: a .xml file gets the signature block at
- *                                         its end, any other file prints the base64 signature
- *
- * The last two forms let tests/update/test_update_files.py run tools/release/update_files.py without Sparkle and
- * without the real key. They are for tests only: the real key is made by Sparkle's generate_keys and stays in the
- * keychain (Q669). */
+/* Test of the update file signatures. */
 #include "update_sig.h"
 #include "monocypher-ed25519.h"
 

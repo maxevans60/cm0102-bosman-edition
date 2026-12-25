@@ -37,8 +37,7 @@ int main(void)
     check(ita_serie_b_zone(2019, 20, 2, 3, 0), 0, "2019/20 at 20");
     check(ita_serie_b_zone(2003, 24, 5, 3, 24), 0, "a row past the table");
 
-    /* Open item 254. Serie A: to 2004/05 the class's zones (title, European places, relegation); 2005/06 to
-     * 2021/22 none (head-to-head table); from 2022/23 the title and the relegation line only. */
+    /* Open item 254. */
     check(ita_serie_a_zone(2003, 18, 3, 0, 1), 1, "2003/04 title keeps the class");
     check(ita_serie_a_zone(2004, 20, 3, 3, 2), 2, "2004/05 European place keeps the class");
     check(ita_serie_a_zone(2004, 20, 3, 17, 0), 5, "2004/05 18th is relegated");
@@ -95,9 +94,7 @@ int main(void)
     check(ita_cup_b_count(18, 2003, 2004), 0, "a season before the start");
     check(ita_cup_b_count(19, 2019, 2019), 0, "19 from a 2019 database keeps the original");
 
-    /* Row 31 and open item 253. The C1 play-out as places (1st = 1): lower v higher of each tie, then the direct
-     * relegation places. The class's shape (17th v 14th, 16th v 15th, 18th down) moves with the count:
-     * 2004/05 C1/A of 19, 2012/13 groups of 17 and 16, Serie C groups of 20 from 2014/15. */
+    /* Row 31 and open item 253. */
     const int shape[6][4] = {{18, 2004, 18, 1}, {19, 2004, 19, 1}, {17, 2012, 17, 1}, {16, 2012, 16, 1},
                              {20, 2014, 20, 1}, {18, 2015, 18, 1}};
     for (int k = 0; k < 6; k++) {
@@ -142,8 +139,7 @@ int main(void)
     ita_c1_playout(2004, 5, &p);
     check(p.ties * 10 + p.direct, 1, "a group under 6 has no play-out");
 
-    /* The points gap: no tie when the two clubs are more than 8 points apart; the lower club goes down. In
-     * 2016/17, 2017/18, 2018/19 and from 2020/21, not in 2015/16 or 2019/20. */
+    /* The points gap: no tie when the two clubs are more than 8 points apart; the lower club goes down. */
     const int gap_years[] = {2015, 2016, 2017, 2018, 2019, 2020, 2025, 2030}, gap_on[] = {0, 1, 1, 1, 0, 1, 1, 1};
     for (int k = 0; k < 8; k++) check(ita_c1_gap_rule(gap_years[k]), gap_on[k], "gap rule season");
     int pts[20];
@@ -174,7 +170,8 @@ int main(void)
     check(p.ties, 0, "no tie left");
 
     /* Serie A's tie-break round (P17): the class's form to 2021/22; 2022/23 one match at a neutral ground; from
-     * 2023/24 the title one match at the club ahead, the relegation tie two legs, the club ahead at home second. */
+     * 2023/24 the title one match at the club ahead, the relegation tie two legs, the club ahead at home second.
+     * */
     ItaTiebreakForm f;
     check(ita_serie_a_tiebreak_form(2021, 1, &f), 0, "2021/22: the class's round");
     check(ita_serie_a_tiebreak_form(2022, 0, &f), 1, "2022/23: a form");
@@ -189,9 +186,7 @@ int main(void)
     check(ita_serie_a_tiebreak_split(2022), 0, "2022/23: one form for every tie");
     check(ita_serie_a_tiebreak_split(2023) * 10 + ita_serie_a_tiebreak_split(2027), 11, "2023/24 on: two stages");
 
-    /* From 2026/27 no tie-break when a club in it is a UEFA club competition finalist (FIGC C.U. 244/A of 27 May
-     * 2026, point iv): when a finalist would play a tie-break, every row of its level block takes the zone of the
-     * block's first row, so no pair of the block has two zones; a finalist that would not play waives nothing. */
+    /* From 2026/27 no tie-break when a club in it is a UEFA club competition finalist. */
     {
         const int title[2] = {1, 0}, fin1[2] = {1, 0}, fin0[2] = {0, 0}, both[2] = {1, 1};
         check(ita_serie_a_final_zone(2025, 2, title, fin1, 1), 0, "2025/26: the title tie-break of a finalist stays");

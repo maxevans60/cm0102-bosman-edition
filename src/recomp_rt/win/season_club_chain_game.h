@@ -1,5 +1,5 @@
 /* The game part of the club cup chains (season_club_chain.h, 0.7.4 slice 27): a Cup object plays the steps of its
- * chain in its stages. Evidence: docs/research/2026-12-02-afc-conmebol-cups.md section 1. */
+ * chain in its stages. */
 #ifndef RECOMP_SEASON_CLUB_CHAIN_GAME_H
 #define RECOMP_SEASON_CLUB_CHAIN_GAME_H
 
@@ -35,8 +35,8 @@ int season_chain_result(uint32_t cup, const SeasonChain *c, int ph, int won, uin
 /* The losers of the two-legged ties of the first step of phase ph, the best record of the tie first: points, goal
  * difference, goals, away goals (W 2017 Copa Libertadores qualifying stages). */
 int season_chain_losers_ranked(uint32_t cup, const SeasonChain *c, int ph, uint32_t *out, int max);
-/* Slice 28c: the same with the ties that have an empty place (L28), whose other club is through; and 1 when every tie of
- * phase ph that is played has a winner. The winners are one a tie, 0 for a tie of two empty places. */
+/* Slice 28c: the same with the ties that have an empty place (L28), whose other club is through; and 1 when every tie
+ * of phase ph that is played has a winner. */
 int season_chain_through(uint32_t cup, const SeasonChain *c, int ph, int won, uint32_t *out, int max);
 int season_chain_decided(uint32_t cup, const SeasonChain *c, int ph);
 /* The club at a place (from 0) of group g of a step; 0 when there is none. */
@@ -62,8 +62,8 @@ void season_chain_note(uint32_t cup, const char *text);
 /* A club for a place that nothing fills: not in skip[0..n); zone 0, 'W' or 'E'. */
 uint32_t season_chain_spare(uint32_t cup, char zone, const uint32_t *skip, int n);
 
-/* Fills the club list out[0..n) of the AFC Champions League or ACL Two by the nations' places of the chain (0: an empty
- * place, L28), never holder. Returns the count. */
+/* Fills the club list out[0..n) of the AFC Champions League or ACL Two by the nations' places of the chain (0: an
+ * empty place, L28), never holder. */
 int season_chain_fill_afc(uint32_t obj, const SeasonChain *c, int y, uint32_t holder, uint32_t *out, int n);
 /* Starts the next edition of a cup on its own day; 1 when the pass must not start it yet. */
 void season_chain_start(uint32_t obj, const char *file);

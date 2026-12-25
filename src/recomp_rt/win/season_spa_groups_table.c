@@ -1,9 +1,4 @@
-/* The 102 clubs of the Segunda División B 2020/21, by group and subgroup (0.7.4 item S14, season_spa_groups.h).
- * Source: docs/research/rules-0.6.0/spa-clubs.tsv, season 2020/21 (en.wikipedia "2020-21 Segunda División B", checked
- * against the group tables of es.wikipedia "Segunda División B de España 2020-21"). Names: the long names of the club in
- * the season databases, each matched by hand. Where the database keeps a dissolved club's record for the club
- * that took its place (U.D. Salamanca, Extremadura C.F., C.P. Mérida, U.E. Lleida and others), that record is the
- * club. Andorra CF (Teruel) is not FC Andorra. */
+/* The 102 clubs of the Segunda División B 2020/21, by group and subgroup (0.7.4 item S14, season_spa_groups.h). */
 #include "season_spa_groups.h"
 
 const SpaRealClub season_spa_groups_real[SPA_GROUPS_REAL] = {

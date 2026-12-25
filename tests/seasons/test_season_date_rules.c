@@ -1,8 +1,4 @@
-/* The year rules of the date shifts (season_date_rules.c, state audit H6b, 5 December 2026).
- * History years: every real year moves, the data years up to 1900 too (the December 2025 database keeps the English
- * FA Cup of 1897 at 1873, the Copa America of 1924 at 1900). Year 0 marks a row of no year and stays.
- * Year of birth +0x18: the player set-up 0x535a80 makes a new date of birth from it for a person outside the ages
- * 14 to 50 (0x536859: used when above 1900), so it moves with the date of birth. */
+/* The year rules of the date shifts (season_date_rules.c, state audit H6b, 5 December 2026). */
 #include "season_date_rules.h"
 
 #include <stdio.h>

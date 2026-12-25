@@ -46,12 +46,12 @@ int season_arg_reducido_of(int row, SeasonArgReducido *out)
         {2021, 12, 4, 0, 0, -1, 0, 0, 0, 0, {{10, 5, 1}, {1, 3, 1}, {1, 2, 2}, {0, 1, 2}}},
         {2022, 14, 4, 1, 8, 1, 1, 0, 1, 0, {{14, 7, 1}, {0, 4, 2}, {0, 2, 2}, {0, 1, 1}}},
         {2023, 14, 4, 1, 8, 1, 1, 0, 1, 1, {{14, 7, 1}, {0, 4, 2}, {0, 2, 2}, {0, 1, 1}}},
-        /* Rows 2024 and 2025: a final of two legs, level on aggregate to penalties with no extra time (en.wikipedia.org 2025
-         * and 2026 Primera Nacional). */
+        /* Rows 2024 and 2025: a final of two legs, level on aggregate to penalties with no extra time
+         * (en.wikipedia.org 2025 and 2026 Primera Nacional). */
         {2024, 14, 4, 2, 8, 1, 0, 0, 2, 0, {{14, 7, 1}, {0, 4, 2}, {0, 2, 2}, {0, 1, 2}}},
         {2025, 14, 4, 2, 8, 1, 0, 0, 2, 0, {{14, 7, 1}, {0, 4, 2}, {0, 2, 2}, {0, 1, 2}}},
     };
-    if (row > 2025) row = 2025;         /* the rows after the last known one play its form (Q248) */
+    if (row > 2025) row = 2025;         /* the rows after the last known one play its form */
     for (unsigned i = 0; i < sizeof rows / sizeof rows[0]; i++) {
         if (rows[i].row != row) continue;
         out->places = rows[i].places;
@@ -87,8 +87,7 @@ void season_arg_second_zone_split(int n, int a, int *zone)
     }
 }
 
-/* The circle method for z clubs (an odd zone rests one club a round). Rounds 0 to c - 1 and their return with the venues
- * reversed. Writes each match of round r at round[r][used[r]++]. Returns the rounds of the zone. */
+/* The circle method for z clubs (an odd zone rests one club a round). */
 static int zone_rounds(int z, int first, int round[][SEASON_ARG_ZONE_TIES][2], int *used)
 {
     int c = z + (z & 1) - 1, m = c + 1;                 /* m places in the circle; place m - 1 is the rest when z is odd */
@@ -180,8 +179,8 @@ int season_arg_zone_plan(int z, const int *rival, const int *draw, int draw_at,
         int r = c < draw_at ? c : c + 1, k = 0;     /* the circle's round c is the plan's round r */
         for (int d = 1; d <= (z - 1) / 2; d++) {
             int x = (c + d) % z, y = (c - d + z) % z;
-            /* Venues by the step alone: each club is the first of a step once and the second once, so it has
-             * (z - 1) / 2 home matches in its zone. */
+            /* Venues by the step alone: each club is the first of a step once and the second once, so it has (z - 1)
+             * / 2 home matches in its zone. */
             int first = d % 2 == 1;
             if (first) pair(round, r, k++, x, y); else pair(round, r, k++, y, x);
             if (first) pair(round, r, k++, z + rival[x], z + rival[y]); else pair(round, r, k++, z + rival[y], z + rival[x]);
@@ -214,7 +213,6 @@ int season_arg_derby_plan(int n, const int *derby, int derby_at, int round[][SEA
         }
     return n;
 }
-
 
 /* Sorts idx[0..k) by rep, best first; equal reputations keep their order. */
 static void by_reputation(int *idx, int k, const int *rep)

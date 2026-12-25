@@ -8,13 +8,7 @@ int season_po_group_text(const char *playoffs_text)
     return playoffs_text && strstr(playoffs_text, "promotion play-off group") != NULL;
 }
 
-/* The start points of the Greek second tier's promotion play-off group, 2009/10 to 2012/13 (item P49). The season
- * page of 2009/10 gives the rule: the last club of the group starts at 0 and each other club with its league points
- * above it divided by 4, rounded (en.wikipedia.org 2009-10 Beta Ethniki: 62, 53, 52 and 50 points give OFI 3, Ethnikos
- * Piraeus 1, Panserraikos 1, Pierikos 0). 2010/11 says "rounded to the nearest whole number" (2010-11 Football League
- * (Greece): 69, 60, 56 and 52 points give OFI +4, Levadiakos +2, Doxa Drama +1, Diagoras 0). The pages of 2011/12 and
- * 2012/13 give no rule, and their start points are those of the same rule (64, 61, 60, 57: 2, 1, 1, 0; 73, 73, 71, 68:
- * 1, 1, 1, 0). Slice 14: rounded to the nearest (slice 4 rounded down). */
+/* The start points of the Greek second tier's promotion play-off group, 2009/10 to 2012/13 (item P49). */
 static const struct { const char *file; int first, last, divisor; } divisors[] = {
     {"gre_second", 2009, 2012, 4},
 };

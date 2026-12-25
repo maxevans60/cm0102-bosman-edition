@@ -1,24 +1,4 @@
-/* The new league and regional cups in the game (season_cup_forms.h, 0.7.4 slice 26, L9). A cup is a new competition of
- * season_new_cups.c (an object of the class ItaSuper, a Cup of the original). Its own round table is one round that never
- * plays (+0xb1 is set), and every step of its form is one or more stage objects, as the group seasons of the 0.6.0 cups
- * (season_cup_groups.c has the evidence of the stage loop of Cup::update_for_date 0x51f890): a round is a Cup_Stage
- * (0x522e00) of one round whose clubs pair as its list gives them (flag 0x200, map_fixture_tree 0x519279), a group a
- * League_Stage (0x68b100). A step whose clubs do not all meet plays one League_Stage with the fixed match list at +0xea
- * (season_uefa_league.c). A save keeps +0x2c, +0x30, the stages and the club list (Cup::save_cup_to_disk 0x5210f0).
- *
- * The club list (+0xa7, 6 bytes a club) holds the new clubs of every step, in the order of the form. Its byte +4 holds
- * the step of the club (low 5 bits, from 1) and its group in a step of one table (high 3 bits, from 1), so a load finds
- * both. The wrap of the picker (season_super_cups.c) makes the list when the edition starts.
- *
- * An edition starts on its own day (season_cup_forms_day), 25 days before its first match, and not on the update day
- * of the cup's entry: the calendar-year cups of a July entry would miss every edition. So the cup's slot of
- * start_new_season (vtable +8) does nothing on the entry's day (season_cup_forms_slots). With changing rules off every
- * edition takes the form of the start season, at its dates of the new year. A game that starts (in July) after the first
- * rounds of an edition plays its late form, when the row has one (the Australia Cup, whose rounds start in February).
- *
- * L33: the sources F, S and N take the real clubs of the edition by name, and a missing place takes a club of the same
- * nation, from the divisions nearest to the entry level (season_cup_forms.h). The places that the game itself decides (a
- * division's table, the state champions after the first edition) are the game's. */
+/* The new league and regional cups in the game (season_cup_forms.h, 0.7.4 slice 26, L9). */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -103,8 +83,7 @@ static long day_number(int year, int day0)
     return season_cup_form_abs(&d, year) + day0;
 }
 
-/* The form of the edition of a year: the late one when the game started after its first rounds. The start date does not
- * change, so a load finds the same form. */
+/* The form of the edition of a year: the late one when the game started after its first rounds. */
 static const CupForm *form_for(const char *file, int year)
 {
     int edition = form_edition(file, year), start = season_start_year();
@@ -194,8 +173,7 @@ typedef struct {
     const char *division[3][4];             /* the records of the divisions 1 to 3 */
 } NationCups;
 
-/* The records of the data (club_comp.dat). Argentina's second tier is the two zones of the 2001 data or one division,
- * Finland's is two groups or one. */
+/* The records of the data (club_comp.dat). */
 static const NationCups nations[] = {
     {"new_arg_", {{"Argentine Premier Division"},
                   {"Argentine Second Division", "Argentine Metropolitan Zone", "Argentine Interior Zone"},
@@ -257,8 +235,8 @@ static int club_total(uint32_t *base)
     return rd(*base) && n > 0 && n < 200000 ? n : 0;
 }
 
-/* The clubs of division d (1 to 3) of the nation, best first: by their place in it in the last season, then the
- * clubs new to it by strength. No second teams. */
+/* The clubs of division d (1 to 3) of the nation, best first: by their place in it in the last season, then the clubs
+ * new to it by strength. */
 static int division(const NationCups *k, int d, uint32_t *out, int max)
 {
     uint32_t base;
@@ -300,8 +278,7 @@ static int cup_nation(const NationCups *k)
     return -1;
 }
 
-/* The clubs of division d by a rule of a source: U and R those whose last division is the one below or above, by their
- * place there; T the table of the division's object now (one object, get_table_row 0x6826d0). */
+/* The clubs of division d by a rule of a source. */
 static int division_by(const NationCups *k, const CupFormSrc *s, uint32_t *out, int max)
 {
     if (s->kind == 'D') return division(k, s->step, out, max);
@@ -412,9 +389,8 @@ static int reserved(const Real *real, uint32_t club)
     return x >= 0 && season_cup_form_names(real->file, real->edition, 0, x);
 }
 
-/* The club of the nation (of the source's states) that is not picked and fits best: with a level (F) the nearest one to
- * it, a lower division before a higher one at the same distance, then the strongest. Clubs that the edition names wait
- * for their own places, unless all = 1. 0 with none. */
+/* The club of the nation (of the source's states) that is not picked and fits best: with a level (F) the nearest one
+ * to it, a lower division before a higher one at the same distance, then the strongest. */
 static uint32_t best_free(const NationCups *k, const Picks *p, const Real *real, const CupFormSrc *s, int all)
 {
     uint32_t base, best = 0;
@@ -442,8 +418,8 @@ static uint32_t fill_club(const NationCups *k, const Picks *p, const Real *real,
     return c ? c : best_free(k, p, real, s, 1);
 }
 
-/* Takes the real clubs of a source: in the order of the page, for N the strongest first (the CBF ranking, whose places
- * these are, is not in the game). */
+/* Takes the real clubs of a source: in the order of the page, for N the strongest first (the CBF ranking, whose
+ * places these are, is not in the game). */
 static int take_real(const NationCups *k, Picks *p, const Real *real, const CupFormSrc *s, int step, int got)
 {
     Levels levels = levels_of(k);
@@ -473,7 +449,8 @@ static uint32_t placed(uint32_t rec, int place)
 }
 
 /* The champion (place 0) or runner-up (1) of the state championship of a state in its last edition: the record named
- * "... State Championship" (the 15 of the data and the 12 of season_bra_states.c) whose latest club is of the state. */
+ * "... State Championship" (the 15 of the data and the 12 of season_bra_states.c) whose latest club is of the state.
+ * */
 static uint32_t state_place(const CupFormSrc *s, int place)
 {
     uint32_t base = rd32(g_mem, COMP_RECORDS);
@@ -489,10 +466,7 @@ static uint32_t state_place(const CupFormSrc *s, int place)
     return 0;
 }
 
-/* The new clubs of every step, in the order of the form. The steps from the last to the first, so the places that the
- * form gives by name (the best clubs, which enter last) go first; within a step the sources in their order. `year` is
- * the year of the edition: the state championships decide the places of an edition after the first of a game (the
- * edition of the year after the start comes before them). */
+/* The new clubs of every step, in the order of the form. */
 static int pick(const char *file, int year, const CupForm *f, uint32_t rec, Picks *p)
 {
     const NationCups *k = nation_of(file);
@@ -502,8 +476,8 @@ static int pick(const char *file, int year, const CupForm *f, uint32_t rec, Pick
     if (nation < 0) return 0;
     const Real *real = real_of(file, form_edition(file, year), nation);
     int earned = year > season_start_year() + 1;
-    /* The places that the form gives (D with places, S, H) of all steps, then whole divisions, then the real clubs of N
-     * and F, then the fills of N and F. */
+    /* The places that the form gives (D with places, S, H) of all steps, then whole divisions, then the real clubs of
+     * N and F, then the fills of N and F. */
     for (int pass = 0; pass < 4; pass++)
         for (int i = f->steps - 1; i >= 0; i--)
             for (int x = 0; x < f->step[i].srcs && !rt_unwinding; x++) {
@@ -542,10 +516,7 @@ static int pick(const char *file, int year, const CupForm *f, uint32_t rec, Pick
                     for (uint32_t c; got < s->count && (c = fill_club(k, p, real, s)) != 0;) got += take(p, c, i);
                 }
             }
-    /* A state with fewer clubs in the game than its places (F326: the Piauí of a database of 2016 holds one club, and
-     * the Copa do Nordeste of 2026 gives it two): its other places go to the best free clubs of the step's region, the
-     * states of all its places, after every source has taken its own clubs. Without them the edition could never
-     * start, and the cup held its last edition for good. */
+    /* A state with fewer clubs in the game than its places. */
     for (int i = f->steps - 1; i >= 0 && !rt_unwinding; i--) {
         CupFormSrc wide;
         if (!season_cup_form_region(&f->step[i], &wide)) continue;
@@ -577,9 +548,7 @@ int season_cup_forms_ready(const char *file, int edition, uint32_t rec)
     return !rt_unwinding && can_play(f, &p);
 }
 
-/* F391: the clubs of a state (uf, any case) that the edition would take, in the order of pick (the places that the form
- * gives first: a state source takes the champion and the runner-up of the state's last edition, or the real clubs in
- * the first edition of a game). The same pick as season_cup_forms_teams; it only reads. 0 for a cup with no form. */
+/* F391. */
 int season_cup_forms_state_clubs(const char *file, int edition, const char *uf, uint32_t *out, int max)
 {
     const CupForm *f = form_for(file, edition);
@@ -605,8 +574,8 @@ int season_cup_forms_teams(uint32_t cup, const char *file)
         if (!rt_unwinding) fprintf(stderr, "recomp: cup forms: %s %d: %d clubs, the form cannot be played\n", file, year, p.n);
         return 0;
     }
-    /* A form whose clubs all come from other cups (the Copa Verde of 2026) has no clubs of its own: two clubs with no step
-     * (byte +4 0), which play nothing, hold the two places of the own round table. */
+    /* A form whose clubs all come from other cups (the Copa Verde of 2026) has no clubs of its own: two clubs with no
+     * step (byte +4 0), which play nothing, hold the two places of the own round table. */
     const NationCups *k = nation_of(file);
     while (p.n < 2 && k) {
         static const Real none;             /* a copy with the nation: no names to keep */
@@ -671,8 +640,7 @@ static int new_array(uint32_t cup)
     return 1;
 }
 
-/* After create_round_table of stage -1 (season_super_cups.c): the class's table of one round in cpu.eax. It never
- * plays: one tie of the first two places of the list, so that map_fixture_tree 0x518790 reads only the list. */
+/* After create_round_table of stage -1 (season_super_cups.c): the class's table of one round in cpu.eax. */
 int season_cup_forms_rounds(uint32_t cup, const char *file, uint32_t count_ptr)
 {
     uint32_t one = cpu.eax;
@@ -796,8 +764,8 @@ static uint32_t group_row(uint32_t cup, const CupForm *f, int step, const CupFor
 static int collect(uint32_t cup, const CupForm *f, int step, const CupFormPlan *skip, Entrant *e);
 static void sort_strongest(Entrant *e, int n);
 
-/* The winners of a knockout step in the order of its list: its stage's winners and, for a step with byes, the clubs that
- * are in no tie. A step that the edition skips gives all its clubs. */
+/* The winners of a knockout step in the order of its list: its stage's winners and, for a step with byes, the clubs
+ * that are in no tie. */
 static int winners(uint32_t cup, const CupForm *f, int step, const CupFormPlan *skip, int won, Entrant *e, int n)
 {
     uint32_t st = skip->slot[step] < 0 ? 0 : stage_at(cup, skip->slot[step]);
@@ -965,8 +933,8 @@ static void pairs(const CupFormStep *s, Entrant *e, int n)
     for (int t = 0; out && t < 60 && !rt_unwinding; t++) {
         int same = 0;
         if (s->pair == 'g') {
-            /* The clubs of one federation meet; those left over (a federation with an odd count, a club whose federation
-             * the tables do not give) meet each other. */
+            /* The clubs of one federation meet; those left over (a federation with an odd count, a club whose
+             * federation the tables do not give) meet each other. */
             int at = 0, end = n;
             char *used = calloc((size_t)n, 1);
             const char **group = calloc((size_t)n, sizeof *group);
@@ -1033,11 +1001,8 @@ static void pairs(const CupFormStep *s, Entrant *e, int n)
     free(out);
 }
 
-/* The results of a club in the knockout rounds before a step (the Copa do Nordeste of 2003: its final went to the club
- * with the better record of the rounds before, rsssf.org): points a match, goal difference, goals. A stage keeps its ties
- * at +0xad, one array of 0x35 bytes a round (Cup::process_fixture 0x51a150: 0x51a3b4..0x51a3c8): the places of the clubs
- * in the list at +0 and +2, the goals of the first match at +0x14 and +0x15 (the result block +0x43 of the fixture,
- * 0x51a449..0x51a453) and of the second, whose home club is the one at +2, at +0x1e and +0x1f (0x51a43d..0x51a440). */
+/* The results of a club in the knockout rounds before a step (the Copa do Nordeste of 2003: its final went to the
+ * club with the better record of the rounds before, rsssf.org): points a match, goal difference, goals. */
 static double knockout_score(uint32_t cup, const CupForm *f, int step, const CupFormPlan *skip, uint32_t club)
 {
     int played = 0, points = 0, gf = 0, ga = 0;
@@ -1140,8 +1105,9 @@ static int draw_round(uint32_t cup, const CupForm *f, int step, const CupFormPla
         /* Fewer clubs than the round (L27): the strongest have the byes. */
         fprintf(stderr, "recomp: cup forms: %s %d step %d: %d clubs for a round of %d, %d ties\n",
                 season_change_file(cup), year, step + 1, n, s->clubs, ties);
-        /* Issue 192, pv: the Victorian play-off of 2026 (Football Victoria drew 2 of its 5 round 7 ties; their winners
-         * met, the first drawn at home): the clubs of the ties are drawn from the Victorian clubs, the others have byes. */
+        /* Issue 192, pv: the Victorian play-off of 2026 (Football Victoria drew 2 of its 5 round 7 ties; their
+         * winners met, the first drawn at home): the clubs of the ties are drawn from the Victorian clubs,
+         * the others have byes. */
         int vic = 0;
         for (int i = 0; s->pair == 'v' && i < n; i++) vic += !strcmp(real_group("new_aus_", e[i].club), "VIC");
         if (s->pair == 'v' && vic >= 2 * ties) {
@@ -1170,14 +1136,8 @@ static int draw_round(uint32_t cup, const CupForm *f, int step, const CupFormPla
     if (rt_unwinding) return 0;
     long day[CUP_FORM_DAYS];
     step_days(cup, s, day);
-    /* F136: a round dated in the year before the edition (the Copa do Nordeste of 2018 to 2022, "@11.11-") is a stage of
-     * the year of its first match (season_cup_form_stage_year), so its year offsets are 0 or more. With the edition's
-     * year its draw and match dates take offset -1 at round +2 and +5 (cup_set_round_draw_date 0x521e60,
-     * cup_set_round_match_date 0x521eb0 store y - year), and the round never got fixtures: its ties stayed as drawn,
-     * the stage was never complete and the edition stopped after its first step (run-logs/fix-stalls). Which
-     * instruction of the fixture set-up (Cup::set_up_round 0x51c800, 0x51c410, 0x51ebe0) drops such a round is not
-     * found. Cup_Stage::Cup_Stage 0x522e00 takes the stage's year as its 7th argument (+0x40 of the stage); the cup's
-     * year (+0x40 of the parent) does not change. */
+    /* F136: a round dated in the year before the edition (the Copa do Nordeste of 2018 to 2022, "@11.11-") is a stage
+     * of the year of its first match (season_cup_form_stage_year), so its year offsets are 0 or more. */
     year = season_cup_form_stage_year(day[0], year);
     uint32_t table = season_cup_engine_malloc(ROUND_SIZE), list = season_cup_engine_malloc(4u * (uint32_t)n);
     uint32_t seeds = season_cup_engine_malloc((uint32_t)n), sz[1] = {0xb2};
@@ -1323,9 +1283,8 @@ static int through_of(const CupForm *f, int step)
     return t;
 }
 
-/* pn: the groups of the edition by name (label a is the first): the Liigacup, whose groups are geographic (fi.wikipedia
- * of 2022 to 2024). A club that the edition does not name goes to the group with room whose clubs it was grouped with
- * most in all editions, then to the one with the fewest clubs. Sets group of each entrant. */
+/* pn: the groups of the edition by name (label a is the first): the Liigacup, whose groups are geographic
+ * (fi.wikipedia of 2022 to 2024). */
 static void real_groups(uint32_t cup, const CupFormStep *s, Entrant *e, int n)
 {
     const char *file = season_change_file(cup);
@@ -1403,10 +1362,8 @@ static int draw_tables(uint32_t cup, const CupForm *f, int step, const CupFormPl
     return 1;
 }
 
-/* The form that the edition plays, noted when its last step is drawn: each step's key, with its club count before a "/"
- * when it got fewer clubs than the real one, and the count of the knockout rounds that were played. The check accepts a
- * short field only with the counts that the clubs of the start's database give (make_new_cup_forms.py short_ok,
- * new_cup_totals.tsv). */
+/* The form that the edition plays, noted when its last step is drawn: each step's key, with its club count before a
+ * "/" when it got fewer clubs than the real one, and the count of the knockout rounds that were played. */
 static void note_form(uint32_t cup, const CupForm *f, const CupFormPlan *skip)
 {
     char text[400] = "", key[40];
@@ -1436,8 +1393,7 @@ static void note_form(uint32_t cup, const CupForm *f, const CupFormPlan *skip)
 
 #define WAIT_FOR_CUP 30                 /* the days that a step waits for the winner of another new cup */
 
-/* 1 while a C source of the step (another new cup of the same edition) is not won yet. Its honours are recorded in the
- * update that completes it (0x51f8f5..0x51f909), so a complete cup has its winner in the history. */
+/* 1 while a C source of the step (another new cup of the same edition) is not won yet. */
 static int waits_for_cup(uint32_t cup, const CupFormStep *s)
 {
     int year = year_of(cup);
@@ -1464,12 +1420,7 @@ static int table_played(const NationCups *k, const CupFormSrc *s)
 }
 
 /* The sources with an "n" (<T1.1-8n), at the draw of `step`, as long as no step with one is drawn: the clubs of the
- * division in these steps' places of the list go, and those of the day take them. The other clubs keep their places (the
- * stages hold their own lists, and nothing but this module reads the cup's). Only the first division has such a source.
- * The places of the A-League are those of its table (T): the league's class writes no last place (club +0x5f) at its
- * season change (AusNsl::start_new_season 0x411de0..0x411f6c; KorLeague's does, 0x66bd71), so D would give the places of
- * the database for ever. The table is the one of the last draw before the league's own change (20 July, entry 9): an
- * unplayed table changes nothing. */
+ * division in these steps' places of the list go, and those of the day take them. */
 static void refresh(uint32_t cup, const CupForm *f, int step)
 {
     const char *file = season_change_file(cup);
@@ -1547,8 +1498,8 @@ int season_cup_forms_advance(uint32_t cup)
     CupFormPlan plan = *skip;               /* the calls below may ask for another cup's plan */
     skip = &plan;
     if (now == -1) {
-        /* The first draw: the clubs are picked again, 8 days before the first match (the start of the edition was up to
-         * 25 days before it, and the league may have ended since). */
+        /* The first draw: the clubs are picked again, 8 days before the first match (the start of the edition was up
+         * to 25 days before it, and the league may have ended since). */
         uint32_t old = rd32(g_mem, cup + CUP_TEAM_LIST);
         season_cup_forms_teams(cup, season_change_file(cup));
         if (!rt_unwinding && rd(old) && rd32(g_mem, cup + CUP_TEAM_LIST) != old) season_cup_engine_free(old);
@@ -1625,10 +1576,8 @@ static void start_slot(void)
 
 void season_cup_forms_slots(uint32_t vtable) { season_comps_set_slot(vtable, 2, "cup_forms_start", start_slot); }
 
-/* The edition after `year` that starts now, or 0: its first match lies in the year of the edition, the one before or the
- * one after, so only the editions near the game year are asked. A first step that comes before the end of the edition
- * before (the qualifying round of the Copa do Nordeste of 2019, in April 2018) starts late: it moves on (step_days), up
- * to the second step's days. */
+/* The edition after `year` that starts now, or 0: its first match lies in the year of the edition, the one before or
+ * the one after, so only the editions near the game year are asked. */
 static int edition_due(const char *file, int year, long *until)
 {
     int game = (int16_t)rd16(g_mem, GAME_DATE + 2);
@@ -1643,8 +1592,8 @@ static int edition_due(const char *file, int year, long *until)
     return 0;
 }
 
-/* The first edition whose news belongs to the season change of season s of the cup's entry: s, or s + 1 when the day of
- * edition s is past (a calendar-year cup of a July entry). An edition that is not played has the day of the last form. */
+/* The first edition whose news belongs to the season change of season s of the cup's entry: s, or s + 1 when the day
+ * of edition s is past (a calendar-year cup of a July entry). */
 int season_cup_forms_news_edition(const char *file, int s)
 {
     for (int e = s; e > s - 30; e--) {

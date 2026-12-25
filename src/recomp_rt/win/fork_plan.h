@@ -28,18 +28,16 @@ uint32_t fork_child_seed(const ForkPlan *plan, int k);
  * [0xad6c30]. */
 void fork_seed_state(uint32_t seed, uint32_t *ptr, uint32_t *off, uint32_t *crt);
 
-/* The path in the child's folder for a path in the parent's folder `root`: 1 and the new path in out when path
- * is root or below it, else 0 and out unchanged. */
+/* The path in the child's folder for a path in the parent's folder `root`: 1 and the new path in out when path is
+ * root or below it, else 0 and out unchanged. */
 int fork_map_path(const char *root, const char *child, const char *path, char *out, size_t room);
 
-/* Copies the folder `from` to `to` (which must not exist), every file and folder below it except the entry whose
- * full path is `skip` (may be NULL). Clones on APFS. 0 on success. */
+/* Copies the folder `from` to `to` (which must not exist), every file and folder below it except the entry whose full
+ * path is `skip` (may be NULL). */
 int fork_copy_tree(const char *from, const char *to, const char *skip);
 
 /* Opens every open regular file of this process again at the same place, so that a child does not share the file
- * offsets of its parent and of the other children: a file below `root` at its path below `child`, any other file
- * at its own path. The descriptor numbers stay. Gives the count of files opened again; *failed counts the files
- * that could not be opened again (they stay shared). */
+ * offsets of its parent and of the other children. */
 int fork_reopen_files(const char *root, const char *child, int *failed);
 
 #endif

@@ -1,9 +1,5 @@
 /* Runs the recompiled database load, FUN_00528540(data folder, 1, 0), and writes the memory that
- * tests/recomp/test_load.py compares with the Unicorn run.
- *
- * Usage: load_driver <cm0102.exe> <data folder> <output folder>
- * Writes image.bin, heap.bin, stack.bin and page0.bin to the output folder and prints
- * "result <eax> heap_top <addr> seconds <s>". */
+ * tests/recomp/test_load.py compares with the Unicorn run. */
 #include "rt.h"
 #include "rt_host.h"
 

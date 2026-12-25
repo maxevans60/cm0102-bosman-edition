@@ -1,24 +1,4 @@
-/* The command line of the format check (Bosman Editor slice G4; contract docs/format-file.md, "The command line").
- *
- *   cm0102_recomp [--game <folder>] --check-formats <formats.tsv> --year <Y> [--database <folder>] [--out <report>]
- *       Checks a format file for a new game from the start year Y (season_format_check.h) and writes the report. With
- *       --database (the folder of the database's index.dat and .dat files) it also checks the names and the records of
- *       the created competitions (codes name and record, season_format_db.h). The report:
- *       "#bosman-format-check<TAB>1", a line "fault<TAB>line<TAB>id<TAB>code<TAB>text" for each fault, then
- *       "result<TAB>pass|refused<TAB><faults>". No window opens and nothing is written but the report.
- *
- *   cm0102_recomp [--game <folder>] --play-formats <database folder> --work <folder> [--nations all|england]
- *                 [--out <report>]
- *       Plays a test season on a copy of the database folder (its formats.tsv with it): a new game (Arsenal, all
- *       nations or England), on holiday at the test turbo (RECOMP_TURBO=6) with the daily checks on (RECOMP_CHECKS=1)
- *       for PLAY_DAYS game days, through the season change, then a save. No window opens. The work folder gets the
- *       user folder of the game (user/) and its log (game.log). The report: "#bosman-format-play<TAB>1", a line
- *       "format<TAB>text" for each log line of the format file, "box<TAB>text" for each message box, "check<TAB>text"
- *       for each line of the daily checks, then "result<TAB>pass|fail<TAB><boxes><TAB><checks><TAB>saved|nosave".
- *       Pass: a save, no box and no check line. A refused format file shows its box, so it fails.
- *
- * Exit code 0 for pass, 1 for refused or fail, 2 when the command cannot run (a missing file or folder, a bad
- * argument, no rules table); then the report holds "result<TAB>error<TAB>0" after the line "error<TAB>text". */
+/* The command line of the format check. */
 #include "win.h"
 #include "format_command.h"
 #include "native.h"
@@ -44,8 +24,7 @@
 #define PLAY_DAYS 400
 #define MAX_FILE (4u << 20)
 
-/* The new game steps of tests/smoke/smoke_run.py in classic mode, then the holiday: Arsenal, with all nations
- * (Select All) or England, changing rules on. format_play_steps_check.py compares them with the smoke tools. */
+/* The new game steps of tests/smoke/smoke_run.py in classic mode, then the holiday. */
 const char *const format_play_steps_all =
     "wait screen:0x823950; 8200 click 522 272; 8500 click 662 524; wait setup; 2500 click 277 177; wait leagues; "
     "2000 click 592 155; 4500 click 705 572; wait screen:0x81e8d0; 2500 click 705 572; wait typing 3600000; "
@@ -111,8 +90,8 @@ static char *read_file(const char *path, size_t *len)
     return buf;
 }
 
-/* cm0102.exe read as a file (the command runs before the game's memory exists): the text at an address of its image, for
- * the names of set_key_ids (season_formats_refuse_names). */
+/* cm0102.exe read as a file (the command runs before the game's memory exists): the text at an address of its image,
+ * for the names of set_key_ids (season_formats_refuse_names). */
 static uint8_t *exe_data;
 static size_t exe_size;
 
@@ -319,10 +298,7 @@ static HANDLE child_handle(DWORD which, HANDLE nul)
 }
 
 /* A GUI program started with no stderr handle (from Explorer, or a launcher that passes none) has no stderr
- * descriptor, and the CRT cannot freopen a stream with none (Wine's returns NULL). So the command runs again as a
- * child that keeps each handle this process has and gets NUL for each missing one, and the child sends stderr to the
- * log as usual. A job object ends the child when this process ends. Returns 0 and sets *code to the child's exit code
- * (2 for a crash code), or -1 when the child cannot start. RECOMP_PLAY_CHILD stops a second start. */
+ * descriptor, and the CRT cannot freopen a stream with none (Wine's returns NULL). */
 static int play_with_handles(int *code)
 {
     SECURITY_ATTRIBUTES sa = {sizeof sa, NULL, TRUE};
@@ -449,8 +425,7 @@ static int play_formats(int argc, char **argv)
     if (!log) return error(report_to(out_path), head, "cannot write the log");
     fflush(stderr);
 #ifdef _WIN32
-    /* The game is a GUI program, and a _dup2 to 2 does not reach the stderr stream. So the stream itself opens the
-     * log, and descriptor 2 follows it. The stream has a descriptor here: play_with_handles gave it one. */
+    /* The game is a GUI program, and a _dup2 to 2 does not reach the stderr stream. */
     fclose(log);
     if (!host_freopen(play_log, "ab", stderr)) return error(report_to(out_path), head, "cannot write the log");
     if (_fileno(stderr) != 2) _dup2(_fileno(stderr), 2);
@@ -499,7 +474,7 @@ int format_command(int argc, char **argv, const char *game_dir)
     if (!strcmp(argv[0], "--check-formats") || !strcmp(argv[0], "--play-formats")) {
 #ifdef _WIN32
         /* a report on stdout has LF line ends, as one in a file; a GUI program started with no handles has no stdout
-         * descriptor, and _setmode of -2 calls the invalid parameter handler */
+         * descriptor, and _setmode of -2 calls the invalid parameter handler. */
         if (_fileno(stdout) >= 0) _setmode(_fileno(stdout), _O_BINARY);
 #endif
         if (argc < 2 || argv[1][0] == '-') {

@@ -1,54 +1,4 @@
-/* The qualifying rounds of the Champions League and the Europa League in a season of the access list (0.6.0
- * slice 23, Q369, Q296; season_uefa.h). Evidence: docs/research/2026-10-18-uefa-2009-2020.md.
- *
- * The seeding (season_uefa_seeding.c) gives each club an entry code of the access list (SEASON_UEFA_CL_*,
- * SEASON_UEFA_EL_*). This file builds both cups from those codes, in place of the original's fixed counts:
- *
- * Champions League (EuropeanCup, vtable 0x96a1d0). build_entrants 0x584fa0 wants exactly 71 clubs with codes 1
- * to 4 (0x584faa, caps 0x585095..0x585135). The entry table 0x584990 makes 55 slots (0x5849a5) of the Q1, Q2
- * and Q3 clubs. Create_round_table 0x583c50 with stage -1 makes 3 rounds (0x583c9b). Here the list +0x14 holds
- * every entrant: the group clubs first, then the qualifying clubs. The entry table holds the qualifying clubs
- * by round from the lowest (PR, Q1, Q2 CP, Q2 LP, Q3 CP, Q3 LP, PO CP, PO LP), then the group clubs after the
- * first 16. The round table has one round for each round the row plays (codes 240 PR, 250 Q1, 260 Q2, 270 Q3,
- * 220 PO: the round names table gives their real names, season_round_names.h). The group draw
- * draw_phase1_groups 0x585290 takes the 16 clubs of list slots 0 to 15 and the clubs with entry byte +5 = 1
- * (0x585358..0x5853ba, 32 in all): the play-off winners get 1 from the last round (0x51af97), and the group
- * clubs after the first 16 get 1 here, after map_fixture_tree. Their slots come after every slot that a round
- * uses, so the completion test 0x51b039..0x51b06d does not see them.
- *
- * The paths. map_fixture_tree 0x518790 (vtable +0x94) makes the ties of every round at the season start: two
- * sides of entry slots (+0, +2; -1 for a winner to come), the source tie and round of each side (+0xa/+0xe
- * home, +0xc/+0x10 away) and where the winner goes (+6 tie, +8 1 home 0 away, +0x12 round; words, 0x518ef1..
- * 0x518fa7). Its draws put winners and new clubs in any tie, so a champion could meet a non-champion. Here the
- * wrap of 0x518790 writes the ties again after the original: a Champions Path tie has only champions (new
- * champions and the winners of the Champions Path ties below), a League Path tie only the other clubs, each
- * winner of the round below meets a new club when it can (as the seeded draw 0x51d2d0 does), and the rest
- * meet each other at random (0x90cfc0). Every round has flag 0x200 of +0xd and the nation rule 4 of +0xb, so the
- * draw 0x51c410 runs the nation draw 0x51d9f0 (0x51c5d4; +0xb wins over 0x200), which moves the known clubs over
- * all ties of the round: its wrap below runs it on each path apart (issue #68). Then the home and away rules
- * (0x51e870, 0x522610).
- *
- * Europa League (Uefa_Cup, vtable 0x970790). build_entrants 0x902b90 (wrapped in season_uefa_cup.c) gives way
- * to uc_access_entrants: the qualifying clubs by round from the lowest (each round: its new clubs, then slots for
- * the Champions League losers that the drops of the row send to it: as many as the Champions League rounds of
- * the season give, actual_drops), the group clubs, 16 slots for the
- * Champions League play-off losers (the original's hand-over at count - 0x18, 0x585a02, in draw_phase1_groups),
- * and 8 slots for the Champions League group thirds (count - 8, 0x586282). The rounds are drawn by the
- * original (seeded, 0x400): the new clubs of a round have a higher tier byte +4 than the winners. A round with
- * an empty slot waits (0x51c46d, 0x51c9ab), so the losers of each Champions League round are put into their
- * slots on the days after that round ends (the wrap of Cup::update_for_date 0x51f890 for the Europa League),
- * and the dates of each Europa League round come after the Champions League round that feeds it. The group
- * stage of season_uefa_cup.c takes the play-off winners and every club of the slots after the rounds.
- *
- * Conference League (slice 24, part b: a second object of the Uefa_Cup class, season_uefa_cup_kind 'k'). It is
- * built as the Europa League, with codes 21 to 25 and one path a round: its qualifying clubs by round from the
- * lowest, each round with slots for the losers of the other two cups that the row's ecl_drops send to it (as many
- * as their rounds give), then
- * its group clubs, the slots of the Europa League play-off losers for the groups and 8 slots for the Europa League
- * group thirds (the knockout round play-offs, season_uefa_cup.c). The Champions League losers come as they come
- * to the Europa League. A Europa League loser is a side of a tie of its round whose entry byte +5 is -1 (set at
- * 0x51b5cd when a club goes out) and that is in no tie of the next round, so each loser is found as soon as its
- * tie ends; it takes the slot of its tie. */
+/* The qualifying rounds of the Champions League and the Europa League in a season of the access list. */
 #include "win.h"
 #include "season.h"
 #include "season_uefa.h"
@@ -151,8 +101,8 @@ static void set_dates(uint32_t t, int r, int draw_day, int draw_month, int day, 
     if (!rt_unwinding) call_cdecl(F_MATCH_DATE, 9, m);
 }
 
-/* Test switch RECOMP_UEFA_PATH_DRAW=off (issue #68 proof): the paths as before the fix, in the layout (a round
- * with no new League Path clubs takes both paths) and in the draw (the wrap of 0x51d9f0 runs the original). */
+/* Test switch RECOMP_UEFA_PATH_DRAW=off (issue #68 proof): the paths as before the fix, in the layout (a round with
+ * no new League Path clubs takes both paths) and in the draw (the wrap of 0x51d9f0 runs the original). */
 static int path_draw_off(void)
 {
     static int off = -1;
@@ -176,36 +126,7 @@ typedef struct {
     int draw[2], match[2];              /* draw and first leg: day, month 0 to 11 */
 } Level;
 
-/* The dates. A game in a moved season starts on 11 July (the first day of the rules report of a 2010/11
- * game), and the Champions League groups start on 12 September (the original's first group match day, weekday
- * 1, 0x583f41..0x583f5e). The date function moves a match to the nearest day of its weekday, up to 3 days either
- * way (0x549f70 from 0x521ed3; seen in a 2010/11 game: 29 August, a Sunday, gave Wednesday 1 September with
- * weekday 2, and 30 August gave Friday 27 August with weekday 4). The original passes weekday 2 for its Champions
- * League rounds (0x583cef..0x583d0e) and 3 for the UEFA Cup's (0x9026a4). A date d with weekday w moves by the same
- * days as d + n with weekday w + n, so the dates below keep their order in every year:
- *   Champions League: the preliminary round (2018/19 on) is a tournament of single matches, as the real one
- *   (rows uefa-138, uefa-139: "PR 4", one winner): the real days, semi-finals on Tuesday 26 June and the final on
- *   Friday 29 June (2018/19: 26 and 29 June; 2019/20: 25 and 28; 2021/22: 22 and 25; 2022/23: 21 and 24; 2023/24:
- *   27 and 30, en.wikipedia.org "20xx-yy UEFA Champions League qualifying"; 2020/21 was moved to August by COVID).
- *   First legs on Wednesday 18 July, 1, 15 and 29 August, second legs 7 days later (+0x22), the last by 8 September:
- *   a week after the real ones (Q1 on 10 and 11 July 2018), since a new game in a moved season starts on a Saturday
- *   from 10 to 16 July.
- *   Europa League: one day after the Champions League (Thursday). The preliminary round has two legs a week apart,
- *   on Thursday 28 June and 5 July (real 2018/19: 26 and 28 June, 5 July; 2019/20: 27 June, 2 and 4 July).
- *   The tables of a running game are made at the season change, on day 171 (20 or 21 June; measured in 2020 and
- *   2021). A draw date before it is drawn on that day, and the semi-finals come 2 to 9 days after it (3 or more in
- *   2018 to 2023, the seasons of the rows with this round). A new game makes the tables at its setup and plays the
- *   preliminary rounds there.
- *   A winner goes into its tie of the next round when its tie ends (Cup::process_fixture 0x51a150, 0x51a472..). If
- *   that tie's match day is then 2 days away or less (0x54c5b0 with 2, the test after it), its fixture goes to a
- *   later free day (0x5ab510), a week later for a first qualifying round. So each match of a chain is at least 3
- *   days after the one before it (row A18: with the final on 17 July a preliminary round winner played its first
- *   qualifying round a week late, and the Europa and Conference League rounds that take its losers waited). So each
- *   round starts after the Champions League
- *   round whose losers it takes has ended (the preliminary round and Q1 before EL Q2, Q2 before EL Q3, Q3 before
- *   EL PO), and its play-offs end the day after the Champions League's: the hand-over of the play-off losers (at the
- *   Champions League group draw) comes before the Europa League group draw.
- * The real calendar starts in late June (rows uefa-66 to uefa-160): these dates keep its order in fewer weeks. */
+/* The dates. */
 static const Level CL_LEVELS[] = {
     {240, SEASON_UEFA_CL_PR, 0, 0, 1, 0, 1, {21, 5}, {26, 5}},
     {230, 0, 0, 1, 1, 0, 4, {21, 5}, {29, 5}},
@@ -214,10 +135,7 @@ static const Level CL_LEVELS[] = {
     {270, SEASON_UEFA_CL_Q3_CP, SEASON_UEFA_CL_Q3_LP, 0, 2, 7, 2, {9, 7}, {15, 7}},
     {220, SEASON_UEFA_CL_PO_CP, SEASON_UEFA_CL_PO_LP, 0, 2, 7, 2, {23, 7}, {29, 7}},
 };
-/* The Conference League plays on the Europa League's days. Each round starts after the rounds whose losers it
- * takes: Q2 after the Champions League's preliminary round and Q1, the play-offs after the Europa League's Q3,
- * the groups after the Europa League's play-offs (the group draw waits until it has its 32 clubs, as the Europa
- * League's does). */
+/* The Conference League plays on the Europa League's days. */
 static const Level ECL_LEVELS[] = {
     {250, SEASON_UEFA_ECL_Q1, 0, 0, 2, 7, 3, {12, 6}, {19, 6}},
     {260, SEASON_UEFA_ECL_Q2, 0, 0, 2, 7, 3, {26, 6}, {2, 7}},
@@ -235,32 +153,7 @@ static const Level EL_LEVELS[] = {
 #define CL_N ((int)(sizeof CL_LEVELS / sizeof CL_LEVELS[0]))
 #define EL_N ((int)(sizeof EL_LEVELS / sizeof EL_LEVELS[0]))
 
-/* The dates of a running season (row A18 of the 0.6.0 release test, O375). The dates above fit a new game, which
- * starts on a Saturday from 10 to 16 July. A running game makes the season's tables at the season change, on day
- * 171 (20 or 21 June), so its qualifying rounds can keep the real calendar's shape: Q1 from about 1 July, a week
- * between rounds, the August FIFA date free between Q3 and the play-offs, and the play-offs over by 30 August,
- * before the September window. With the dates above, every Wednesday from mid-July to early September held a round:
- * the August friendly date (season_friendly_dates.c) fell on the Champions League Q3 second leg or the Q2/Q3 legs
- * around it, and the Europa League play-off second legs (first week of September) on the September window. A club
- * with more than two players on duty within a day then has its tie moved a week (can_schedule_club_fixture
- * 0x776fc0, clash 21 in find_fixture_clashes 0x5ad780, the move at 0x5aa96e), and a Champions League Q3 tie moved a
- * week brought its losers to the Europa League after the play-off draw was due (gate (b) run on eee3e71a: 2009/10,
- * 2015/16, 2016/17, 2027/28, 2028/29). Real 2009/10: Q1 30 June and 7 July, Q2 14 and 21 July, Q3 28 July and
- * 4 August, FIFA date 12 August, play-offs 18 and 25 August (Europa League play-offs 20 and 27 August); real
- * 2025/26: Q1 8 July, Q3 5 and 12 August, play-offs 19 and 26 August (en.wikipedia.org pages "2009-10 UEFA Champions
- * League qualifying", "2009-10 UEFA Europa League qualifying", "2025-26 UEFA Champions League qualifying", read
- * 25 October 2026). The dates of a running season, each a whole
- * number of weeks from the others, so the weekday move keeps their order:
- *   Champions League: Q1 1 July, Q2 15 July, Q3 29 July, play-offs 19 August (draws 6 days before). A season whose
- *   Champions League has a preliminary round (2018/19 to 2023/24: semi-finals 26 June, final 29 June) starts Q1 on
- *   8 July, so Q1 comes 3 or more days after the final: Q2 22 July, Q3 5 August, play-offs 19 August (no August
- *   FIFA date in those seasons).
- *   Europa League and Conference League: a day after the Champions League round of the same name (draws 7 days
- *   before). With a Europa League preliminary round (2018/19 to 2020/21) that round plays 25 June and 2 July and
- *   Q1 starts 9 July.
- * The last legs: Champions League play-off second legs on the Wednesday nearest 26 August (23 to 29 August), Europa
- * and Conference League a day later, before the first September FIFA date of every season from 2009 (28 August
- * 2017 is a Monday window start; its matches were from 31 August). The start season of a 2001 game keeps the dates above. */
+/* The dates of a running season (row A18 of the 0.6.0 release test, O375). */
 typedef struct {
     int code;
     int draw[2], match[2];              /* day, month 0 to 11 */
@@ -277,9 +170,7 @@ static const RunDate RUN_EL_PR[] = {{240, {21, 5}, {25, 5}}, {250, {2, 6}, {9, 6
 /* d: draw day, draw month, match day, match month; replaced in a running season. */
 static void run_dates(char comp, const SeasonUefa *r, int code, int year, int d[4])
 {
-    /* The start season of a 2001 start keeps the dates above (O405, the base game); a later start's start season
-     * takes these too (season_friendly_dates.c, keeps_original): its rounds before the start date are played in the
-     * run to the start date (game_run_to_start_date 0x5cc850), as the original plays its own. */
+    /* The start season of a 2001 start keeps the dates above. */
     if (!r || !season_game_changes() || (year == season_start_year() && year == SEASON_FIRST_YEAR)) return;
     int cl_pr = season_uefa_code_clubs(r, 'c', SEASON_UEFA_CL_PR) > 0;
     int el_pr = comp == 'e' && season_uefa_code_clubs(r, 'e', SEASON_UEFA_EL_PR) > 0;
@@ -302,15 +193,14 @@ typedef struct {
     int clubs_in[MAX_ROUNDS], fresh[MAX_ROUNDS], first[MAX_ROUNDS];
     int cp_fresh[MAX_ROUNDS], lp_fresh[MAX_ROUNDS];
     int two[MAX_ROUNDS];                /* Champions League: 1 for a round of two paths (new League Path clubs, or
-                                         * League Path winners of the round before) */
+                                         * League Path winners of the round
+                                         * before). */
     int direct_first, slots;            /* the first slot after the rounds, the slot count */
 } Layout;
 
 static int club_code(uint32_t club) { return g_mem[club + 0x1df]; }
 
-/* Open item 94: what make_layout found wrong, for season_uefa_balance_probe. code is the entry code of the first
- * round, from the lowest, whose path holds an odd number of clubs, or the group code when the group stage would
- * have short clubs fewer (short below 0: too many). */
+/* Open item 94. */
 typedef struct {
     int code, short_by;
 } Probe;
@@ -346,13 +236,7 @@ static const char *name_of(char comp)
     return comp == 'c' ? "Champions League" : comp == 'k' ? "Conference League" : "Europa League";
 }
 
-/* The layout of comp ('c' or 'e'). The Champions League's from the list +0x14 of cl when cl is given (after
- * build_entrants: a loser that goes to the Europa League gets that cup's id at +0x1db, 0x585a6a, but stays in the
- * list), else from the clubs with its id at +0x1db. The Europa League's from the clubs with its id and a code of
- * 11 to 16 (the Champions League losers there keep their codes of 1 to 9). Returns 0 when the counts cannot make
- * rounds (an odd number of clubs in a path). Open item 94: the drops of the Europa League and Conference League
- * are the losers the other cups' layouts give (actual_drops), as a free place left empty makes a Champions League
- * round smaller; the row's counts when those layouts cannot be made. */
+/* The layout of comp ('c' or 'e'). */
 static int make_layout(const SeasonUefa *r, char comp, Layout *L, uint32_t cl)
 {
     memset(L, 0, sizeof *L);
@@ -378,7 +262,7 @@ static int make_layout(const SeasonUefa *r, char comp, Layout *L, uint32_t cl)
             L->count[code]++;
         }
         /* Open item 94: a preliminary round of 3 clubs (free places left empty) plays one semi-final, and the
-         * best-ranked club enters the final (a bye). It goes last in the list, so its slot is the final's. */
+         * best-ranked club enters the final (a bye). */
         if (comp == 'c' && code == SEASON_UEFA_CL_PR && L->count[code] == 3) {
             uint32_t *c = L->clubs + L->n - 3;
             for (int i = 0; i < 2; i++)
@@ -395,8 +279,7 @@ static int make_layout(const SeasonUefa *r, char comp, Layout *L, uint32_t cl)
     int slot = 0, cp_win = 0, lp_win = 0, to_final = 0;
     for (int k = 0; k < levels; k++) {
         int cp = lv[k].cp ? L->count[lv[k].cp] + L->drops[lv[k].cp] : 0, lp = lv[k].lp ? L->count[lv[k].lp] : 0;
-        /* Open item 94: the preliminary round is a knockout of its clubs to one winner. With 3 clubs the last
-         * enters the final; with 2 the semi-final winner goes on and the final is not played (1 club for it). */
+        /* Open item 94: the preliminary round is a knockout of its clubs to one winner. */
         if (lv[k].final) cp = to_final, to_final = 0;
         else if (k + 1 < levels && lv[k + 1].final && cp == 3) cp = 2, to_final = 1;
         if (lv[k].final && cp + cp_win < 2) continue;
@@ -410,8 +293,7 @@ static int make_layout(const SeasonUefa *r, char comp, Layout *L, uint32_t cl)
         if (i >= MAX_ROUNDS) return 0;
         L->level[i] = k;
         /* Champions League: the winners stay in their path, also in a round with no new League Path clubs (the
-         * play-offs from 2018/19: PO LP 4 clubs, the Q3 League Path winners; issue #68). A round with no League
-         * Path at all (Q1, and Q2 to 2017/18) has one path. */
+         * play-offs from 2018/19. */
         if (comp != 'c' || (!lp && path_draw_off())) cp_win += lp_win, lp_win = 0;
         L->two[i] = comp == 'c' && lp + lp_win > 0;
         L->cp_fresh[i] = cp, L->lp_fresh[i] = lp;
@@ -446,8 +328,8 @@ static int make_layout(const SeasonUefa *r, char comp, Layout *L, uint32_t cl)
         }
         L->slots = slot + direct - DIRECT_IN_LIST;
     } else {
-        /* Open item 94, for the probe only: the group stage of the row from its group clubs, the play-off
-         * winners and the losers of the other cups that enter it. */
+        /* Open item 94, for the probe only: the group stage of the row from its group clubs, the play-off winners and
+         * the losers of the other cups that enter it. */
         int group = season_uefa_code_clubs(r, comp, group_code(comp)), have = direct + cp_win + L->drops[lo];
         if (probe && group > 0 && have != group) {
             probe->code = lo, probe->short_by = group - have;
@@ -476,8 +358,7 @@ static int list_index_of_code(const Layout *L, int code)
 void o_00584fa0(void);
 void o_00584990(void);
 
-/* The list +0x14 of the access list: the group clubs, then the qualifying clubs from the lowest round. List
- * byte +4 as the original's tiers (7 group, 8 Q3, 13 Q2, 0 others: 0x584fa0). */
+/* The list +0x14 of the access list: the group clubs, then the qualifying clubs from the lowest round. */
 static int cl_entrants(uint32_t cl, const Layout *L)
 {
     uint32_t list = game_malloc(ENTRY * (uint32_t)L->n);
@@ -527,8 +408,8 @@ RT_WRAP(00584fa0, cl_build_entrants)
     rt_ret_cdecl(ok ? 1u : 0u);
 }
 
-/* The entry table of the list: the qualifying clubs (list slots after the group clubs, in order), then the
- * group clubs after the first 16. Entry byte +4 is the round of entry (0 the lowest), +5 0. */
+/* The entry table of the list: the qualifying clubs (list slots after the group clubs, in order), then the group
+ * clubs after the first 16. */
 RT_WRAP(00584990, cl_entry_table)
 {
     uint32_t cl = cpu.ecx;
@@ -562,9 +443,7 @@ RT_WRAP(00584990, cl_entry_table)
 
 static int cl_inner;
 
-/* The round table of stage -1 for the access list (from season_uefa.c's wrap of 0x583c50), or 0: one round
- * for each round of the layout, made from the original's Q2 record (code 260, 0x583d.., as slice 22's tables),
- * with flag 0x200 (the ties of map_fixture_tree stay) and the nation rule flag 4 of +0xb. */
+/* The round table of stage -1 for the access list. */
 uint32_t season_uefa_cl_qual_table(uint32_t cl, int *rounds_out, uint32_t *name_out, uint32_t *league_out)
 {
     const SeasonUefa *r = access_row_of(cl);
@@ -592,12 +471,8 @@ uint32_t season_uefa_cl_qual_table(uint32_t cl, int *rounds_out, uint32_t *name_
         const Level *lv = &CL_LEVELS[L.level[i]];
         wr16(g_mem, rec + 7, (uint16_t)lv->round_code);
         wr16(g_mem, rec + 9, (uint16_t)i);
-        /* +0xd: the draw bit 0x200, and for a round of single matches (the preliminary round's semi-finals and
-         * final) extra time and penalties on the day, as the real one and slice 21a's type 'E' (0x2 | 0x1). Without
-         * them a level match is replayed days later: in a 2019 start a semi-final replay put the final after its
-         * date, its winner reached its first qualifying round tie a week late, and that round, with every Europa and
-         * Conference League round that takes its losers, ended a week late (box Cup.cpp 1278, row A18). The rounds
-         * of two legs keep the rule of their second leg (+0xf) from the original's round. */
+        /* +0xd: the draw bit 0x200, and for a round of single matches (the preliminary round's semi-finals and final)
+         * extra time and penalties on the day, as the real one and slice 21a's type 'E' (0x2 | 0x1). */
         wr16(g_mem, rec + 0xd, (uint16_t)(lv->legs == 1 ? 0x200 | 0x2 | 0x1 : 0x200));
         if (lv->legs == 1) g_mem[rec + 0x20] = 0;               /* no replay */
         g_mem[rec + 0xb] = 4;
@@ -659,8 +534,8 @@ static void put_side(uint32_t cup, int r, int t, int h, Side s)
     wr16(g_mem, from + 0x12, (uint16_t)r);
 }
 
-/* Pairs the winners w (nw) with the new clubs f (nf) into ties first .. of round r: each winner meets a new
- * club when it can, the rest meet each other. Returns the ties used. */
+/* Pairs the winners w (nw) with the new clubs f (nf) into ties first .. of round r: each winner meets a new club when
+ * it can, the rest meet each other. */
 static int pair_path(uint32_t cup, int r, int first, Side *w, int nw, Side *f, int nf)
 {
     shuffle(w, nw);
@@ -677,8 +552,8 @@ static int pair_path(uint32_t cup, int r, int first, Side *w, int nw, Side *f, i
     return t - first;
 }
 
-/* The Champions Path ties of round r (cl_paths puts them first): its new champions and the winners of the
- * Champions Path ties of the round before (of every tie when round r has one path). */
+/* The Champions Path ties of round r (cl_paths puts them first): its new champions and the winners of the Champions
+ * Path ties of the round before (of every tie when round r has one path). */
 static int cp_ties_of(const Layout *L, int r)
 {
     if (r < 0) return 0;
@@ -716,8 +591,7 @@ static void cl_paths(uint32_t cl, const Layout *L)
 
 void o_00518790(void);
 
-/* Cup::map_fixture_tree, thiscall () (vtable +0x94; 0x5838df, 0x584f14). The one wrap of 0x518790: slice 21c's
- * domestic cups with groups mark their later slots first (season_cup_groups_mapped, season_cups.h). */
+/* Cup::map_fixture_tree, thiscall () (vtable +0x94; 0x5838df, 0x584f14). */
 RT_WRAP(00518790, cup_map_fixture_tree)
 {
     uint32_t cup = cpu.ecx;
@@ -749,20 +623,7 @@ RT_WRAP(00518790, cup_map_fixture_tree)
     fprintf(stderr, "recomp: uefa: Champions League ties of %d rounds in two paths\n", L.rounds);
 }
 
-/* ---- The nation draw inside each path (issue #68) ----
- *
- * Cup::draw_round 0x51c410 tests +0xb & 4 before +0xd & 0x200 (0x51c5d4..0x51c5f1): a round with the nation rule
- * goes to check_round_teams_for_nation 0x51d9f0 and the 0x200 keep is not reached. 0x51d9f0 (thiscall (round) ret
- * 4) takes every known side of every tie of the round out (marks -2, 0x51dc66, 0x51dd25; a winner to come, -1, stays
- * in its place), sorts them by the count of clubs of their nation (0x945333) and places each in a random tie with a
- * free side, first with no club of its nation on the other side, then without that test (0x51de39..0x51dfc1). It
- * writes the winner links of a moved winner's source tie (+6 tie, +8 1 home 0 away, +0x12 round; 0x51e056..
- * 0x51e17d). Over the whole round, a champion could go into a League Path tie and the reverse. Here, for a Champions
- * League qualifying round of two paths, the wrap runs the original twice: once on the Champions Path ties (0 ..
- * cp_ties_of - 1) and once on the League Path ties after them, by setting the round's tie array (+0xad) and tie count
- * (+0x1a) to the path for each call. So the nation rule of the original acts inside each path. Then it writes the
- * winner links again with the ties' real indices (the second call saw indices from 0). Other cups, rounds of one
- * path and the base game (no access list) keep the original (Q152). */
+/* ---- The nation draw inside each path. */
 void o_0051d9f0(void);
 static int nation_draw_inner;
 
@@ -815,8 +676,8 @@ RT_WRAP(0051d9f0, cup_nation_draw)
                     "inside each\n", CL_LEVELS[L.level[r]].round_code, cp, ties - cp);
 }
 
-/* Slice 33 (season_uefa_protect_game.c): the Champions Path ties of round r of a Champions League whose round r
- * has two paths (cp_ties_of: the Champions Path ties first), else 0. */
+/* Slice 33 (season_uefa_protect_game.c): the Champions Path ties of round r of a Champions League whose round r has
+ * two paths (cp_ties_of: the Champions Path ties first), else 0. */
 int season_uefa_cl_path_ties(uint32_t cl, int r)
 {
     const SeasonUefa *row = !path_draw_off() && readable(cl) && rd32(g_mem, cl) == CL_VTABLE ? access_row_of(cl) : NULL;
@@ -831,7 +692,7 @@ int season_uefa_cl_path_ties(uint32_t cl, int r)
 /* ---- Europa League ---- */
 
 /* The entry table and list of the Europa League or (slice 24) the Conference League, comp 'e' or 'k' (from
- * season_uefa_cup.c's wrap of build_entrants 0x902b90). Returns 1 when it made them. */
+ * season_uefa_cup.c's wrap of build_entrants 0x902b90). */
 static int cup_entrants(uint32_t uc, char comp)
 {
     const SeasonUefa *r = access_row_of(uc);
@@ -878,9 +739,8 @@ static int cup_entrants(uint32_t uc, char comp)
 int season_uefa_uc_entrants(uint32_t uc) { return cup_entrants(uc, 'e'); }
 int season_uefa_ecl_entrants(uint32_t ecl) { return cup_entrants(ecl, 'k'); }
 
-/* The round table of stage -1 of the Europa League (from season_uefa_cup.c's wrap of 0x9025c0), made from the
- * record rec of the original's table (its qualifying round). Seeded draws (0x400; 0x51d2d0: the new clubs have
- * the higher tier) that avoid two clubs of one nation (+0xb 4). Returns the table or 0. */
+/* The round table of stage -1 of the Europa League (from season_uefa_cup.c's wrap of 0x9025c0), made from the record
+ * rec of the original's table (its qualifying round). */
 static uint32_t cup_qual_table(uint32_t uc, char comp, uint32_t rec, int *rounds_out)
 {
     const SeasonUefa *r = access_row_of(uc);
@@ -917,12 +777,8 @@ static uint32_t cup_qual_table(uint32_t uc, char comp, uint32_t rec, int *rounds
 uint32_t season_uefa_uc_qual_table(uint32_t uc, uint32_t rec, int *rounds) { return cup_qual_table(uc, 'e', rec, rounds); }
 uint32_t season_uefa_ecl_qual_table(uint32_t ecl, uint32_t rec, int *rounds) { return cup_qual_table(ecl, 'k', rec, rounds); }
 
-/* The layout of the Europa League from its round table +0xa3 (+0x3c rounds), once the season has started: its
- * clubs lose their id at +0x1db when they go out, so make_layout cannot count them any more. Round i takes
- * +0x1c new slots from +0x1e. The last of them are the drop slots of the row. Returns 0 when the table is not
- * one of the access list (a round code that is not of EL_LEVELS, slots that do not follow each other). Slice 24:
- * comp 'k' gives the Conference League's from ECL_LEVELS; any_stage 1 reads the table after the group draw too,
- * else the cup must be before its groups (+0x30 -1). */
+/* The layout of the Europa League from its round table +0xa3 (+0x3c rounds), once the season has started: its clubs
+ * lose their id at +0x1db when they go out, so make_layout cannot count them any more. */
 static int table_drops(uint32_t uc, const SeasonUefa *r, char comp, int *drops);
 
 static int table_layout(uint32_t uc, const SeasonUefa *r, Layout *L, char comp, int any_stage)
@@ -986,10 +842,7 @@ int season_uefa_ecl_direct_first(uint32_t ecl)
 
 /* ---- The Champions League losers into the Europa League ---- */
 
-/* The layout of the Champions League from its round table +0xa3 (+0x3c rounds) and its entry table +0xa7, after
- * build_entrants: both are in the save (Cup::save_cup_to_disk 0x5210f0), and the clubs keep their entry codes
- * (+0x1df), so a loaded game gives the same layout. Round i takes +0x1c new slots from +0x1e. The League Path
- * clubs of a round are those with a League Path code. Returns 0 when the table is not one of the access list. */
+/* The layout of the Champions League from its round table +0xa3. */
 static int cl_table_layout(uint32_t cl, Layout *L)
 {
     memset(L, 0, sizeof *L);
@@ -1030,9 +883,8 @@ static int cl_round_of_level(const Layout *L, int k)
     return -1;
 }
 
-/* The losers of the decided ties of Champions League round r and path (0 Champions Path, 1 League Path, 2
- * both), in tie order, into out (max). A tie is decided when its winner is in the tie of the next round
- * (+6/+8/+0x12). The loser is the other side. Returns the count, or -1 when a tie is not decided yet. */
+/* The losers of the decided ties of Champions League round r and path (0 Champions Path, 1 League Path, 2 both), in
+ * tie order, into out (max). */
 static int cl_losers(uint32_t cl, const Layout *L, int r, int path, uint32_t *out, int max)
 {
     uint32_t e = rd32(g_mem, cl + 0xa7);
@@ -1084,9 +936,8 @@ static int expected_losers(const Layout *C, int r, int path)
     return path == 2 ? ties : path == 0 ? cp : ties - cp;
 }
 
-/* Puts club into slot of the cup of comp ('e' or 'k'), as the hand-over 0x585a32..0x585a6a does: the entry, the
- * list +0x14 (+0x36 of +0x38) and the cup's id at +0x1db. A slot that holds a club is left as it is. Returns 1
- * when it put the club. */
+/* Puts club into slot of the cup of comp ('e' or 'k'), as the hand-over 0x585a32..0x585a6a does: the entry, the list
+ * +0x14 (+0x36 of +0x38) and the cup's id at +0x1db. */
 static int put_club(uint32_t uc, char comp, int slot, uint32_t club)
 {
     uint32_t e = rd32(g_mem, uc + 0xa7), list = rd32(g_mem, uc + 0x14);
@@ -1106,8 +957,8 @@ static int put_club(uint32_t uc, char comp, int slot, uint32_t club)
     return 1;
 }
 
-/* Puts the losers of Champions League round cr (path) into the slots of the cup of comp ('e' the Europa League,
- * 'k' the Conference League) from first (down from first when down is 1). */
+/* Puts the losers of Champions League round cr (path) into the slots of the cup of comp ('e' the Europa League, 'k'
+ * the Conference League) from first (down from first when down is 1). */
 static void put_losers(uint32_t uc, char comp, uint32_t cl, const Layout *C, int cr, int path, int first, int down)
 {
     uint32_t losers[64];
@@ -1118,12 +969,7 @@ static void put_losers(uint32_t uc, char comp, uint32_t cl, const Layout *C, int
                 CL_LEVELS[C->level[cr]].round_code, path, name_of(comp), first);
 }
 
-/* The losers of each decided Champions League round go into their Europa League slots (the drops of the row).
- * The slots of each source follow those of the sources before it to the same round, by the losers each gives
- * (expected_losers), so the order does not depend on which round ends first. The play-off losers that go to the
- * groups come with the original's hand-over (0x585a02) into the slots from count - 0x18. Other losers for the
- * groups (a League Path third qualifying round, 2018/19 on) take the slots from count - 9 down, so the two never
- * meet. The preliminary round gives the losers of its semi-finals and of its final. */
+/* The losers of each decided Champions League round go into their Europa League slots (the drops of the row). */
 static void uc_fill_drops(uint32_t uc)
 {
     const SeasonUefa *r = access_row_of(uc);
@@ -1178,8 +1024,7 @@ static int in_round(uint32_t cup, const Layout *L, int r, int slot)
 }
 
 /* The loser of tie t of Europa League round r, or 0 while the tie goes on: the side whose entry byte +5 is -1
- * (0x51b5cd) and that is in no tie of round r + 1 (a winner of round r that lost later is in one). In the last
- * round the winner gets +5 = 1 (0x51af97, as cl_losers reads it), so the loser is the other side. */
+ * (0x51b5cd) and that is in no tie of round r + 1 (a winner of round r that lost later is in one). */
 static uint32_t el_loser(uint32_t el, const Layout *E, int r, int t)
 {
     uint32_t e = rd32(g_mem, el + 0xa7), tie = tie_at(el, r, t);
@@ -1208,12 +1053,7 @@ static int round_of_code(const Layout *L, const Level *lvs, int code)
     return -1;
 }
 
-/* Open item 94: the losers of the Champions League layout C (and for comp 'k' of the Europa League layout E)
- * that enter each round of comp ('e' the row's drops, 'k' its ecl_drops), as uc_fill_drops and ecl_fill_drops
- * hand them over: a Champions League round gives one loser a tie of its path (expected_losers; the preliminary
- * round the losers of its semi-finals and final), a Europa League round one a tie. With the round sizes of the row
- * these are the row's counts (season_uefa_dropped). A free place left empty makes a round smaller, so fewer
- * losers come. */
+/* Open item 94. */
 static void drops_from(const SeasonUefa *r, char comp, const Layout *C, const Layout *E, int *drops)
 {
     for (int i = 0; i < SEASON_UEFA_CODE_SLOTS; i++) drops[i] = 0;
@@ -1248,9 +1088,8 @@ static void drops_from(const SeasonUefa *r, char comp, const Layout *C, const La
     }
 }
 
-/* The drops of comp from the layouts of the clubs (their ids at +0x1db and codes at +0x1df), for the seeding and
- * the set-up of the cups (before a Champions League round is played: its losers keep its id until a hand-over).
- * Returns 0 when a layout cannot be made. A loser count that differs from the row is logged. */
+/* The drops of comp from the layouts of the clubs (their ids at +0x1db and codes at +0x1df), for the seeding and the
+ * set-up of the cups (before a Champions League round is played: its losers keep its id until a hand-over). */
 static int actual_drops(const SeasonUefa *r, char comp, int *drops)
 {
     Probe *saved = probe;
@@ -1271,7 +1110,7 @@ static int actual_drops(const SeasonUefa *r, char comp, int *drops)
 }
 
 /* The drops of the cup uc of comp from the round tables of the other cups of the same season (cl_table_layout,
- * table_layout), once the season has started. Returns 0 when one of them is not there. */
+ * table_layout), once the season has started. */
 static int table_drops(uint32_t uc, const SeasonUefa *r, char comp, int *drops)
 {
     uint32_t cl = comp_object(KEY_CL, CL_VTABLE), el = comp == 'k' ? comp_object(KEY_UC, UC_VTABLE) : 0;
@@ -1296,11 +1135,7 @@ int season_uefa_balance_probe(const SeasonUefa *r, char comp, int *code, int *sh
     return ok ? 0 : p.code ? 1 : -1;
 }
 
-/* The drops of the row's ecl_drops ("c:PR>Q2 c:Q1>Q2 e:Q3>PO e:PO>G"). The slots of a round: its new clubs, then
- * the losers of each source in the order of the row, each source with the slots of the losers it gives, so the
- * order does not depend on which round ends first. The group slots follow the group clubs. A Champions League
- * round gives its losers when all its ties end (cl_losers), a Europa League round each loser when its tie ends,
- * in the slot of its tie. */
+/* The drops of the row's ecl_drops ("c:PR>Q2 c:Q1>Q2 e:Q3>PO e:PO>G"). */
 static void ecl_fill_drops(uint32_t ecl)
 {
     const SeasonUefa *r = access_row_of(ecl);
@@ -1366,10 +1201,7 @@ void season_acl_update(uint32_t cup);       /* season_acl_groups.c */
 void season_con_champ_update(uint32_t cup); /* season_con_champ.c */
 void o_0051f890(void);
 
-
-/* Test only (RECOMP_UEFA_LOG=1): each week, the state of a cup's qualifying rounds: the current stage +0x30,
- * the next round +0xab, the rounds set up +0xac, +0xb1, and for each round its ties by state (+0x34: 0 not
- * drawn, 1 drawn, 2 ready, 3 fixtures made) and its sides still to come (-1). The entry bytes +5 of the slots. */
+/* Test only. */
 static void log_cup(const char *name, uint32_t cup)
 {
     uint32_t t = rd32(g_mem, cup + 0xa3), e = rd32(g_mem, cup + 0xa7);
@@ -1414,10 +1246,7 @@ static void log_week(void)
     if (season_uefa_cup_kind(ecl) == 'k') log_cup("ECL", ecl);
 }
 
-/* Test log (RECOMP_UEFA_TIES=1, issue #68): each Champions League qualifying tie of a round with two paths, each
- * day that its sides or its state (+0x34) change, once both sides are known: the tie's path by its index
- * (cp_ties_of) and each club's path by its entry slot (C a new champion of a round, L another; a winner keeps its
- * slot), and "mixed" when they differ. */
+/* Test log. */
 static int slot_path(const Layout *L, int s)
 {
     for (int k = 0; k < L->rounds; k++) {
@@ -1466,22 +1295,7 @@ static void log_cl_ties(void)
     }
 }
 
-/* ---- A round that is drawn after the date of its first leg (box Cup.cpp 1278, 2018/19) ----
- *
- * Cup::draw_round 0x51c410 waits for a round with an empty slot: it puts the draw date of the round (+0) a day
- * on, each day (0x51c4e9, date function 0x549ef0), and leaves the date of the first leg (+3, +5). The slots of a
- * Europa League round fill from the Champions League rounds that feed it (put_losers), and a Champions League round
- * that ends late fills them late. When the draw then comes, the first leg date is past: Cup::create_tie_fixtures
- * 0x51cb90 makes no fixture for a leg before today, and Cup::process_fixture 0x51a150 shows the box at 0x51a672
- * (line 0x4fe) when the first leg is played and find_next_fixture 0x5ac920 (call at 0x51a610) finds no second leg.
- * Here, each day before the cup's own update, a round with no drawn tie whose draw is due (the next day at the
- * latest) and whose first leg is less than 4 days away gets its first leg a week from today, on its match day
- * (cup_set_round_match_date 0x521eb0, as the table is made). The second leg follows by the gap of the round. A round
- * on time is not touched. Row A18 of the 0.6.0 release test found two causes in the Champions League preliminary
- * round, both fixed at the source: a level single match was replayed (the round rule, where the table is made), and
- * its dates broke the 3-day rule of the dates block. What is left is a tie that the game itself moves a week, when a
- * club of it already has a match on its day (seen: Steaua Bucharest v Liverpool, 14 August 2019, an England game);
- * this logged net covers that case. */
+/* ---- A round that is drawn after the date of its first leg. */
 static void doy_to_dm(int doy, int year, int *day, int *month)
 {
     static const int len[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
@@ -1545,24 +1359,14 @@ RT_WRAP(0051f890, cup_update_for_date)
     o_0051f890();
 }
 
-/* ---- The Intertoto Cup that is not held ----
- *
- * The constructor of Intertoto_Cup (0x632fb0) makes a whole edition at a new game, and build_entrants 0x6336c0
- * shows a box with fewer than 60 clubs (0x6336d7, 0x6337a0). In a season with no Intertoto Cup (uic_clubs -1
- * in the row) the seeding gives none, so the wrap of 0x6336c0 returns 1 with no entrants, the round table
- * keeps its slots empty, and the wrap of its update_for_date 0x633d40 (slot 5, 0x96bba0) does nothing: no
- * draw, no match, no hand-over to the UEFA Cup (0x633deb). With changing rules on, its start_new_season does not
- * run (the before hook of the kind uefa, season_change_skip). With changing rules off no kind runs after the start
- * season (Q232), so its start_new_season (slot 2, 0x633920) runs each year: it calls build_entrants and the rank
- * again, and the wraps here keep it idle (no entrants, the year of its last edition, no positions). */
+/* ---- The Intertoto Cup that is not held ---- The constructor of Intertoto_Cup (0x632fb0) makes a whole edition at a
+ * new game, and build_entrants 0x6336c0 shows a box with fewer than 60 clubs (0x6336d7, 0x6337a0). */
 
 #define UIC_VTABLE 0x0096bb8cu
 
 #define GAME_YEAR 0xae2c92u               /* the game year (u16), as Uefa_Seeding::update_season reads it (0x9036b6) */
 
-/* 1 for the Intertoto Cup object in a season whose row has no Intertoto Cup. The season is the game year (in
- * January to June of S + 1 the row of S + 1, which has none either from 2009/10 on): the object keeps the year of
- * its last edition (below), so its own year +0x40 does not tell. */
+/* 1 for the Intertoto Cup object in a season whose row has no Intertoto Cup. */
 static int uic_not_held(uint32_t uic)
 {
     if (!readable(uic) || rd32(g_mem, uic) != UIC_VTABLE) return 0;
@@ -1570,8 +1374,7 @@ static int uic_not_held(uint32_t uic)
     return r && r->uic_clubs < 0;
 }
 
-/* 1 when the game year has a row with no Intertoto Cup (2009/10 on, changing rules on). The daily call of
- * Uefa_Seeding::update_season asks for the English place with this (season_europe_po.c, issue 283). */
+/* 1 when the game year has a row with no Intertoto Cup (2009/10 on, changing rules on). */
 int season_uefa_intertoto_not_held(void)
 {
     const SeasonUefa *r = season_uefa_row((int16_t)rd16(g_mem, GAME_YEAR));
@@ -1599,16 +1402,15 @@ RT_WRAP(006336c0, uic_build_entrants)
         return;
     }
     wr16(g_mem, uic + 0x36, 0);
-    /* An empty entry table of its slots: Cup::save_cup_to_disk 0x5210f0 shows the box "Cup.cpp 5246" for a cup with
-     * no entry table (+0xa7, 0x5211a2), and the game's save writes every cup. */
+    /* An empty entry table of its slots. */
     if (!readable(rd32(g_mem, uic + 0xa7))) {
         int slots = (int16_t)rd16(g_mem, uic + 0x3e);
         uint32_t e = game_malloc(ENTRY * (uint32_t)(slots > 0 && slots < 4096 ? slots : 1));
         if (rt_unwinding) return;
         wr32(g_mem, uic + 0xa7, e);
     }
-    /* The year of its last edition, so the object reads as an old, finished edition (the rules report: not
-     * held when the year is not the season, one before or one after). */
+    /* The year of its last edition, so the object reads as an old, finished edition (the rules report: not held when
+     * the year is not the season, one before or one after). */
     wr16(g_mem, uic + 0x40, (uint16_t)uic_last_year((int16_t)rd16(g_mem, GAME_YEAR)));
     rt_ret_cdecl(1);
 }
@@ -1626,10 +1428,7 @@ RT_WRAP(00633d40, uic_update_for_date)
 
 void o_005223a0(void);
 
-/* Cup::rank_teams 0x5223a0, thiscall () (slot 23 of the Intertoto Cup, 0x96bbe8; called by its constructor at
- * 0x633176): it gives every entry slot a band of positions, the first band with no test of an empty slot
- * (0x52254b..0x52256e, comp_stats.cpp 1664 at 0x4a25a8 for a club of 0). An Intertoto Cup that is not held has
- * no clubs, so it ranks none. */
+/* Cup. */
 RT_WRAP(005223a0, cup_rank_teams)
 {
     if (!uic_not_held(cpu.ecx)) {
@@ -1639,10 +1438,7 @@ RT_WRAP(005223a0, cup_rank_teams)
     rt_ret_cdecl(0);
 }
 
-/* The rules report (season_report.c): the clubs of a cup of the access list, -1 for any other. Champions
- * League: the entrants of its list (+0x36; its entry table holds only the qualifying clubs). Europa League: the
- * clubs in its slots, the Champions League clubs that came to it included (the rules table counts them: "161
- * entered + 33 from the Champions League"). */
+/* The rules report (season_report.c): the clubs of a cup of the access list, -1 for any other. */
 int season_uefa_report_clubs(uint32_t obj)
 {
     if (!readable(obj) || (rd32(g_mem, obj) != CL_VTABLE && !season_uefa_cup_kind(obj)) || !access_row_of(obj))
@@ -1654,32 +1450,8 @@ int season_uefa_report_clubs(uint32_t obj)
     return n;
 }
 
-/* ---- The Champions League group draw never leaves a group row empty (0.6.0, box Database 13126) ----
- *
- * The original. EuropeanCup::draw_phase1_groups 0x585290 takes the 32 group clubs (list slots 0 to 15, 0x58535a..
- * 0x585375, and the entries with +5 = 1, 0x585383..0x5853b8), sorts them by entry code up and reputation down
- * (qsort 0x945333 with 0x586f60, 0x585435..0x58543f; pots of 8 by position), and pairs each club with the next
- * club of the same nation that has no partner (0x58544c..0x585496). Then for each pot (0x585528..0x5856c3) it
- * takes the clubs of the pot in random order (0x90cfc0 at 0x585564), gives a club with no half (+8 = 0) the half 2
- * or 1 by the places that are left in each half of this pot (c2 at [esp+0x12], c1 at [esp+0x13], 4 each at the
- * start less the clubs that already have a half: 0x585528..0x585550; the random number below c2 + c1 at 0x5855b7,
- * below c2 is half 2, 0x5855bf..0x5855d1), gives the partner the other half (0x5855e1..0x585656), and puts the club
- * in the first free slot of its pot in the four groups of its half (0x58565a..0x585699). A pot has 4 slots in
- * each half. A club whose half is full is not put anywhere, and its group row stays empty (the pointer of the
- * entry is zeroed only when a club is put, 0x585693). The group draw news then reads the nation of that club
- * (0x5857f4, 0x9058b0, Database.cpp 13126 at 0x53b407): the box. The halves of the partners of an earlier pot
- * come before the pot is drawn: when 5 clubs of a pot have a partner in an earlier pot, and that partner has the
- * same half for all 5, the pot has 5 clubs for the 4 slots of a half. A pair of one nation inside the pot takes
- * one slot of each half, so 4 such clubs and one such pair also leave a club with no slot.
- *
- * This file (F073, then F525: first only seasons of the access list, now every season). Before the draw: the same
- * sort (the game's qsort) and pairs. During the draw the hook on the random function (win.h) looks at the three
- * calls that decide the draw: the pick of a club (return addresses 0x585569 and 0x585588) and the half of a club
- * (0x5855bc). season_cl_halves.h says whether the draw can still be finished after the original's number, with every
- * pick and every half that the later numbers can give. If it can, the number stays: a draw that the original finishes
- * is the original's draw, number for number. If it cannot (the original would leave a group row empty), the hook gives
- * another club of the pot or the other half, the first one after which the draw can be finished. A draw whose empty
- * state cannot be finished at all runs as the original's. RECOMP_DRAW_GUARD=off (test runs) leaves the draw alone. */
+/* ---- The Champions League group draw never leaves a group row empty (0.6.0, box Database 13126) ---- The original.
+ * */
 #define DG_RET_PICK1 0x00585569u         /* after the call of 0x90cfc0 at 0x585564: the first pick of a club */
 #define DG_RET_PICK2 0x00585588u         /* after the call at 0x585583: the pick again of a club that is put */
 #define DG_RET_HALF 0x005855bcu          /* after the call of 0x90cfc0 at 0x5855b7: the half */
@@ -1692,7 +1464,7 @@ static uint32_t dg_club[DG_N];
 static int dg_partner[DG_N];
 
 /* The state of the draw as the game holds it: the table of 32 entries (club, partner, half; 9 bytes, the pointer of a
- * club that is put is 0). The locals of the draw as the instructions around 0x5855b7 read them: esp + 8 is their esp. */
+ * club that is put is 0). */
 static int dg_state(uint32_t esp, Clh *s, uint32_t *base)
 {
     uint32_t b = rd32(g_mem, esp + 8 + 0x38);
@@ -1757,12 +1529,11 @@ RT_WRAP(00585290, cl_group_draw_guard)
             if (g_mem[e + ENTRY * (uint32_t)i + 5] == 1) club[n++] = rd32(g_mem, e + ENTRY * (uint32_t)i);
         int ok = n == DG_N;
         for (int i = 0; ok && i < n; i++) ok = readable(club[i]) && readable(rd32(g_mem, club[i] + 0x53));
-        /* The 9-byte entries of the draw (club, partner, half) go on the game's stack, below the call: no
-         * allocation, so the heap of the game keeps its layout (Q152). */
+        /* The 9-byte entries of the draw (club, partner, half) go on the game's stack, below the call: no allocation,
+         * so the heap of the game keeps its layout. */
         uint32_t saved_esp = cpu.esp, buf = 0;
-        /* The stack below the call holds what the game left there, and the draw reads such bytes before it writes them
-         * (the original's saves differ otherwise, F525 review): the sort and its frames are done on it and the bytes
-         * go back as they were. */
+        /* The stack below the call holds what the game left there, and the draw reads such bytes before it writes
+         * them. */
         enum { DG_STACK = 16384 };
         static uint8_t stack_before[DG_STACK];
         if (ok) memcpy(stack_before, g_mem + saved_esp - DG_STACK, DG_STACK);
@@ -1807,17 +1578,7 @@ RT_WRAP(00585290, cl_group_draw_guard)
     win_random_hook = NULL;
 }
 
-/* EUROPE_RULES::get_ineligibility_code 0x5832e0, thiscall (player, fixture), ret 8. On its first deadline (4 August,
- * uefa_check_registration_deadlines 0x9058e0, call at 0x9059c5) process_euro_registration 0x85a9b0 sets the
- * registration year, clears every player's mark +0x6d (0x85a9e3..0x85a9fa) and registers the clubs that each
- * European competition lists then. From then on a player of the year's Champions League or Europa League with no
- * mark 2 gets code 8 (0x5833e1..0x5833ed) in every round but the original's qualifying rounds 160 and 230
- * (0x5833bb..0x5833df). The access list's qualifying rounds (codes 220 to 270 above, as 0x4b0870 rounds them) are
- * not in that test, so a club still in them after 4 August, or handed over to the Europa or Conference League,
- * fielded only its registered players: FC Midtjylland had 6 of 50 in its Champions League third qualifying round
- * on 14 August 2020 (2020/21 start, November 2020 database), and the match stopped at match_eng.cpp 652 (init_match
- * 0x6b7f20 counts fewer than 11 at 0x6b89be). With the access list these rounds take the original's base rule
- * (TRANSFER_RULES::get_ineligibility_code 0x8e8a60, as 0x5833ac does), as its own qualifying rounds do. */
+/* EUROPE_RULES::get_ineligibility_code 0x5832e0, thiscall (player, fixture), ret 8. */
 void o_005832e0(void);
 
 RT_WRAP(005832e0, uefa_qual_registration)

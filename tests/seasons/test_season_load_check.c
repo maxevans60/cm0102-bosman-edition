@@ -1,6 +1,5 @@
 /* The key competition check of a load (season_load_check.c, 0.6.1 item 10) on the names of the player's own
- * cm0102.exe and the competition records of its Data folder. ctest season_load_check.
- * Usage: season_load_check_test <cm0102.exe> <Data folder> */
+ * cm0102.exe and the competition records of its Data folder. ctest season_load_check. */
 #include "season_load_check.h"
 
 #include <ctype.h>

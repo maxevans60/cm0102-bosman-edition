@@ -1,12 +1,4 @@
-/* A fix for the error box "discipline..cpp 1149" of a ban release (tools/recomp/discipline_ban.py).
- *
- * Discipline::release_ban 0x556d00 removes a player's international ban from the nation index (this+0xc, count
- * this+0x12, entries of 8 bytes: staff id, nation key) with bsearch under his first nation (+0x1a) and then his
- * second nation (+0x1e). The entry holds his first nation at the time of the ban (0x556c10..0x556c43), so when his
- * first nation changed in between, neither search finds it and the original stops at the box (0x556dcf). Here the
- * entry is found by the staff id alone, and the release removes it as for a found entry (0x556e34). A release
- * that finds the entry under his nations never comes here, so it takes the original's path. The test switch
- * RECOMP_BOX_FIXES=off turns the fix off (as league_load.c). */
+/* A fix for the error box "discipline..cpp 1149" of a ban release (tools/recomp/discipline_ban.py). */
 #include "win.h"
 #include "season.h"
 #include "../rt.h"
@@ -43,14 +35,12 @@ uint32_t rt_discipline_ban_entry(uint32_t discipline, uint32_t staff)
     return 0;
 }
 
-/* RulingBody::find_or_add_discipline_entry 0x7e82e0 at 0x7e833c: the player has a held ban of this body (the box
- * "ruling_body..cpp 661", tools/recomp/discipline_ban.py). 1 goes on without the box, as the original does after
- * it (0x7e83a1) in a season game; 0 in the base game or when the fix is off (the original's box). */
+/* RulingBody. */
 uint32_t rt_ruling_body_held(uint32_t body, uint32_t staff)
 {
     const char *off = getenv("RECOMP_BOX_FIXES");
     if (off && !strcmp(off, "off")) return 0;
-    /* A season game only (as season_records.c, 0x90d2f0): the base game keeps the original's box (Q152). */
+    /* A season game only (as season_records.c, 0x90d2f0): the base game keeps the original's box. */
     if (!season_code_on() || (season_start_year() == SEASON_FIRST_YEAR && !season_changing_rules())) return 0;
     fprintf(stderr, "recomp: discipline: staff %u has a held ban of ruling body %d: a new entry\n", staff,
             g_mem[body + 5u]);

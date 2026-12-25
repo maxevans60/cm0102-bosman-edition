@@ -42,11 +42,7 @@ static s32 read_char(FILE *f, bool *eof)
     return c;
 }
 
-/*
- * FUN_0090cba0. One line with text. Tab, CR and space at the line start are
- * skipped, and empty lines too. "#" drops the rest of the line, and the line
- * goes on with the next one. The byte 0xff ends the file, as EOF does.
- */
+/* FUN_0090cba0. */
 static bool read_line(FILE *f, char *line, bool *eof)
 {
     s32 n = 0;
@@ -87,11 +83,7 @@ static bool opens(const char *name)
     return true;
 }
 
-/*
- * FUN_0041b8c0. Returns false when it runs out of memory. A name that no
- * file has is dropped, which is not an error. `name` becomes "_name" when
- * the second round of tries runs, as in the original.
- */
+/* FUN_0041b8c0. */
 static bool add_name(pics_entry_t *entry, char *name, bool second)
 {
     char form[NAME_MAX_CHARS + 16];

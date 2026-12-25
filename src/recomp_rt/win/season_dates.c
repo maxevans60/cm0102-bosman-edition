@@ -1,37 +1,4 @@
-/* Right ages and dates in every season (0.6.0 slice 11b, Q344): the year shifts of a new game (season_dates.h).
- * Evidence, measures and rules: docs/research/2026-10-17-season-date-shifts.md.
- *
- * Memory after the load 0x528540 (the loader's globals; the record layouts of include/database.h):
- *   index entries  0xae1a80, 22 rows of 0x43 bytes: +0x33 table id, +0x37 row count of the file
- *   staff          rows at [0xae23bc], 0x6e bytes, count [0xae2364]: the file rows first, then the reserve rows
- *   officials      rows at [0xae23e8], 0x2b bytes, count [0xae2390]
- *   staff history  rows at [0xae23cc], 0x11 bytes, count [0xae2374]; +0x04 the staff row (a pointer after the
- *                  id pass 0x5315a0), +0x08 u16 year
- *   comp history   rows at [0xae23d4], 0x1a bytes, count [0xae237c]: the club competition rows, then the nation
- *                  competition rows ([0xae23dc] points at the first of those); +0x04 the competition (a pointer
- *                  into the competitions at [0xae23d0], 0x6b bytes, club then nation competitions), +0x08 year
- * A date is 8 bytes: s16 day of the year, u16 year, u32 leap flag (Date.cpp, include/date.h). The year 1900
- * marks an empty date in the data; it stays. A history year (careers, competitions) is a plain year: every year
- * moves, the years up to 1900 too, and only year 0 (no year) stays (season_date_rules.c). The year of birth +0x18
- * moves with the date of birth (season_date_rules.c: the player set-up 0x535a80 makes new dates of birth from it).
- * Only the rows of the files change, never the reserve rows.
- *
- * The rules for a game in season N (start year) with data of season D:
- * - a known Update Team database in its own season (N = D): the measured shifts of the table;
- * - a known Update Team database in another season: the whole database moves by N - D on top, so every person
- *   keeps the age that the database gives him and no history row lies after the start (a 2019/20 squad in a
- *   2010/11 game is not made of children, and its 2019 champions do not appear in 2010); the nation
- *   competition rows move by whole 4-year steps of that only (whole_cycles, open item 169);
- * - the official data sets (3.9.60, 3.9.65, 3.9.68; D = 2001): real dates of birth, careers and history stay,
- *   and the contract ends move by N - 2001 (the 2002/03 tile: +1);
- * - a Custom database: the dates of birth are measured against the game's own data (3.9.68), shift d, so
- *   D = 2001 + d, and the rules of the Update Team databases apply (history only when D is 2010 or later,
- *   officials +1 when D is 2020 or later, the careers with the dates of birth). Too few matches: nothing moves.
- * - contract ends (+0x46) and national job dates (+0x29, +0x31), per row: an end in a year of D or later and
- *   2009 or later is already a real year and moves by N - D only; an earlier one is a year of a 2001 start and
- *   moves by N - 2001. No end lies more than 6 years after N (CONTRACT_YEARS).
- * - a date moved into a year that is not a leap year from a 29 February keeps a valid day (28 February); no
- *   year goes below 1901, so no date becomes empty. */
+/* Right ages and dates in every season: the year shifts of a new game (season_dates.h). */
 #include "win.h"
 #include "name_rows.h"
 #include "rules.h"
@@ -86,9 +53,10 @@
 #define EMPTY_YEAR 1900u
 #define FIRST_REAL_YEAR 1901
 #define LAST_ROW_YEAR 2001u        /* the history year where the Update Team databases keep the last champions */
-#define REAL_CONTRACT_FROM 2010    /* a contract end of 2010 or later can be a real year: the ends of a 2001
-                                    * start reach 2009 (3.9.68: 65 rows in 2008, 9 in 2009; September 2009,
-                                    * D = 2009: 30 ends in 2009, a 2001-based tail) */
+#define REAL_CONTRACT_FROM 2010    /* a contract end of 2010 or later can be a real year: the ends of a 2001 start
+                                    * reach 2009 (3.9.68: 65 rows in 2008, 9 in
+                                    * 2009; September 2009, D = 2009: 30 ends in
+                                    * 2009, a 2001-based tail). */
 #define CONTRACT_YEARS 6           /* no contract end more than this many years after the start year */
 
 static void log_load(void);
@@ -124,15 +92,8 @@ static void keep(uint32_t a, uint8_t len)
     memcpy(c->old, g_mem + a, len);
 }
 
-/* Gives back the stored bytes of every journaled field. No code of the original writes these fields between
- * the load and the creation of the game: Start New Game 0x81ce00 runs 0x5d8480 (Config::apply_and_save, the
- * settings object), 0x827d50 (the league flags of the nations, nation +0x11c, and the Select League(s) globals)
- * and 0x667150 (the league table of key_nation.cpp) after the load, and the Setup screens read the staff only.
- * So the bytes that come back are the bytes that the load gave (inference from those functions, src/cm3/setup.c
- * and src/cm3/key_nation.c port them; none touches staff +0x10..+0x4d, the officials or the history years). */
-/* The competition history block when the shift journaled its years. Slice 11c grows that block after the
- * shift (season_history.c, the grow 0x527f60 reallocates it with 0x945667), so a restore finds the rows at the
- * new base: the journaled addresses inside the old block move by the same distance. */
+/* Gives back the stored bytes of every journaled field. */
+/* The competition history block when the shift journaled its years. */
 static uint32_t journal_ch_base, journal_ch_end;
 
 static void restore(void)
@@ -169,12 +130,7 @@ typedef struct {
     const SeasonDateShifts *row;    /* careers kept and last rows; NULL for none */
 } Plan;
 
-/* Open item 169: the nation competitions (the international finals and their qualifiers) are held every 1, 2
- * or 4 years in fixed years (class_cycles, season_intl_rules.c: a World Cup in a year after a multiple of 4
- * from 2002, a Euro after one from 2000). A database that moves by N - D years in a game of another season
- * moves its nation rows by whole 4-year steps only, the most that is not more than N - D, so each final stays
- * in a year of its own cycle and no row lies after the start. A shift of 73 (December 2025 in 2098) put the
- * World Cup of 2022 at 2095 and the next editions of the class at 2102, 2106 (in phase with the table). */
+/* Open item 169. */
 #define NATION_CYCLE 4
 
 static int whole_cycles(int e)
@@ -193,8 +149,8 @@ static void shift_date(uint32_t a, int s)
     if (ny == y) return;
     keep(a, 8);
     wr16(g_mem, a + 2, (uint32_t)ny);
-    /* A day of a leap year (flag set: the days of the leap table, 0x9b8460) in a year that is not one: the
-     * days of the common table. 29 February becomes 28 February. The data writes flag 0 in most rows. */
+    /* A day of a leap year (flag set: the days of the leap table, 0x9b8460) in a year that is not one: the days of
+     * the common table. 29 February becomes 28 February. */
     if (rd32(g_mem, a + 4) && !is_leap(ny)) {
         int d = (int16_t)rd16(g_mem, a);
         if (d >= 59) d--;
@@ -320,9 +276,7 @@ static void apply(const Plan *p)
         shift_year(r + 8, career_kept(p->row, row) ? p->kept : p->careers);
     }
 
-    /* The club rows and the nation rows of one array. The nation rows have a shift of their own (0.6.2 slice 7:
-     * the Update Team databases keep them at another offset than the club rows, docs/research/
-     * 2026-10-17-season-date-shifts.md). */
+    /* The club rows and the nation rows of one array. */
     uint32_t ch = rd32(g_mem, COMP_HISTORY_PTR), n_club = file_rows(T_COMP_HISTORY);
     uint32_t n_ch = n_club + file_rows(T_NATION_HISTORY), have = rd32(g_mem, COMP_HISTORY_COUNT);
     if (n_ch > have) n_ch = have;
@@ -464,8 +418,8 @@ static uint64_t people_key(const People *p, uint32_t i, int *year)
 #define BIRTH_SLOTS (1u << 19)
 #define MEASURE_MIN 2000           /* matched people that a measure needs */
 
-/* The most common year difference of the people (first name, second name, day of birth) that the folder and
- * the game's own Data share. 1 with *shift, 0 when it cannot be measured. */
+/* The most common year difference of the people (first name, second name, day of birth) that the folder and the
+ * game's own Data share. 1 with *shift, 0 when it cannot be measured. */
 static int measure_folder(const char *folder, int *shift)
 {
     char game_data[1100];
@@ -634,7 +588,7 @@ static void shift_for(int N)
         log_stats();
     }
     /* slice 11c: the history between 2001 and the start; open item 74: with or without a plan (a 2001 game with
-     * changing rules on), the past editions of the records that the season code adds */
+     * changing rules on), the past editions of the records that the season code adds. */
     season_history_fill(plan ? p.name : NULL, N, official_version());
     /* 0.6.2 open item 106: the real six seasons, in every start year (a 2001 start has no plan) */
     season_coeffs_fill(loaded_db_name());
@@ -674,22 +628,14 @@ static int official_data(void)
     return k && (k->role == SEASONS_ROLE_OFFICIAL_BASE || k->role == SEASONS_ROLE_OFFICIAL_VERSION);
 }
 
-/* 1 when the loaded data is 3.9.60 or 3.9.65: its duplicate history rows go in every start year (open item 227).
- * Not the 3.9.68 data of the base game (Q152). The signature table knows the folders Data-3.9.60 and Data-3.9.65
- * that the game ships (make_clean_files.py) and the forum files of these versions (open item 230). */
+/* 1 when the loaded data is 3.9.60 or 3.9.65: its duplicate history rows go in every start year (open item 227). */
 static int official_version(void)
 {
     const SeasonKnownDb *k = loaded_db();
     return k && k->role == SEASONS_ROLE_OFFICIAL_VERSION;
 }
 
-/* The fixed years of the player set-up 0x535a80 (tools/recomp/setup_years.py, state audit H6b). The set-up runs after
- * season_dates_at_create, so the start year and the plan are those of the game. The original's years suit a 2001
- * start: 1967 and 1980 for a new date of birth, 1940 to 1965 and the bound 1967 of the non-player pass, the contract
- * end window 1999 to 2010. They move by the start year less 2001, so a person gets the age and a contract the time
- * left that a 2001 start gives (December 2025 in 2025: before, the window cleared every data contract end, and the
- * fallback years made staff of 60 to 85). The marker years of the dates joined (before 1970, 1 January 1996) are data
- * years and move with the data's dates joined. Nothing moves in a 2001 start or with the season code off. */
+/* The fixed years of the player set-up 0x535a80 (tools/recomp/setup_years.py, state audit H6b). */
 uint32_t rt_setup_year(uint32_t year)
 {
     return season_code_on() ? (uint32_t)season_date_rules_setup_year((int)year, season_start_year()) : year;
@@ -722,9 +668,7 @@ void season_dates_at_create(void)
 
 void o_00524d50(void);
 
-/* The load of the database files, cdecl (path, flag): 0x528540 with the file source. Called by Start New Game
- * (0x81ce00, only when no nation is loaded) and two other new game paths (0x827110, 0x828110); a saved game
- * loads through 0x524d10 (the stream source) and is not touched. Nonzero when the data is loaded. */
+/* The load of the database files, cdecl (path, flag): 0x528540 with the file source. */
 RT_WRAP(00524d50, database_load_files)
 {
     if (season_code_on()) season_formats_data_load(win_data_set_dir(), season_start_year(), season_next_rules());   /* Bosman Editor G3 */
@@ -747,9 +691,8 @@ RT_WRAP(00524d50, database_load_files)
     fprintf(stderr, "recomp: season dates: data loaded from %s (%s) in %d\n", loaded_dir[0] ? "a database folder"
             : "the game's Data", known ? known : "Custom", season_start_year());
     shift_for(season_start_year());
-    /* Test switch RECOMP_DATES_RESHIFT=<year>: the shift is made again for that year and then for the start year,
-     * as season_dates_at_create does when the game is made in another year than the load. The data must end as
-     * after one shift (tests/seasons/season_history_run.py, run "reshift"). */
+    /* Test switch RECOMP_DATES_RESHIFT=<year>: the shift is made again for that year and then for the start year, as
+     * season_dates_at_create does when the game is made in another year than the load. */
     const char *re = getenv("RECOMP_DATES_RESHIFT");
     if (re && atoi(re) > SEASON_FIRST_YEAR && season_start_year() != SEASON_FIRST_YEAR) {
         fprintf(stderr, "recomp: season dates: test shift for %d, then %d again\n", atoi(re), season_start_year());
@@ -765,14 +708,7 @@ RT_WRAP(00524d50, database_load_files)
 void o_0081ce00(void);
 
 /* Start New Game, cdecl, no arguments: it loads the database only when no nation is loaded ([0xae23a8] is 0,
- * 0x81ce06). After Back from Select League(s) the data of the first start stays in memory. When the player has
- * chosen another season or database since that load, the tables are freed first, so this start loads the data
- * of its own season and database. The original frees the same way in two places: load_game frees the tables
- * before it reads a save (0x82abe1..0x82abf2: when [0xae23a8] is set, 0x528080, then 0x524d10), and the loader
- * frees the old tables itself (0x528540 calls 0x528080 at 0x5285a8). After the load 0x81ce00 builds the Select
- * League(s) globals again (0x827d50, then key_nation_build_table 0x667150 with the year of the game date, called
- * at 0x81cf32 and 0x81cf37). Not while a game runs. The base game never gets here with data in memory from
- * another choice. */
+ * 0x81ce06). */
 RT_WRAP(0081ce00, start_new_game)
 {
     if (loaded && !season_game_on() && season_code_on() && rd32(g_mem, 0xae23a8u) &&
@@ -848,9 +784,7 @@ static void text_at(uint32_t a, char *out, size_t room)
     out[i] = 0;
 }
 
-/* The first and last career years of each staff row with this name. They are read at the load: at the first
- * turn the staff history rows no longer point at these staff rows (seen in the test; inference: the new game
- * builds its own career records from the table). */
+/* The first and last career years of each staff row with this name. */
 static void log_careers(const char *want)
 {
     uint32_t staff = rd32(g_mem, STAFF_PTR), n = rows_of(T_STAFF, STAFF_COUNT);

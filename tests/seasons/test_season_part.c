@@ -1,13 +1,5 @@
-/* The whole season part of a save (season_change.c): the write puts exactly the bytes that the size gives, and
- * a part read back writes the same bytes. The save (season.c add_part) allocates PART_SIZE + the size with
- * malloc and the write fills it, so a write past the size overruns that heap block. In 0.6.0 the empty row A18
- * list at the end of the part stored a count of 4 bytes that the size left out (0.6.1 items 4 and 10). On glibc
- * (Linux) that overrun hits the header of the next chunk when the block has no slack: a request of 16 * k + 5 to
- * 16 * k + 8 bytes. free() then stops the program ("double free or corruption"), after the original save wrote
- * the file and before the part went in, and the load of that save stops at the box "index.cpp 5809". A 2001/02
- * game first has news and renames in its part at the 2002 season change, so its saves from about June 2002
- * crashed on Linux. The test runs parts with 0 to 15 bytes of news text, so the block size takes every value
- * mod 16. ctest season_part. */
+/* The whole season part of a save (season_change.c): the write puts exactly the bytes that the size gives, and a part
+ * read back writes the same bytes. */
 #include "win.h"
 #include "season_rules.h"
 #include "season_change.h"
@@ -94,9 +86,7 @@ static void check(int ok, const char *text)
 
 static uint32_t put32(uint8_t *p, uint32_t v) { memcpy(p, &v, 4); return 4; }
 
-/* A part as a save of a 2001/02 game after the 2002 change holds it: one news field of 2002 with len bytes of
- * text, two renames (the French first and second division), the season point 2002 and an empty row A18 list,
- * which has no bytes. */
+/* A part as a save of a 2001/02 game after the 2002 change holds it. */
 static uint32_t make_part(uint8_t *p, uint32_t len)
 {
     uint32_t at = put32(p, 1);
@@ -262,7 +252,7 @@ static void goals_test(void)
 }
 
 /* Version 5 (0.6.2 slice 4b): the marks of qualifying campaigns in the original's shape, after the caps and goals
- * fields. A mark holds the record id (the slot of the table [0xadadfc]) and the campaign year +0x40 of the object. */
+ * fields. */
 static void marks_test(void)
 {
     static uint8_t in[ROOM], out[ROOM];
@@ -342,8 +332,7 @@ int main(void)
         check(read == 1 && size == n && !past && !memcmp(in, out, n), text);
     }
     /* 0.6.2 faults 23 and 31: a part with news in each season from 2001 to 2301 (301 seasons, more than 200) and the
-     * season point 2301 reads back, and writes the same bytes. Up to 0.6.1 the read refused more than 200 seasons and
-     * a season or point after 2100. */
+     * season point 2301 reads back, and writes the same bytes. */
     {
         static uint8_t in[16384], out[16384];
         uint32_t at = put32(in, 301);

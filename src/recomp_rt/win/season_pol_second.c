@@ -1,73 +1,4 @@
-/* Poland: reserve sides follow the real rule (open item 243, 0.7.2).
- *
- * The real rule by season (notes and quotes: run-logs/0.7.2-nor-b/research-pol.md, outside the repo; all read on
- * 14 November 2026). The game plays the top two tiers: the Ekstraklasa (the I liga before 2008/09) and the Second
- * Division (the II liga before 2008/09, the I liga from 2008/09).
- * - 2001/02 to 2007/08: no reserve side plays the top two tiers (the "szczebel centralny"). No rule text was found.
- *   The cases: Legia II won its III liga group in 2000/01 and "jako druzyna rezerw nie mogla awansowac na szczebel
- *   centralny", Jagiellonia (second) went up; Amica II won its group in 2001/02, "nie mogla awansowac do II ligi",
- *   Aluminium Konin (second) went up (pl.wikipedia "III liga polska w pilce noznej (2001/2002)" and "(2002/2003)").
- *   No reserve side is in an old I or II liga table of 2000/01 to 2007/08, and the text of 2008 keeps the bar, so the
- *   bar runs in every season from 2001/02.
- * - 2008/09 to 2018/19: PZPN Zarzad uchwala IX/140 of 3 and 7 July 2008, § 2 ust. 8: a reserve side plays at most
- *   the III liga ("kluby Ekstraklasy, I i II ligi ... do III ligi wlacznie" to 2011; from 2011/13 an Ekstraklasa
- *   club's reserve side "do II ligi wlacznie", tier 3, still in the text after V/98 of 23 May 2018), and none goes up
- *   into a class of its first team. The II liga of 2008 to 2014 promotes a top-two side only when it is not the
- *   reserve side of an Ekstraklasa or I liga club (pl.wikipedia "II liga polska w pilce noznej"). So no reserve side
- *   plays the top two tiers. When the first team comes down, its reserve side moves down a class at once. A barred
- *   place goes to the next club of the table (Korona Kielce II won its III liga group in 2008/09 and LKS Nieciecza,
- *   second, went up).
- * - From 2019/20: the consolidated text of IX/140 of 4 November 2020, § 2 ust. 6 to 8: a reserve side plays only
- *   classes below that of its first team, two sides of a club never play one class, and a reserve side moves down
- *   when its first team comes down into its class. No tier limit is left, so a reserve side of an Ekstraklasa club may
- *   play the Second Division (Slask Wroclaw II played the I liga play-off of 2025/26), and no reserve side plays the
- *   Ekstraklasa. Which amendment dropped the limit (one of March 2019 to November 2020) I don't know: for 2019/20 and
- *   2020/21 both texts bar the Ekstraklasa and a reserve side in its first team's class, and for the rest (a reserve
- *   side of an Ekstraklasa club in the Second Division) these seasons keep the game's current behaviour, which lets
- *   it play there.
- * In every case found a barred place goes to the next club of the table.
- *
- * The original. PolFirst::start_new_season 0x7c9740 (thiscall, this the Ekstraklasa) calls the promotion chain
- * (vtable +0xb0, PolFirst::process_promotion_relegation_chain 0x7ca490, at 0x7c9753: league_promote_and_relegate
- * 0x689c80 moves the rows of status 0 or 5 of the Second Division up and the rows of status 3 of the Ekstraklasa's
- * spring stage down), then pol_first_promote_lower_division_clubs 0x7ca030 (at 0x7c975b), and adds 1 to the season
- * year +0x40 only after it (0x7c9791). 0x7ca030 lists the Polish clubs (club +0x53 the nation [0x9cf430]) whose division
- * (club +0x57) is the Polish Lower Division [0x9cf868] (0x7ca0e7..0x7ca109), and with 4 or more (0x7ca132) sorts them by
- * reputation and shuffles the top band (comp_util_sort_and_shuffle_top_clubs 0x4afbd0 with 4 picks at 0x7ca140),
- * moves the first 4 into the Second Division [0x9cf85c] (League::move_club_to_division 0x6830b0 at 0x7ca16f), then
- * sends the clubs of the Second Division's table rows from place (clubs +0x3e) - (down +0xc1) to the last
- * (League::get_table_row 0x6826d0 at 0x7ca1b4) to the Lower Division (League::relegate_club_to_division 0x6831a0 at
- * 0x7ca1be). No step tests a reserve side, and club_get_linked_b_team 0x540a50 has no Polish pairs (0x540af6..
- * 0x540b12). So a reserve side with a high reputation goes up into the Second Division, and on by the table.
- * PolSecond::set_up_rules 0x7cbf40 gives the Second Division 2 promotion places (+0xbe) and 2 play-off places (+0xbf,
- * PolSecond::create_play_off_stage 0x7cc290 takes the rows of status 1).
- *
- * The fix (season games, season_game_changes; the rule of the season that starts, through season_rule_year: with
- * changing rules off, the rule of the start year in every season, so the base game of 2001 keeps the original).
- * - A reserve side: a Polish club whose name passes season_clubs_reserve_name, or a name of PARENTS, except the first
- *   teams of FIRST_TEAMS. Its first team: the Polish club named as the reserve side less its last word (exact, case
- *   aside), else the names of PARENTS. Over the season databases every reserve side of the Lower Division finds its
- *   first team this way (run-logs/0.7.2-nor-b/pol/names-check.txt).
- * - During the season: before each 0x684cd0 (the shared wrap of season_second_teams.c) of the Second Division, a
- *   reserve side gets the original's mark 0xfc (0x684dea..0x68518b), so the next club takes the title, promotion and
- *   the play-off. A save from the days after the table was complete: st_shift_up before the chain 0x7ca490 and before
- *   the play-off 0x7cc290 hands the places on.
- * - The wrap of 0x7ca030 (after the chain, so a first team's new division counts):
- *   a reserve side of the Ekstraklasa (an older game) goes to the Lower Division (0x6831a0), and the best placed
- *   club of the Second Division's table still in that division goes up in its place (0x6830b0);
- *   a reserve side of the Second Division that the rule bars goes to the Lower Division after the call. For each
- *   such place, and each club that went up from the Second Division above, one club fewer goes down (the down count
- *   +0xc1 is lowered for the call), so the best placed club of the zone stays up. With no club of the zone left, the
- *   club of the Lower Division with the highest reputation goes up after the call (never one just sent down);
- *   a reserve side of the Lower Division that the rule bars reads as no division for the call, so the next club of
- *   the shuffled list goes up (as the original's own rule for Spain, 0x8504c9..0x8504ec).
- * - The club moves of a new game put no barred reserve side into the two divisions (barred_at_start).
- *
- * Test switches (tests/seasons/pol_second_run.py): RECOMP_POL_SECOND=off (the original), RECOMP_POL_SECOND_LOG=1 (the
- * clubs held, moved and the census of each change), RECOMP_TEST_POL_SECOND_REP=1 (each reserve side of the Lower
- * Division gets the highest reputation before the call), RECOMP_TEST_POL_SECOND_YEAR=<y> (the rule of season y in place
- * of the real one), RECOMP_TEST_POL_SECOND_PLACE=1 (before the call, the reserve sides of the Lower Division swap
- * divisions with the weakest clubs of the Second Division above the zone, as a game of an older build). */
+/* Poland: reserve sides follow the real rule (open item 243, 0.7.2). */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -350,8 +281,7 @@ RT_WRAP(007ca030, pol_second_lower)
                 break;
             }
         }
-        /* The barred reserve sides of the Second Division above the zone: one place of the zone stays up for each.
-         * The zone shrinks as places stay up, so count again until no more is found. */
+        /* The barred reserve sides of the Second Division above the zone: one place of the zone stays up for each. */
         int base = keep;
         for (int again = 1; again && !rt_unwinding;) {
             int start = n - down + keep, k = 0;
@@ -442,7 +372,7 @@ static void pol_before_status(uint32_t league)
 }
 
 /* PolFirst::process_promotion_relegation_chain 0x7ca490 (vtable +0xb0 of PolFirst, called at 0x7c9753), thiscall, one
- * argument (ret 4). Not 0x689c20, so the shared hooks before_chain do not run for Poland. */
+ * argument (ret 4). */
 void o_007ca490(void);
 RT_WRAP(007ca490, pol_second_chain)
 {
@@ -455,9 +385,7 @@ RT_WRAP(007ca490, pol_second_chain)
 }
 
 /* Before PolSecond::create_play_off_stage 0x7cc290 (thiscall, no arguments; it takes the rows of status 1): the
- * places of barred reserve sides go on to the next clubs. The one wrap of 0x7cc290 is the I liga play-off of issue 92
- * (season_pol_first.c, pol_second_playoff), which calls this first. Issue 92's own play-off (season_playoffs_build_for) picks its rows by place; its reserve test (barred, season_playoffs.c)
- * asks season_second_barred, so it skips a reserve side that this file bars (season_pol_barred). */
+ * places of barred reserve sides go on to the next clubs. */
 void season_pol_second_before_playoff(uint32_t league)
 {
     if (league == st_league_of(KEY_SECOND) && rule_on()) {

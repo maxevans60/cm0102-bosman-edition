@@ -1,5 +1,4 @@
-/* The calls of the forms of the Brazilian state championships (0.7.4 slice 21d, item S17): season_bra_form.h. No game
- * memory, no game call, and nothing random: the same form gives the same fixtures in every run. */
+/* The calls of the forms of the Brazilian state championships (0.7.4 slice 21d, item S17): season_bra_form.h. */
 #include "season_bra_form.h"
 
 #include <string.h>
@@ -72,8 +71,8 @@ static int holds(const int *list, int n, int club) {
     return 0;
 }
 
-/* The club of a reference that may read the stages before limit only: a list of stage i means the season before it, also
- * when it is asked for again later. */
+/* The club of a reference that may read the stages before limit only: a list of stage i means the season before it,
+ * also when it is asked for again later. */
 static int ref_before(const BraForm *f, const BraSeason *s, BraRef r, const int *taken, int ntaken, int limit) {
     if (r.stage == BRA_FIELD)
         return r.what == BRA_PLACE && r.a >= 1 && r.a <= f->clubs ? r.a - 1 : -1;
@@ -191,8 +190,7 @@ int season_bra_form_next(const BraForm *f, BraSeason *s, int i) {
     return f->stages;
 }
 
-/* The clubs by "better ranked" of ties stage i, best first. One table stage is its own table (the game's order, with carry,
- * bonus and its level rules), its clubs before the others. Anything else counts the matches. */
+/* The clubs by "better ranked" of ties stage i, best first. */
 static void ranking(const BraForm *f, const BraSeason *s, int i, int *order) {
     uint16_t mask = f->stage[i].rank & (uint16_t)~BRA_RANK_PLACE;
     overall(f, s, mask, i, order);
@@ -536,8 +534,7 @@ static int draw(Colouring *q, int below) {
     return (int)((q->seed >> 8) % (uint32_t)below);
 }
 
-/* Swaps two colours along the path that starts at v with colour c (v has no edge of colour d). Does nothing and returns 0
- * when the path ends at stop. */
+/* Swaps two colours along the path that starts at v with colour c (v has no edge of colour d). */
 static int swap_path(Colouring *q, int v, int c, int d, int stop) {
     int path[BRA_CLUBS_MAX], len = 0, w = v;
     for (int k = c; q->at[w][k] >= 0; k = c + d - k) {
@@ -555,11 +552,7 @@ static int swap_path(Colouring *q, int v, int c, int d, int stop) {
     return 1;
 }
 
-/* Across: in the least number of colours. That is the most meetings of one position, and one more only when the matches
- * do not fit (Hoffman and Rodger, 1992). An edge with no free colour takes one after a swap of two colours along a path.
- * When the path is of no use the edge pushes another one out, and now and then a swap elsewhere changes the colouring. It
- * works on the groups largest first, so that the order of the groups has no part in it (the ctest runs every set of
- * sizes, so that no set runs out of steps). */
+/* Across: in the least number of colours. */
 static int across_rounds(const BraStage *g, int n, Single *x) {
     uint8_t vertex[BRA_CLUBS_MAX], group[BRA_CLUBS_MAX];    /* a position, and its place in the order of the sizes */
     int by[BRA_GROUPS_MAX], start[BRA_GROUPS_MAX], first = 0, v = 0;
@@ -633,9 +626,7 @@ static int across_rounds(const BraStage *g, int n, Single *x) {
     return 1;
 }
 
-/* Home and away: each position's matches go in pairs, in the order of the rounds and one of each pair at home. The pairs
- * link the matches into paths and rings, which are walked in one direction (end[0] at home). Inside and across make their
- * pairs apart, and the two that are left over make the last pair, so each of the three counts is within one. */
+/* Home and away: each position's matches go in pairs, in the order of the rounds and one of each pair at home. */
 static void home_and_away(Single *x, int n) {
     int link[EDGES_MAX][2], seen[EDGES_MAX] = {0};  /* the match after this one at that end, or -1 */
     memset(link, -1, sizeof link);

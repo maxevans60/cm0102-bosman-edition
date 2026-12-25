@@ -1,24 +1,4 @@
-/* The holiday rule options of 0.8.7 (issues 211 and 258), all off by default. Research:
- * docs/research/2026-12-15-holiday.md. The return on a set date is in holiday_next.c.
- *
- * Holiday: sell only listed players (RULE_HOLIDAY_SELL_LISTED). Only with the holiday setting "Reject all offers below
- * asking price". A bid for a player of the club on holiday who is not on the transfer list takes the reject at 0x8c8266
- * (original_faults.c, rt_holiday_below_asking). A listed player keeps the rule of the setting: a bid below his asking
- * price is rejected. Listed is the contract bit of staff_is_transfer_listed 0x5444a0 (contract +0x4e bit 0). A player
- * who asked to leave is not listed in this sense.
- *
- * Holiday: assistant keeps squad places (RULE_HOLIDAY_KEEP_SQUAD). On holiday the computer code runs for the club
- * (0x600a50 with ignore_holiday 0). Two routines then move first-team players to the reserves, and the first also
- * moves reserve players up (move_to_first_team 0x4cc0b0 at 0x83e770 and 0x83e80f), which is held back too: the squad assessment
- * 0x83cb40 (CONTRACT_MANAGER::move_to_reserves 0x4cc0f0 at 0x83d3f4, 0x83dc66, 0x83dcbc, 0x83e456, 0x83e60e, 0x83e84a)
- * and the update after a match 0x4ca6d0 (toggle_squad_placement 0x4cbd20 at 0x4cb02b). With the option on, a move
- * to the reserves of a club whose human manager is on holiday does not happen. The assessment goes on, so the buying
- * is as before.
- *
- * Holiday: stop for a national squad (RULE_HOLIDAY_NATIONAL). NationalTeams::select_squad 0x76c120 asks a human to
- * pick (news 0x1e) only when the manager is not on holiday (0x76c58b); on holiday the computer picks. With the option
- * on, a senior pick (slot 0) for a side with a human manager on holiday ends his holiday first (holiday_end,
- * holiday_next.c), so the original asks him. The request comes 14 days before the fixture (0x76b12b). */
+/* The holiday rule options of 0.8.7 (issues 211 and 258), all off by default. */
 #include "win.h"
 #include "rules.h"
 #include "holiday_rules.h"
@@ -36,7 +16,7 @@
 #define TOGGLE_RET 0x4cb030u       /* the return of the call at 0x4cb02b in update_after_match */
 
 /* RECOMP_HOLIDAY_LOG=1 (a test aid): one line for each squad move to the reserves of a club on holiday, held back or
- * allowed. With the option off the line needs the club test as well, which changes nothing in the game. */
+ * allowed. */
 static int log_on(void)
 {
     static int on = -1;
@@ -94,9 +74,7 @@ int holiday_loan_listed(uint32_t club) { return rule_on(RULE_HOLIDAY_LOAN_LISTED
 
 void o_004cc0f0(void);
 
-/* CONTRACT_MANAGER::move_to_first_team 0x4cc0b0, thiscall (staff, club), ret 8. The calls of the squad assessment on
- * holiday (0x83e770, 0x83e80f) pair with the moves to the reserves, so they are held back too. The two calls that run
- * only off holiday (0x83d2a5, 0x83d2d7) are not touched. */
+/* CONTRACT_MANAGER::move_to_first_team 0x4cc0b0, thiscall (staff, club), ret 8. */
 void o_004cc0b0(void);
 RT_WRAP(004cc0b0, holiday_move_to_first_team)
 {
@@ -109,8 +87,7 @@ RT_WRAP(004cc0b0, holiday_move_to_first_team)
     if (!rt_unwinding) o_004cc0b0();
 }
 
-/* CONTRACT_MANAGER::move_to_reserves 0x4cc0f0, thiscall (staff, club), ret 8. Only the calls of the squad assessment
- * are held back: the new regens (0x7a7098) and the config loans (0x8bf61b) of a club on holiday keep the original. */
+/* CONTRACT_MANAGER::move_to_reserves 0x4cc0f0, thiscall (staff, club), ret 8. */
 RT_WRAP(004cc0f0, holiday_move_to_reserves)
 {
     uint32_t ret = rd32(g_mem, cpu.esp);

@@ -1,22 +1,5 @@
 /* International competitions in the original (0.6.0 slice 27): the host table and Australia's move to Asia
- * (season_intl.h). Research and evidence: docs/research/2026-10-18-international.md.
- *
- * Hosts. HostCountry::init_default_table 0x5f9970 fills the host table (global 0xb5e134: +0 the rows, +4 the
- * count as a word) with 57 rows of 0x22 bytes at a new game; the constructor 0x5f97c0 then sorts them by year
- * and date (0x5f995a, comparator 0x5fb3f0). A load reads the rows of the save instead (0x5fb160). Row: +0 the
- * key id of the competition (the value of its key global, as 0x9cf79c), +4 the year (word, 0 = every year),
- * +6/+0xa, +0xe/+0x12, +0x16/+0x1a three host pairs (nation ids, -1 for none), +0x1e the choice (0 to 2 the
- * chosen pair, 0xfd fixed, 0xfe not decided), +0x1f the decision day, +0x21 the years that the row moves on
- * 1 January once it lies in the past (HostCountry::daily_update 0x5fa850, 0x5faafa). find_hosts 0x5fa730 takes
- * the first row of the competition with the year, or with year 0, and returns pair 1 of a fixed row. In a
- * season game the wrap of 0x5f9970 writes the hosts of the table into the row of each edition from the start
- * year (a new row where the original has none): pair 1, choice fixed, no move. The other rows stay.
- *
- * Australia. The confederation of a nation is its continent pointer at nation +0x71 (sweep section 8).
- * Australia joined the AFC on 1 January 2006 (int-world row int-world-49). A season game from 2006/07 starts
- * with Australia in Asia; a game with changing rules on from an earlier season moves it on the first update
- * day from 1 January 2006. The fixed Oceania lists of the original then get New Zealand or another Oceania
- * nation in its place. */
+ * (season_intl.h). */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -33,8 +16,9 @@
 #include <string.h>
 #include <strings.h>
 
-#define HOSTS 0xb5e134u                 /* HostCountry *: the object has +0 the rows, +4 the count (word);
-                                         * find_hosts gets ecx = [0xb5e134] (0x92daa2) */
+#define HOSTS 0xb5e134u                 /* HostCountry *: the object has +0 the rows, +4 the count (word); find_hosts
+                                         * gets ecx = [0xb5e134] (0x92daa2).
+                                         * */
 #define ROW_SIZE SEASON_INTL_ROW_SIZE
 #define ROW_COMP 0x0u
 #define ROW_YEAR 0x4u
@@ -73,15 +57,15 @@
 #define ROW_COMPARE 0x005fb3f0u
 #define NATIONAL_TEAM 0x0053b3d0u       /* the national team club of a nation record, cdecl (nation) */
 #define GAME_RANDOM 0x0090cfc0u         /* utils_random, cdecl (n): 0 to n - 1 (the draw of 0x5faaa0) */
-#define DAY_NEVER 0x7fffu               /* a decision day that daily_update never meets (it compares the word
-                                         * +0x1f with the day of the year, 0x5faa1f, 0x5faa75) */
+#define DAY_NEVER 0x7fffu               /* a decision day that daily_update never meets (it compares the word +0x1f
+                                         * with the day of the year, 0x5faa1f,
+                                         * 0x5faa75). */
 #define KEY_OFC 0x9cf8a0u               /* the key of the OFC Nations Cup (no host row: it calls no find_hosts) */
 #define KEY_EURO 0x9cf7a4u
 #define COMP_OBJECTS 0xadadfcu       /* the competition objects by key id (read at 0x777b29) */
 #define CHOICE_OPEN 0xfeu               /* not decided: drawn 5 years before (0x5faa9b..0x5faaae) */
 
-/* The key global of each class with host rows (the comp column of init, read by find_hosts). The Oceania
- * Nations Cup has no host row (it calls no find_hosts). */
+/* The key global of each class with host rows (the comp column of init, read by find_hosts). */
 static const struct { const char *file; uint32_t key; } host_comps[] = {
     {"world_cup", 0x9cf79cu}, {"euro_champ", 0x9cf7a4u}, {"african_nations", 0x9cf7acu},
     {"olympics", 0x9cf7a0u}, {"goldcup", 0x9cf7a8u}, {"asia_nations", 0x9cf790u}, {"fifa_confed", 0x9cf964u},
@@ -89,12 +73,10 @@ static const struct { const char *file; uint32_t key; } host_comps[] = {
 #define HOST_COMPS ((int)(sizeof host_comps / sizeof host_comps[0]))
 #define KEY_CONFED 0x9cf964u
 /* The last year of the host rows that hosts_apply writes and checks: 4 years after the last rules row, as up to
- * 0.6.1. The hosts after the table are slice 5 of 0.6.2. */
+ * 0.6.1. */
 #define HOST_ROWS_LAST (SEASON_RULE_LAST + 4)
 /* The year that the Confederations Cup row of every year moves to: the never year of the ended class
- * (season_intl_rules.c NEVER_YEAR, 0.6.2 open item 13). Up to 0.6.1 it was 2200, which a game to 2300 reaches.
- * hosts_apply runs only at a new game and at the first season change of a 2001 game, so a row that a save of 0.6.1
- * holds at 2200 stays there (slice 4b). */
+ * (season_intl_rules.c NEVER_YEAR, 0.6.2 open item 13). */
 #define CONFED_ANY_YEAR 2999
 
 static int logging(void)
@@ -163,8 +145,7 @@ static int australia_in_asia(void)
     return aus >= 0 && continent_id(aus) == rd32(g_mem, CONTINENT_ASIA);
 }
 
-/* Moves Australia from Oceania to Asia: its continent pointer becomes that of an Asian nation. Returns 1 when
- * it moved. The pointer is the data's own, so a save keeps it. */
+/* Moves Australia from Oceania to Asia: its continent pointer becomes that of an Asian nation. */
 static int australia_to_asia(void)
 {
     int aus = key_nation(KEY_AUSTRALIA);
@@ -181,21 +162,13 @@ static int australia_to_asia(void)
     return 0;
 }
 
-/* The Oceania section leaves New Caledonia out (0x91fc89) and needs 10 entrants (0x91fbda). With Australia in
- * Asia, New Caledonia (a FIFA member from 2004, in the 2010 qualifying) takes its place, so the count stays. */
+/* The Oceania section leaves New Caledonia out (0x91fc89) and needs 10 entrants (0x91fbda). */
 uint32_t rt_intl_oceania_left_out(uint32_t id)
 {
     return australia_in_asia() ? 0xffffffffu : id;
 }
 
-/* The Oceania ruling body RbOceania (slot 35 of the Discipline object's 43 rule sets) at a load. The rule-set load
- * 0x55d420 makes it only when a selected nation of the key nation table has the continent Oceania
- * (key_nation_continent_has_selected_nation 0x6699d0 on [0x9cfa18] at 0x55deac, 0x55deb6), and then reads its data;
- * the save 0x555dd0 writes every rule set that exists (0x555f2e..0x555f4a). A game with changing rules on from
- * 2005/06 or before makes the body for a selected Australia, which moves to Asia on 1 January 2006 (intl_entry).
- * A later load then left the body out and read the rest of discipline.dat (the ban array, the nation index) from
- * the wrong place: the box discipline..cpp 1149 and a damaged heap. 1 when this game moved a selected Australia,
- * so the load makes the body that its save holds. The base game never moves Australia. */
+/* The Oceania ruling body RbOceania (slot 35 of the Discipline object's 43 rule sets) at a load. */
 uint32_t rt_discipline_oceania_body(void)
 {
     if (!season_intl_on() || !season_changing_rules() || season_start_year() >= AUSTRALIA_TO_ASIA) return 0;
@@ -203,22 +176,7 @@ uint32_t rt_discipline_oceania_body(void)
     return aus >= 0 && g_mem[nation_at(aus) + 0x11cu] != 0 && australia_in_asia();
 }
 
-/* The Oceania entry (open item 82). Its creator (key_nation_create_all_comps 0x669180 calls it for each entry at a
- * new game and at a load; tools/recomp/oceania_entry.py) makes the OFC Champions League (OceaniaClubChamp, constructor 0x796fd0 at 0x83207e) only
- * when a selected nation of the key nation table has the continent Oceania (0x6699d0 on entry +4 at 0x831f7a, je
- * 0x8320aa at 0x831f84). The save 0x6692f0 writes every object of every entry (vtable +0x1c, 0x669314). A game made
- * from 2005/06 or before with Australia selected makes the object, and Australia moves to Asia on 1 January 2006: a
- * later load made no object, so the OFC Champions League stopped after the season of the first load (2011 or 2012 in
- * the run set), and every save after packed the old part file again. 1 in that game, so the load makes the object
- * whose part its save holds. The same test as the Oceania ruling body above; the base game never moves Australia.
- *
- * 0.7.4 slice 28b (C30): a game that starts in 2006/07 or later holds Australia in Asia from its first day, and Oceania
- * has no other nation of the key table, so no such game made the OFC Champions League. The object is made there when
- * Australia is selected (as in a game from 2001 to 2005), at a new game and at a load. A save with no part of the
- * object gives a new edition (the constructor: the load 0x687b10 returns 0 at 0x79706f, then 0x797077 on). The
- * Oceania ruling body is not made in these games: the rule-set load reads its data from the save (above), and the
- * discipline code takes a competition with no body (0x55ca2c, 0x556231, 0x55d2e9, 0x55d39b), so a card in this
- * competition gives no ban there. */
+/* The Oceania entry (open item 82). */
 static int oceania_entry_asia(void)
 {
     if (!season_intl_on() || !season_chain_on() || season_start_year() < AUSTRALIA_TO_ASIA) return 0;
@@ -234,11 +192,7 @@ uint32_t rt_oceania_entry_kept(void)
     return kept;
 }
 
-/* The Asian entry's creator has the same test (0x6699d0 on entry +4 at 0x831c6b, je 0x831e5b at 0x831c75). In that
- * game with no Asian nation selected but Australia, the new game made no Asian object, and a load after the move made
- * them with no part in the save (new editions, so a game with a load played other competitions than one without).
- * 1 there, so the load keeps the entry as the new game made it. The walk of 0x6699d0: the key nation entries of 0x48
- * bytes from 0xb63d60 to 0xb64738, entry +0 the nation, nation +0x71 the continent, +0x11c selected. */
+/* The Asian entry's creator has the same test (0x6699d0 on entry +4 at 0x831c6b, je 0x831e5b at 0x831c75). */
 uint32_t rt_asia_entry_left_out(uint32_t continent)
 {
     if (!rt_discipline_oceania_body()) return 0;
@@ -260,11 +214,8 @@ static int day_of(int month, int day)
     return month >= 1 && month <= 12 && day >= 1 ? first[month - 1] + day - 1 : DEFAULT_DAY;
 }
 
-/* Writes the hosts of an edition into a row: pair 1 the first two hosts that the data holds, the other pairs
- * none, the choice fixed and no move. More hosts (three for the 2026 World Cup, six for 2030; slice 29) go into
- * the fields of pairs 2 and 3 (+0xe to +0x1a) in order: find_hosts 0x5fa730 reads pair 1 only for a fixed row,
- * so the original's code never sees them; season_intl_host_ids reads all six. The save keeps every row
- * (0x5fb3ce), so a load keeps them. */
+/* Writes the hosts of an edition into a row: pair 1 the first two hosts that the data holds, the other pairs none,
+ * the choice fixed and no move. */
 static void row_write(uint32_t row, uint32_t key, const SeasonIntlEdition *e)
 {
     int ids[6] = {-1, -1, -1, -1, -1, -1}, n = 0;
@@ -286,9 +237,7 @@ static void row_write(uint32_t row, uint32_t key, const SeasonIntlEdition *e)
     for (int k = 0; k < 6; k++) wr32(g_mem, row + ROW_PAIRS + 4u * (uint32_t)k, (uint32_t)ids[k]);
     wr8(g_mem, row + ROW_CHOICE, CHOICE_FIXED);
     wr8(g_mem, row + ROW_CYCLE, 0);
-    /* Open item 40: daily_update puts every row of the year 5 years ahead on its decision day on the news list,
-     * fixed rows too (0x5faa7f), and the news of a row with no host has no text (NewsItem::write_text 0x77bc80
-     * skips the body for host -1, 0x77cb91). A row with no host (the Euros of 2020 and 2028) gets no such day. */
+    /* Open item 40. */
     if (!n) wr16(g_mem, row + ROW_DAY, DAY_NEVER);
     if (logging()) {
         fprintf(stderr, "recomp: season intl: host %s %d: ", e->file, e->year);
@@ -306,8 +255,7 @@ static uint32_t row_find(uint32_t rows, int count, uint32_t key, int year)
     return 0;
 }
 
-/* The hosts of a fixed row of the table (slice 29): up to six nation ids in the order of the table (row_write).
- * Gives the count; 0 for no fixed row of that competition and year. */
+/* The hosts of a fixed row of the table (slice 29): up to six nation ids in the order of the table (row_write). */
 int season_intl_host_ids(uint32_t key, int year, int ids[6])
 {
     uint32_t obj = rd32(g_mem, HOSTS), rows = readable(obj) ? rd32(g_mem, obj) : 0;
@@ -325,9 +273,7 @@ int season_intl_host_ids(uint32_t key, int year, int ids[6])
     return n;
 }
 
-/* 0.6.2 item 181: the edition of the table of a class and year that a 2001 game plays with the original's host row
- * (its season 2001/02: the rows of the table come at the first season change, host_init), with changing rules on;
- * else NULL. Its hosts that the data holds go to ids (at most 6), their count to *n. */
+/* 0.6.2 item 181. */
 static const SeasonIntlEdition *first_season_edition(const char *file, int year, int32_t ids[6], int *n)
 {
     const SeasonIntlEdition *e = file ? season_intl_table_edition(file, year) : NULL;
@@ -346,13 +292,8 @@ static const SeasonIntlEdition *first_season_edition(const char *file, int year,
     return e;
 }
 
-/* 0.6.2 item 181: at the draw of an edition of 2001/02 in a 2001 game with changing rules on, its host row takes
- * the hosts of the table when the original's row names others (season_intl_row_draw_hosts). Of the editions of
- * 2001/02 only the Africa Cup of Nations 2002 differs: the original names Egypt (0x5f9f19), the table Mali. The
- * World Cup 2002 row names South Korea and Japan (0x5f9a21, 0x5f9a2c, pair 1 chosen at 0x5f9a1b) and the Copa
- * America 2001 row Colombia (0x5fa1d3), as the table does. The new game stays the base game (Q152); the row
- * changes first at the draw, so the entrants, the venues (0x85c61c) and the history host (rt_intl_history_host)
- * all take the table's host. */
+/* 0.6.2 item 181: at the draw of an edition of 2001/02 in a 2001 game with changing rules on, its host row takes the
+ * hosts of the table when the original's row names others (season_intl_row_draw_hosts). */
 void season_intl_draw_hosts(const char *file, int year)
 {
     int32_t ids[6];
@@ -369,14 +310,13 @@ void season_intl_draw_hosts(const char *file, int year)
                            win_str(nation_at(ids[0]) + NATION_NAME));
 }
 
-/* ---- The host rows after the table (0.6.2 slice 5, decisions Q4, Q5, Q6, Q32) ---- */
+/* ---- The host rows after the table ---- */
 
 /* A nation that no longer exists has no continent (the data load links an id of -1 as null; the old record of a
  * renamed nation, dead_records): original_faults.c rt_national_vacancy. */
 static int nation_alive(int id) { return nation_valid(id) && readable(rd32(g_mem, nation_at(id) + NATION_CONTINENT)); }
 
-/* Q32: a host of the rotation must still exist, and the OFC Nations Cup leaves out the nations that left Oceania
- * (Australia, its 2004 host, in the AFC from 2006). */
+/* a host of the rotation must still exist, and the OFC Nations Cup leaves out the nations that left Oceania (Australia, its 2004 host, in the AFC from 2006). */
 static int host_alive(const char *file, const char *names)
 {
     int id = nation_by_names(names);
@@ -409,8 +349,7 @@ static int pair_valid(uint32_t row, int k)
     return (a == -1 || nation_alive(a)) && (b == -1 || nation_alive(b));
 }
 
-/* Q32 for one row: the rotation host of its class and year as a fixed row (all three pairs name nations that no
- * longer exist). 0 when the class has no live host in its table. */
+/* the rotation host of its class and year as a fixed row (all three pairs name nations that no longer exist). 0 when the class has no live host in its table. */
 static int row_rotate(uint32_t row)
 {
     const char *file = file_of_key(rd32(g_mem, row + ROW_COMP));
@@ -424,8 +363,8 @@ static int row_rotate(uint32_t row)
     return 1;
 }
 
-/* The pair of a drawn row: the original's draw r, else (Q6) a pair drawn again from the valid others, else (Q32)
- * the rotation host, fixed. Gives the choice byte. */
+/* The pair of a drawn row: the original's draw r, else (Q6) a pair drawn again from the valid others, else the
+ * rotation host, fixed. */
 static uint32_t row_pick(uint32_t row, uint32_t r)
 {
     int valid[3];
@@ -449,8 +388,7 @@ static uint32_t row_pick(uint32_t row, uint32_t r)
 }
 
 /* HostCountry::daily_update 0x5fa850, at 0x5faaae: the draw of a row 5 years before its finals stores random(3)
- * (0x5faaa0) as the choice. In a season game a pair that names a nation that no longer exists is drawn again
- * (Q6, Q32). The news of the draw (post_host_news 0x5faec0) reads the choice afterwards. */
+ * (0x5faaa0) as the choice. */
 uint32_t rt_intl_host_pick(uint32_t row, uint32_t r)
 {
     if (!season_intl_on() || !readable(row)) return r;
@@ -467,13 +405,7 @@ typedef struct {
 
 #define MAX_PLANNED 96
 
-/* The rows after the table of each class from the season `from` (Q4, Q5, Q32): the announced editions, fixed;
- * for the World Cup, Euro, Olympics and Africa Cup of Nations a copy of each of the original's rows (`taken`, by
- * slot) on the first edition after the table that takes its slot, moving on as the original's row does; for the
- * Copa America (the file goldcup, key 0x9cf7a8) and the Asian Cup one fixed row for each live host of the table,
- * in order, moving on by all of them.
- * The original's daily_update moves each row on 1 January once past (0x5faafa), and draws the host of a row that
- * is not fixed 5 years before (0x5faaa0), so the rows hold for every later year. */
+/* The rows after the table of each class from the season `from`. */
 static int plan_rows(int from, const uint8_t taken[HOST_COMPS][8][ROW_SIZE], const int have[HOST_COMPS][8],
                      PlannedRow *plan)
 {
@@ -536,11 +468,7 @@ static void plan_write(uint32_t row, const PlannedRow *p, int from)
         for (int k = 0; k < 6; k++) wr32(g_mem, row + ROW_PAIRS + 4u * (uint32_t)k, (uint32_t)p->pairs[k]);
         wr8(g_mem, row + ROW_CHOICE, (uint8_t)p->choice);
         wr16(g_mem, row + ROW_DAY, (uint16_t)p->day);
-        /* A fixed row of the original (the Africa Cup of Nations, the Olympics up to 2028): find_hosts reads its
-         * pair 1 only (0x5fa730), while season_intl_host_ids reads all six fields of a fixed row (more hosts of the
-         * table, slice 29), so the original's other pairs go (they gave Afghanistan as a third ACN host). A new game
-         * has cleared them already (hosts_unset_clean); an older save may still hold them. A host that
-         * no longer exists takes the rotation host (Q6, Q32). */
+        /* A fixed row of the original. */
         if (p->choice == CHOICE_FIXED) {
             for (int k = 2; k < 6; k++) wr32(g_mem, row + ROW_PAIRS + 4u * (uint32_t)k, 0xffffffffu);
             if (!pair_valid(row, 0)) row_rotate(row);
@@ -579,7 +507,7 @@ static void hosts_apply(uint32_t self, int from_season, int sort)
             memcpy(taken[c][k], g_mem + row, ROW_SIZE);
             have[c][k] = 1;
             /* Item 181: a row that the draw of 2001/02 gave the table's host (season_intl_draw_hosts) is copied in
-             * the original's form, as a game that starts in 2002/03 copies it. The row itself keeps its host. */
+             * the original's form, as a game that starts in 2002/03 copies it. */
             int32_t ids[6];
             int n;
             if (from_season == SEASON_FIRST_YEAR + 1 && first_season_edition(host_comps[c].file, year, ids, &n))
@@ -589,10 +517,7 @@ static void hosts_apply(uint32_t self, int from_season, int sort)
     PlannedRow plan[MAX_PLANNED];
     int planned = plan_rows(from_season, (const uint8_t (*)[8][ROW_SIZE])taken, (const int (*)[8])have, plan);
     /* The Confederations Cup row of every year (year 0, host redrawn by 0x5fab70) would come first in find_hosts,
-     * before the rows of the table: it leaves for a year that no game reaches (CONFED_ANY_YEAR). In its place each
-     * year from the start that has no edition in the table gets its own copy, so find_hosts still finds a host
-     * there: with changing rules off the original holds the cup every two years after 2017 (fifa_confed..cpp 870,
-     * 0x58c7b5, in a 2016 start on 5 January 2019). */
+     * before the rows of the table: it leaves for a year that no game reaches (CONFED_ANY_YEAR). */
     uint32_t confed = rd32(g_mem, KEY_CONFED), any = 0;
     if (confed != 0xffffffffu) {
         any = row_find(rows, count, confed, 0);
@@ -651,8 +576,8 @@ static void hosts_apply(uint32_t self, int from_season, int sort)
             row_write(row, key, e);
         }
     }
-    /* The original's rows of the classes that continue no longer move: the rows after the table take their
-     * place (a moved row would hold a second row of an edition after the table). */
+    /* The original's rows of the classes that continue no longer move: the rows after the table take their place (a
+     * moved row would hold a second row of an edition after the table). */
     for (int i = 0; i < used; i++) {
         uint32_t row = rows + (uint32_t)i * ROW_SIZE;
         const char *file = file_of_key(rd32(g_mem, row + ROW_COMP));
@@ -664,10 +589,8 @@ static void hosts_apply(uint32_t self, int from_season, int sort)
         plan_write(row, &plan[p], from_season);
         if (rt_unwinding) return;
     }
-    /* A row of the original that lies in the past moves on by its cycle on 1 January (0x5faafa) and takes a
-     * random host. A row whose move would land on an edition of the table (the 1999 Copa America row on 2011,
-     * the 2010 African Cup of Nations row on 2026) stops where it is, so the row of the table stays the only
-     * one of its year. */
+    /* A row of the original that lies in the past moves on by its cycle on 1 January (0x5faafa) and takes a random
+     * host. */
     for (int i = 0; i < used; i++) {
         uint32_t row = rows + (uint32_t)i * ROW_SIZE;
         int year = (int16_t)rd16(g_mem, row + ROW_YEAR), cycle = rd8(g_mem, row + ROW_CYCLE);
@@ -688,13 +611,8 @@ static void hosts_apply(uint32_t self, int from_season, int sort)
     }
 }
 
-/* Cup::record_season_honours 0x519a90 asks for hosts only when slot +0x88 of the competition gives 1 (0x519b84):
- * the World Cup, Euro and Olympics (0x404480). The Africa Cup of Nations, Asian Cup, Copa America, Gold Cup,
- * Confederations Cup and OFC Nations Cup give 0 (0x5dce00), so the original writes no host into their history rows
- * (+0x16, 0x519c3b; open item 18). At 0x519c2f, with no host found (ebx 0 from 0x519a98), a season game takes the
- * first host of the edition's host row (season_intl_host_ids), else of the edition (the OFC Nations Cup, which has
- * no row), else the history host of a Euro with no host place (2020, 2028). The Club World Cup keeps none: its row
- * of every year holds a random nation (0x5fab70), or the edition's host while it plays (season_kind_club_world.c). */
+/* Cup::record_season_honours 0x519a90 asks for hosts only when slot +0x88 of the competition gives 1 (0x519b84): the
+ * World Cup, Euro and Olympics (0x404480). */
 uint32_t rt_intl_history_host(uint32_t cup, uint32_t club)
 {
     if (!season_intl_on() || !readable(cup) || !readable(rd32(g_mem, cup + 4u))) return club;
@@ -729,11 +647,7 @@ uint32_t rt_intl_history_host(uint32_t cup, uint32_t club)
     return rt_unwinding ? club : side;
 }
 
-/* Issue 146. NationalTeams::post_qualified_nations_news 0x7779e0 asks find_next_hosts 0x5fa7d0 for the hosts (0x777b02).
- * That lookup takes no year: it gives the first decided row of the competition, so an edition could get the hosts of
- * an older one, or the empty row of a Euro with no host place (2020, 2028), whose text (0x777e0d) then read the name
- * of nation row -1. In a season game the news takes the hosts of its own edition. Host k (0 or 1) of the edition, or
- * -1. The empty rows stay empty, because a host of the row takes a place at the finals (0x57be34). */
+/* Issue 146. */
 static int news_host(uint32_t key, int year, int k)
 {
     int ids[6];
@@ -765,8 +679,7 @@ void rt_intl_news_hosts(uint32_t key, uint32_t first_at, uint32_t second_at)
 }
 
 /* When the text is written (0x777d07): part 0 is the competition (0x777a56), so a save with a news item of an older
- * version shows the same hosts. With no host known, the first host is nation row 0, the value that 0x777ae3 sets
- * before the lookup, so the text never reads row -1. */
+ * version shows the same hosts. */
 uint32_t rt_intl_news_text_host(uint32_t key, uint32_t year, uint32_t stored, uint32_t k)
 {
     if (!season_intl_on()) return stored;
@@ -775,9 +688,7 @@ uint32_t rt_intl_news_text_host(uint32_t key, uint32_t year, uint32_t stored, ui
     return !k && (int32_t)stored < 0 ? 0u : stored;
 }
 
-/* A save made before 0.6.2 holds no rows after the table (a 0.6.0 or 0.6.1 game, or a game past 2030 whose
- * editions slice 4b starts again): at a load, a season game whose World Cup has no row after its table gets the
- * rows from the game's season on. A 2001 game before its first season change gets them there (intl_season). */
+/* A save made before 0.6.2 holds no rows after the table. */
 static void hosts_after_table_at_load(void)
 {
     uint32_t obj = rd32(g_mem, HOSTS), rows = readable(obj) ? rd32(g_mem, obj) : 0;
@@ -794,11 +705,8 @@ static void hosts_after_table_at_load(void)
     hosts_apply(obj, year, 1);
 }
 
-/* Open item 103: the host fields after the first two of the original's fixed rows hold what the heap held at the
- * new game (season_intl_rows.c). A new game clears them in host_init. A save made before 0.6.2 holds them as they
- * were. While the table holds only the original's 57 rows (a 2001 game before its first season change, Q152) the
- * load clears them too. hosts_apply always adds rows, and after it every row of an edition to come is a row of
- * the table; season_intl_host_ids finds a row by its exact year, so it never reads the rows of year 0. */
+/* Open item 103: the host fields after the first two of the original's fixed rows hold what the heap held at the new
+ * game (season_intl_rows.c). */
 static void hosts_unset_clean(uint32_t obj)
 {
     uint32_t rows = readable(obj) ? rd32(g_mem, obj) : 0;
@@ -812,7 +720,7 @@ static void hosts_unset_clean(uint32_t obj)
 /* Open item 40 in a save made before 0.6.2: a fixed row with no host keeps its news day; it gets none. */
 static void hosts_no_news(void)
 {
-    /* A 2001 game holds rows of the table only from its first season change (Q152: its start is the base game). */
+    /* A 2001 game holds rows of the table only from its first season change. */
     if (!season_intl_on() || (season_start_year() == SEASON_FIRST_YEAR &&
                               (int16_t)rd16(g_mem, GAME_DATE + 2) < SEASON_FIRST_YEAR + 1))
         return;
@@ -829,20 +737,16 @@ static void hosts_no_news(void)
 
 void o_005f9970(void);
 
-/* HostCountry::init_default_table, thiscall (): the rows of a new game. The constructor sorts them after the
- * return (0x5f994a..0x5f995a), with the count of +4. The original's 57 random draws (0x5fa640..0x5fa70b) stay
- * as they are. */
+/* HostCountry::init_default_table, thiscall (): the rows of a new game. */
 RT_WRAP(005f9970, host_init)
 {
     uint32_t self = cpu.ecx;
     o_005f9970();
     if (rt_unwinding || !season_intl_on()) return;
-    /* Open item 103: the host fields that the original leaves unset in its fixed rows read as no host. The
-     * original never reads them, so the 2001 game stays the base game (Q152). */
+    /* Open item 103: the host fields that the original leaves unset in its fixed rows read as no host. */
     hosts_unset_clean(self);
-    /* A game that starts in 2001/02 (changing rules on) keeps the original's host table at the new game, and
-     * makes no game allocation there (Q152): the rows of the table come at the first season change
-     * (intl_season). */
+    /* A game that starts in 2001/02 (changing rules on) keeps the original's host table at the new game, and makes no
+     * game allocation there: the rows of the table come at the first season change (intl_season). */
     if (season_start_year() == SEASON_FIRST_YEAR) return;
     hosts_apply(self, season_start_year(), 0);
 }
@@ -850,9 +754,7 @@ RT_WRAP(005f9970, host_init)
 void o_005fab70(void);
 
 /* HostCountry::redraw_world_club_and_confed_hosts, thiscall: it writes a random nation into pair 1 of every
- * Confederations Cup row and swaps the host of the World Cup Oceania section between Australia and New
- * Zealand. In a season game the Confederations Cup rows of the table keep their hosts, and with Australia in
- * Asia the section's host is New Zealand. */
+ * Confederations Cup row and swaps the host of the World Cup Oceania section between Australia and New Zealand. */
 RT_WRAP(005fab70, host_redraw)
 {
     uint32_t self = cpu.ecx;
@@ -894,11 +796,7 @@ static uint32_t team_nation(uint32_t club);
 static void ofc_australia(uint32_t self);
 static void ofc_hosts(uint32_t self);
 
-/* OceaniaNations::pick_entrants, thiscall (): six teams at +0xee: Australia and New Zealand by key id
- * (0x799f9c, 0x799fc1), then the two best Melanesian and the two best Polynesian nations (0x79a03c,
- * 0x79a04d). With Australia in Asia its place goes to the Oceania nation with the highest reputation (nation
- * +0x8e, inference from docs/research/2026-10-17-season-date-shifts.md) that is not in the six (ofc_australia).
- * An edition of 8 then gets two more (season_intl_ofc_draw). Then the hosts come in (ofc_hosts). */
+/* OceaniaNations::pick_entrants, thiscall (): six teams at +0xee. */
 RT_WRAP(00799e30, ofc_entrants)
 {
     uint32_t self = cpu.ecx;
@@ -944,13 +842,8 @@ static void ofc_australia(uint32_t self)
     if (best) wr32(g_mem, pool + 4u * (uint32_t)slot, best);
 }
 
-/* 0.6.2 open item 45: the original never calls find_hosts for this cup, so a host plays only when it is one of
- * the six (Papua New Guinea 2016, Vanuatu 2024 did not). In a season game each host of the edition at +0x40
- * (the table hosts, after the table the rotation host) that is not in the draw takes the place of the team with
- * the lowest reputation (club +0x80, the field of the sort compare 0x4b07d0 at 0x4b07f0) that is not a host. The
- * count stays (+0xf2: 6 at 0x799e42, 8 after season_intl_ofc_draw). A team of a qualifying place is kept (0.7.0,
- * season_intl_ofc_kept): the split of direct and qualifying places already holds every Oceania host that the data has,
- * so this matters only for a host that the split leaves out (no national team, or not of Oceania). */
+/* 0.6.2 open item 45: the original never calls find_hosts for this cup, so a host plays only when it is one of the
+ * six (Papua New Guinea 2016, Vanuatu 2024 did not). */
 static void ofc_hosts(uint32_t self)
 {
     if (!season_intl_on()) return;
@@ -1003,19 +896,8 @@ static void ofc_hosts(uint32_t self)
 #define NATION_REPUTATION 0x8eu         /* s16, 500 to 9500 in the 3.9.68 nation.dat (Brazil 9500) */
 #define CONTINENT_EUROPE 0x9cfa10u
 
-/* A game that starts in a later season meets finals whose qualifying began before the start: the sections of
- * a 2005 start play the 2004 campaign from July 2005 and cannot end before the World Cup draw of December 2005,
- * so WorldCup::seed_teams 0x92f230 finds fewer than 32 teams and stops at the box "world_cup.cpp 1438"
- * (0x92f24c, 0x92f2b1). The main build does the same (a run of the main build with September 2005 stops at that
- * box). EuroChamp::run_group_draw 0x57c1d0 of a 2003 start meets empty slots and stops at the box
- * "comp_stats.CPP 1664" (Comp_Stats::set_club_final_position 0x4a2540 with no club, from
- * EuroChamp::set_predicted_positions 0x57c9f0). In a season game the slots that no qualifier filled get the
- * class's default nations still in them (written by the team slot builders 0x92dbd5..0x92dfb3, 0x57bf2f),
- * then the nations with the highest reputation (European nations for the Euro) that are not in yet. */
-/* The nation record of a team (+0x53), or 0 when the club has none. national_team 0x53b3d0 gives
- * club[nation id + clubs - 2 * nations] (docs/research/2026-10-17-club-moves-and-names.md), but in a season
- * database that row can be an empty club with no nation: a 2019 start (October 2019) gave an empty row for
- * Denmark while the qualified Denmark team was another club. So a team counts only through its own nation. */
+/* A game that starts in a later season meets finals whose qualifying began before the start. */
+/* The nation record of a team. */
 static uint32_t team_nation(uint32_t club)
 {
     if (!readable(club)) return 0;
@@ -1077,9 +959,7 @@ static int in_real_draw(const char *draw, uint32_t nation)
     return 0;
 }
 
-/* A start after the qualifying began (O259 A9): the slots become the real draw. A slot whose nation is in it
- * stays; the other real finalists that the data holds take the other slots in the table's order; a finalist
- * that the data lacks leaves its slot to the fill below (logged). Returns the count of slots set. */
+/* A start after the qualifying began (O259 A9): the slots become the real draw. */
 static int real_draw_slots(uint32_t comp, const char *name, int year, uint32_t *teams, int room)
 {
     const char *draw = season_intl_real_draw(name, year);
@@ -1124,24 +1004,12 @@ static int real_draw_slots(uint32_t comp, const char *name, int year, uint32_t *
     return n;
 }
 
-/* 1 when the finals of an edition year may take teams that no qualifier gave. The fill is for the slots that
- * qualifying cannot fill:
- * - a game that starts in the season of the finals or the one before: the qualifying began before the game
- *   (the 2006 World Cup draw of a 2005 start, Euro 2004 of a 2003 start);
- * - the Nations League path places of every Euro from 2020 (4 in 2020 and 2028, 3 in 2024 with its host), until
- *   slice 28 plays the paths: the qualifying of 10 groups gives only the 20 group places (season_intl_euroq.c,
- *   which keeps that format after 2024). Euro 2028 has no host places (table row int-continental-287), so its
- *   4 places stayed empty, and the squad pick of the finals stopped on an empty team (NationalTeams::select_squad
- *   0x76c120 passes the team's nation to national_team 0x53b3d0 at 0x76c266, which boxes "Database.cpp 13126"
- *   for none: 0x53b3da).
- * Else a full qualifying gives every team. A tie that ends after the World Cup draw gives its slot to its team
- * with the higher reputation, and any other gap is logged as a fault and filled (fill_slots), so the draw never
- * stops at its box. */
+/* 1 when the finals of an edition year may take teams that no qualifier gave. */
 static int fill_allowed(const char *name, int year)
 {
     if (season_start_year() >= year - 1) return 1;
-    /* Slice 29 (Q563): after the table the 2026 shape of qualifying stays, and the hosts of 2030 do not change
-     * its places, so a World Cup from 2030 may be short. */
+    /* Slice 29: after the table the 2026 shape of qualifying stays, and the hosts of 2030 do not change its
+     * places, so a World Cup from 2030 may be short. */
     if (!strcmp(name, "world_cup") && year >= 2030) return 1;
     return !strcmp(name, "euro_champ") && year >= 2020;
 }
@@ -1177,9 +1045,8 @@ static void fill_slots(uint32_t comp, uint32_t continent, const char *name)
     if (!n_open) return;
     int filled = 0, s = 0, k = 0;
     if (!allowed) {
-        /* A full qualifying whose inter-confederation tie ends after the draw (season_intl_qual.c, note_tie):
-         * the slot of the tie goes to the tie's team with the higher reputation, the nearest form (Q247). The
-         * tie's winner then stays out (wc_add_qualified). */
+        /* A full qualifying whose inter-confederation tie ends after the draw (season_intl_qual.c, note_tie): the
+         * slot of the tie goes to the tie's team with the higher reputation, the nearest form. */
         uint32_t ties[16];
         int n_ties = !strcmp(name, "world_cup") ? season_intl_wc_ties(year, ties, 8) : 0;
         for (int i = 0; i < n_ties && k < n_open; i++) {
@@ -1197,9 +1064,7 @@ static void fill_slots(uint32_t comp, uint32_t continent, const char *name)
             k++;
             filled++;
         }
-        /* Any other gap after a full qualifying is a fault to find (season_intl_run.py checks this line). The
-         * original stops at its box (0x92f24c, 0x92f2ac) and then takes clubs at 0x92f2b1; the fill below gives
-         * the slot as for a moved start (Q388), so a player meets no box. */
+        /* Any other gap after a full qualifying is a fault to find (season_intl_run.py checks this line). */
         if (k < n_open && logging()) {
             fprintf(stderr, "recomp: season intl: %s %d: %d qualified teams of %d, short after a full qualifying\n",
                     name, year, count, room);
@@ -1254,9 +1119,7 @@ RT_WRAP(0092f230, wc_seed_teams)
     if (season_intl_on() && (int16_t)rd16(g_mem, self + 0x40u) != 2002) fill_slots(self, 0, "world_cup");
     if (rt_unwinding) return;
     cpu.ecx = self;
-    /* 48 teams (slice 29, season_wc48.c): no pots here. The pot array +0xee holds 32 entries of 5 bytes and
-     * ends at +0x18e, the seeding day, in an object of 0x192 bytes (0x8307b5), so 48 would run past it. The
-     * draw wrap sorts the teams itself; the 32 pots that the save writes (0x92f150) are cleared. */
+    /* 48 teams (slice 29, season_wc48.c): no pots here. */
     if (season_wc48(self)) {
         memset(g_mem + self + 0xeeu, 0, 32u * 5u);
         rt_ret_stdcall(cpu.eax, 0);
@@ -1268,10 +1131,9 @@ RT_WRAP(0092f230, wc_seed_teams)
 void o_0057c1d0(void);
 
 /* EuroChamp::run_group_draw, thiscall: the draw of the finals. */
-/* EuroChamp seeding 0x57c710 (from update_for_date at the date +0x13e/+0x140, 0x57c66c..0x57c698) copies the
- * team slots into the pot array +0xee before the draw: so the slots are filled there too (season_intl_euro.c,
- * euro_seeding). A slot left empty at the seeding put a club with no nation into a Euro 2020 group, and the
- * game stopped on 30 May 2020 in NationalTeams::select_squad 0x76c120 (box "Database.cpp 13126"). */
+/* EuroChamp seeding 0x57c710 (from update_for_date at the date +0x13e/+0x140, 0x57c66c..0x57c698) copies the team
+ * slots into the pot array +0xee before the draw: so the slots are filled there too (season_intl_euro.c,
+ * euro_seeding). */
 void season_intl_euro_fill(uint32_t self)
 {
     if (season_intl_on()) season_euro_slots_after_load(self);    /* slice 28: no slot array after a load */
@@ -1293,11 +1155,9 @@ RT_WRAP(0057c1d0, euro_group_draw)
 void o_0092e740(void);
 void o_0057c120(void);
 
-/* A qualifier that ends after the fill finds no free slot: WorldCup::add_qualified_team 0x92e740 and
- * EuroChamp::add_qualified_team 0x57c120 (thiscall (team), ret 4) stop at a box when the slots are full
- * (0x92e74a, 0x57c12a). In a season game the team does not come in. */
-/* A start after the qualifying began (O259 A9): a qualifier of the part of the campaign that the game plays goes
- * in only when it is one of the real draw's (the draw fill gives the others, real_draw_slots). */
+/* A qualifier that ends after the fill finds no free slot. */
+/* A start after the qualifying began (O259 A9): a qualifier of the part of the campaign that the game plays goes in
+ * only when it is one of the real draw's (the draw fill gives the others, real_draw_slots). */
 static int late_out(uint32_t comp, const char *name)
 {
     int year = (int16_t)rd16(g_mem, comp + 0x40u);
@@ -1310,9 +1170,8 @@ static int late_out(uint32_t comp, const char *name)
         return 1;
     }
     /* A team of the real play-offs (season_intl_real_tie) enters only from a play-off: the call of add_qualified_team
-     * in the Asian tie's status (stage 12, return 0x91270b) or in Oceania's (0x91e93c: its tie, and the tournament of
-     * 2026). Iraq, a 2026 play-off winner, came first from the AFC section of a December 2025 start and then won
-     * the tournament: "in already" (O259 batch AP). */
+     * in the Asian tie's status (stage 12, return 0x91270b) or in Oceania's (0x91e93c: its tie, and the
+     * tournament of 2026). */
     uint32_t ret = rd32(g_mem, cpu.esp);
     if (strcmp(name, "world_cup") || ret == 0x0091270bu || ret == 0x0091e93cu) return 0;
     for (int k = 0; k < 6; k++) {
@@ -1336,8 +1195,7 @@ static int slots_full(uint32_t comp)
 RT_WRAP(0092e740, wc_add_qualified)
 {
     /* Slice 29: a section can give a nation that is in already as a host, because find_hosts gives a section two
-     * hosts (Spain and the three South American hosts of 2030 play their qualifying). Such a qualifier stays out
-     * and its place goes to the fill (Q563). */
+     * hosts (Spain and the three South American hosts of 2030 play their qualifying). */
     if (season_intl_on() && team_nation(rt_arg(0))) {
         uint32_t slots = rd32(g_mem, cpu.ecx + SLOTS), nation = team_nation(rt_arg(0));
         int count = (int16_t)rd16(g_mem, cpu.ecx + SLOT_COUNT), in = 0;
@@ -1359,8 +1217,8 @@ RT_WRAP(0092e740, wc_add_qualified)
         rt_ret_stdcall(0, 1);
         return;
     }
-    /* Test log of slice 29 (tests/seasons/season_wc48_run.py counts the qualifiers of each confederation): the
-     * team and the continent id of its nation (+0x71, sweep section 8). */
+    /* Test log of slice 29 (tests/seasons/season_wc48_run.py counts the qualifiers of each confederation): the team
+     * and the continent id of its nation (+0x71, sweep section 8). */
     if (logging() && season_intl_on()) {
         static const struct { uint32_t key; const char *name; } conf[] = {
             {0x9cfa10u, "UEFA"}, {0x9cfa1cu, "CONMEBOL"}, {0x9cfa14u, "CONCACAF"}, {0x9cfa08u, "CAF"},
@@ -1382,9 +1240,8 @@ RT_WRAP(0057c120, euro_add_qualified)
     if (season_intl_on()) season_euro_slots_after_load(self);    /* slice 28: no slot array after a load */
     if (rt_unwinding) return;
     cpu.ecx = self;
-    /* A safety net (O260 A12): the cause, the club addresses of the 24-team draw where the group builders take
-     * club indexes (0x57b5e4..0x57b5fd), is fixed in season_intl_euro.c. The line is always written, so a run
-     * shows any qualifier with no nation. */
+    /* A safety net (O260 A12): the cause, the club addresses of the 24-team draw where the group builders take club
+     * indexes (0x57b5e4..0x57b5fd), is fixed in season_intl_euro.c. */
     if (season_intl_on() && !team_nation(rt_arg(0))) {
         fprintf(stderr, "recomp: season intl: euro_champ: a qualifier with no nation stays out\n");
         rt_ret_stdcall(0, 1);
@@ -1402,9 +1259,8 @@ RT_WRAP(0057c120, euro_add_qualified)
     o_0057c120();
 }
 
-/* EuroChamp build_team_slots 0x57bd80 stops at the box "euro_champ.cpp 837" when find_hosts gives no host
- * (0x57be3d to 0x57becc). Euro 2020 and Euro 2028 have no host place (season_intl_table.c), so in a season game
- * the builder goes on with the default nations (0x57bf2f): seasons.py 0x57be3d. */
+/* EuroChamp build_team_slots 0x57bd80 stops at the box "euro_champ.cpp 837" when find_hosts gives no host (0x57be3d
+ * to 0x57becc). */
 uint32_t rt_intl_euro_no_host(void)
 {
     return (uint32_t)season_intl_on();
@@ -1412,31 +1268,14 @@ uint32_t rt_intl_euro_no_host(void)
 
 /* ---- Finals dates ---- */
 
-/* The stage builder of each finals class (vtable +0x8c, thiscall: the vtables of sweep-international section 2
- * hold 0x92d200, 0x57b630, 0x58bdb0, 0x5e12d0, 0x401ab0, 0x40f4c0, 0x799690, 0x7a0230). It sets the dates of
- * the class's events with Date::Date 0x549f70 (thiscall (day 1 to 31, month from 0, year, flag), ret 0x10;
- * for example the Euro seeding and draw dates at 0x57b6b9 and 0x57b6e4) and calls the template function
- * (vtable +0x3c), whose round dates go through League_Stage 0x68a160 and the Cup round functions 0x521e60 and
- * 0x521eb0, which make Date::Date too. While a builder runs for an edition of the table with a first day, every
- * Date::Date moves by the days between the class's fixed first group day and the table's
- * (season_intl_date_shift; an edition of another year's date moves up to 3 days more, to the first group day's
- * weekday code). The original's weekday flag (the fourth argument) stays. */
+/* The stage builder of each finals class (vtable +0x8c, thiscall: the vtables of sweep-international section 2 hold
+ * 0x92d200, 0x57b630, 0x58bdb0, 0x5e12d0, 0x401ab0, 0x40f4c0, 0x799690, 0x7a0230). */
 static int date_shift;
 
 void season_intl_shift_more(int days) { date_shift += days; }
 int season_intl_shift_now(void) { return date_shift; }
 
-/* The event dates that a builder keeps as a day word and a year offset from +0x40 (Date +0 is the day of the
- * year, +2 the year: the World Cup's update_for_date 0x92f1a0 seeds when today's day word equals +0x18e
- * (0x92f1b4) and today's year equals +0x40 plus the s16 at +0x190 (0x92f1b9..0x92f1ce)). Each builder writes
- * both words: the draw day +0xb6 and its offset +0xb8 in all eight (World Cup 0x92d2c9, 0x92d2e2; Euro
- * 0x57b6f0, 0x57b709; Confederations Cup 0x58be51, 0x58be4a; Copa America 0x5e1364, 0x5e137f; African Cup of
- * Nations 0x401b3e, 0x401b59; Asian Cup 0x40f54c, 0x40f567; Oceania Nations Cup 0x79971e, 0x799739; Olympics
- * 0x7a02be, 0x7a02d9), the Euro's seeding day +0x13e and offset +0x140 (0x57b6ca, 0x57b6dd) and the World
- * Cup's +0x18e and +0x190 (0x92d2a1, 0x92d2b4). A shift that moves such a date into another year must move
- * the offset too: the 2022 World Cup's seeding of 15 December 2021 (Date at 0x92d290 with year +0x40 and
- * offset -1) moves by 161 days to 25 May, and with the offset left at -1 the game seeded on 25 May 2021,
- * before its qualifying had played, and stopped at "world_cup.cpp 1438" (0x92f24c). */
+/* The event dates that a builder keeps as a day word and a year offset from +0x40. */
 static const struct { uint32_t cls, day, offset; } offset_pairs[] = {
     {INTL_CLASSES, 0xb6, 0xb8}, {INTL_EURO, 0x13e, 0x140}, {INTL_WORLD_CUP, 0x18e, 0x190},
 };
@@ -1461,19 +1300,7 @@ static void fix_offsets(uint32_t cls, uint32_t self)
     }
 }
 
-/* A draw that lies before today (open item 19). Each class's update_for_date draws on the day that equals its draw
- * date, the day word and the year offset from +0x40 (the World Cup at 0x92f1b4..0x92f1ce, with its update flag and +0xb1
- * at 0, 0x92f1fe..0x92f20a; the note above), so a draw date in the past never comes, the finals are never drawn and the
- * class waits for good. The table moves the draw with the finals (date_shift): in a 2002/03 game the OFC Nations Cup
- * of 5 July 2002 moves its first group day from 10 November by -128 days, and its draw (OceaniaNations::set_up_rules
- * 0x799690: Date::Date with day 5, month 2 from 0, so 5 March, at 0x7996b3..0x799712) with it, to 28 October 2001.
- * The game is made on 1 January 2002 (the log of the test: today day 0 of 2002), so the draw never came and the class
- * waited to 2016 (run set pass 2, a2002s1). Inference: the finals of 5 July come in the run to the start date
- * (game_run_to_start_date 0x5cc850 plays the days from the game's day to the start date), as they did in the test. So
- * when a builder of the new game (create_game, season_change_is_creating) leaves a draw date before today and the
- * finals' first day after tomorrow, the draw comes tomorrow. A draw on time is not touched, the Gold Cup object (its own
- * dates) is left out, and so are the builders of a later season and of a load (the repair of old saves, slice 4b, takes
- * the first edition whose draw is still to come; a World Cup or Euro seeded there would miss its running qualifying). */
+/* A draw that lies before today (open item 19). */
 static void late_draw(uint32_t cls, uint32_t self)
 {
     if (!season_intl_on() || !season_change_is_creating() || (cls == INTL_COPA && season_gold_cup_of(self))) return;
@@ -1563,9 +1390,7 @@ static void ofc_stages_body(void)
 RT_WRAP(00799690, ofc_stages) { stage_builder(INTL_OFC, ofc_stages_body, 1); }
 RT_WRAP(007a0230, olympics_stages) { stage_builder(INTL_OLYMPICS, o_007a0230, 1); }
 
-/* The template functions (vtable +0x3c: 0x92c290, 0x57ab90, 0x58b560, 0x5e0900, 0x4012e0, 0x40eb00, 0x798b60,
- * 0x79f7d0) also run outside the stage builder: a knockout stage is made when the groups end (for example the
- * Euro's quarter-finals in 0x57bb40 at 0x57bc4b, the group builder 0x57b910). So they set the same shift. */
+/* The template functions. */
 void o_0092c290(void);
 void o_0057ab90(void);
 void o_0058b560(void);
@@ -1655,8 +1480,8 @@ static int nations_rename(int season, int news)
     for (int i = 0; i < NATION_RENAMES; i++) {
         if (nation_renames[i].season > season) continue;
         int id = nation_named(nation_renames[i].old);
-        /* A database with a record of a later name of the chain (Serbia, eSwatini) keeps the old record as it
-         * is: it is a dead record beside the live one (dead_records). */
+        /* A database with a record of a later name of the chain (Serbia, eSwatini) keeps the old record as it is: it
+         * is a dead record beside the live one (dead_records). */
         int later = season_intl_later_held(i, held_any_case, NULL);
         if (id < 0 || later) continue;
         uint32_t rec = nation_at(id);
@@ -1675,8 +1500,8 @@ static int nations_rename(int season, int news)
 
 static int same_name(const char *name, void *now) { return !strcasecmp(name, (const char *)now); }
 
-/* 1 when old is an earlier name of now in a chain of the rename table (Yugoslavia for Serbia and Montenegro and
- * for Serbia), without case (season_intl_later_held). */
+/* 1 when old is an earlier name of now in a chain of the rename table (Yugoslavia for Serbia and Montenegro and for
+ * Serbia), without case (season_intl_later_held). */
 static int earlier_name(const char *old, const char *now)
 {
     for (int i = 0; i < NATION_RENAMES; i++)
@@ -1689,16 +1514,7 @@ int season_intl_renamed_from(const char *old, const char *now)
     return old && now && earlier_name(old, now) && !held_any_case(old, NULL);
 }
 
-/* The national sides of a renamed nation (open item 42 of 0.6.2): the senior and under-21 sides (the rows from
- * clubs - 2 * nations, 0x53b4c2) keep their own name at club +4 (51 bytes) and short name at +0x38 (26 bytes),
- * which the fixtures, results and history screens show. A side whose name is an earlier name of its nation's name
- * takes the nation's name and short name: after nations_rename, and in the data that already holds the new name
- * beside an old side (December 2025: the nations Czechia and Türkiye, the sides "Czech Republic" and "Turkey").
- * These rows are the nat_club.dat part of a save; a side that the data puts elsewhere (team_nation: Denmark in
- * October 2019) is not renamed. A dead record beside the live one (Yugoslavia beside Serbia) keeps its side,
- * which has its own name. No key club
- * of set_key_ids 0x601a40 (the club chain of 0x6146b0) is a national side, so a load keeps every key. Returns the
- * count. */
+/* The national sides of a renamed nation. */
 static int sides_rename(void)
 {
     int done = 0, clubs = (int)rd32(g_mem, CLUB_COUNT), nations = nation_count();
@@ -1720,11 +1536,7 @@ static int sides_rename(void)
     return done;
 }
 
-/* A dead record beside the live one loses its continent: the record of an old name of a rename chain when the
- * data holds a later name (the databases from April 2016 to May 2026 keep "Yugoslavia" with 0 to 2 players and
- * continent Europe beside Serbia). Every pool that takes the nations of a continent (the original's qualifying
- * sections, season_wcq26.c's European pool, season_intl.c's fill) then leaves it out, as the original's loader
- * leaves out a record with no continent (a continent id below 0 is NULL at +0x71, 0x5315a0). Returns the count. */
+/* A dead record beside the live one loses its continent. */
 static int dead_records(void)
 {
     int done = 0;
@@ -1742,10 +1554,7 @@ static int dead_records(void)
     return done;
 }
 
-/* A UEFA member that the data holds with no continent or in another confederation (season_intl_uefa_from: Kosovo
- * in the April 2015, October 2015 and April 2016 databases, with no continent; Kazakhstan in Asia in the 3.9.68
- * data and the 2002 databases, open item 43 of 0.6.2) gets the continent pointer of a European nation from the
- * season it joined, as Australia moves to Asia. Returns the count. news: 1 to add a sentence. */
+/* A UEFA member that the data holds with no continent or in another confederation (season_intl_uefa_from. */
 static int uefa_members(int season, int news)
 {
     uint32_t europe = 0, key = rd32(g_mem, CONTINENT_EUROPE);
@@ -1767,17 +1576,7 @@ static int uefa_members(int season, int news)
     return done;
 }
 
-/* An AFC member that the data holds with no continent (season_intl_afc_from: Timor in the 3.9.68 data, item 200)
- * gets the continent pointer of an Asian nation from the season it joined, as concacaf_members below. The
- * pointer is the data's own, so a save keeps it. With a continent the nation enters every pool of the continent
- * (the AFC qualifying pool 0x913f60 and season_afc_first.c, the Asian Cup qualifying, the Asian Games) where its
- * national team exists, and the national vacancy of original_faults.c rt_national_vacancy (which leaves out a
- * nation with no continent) treats it as a live nation. dead_records clears only old names of a rename chain, not
- * this one. Timor has no player in the 3.9.68 data (nation +0x88 0), as Bhutan, Guam and Bangladesh, which the
- * original's own pool takes: VIRTUAL_STAFF::fill_fixture_squads 0x90d2f0 tops up a side with virtual players
- * (0x90dae0 at 0x90d3bd, 0x90d3f4) unless its nation has more than 500 players (0x90dd5d), so the side fields a
- * squad and the 15-slot check (0x90d45b..0x90d469, box virtual_staff.cpp 195 at 0x90d4bc) passes. Returns the
- * count. news: 1 to add a sentence. */
+/* An AFC member that the data holds with no continent (season_intl_afc_from. */
 static int afc_members(int season, int news)
 {
     uint32_t asia = 0, key = rd32(g_mem, CONTINENT_ASIA);
@@ -1799,13 +1598,7 @@ static int afc_members(int season, int news)
     return done;
 }
 
-/* A CONCACAF member that the data holds with no continent (season_intl_concacaf_from: the six members that are not
- * FIFA members, in the databases from October 2016, open item 141) gets the continent pointer of a North American nation, as a UEFA member gets
- * Europe's. It then plays the CONCACAF Nations League and the Gold Cup qualifying (season_nl_nation_can_play,
- * season_gold_cup.c), and its national team gets squad sizes. The FIFA World Cup qualifying is not changed by it:
- * WcConcacafCup::select_entrants 0x916250 takes a nation whose continent is null or North America alike (0x9169bc:
- * a null continent jumps to the pick at 0x9169d2, another must equal the key at 0x9169c5..0x9169cc). Returns the
- * count. news: 1 to add a sentence. */
+/* A CONCACAF member that the data holds with no continent. */
 static int concacaf_members(int season, int news)
 {
     uint32_t america = 0, key = rd32(g_mem, CONTINENT_NORTH_AMERICA);
@@ -1829,22 +1622,7 @@ static int concacaf_members(int season, int news)
 
 void o_0060d810(void);
 
-/* match_nation_key_id, cdecl (name, index): set_key_ids 0x601a40 finds the key nations by their name at every
- * load of the data (the loop at 0x60421a passes the record +4), so a saved game with a renamed nation would
- * lose its key id (for "Yugoslavia" the assert "Unable to find the YUGOSLAVIA index", 0x606182). In a season
- * game a record with a name of the rename table, while no record holds the first old name of its chain or that
- * record is dead (dead_name: a record of a later name is in the data), is matched by that first name; the dead
- * record matches no key. So in the databases from 2015 the key nation Yugoslavia is Serbia, not the record
- * "Yugoslavia" with no players (O188: the original's default World Cup list of a 2022 start holds the key nation
- * Yugoslavia, 0x92f230 seeds it).
- *
- * The other caller (0x604081) runs when the names of the data are in another language ([0x9b5984] not 0,
- * 0x603c52): it passes the name of row index of CM3_TEMP\eng.lng (entries of 0x6d bytes, 0x60406b), which no
- * rename changes, and the loop at 0x60421a does not run. A record that this code renamed holds the new English
- * name, so the old name of its own row counted as a dead record beside it, the match was refused and a save of a
- * Danish game after the rename of Yugoslavia (20 June 2002) stopped at the box "index..cpp 5809" (issue 288). The
- * wrap now takes the record's English name (season_english_field) when the row's name is an earlier name of it,
- * as the loop at 0x60421a would pass it. */
+/* match_nation_key_id, cdecl. */
 static int dead_name(const char *name)
 {
     for (int i = 0; i < NATION_RENAMES; i++)
@@ -1891,15 +1669,13 @@ RT_WRAP(0060d810, match_nation_key)
 
 /* ---- The rule kind ---- */
 
-/* A new game (season.c, before the original makes it): a season game from 2006/07 starts with Australia in
- * Asia, before the competitions take their entrants; the renames, dead records and UEFA members of the start
- * season too. */
+/* A new game (season.c, before the original makes it): a season game from 2006/07 starts with Australia in Asia,
+ * before the competitions take their entrants; the renames, dead records and UEFA members of the start season too. */
 void season_intl_at_create(void)
 {
     if (!season_intl_on()) return;
-    /* From a start in 2006/07, or in 2005/06 with changing rules off: the rule of the 2005/06 row
-     * (int-world-49, AFC member from 1 January 2006) is the start season's, so it holds for the whole game
-     * (Q232). With changing rules on a 2005/06 game moves on 1 January 2006 (intl_entry). */
+    /* From a start in 2006/07, or in 2005/06 with changing rules off: the rule of the 2005/06 row (int-world-49, AFC
+     * member from 1 January 2006) is the start season's, so it holds for the whole game. */
     if (season_start_year() >= AUSTRALIA_TO_ASIA ||
         (season_start_year() == AUSTRALIA_TO_ASIA - 1 && !season_changing_rules()))
         australia_to_asia();
@@ -1910,9 +1686,7 @@ void season_intl_at_create(void)
     afc_members(season_start_year(), 0);
 }
 
-/* The host news of a World Cup with more than two hosts (slice 29: 2026 and 2030), in the season of its table
- * row: a fixed host row gets no news of daily_update 0x5fa850 (post_host_news 0x5faec0 posts only for rows
- * that it opens or decides). The names are those of the data (season_intl_host_ids). */
+/* The host news of a World Cup with more than two hosts. */
 static void host_news(int season)
 {
     for (int i = 0; i < season_intl_edition_count; i++) {
@@ -1940,8 +1714,8 @@ static void intl_season(int season)
     concacaf_members(season, 1);
     afc_members(season, 1);
     host_news(season);
-    /* The host rows of the table in a game that started in 2001/02: at its first season change, for the
-     * editions from 2002/03 (host_init). The table is sorted as the constructor sorts it. */
+    /* The host rows of the table in a game that started in 2001/02: at its first season change, for the editions from
+     * 2002/03 (host_init). */
     if (season_start_year() == SEASON_FIRST_YEAR && season == SEASON_FIRST_YEAR + 1) {
         uint32_t obj = rd32(g_mem, HOSTS);
         if (readable(obj)) hosts_apply(obj, season, 1);
@@ -1957,10 +1731,7 @@ static void intl_entry(const SeasonChange *c)
         season_change_news("Australia now plays in the Asian Football Confederation.");
 }
 
-/* A new game and a load: the national sides of the renamed nations (sides_rename). In a new game the club records
- * point at their nations only once the original has made the game; a save of 0.6.1 or before holds the old side
- * names, which the load gives the nation's name. A load moves no nation to UEFA: a 0.6.1 save with Kazakhstan in
- * the AFC keeps it there to its next season point, so no competition loses an entrant in the middle of a season. */
+/* A new game and a load: the national sides of the renamed nations (sides_rename). */
 static void intl_sides(int start_year)
 {
     (void)start_year;
@@ -1974,32 +1745,21 @@ static void intl_sides(int start_year)
 /* ---- Saves of 0.6.0 and 0.6.1 with finals at the idle year (0.6.2 slice 4b, Q8) ---- */
 
 /* Up to 0.6.1 rt_intl_next_year and rt_intl_first_year gave the year 2200 to a class after its table (0.6.2 open
- * items 1, 13 and 34): the object built its rounds for 2200 and waited. At the load of such a save each waiting
- * object moves to its next edition after the save's date: its year is set to the one before that edition, and
- * the class's own start_new_season (vtable +8) steps it there and makes the edition, as a season change does.
- * The classes by that function: world_cup 0x92d330, euro_champ 0x57b750, fifa_confed 0x58bff0, copa_america
- * 0x5e1530, african_nations 0x401d20, asia_nations 0x40f720, oceania_nations 0x7998e0, olympics 0x7a0450 (the
- * step sites of tools/recomp/seasons.py). */
+ * items 1, 13 and 34): the object built its rounds for 2200 and waited. */
 #define OLD_IDLE_YEAR 2200
 #define NEVER_YEAR 2999                 /* season_intl_rules.c: the year of the ended Confederations Cup */
 #define COMP_SLOTS 0xadadf8u            /* the slots of the competition object table [0xadadfc] */
 #define COMP_TABLE 0xadadfcu
 #define DRAW_DAY 0xb6u                  /* the draw day word and its s16 year offset from +0x40 (fix_offsets) */
 #define DRAW_OFFSET 0xb8u
-#define FINALS_DAY 59                   /* 1 March: the qualifying's finals are still to come before it. Their last
-                                           ties and the draw come later in March and April (World Cup of 48: seeding
-                                           1 April and draw 2 April, season_wc48.c; Euro: the path finals of late
-                                           March, season_nl_euro.c), so a load from 1 March of the finals year takes
-                                           the next edition (inference: a draw day in the past is not made up) */
+#define FINALS_DAY 59                   /* 1 March: the qualifying's finals are still to come before it. */
 static const struct { uint32_t cls, new_season; int step; } repair_classes[] = {
     {INTL_WORLD_CUP, 0x0092d330u, 4}, {INTL_EURO, 0x0057b750u, 4}, {INTL_CONFED, 0x0058bff0u, 2},
     {INTL_COPA, 0x005e1530u, 2}, {INTL_ACN, 0x00401d20u, 2}, {INTL_ASIAN, 0x0040f720u, 4},
     {INTL_OFC, 0x007998e0u, 2}, {INTL_OLYMPICS, 0x007a0450u, 4},
 };
 
-/* The first edition year of a class from year `from` on, in this game: with changing rules on an edition of the
- * table or after it; with changing rules off the start season's first edition and the original's step after it
- * (rt_intl_first_year, rt_intl_next_year). 0 for none (the Confederations Cup with changing rules on). */
+/* The first edition year of a class from year `from` on, in this game. */
 static int repair_target(int k, int from)
 {
     const char *file = season_intl_class_file(repair_classes[k].cls);
@@ -2030,8 +1790,8 @@ static int draw_passed(uint32_t obj)
     return year < today_year || (year == today_year && day <= today);
 }
 
-/* The Confederations Cup row of every year: up to 0.6.1 at 2200 (season_intl.c hosts_apply), now at
- * CONFED_ANY_YEAR. The rows stay sorted as the constructor sorts them (0x5f994a..0x5f995a). */
+/* The Confederations Cup row of every year: up to 0.6.1 at 2200 (season_intl.c hosts_apply), now at CONFED_ANY_YEAR.
+ * The rows stay sorted as the constructor sorts them (0x5f994a..0x5f995a). */
 static void repair_confed_row(void)
 {
     uint32_t self = rd32(g_mem, HOSTS), confed = rd32(g_mem, KEY_CONFED);
@@ -2047,11 +1807,8 @@ static void repair_confed_row(void)
                     "from %d to %d\n", OLD_IDLE_YEAR, CONFED_ANY_YEAR);
 }
 
-/* start_new_season makes the team slots of the World Cup and the Euro again (+0x14, 0x92d3ca..0x92d3d3 for the
- * World Cup). Teams that the running campaign had qualified before the load are not put back: add_qualified_team
- * has no year test (EuroChamp 0x57c120 adds while the count +0x36 is below the room +0x38), so a waiting object can
- * hold teams of earlier campaigns as well (the World Cup of the 0.6.1 fixture held 3 in January 2099, before its
- * campaign of 2100 played), and the two cannot be told apart. The finals' fill gives those places by reputation. */
+/* start_new_season makes the team slots of the World Cup and the Euro again (+0x14, 0x92d3ca..0x92d3d3 for the World
+ * Cup). */
 
 static void repair_idle(void)
 {
@@ -2060,23 +1817,10 @@ static void repair_idle(void)
     int slots = (int)rd32(g_mem, COMP_SLOTS);
     if (!readable(table) || slots <= 0 || slots > 100000 || today_year >= OLD_IDLE_YEAR) return;
     /* A class at the idle year moves unless 2200 is its real next edition: its first edition from the year after the
-     * save's date (for the World Cup and the Euro, the edition of the running campaign). Since 0.6.2 a class holds
-     * 2200 only as a real edition of its cycle (with changing rules on the Euro, Copa America, OFC Nations Cup and
-     * Olympics 2028 + 4k; with changing rules off the original's step, the Euro 2004 + 4k), from the season pass after
-     * its edition before, so that test gives 2200. Any other class at 2200 comes from a build of 0.6.1 or older. Up to
-     * 0.7.3 the repair took a save as old only when its Confederations Cup waited at 2200 too, so a save whose
-     * Confederations Cup had stalled in an earlier edition kept its finals at 2200 for good (issue 207: the World
-     * Cup draw on 27 December 2199, and only friendlies; the forum save of January 2041 held the Confederations Cup
-     * at 2017 and the World Cup, the Euro and the Olympics at 2200). A class stuck in an edition more than a year
-     * past moves in any save: a class starts its next edition at the season pass of
-     * 15 August after its finals (start_new_season of a complete competition), so no class of 0.6.2 holds a past
-     * edition for more than about a year. */
+     * save's date (for the World Cup and the Euro, the edition of the running campaign). */
     for (int i = 0; i < slots && !rt_unwinding; i++) {
         uint32_t obj = rd32(g_mem, table + 4u * (uint32_t)i), vt = readable(obj) ? rd32(g_mem, obj) : 0;
-        /* A class at the idle year, or one stuck in an edition more than a year past: up to 0.6.1 a final could
-         * stall after its round of 16 or quarter-finals and never end (0.6.2 open items 2, 19 and 54), so the
-         * class kept that edition for good (the forum save of August 2142: the ACN since 2012, the Asian Cup and
-         * the Copa America since 2015). The repair moves both to the next edition. */
+        /* A class at the idle year, or one stuck in an edition more than a year past. */
         int held_year = readable(vt) ? (int16_t)rd16(g_mem, obj + 0x40u) : 0;
         int idle = held_year == OLD_IDLE_YEAR;
         if (!readable(vt) || (!idle && held_year >= today_year - 1)) continue;
@@ -2087,16 +1831,8 @@ static void repair_idle(void)
         uint32_t cls = repair_classes[k].cls;
         const char *file = season_intl_class_file(cls);
         int step = repair_classes[k].step;
-        /* The World Cup and the Euro restart their qualifying in start_new_season (the six sections at 0x92d34f
-         * to 0x92d3ae, the Euro qualifying 0x9cf784 at 0x57b76f). A qualifying object is a competition of its own:
-         * it starts its next campaign when it is complete, and steps its campaign by 4 until it reaches the
-         * game's year (0x919499..0x9194c2, 0x57eba3..0x57ebb9). In a save of 0.6.1 it can be in the middle of a
-         * campaign: a restart now would leave that campaign's matches, which then reach a stage that is gone
-         * (EuroChampQual::add_result 0x57ffd0, box "league..cpp 3214" in March 2099 of the 0.6.1 fixture). So
-         * the qualifying objects are held while the finals restart, and the finals take the edition of the
-         * running campaign (two years after it) while its finals are still to come, else the edition after the
-         * next campaign. The other classes take the first edition from the save's year whose draw is still to
-         * come. */
+        /* The World Cup and the Euro restart their qualifying in start_new_season (the six sections at 0x92d34f to
+         * 0x92d3ae, the Euro qualifying 0x9cf784 at 0x57b76f). */
         int with_qual = cls == INTL_WORLD_CUP || cls == INTL_EURO, target = 0, n_quals = 0;
         uint32_t quals[6];
         if (with_qual) {
@@ -2115,9 +1851,8 @@ static void repair_idle(void)
             /* A real 2200: the running campaign's edition, else the first edition from the next year. */
             if (!target || (idle && (running ? running : repair_target(k, today_year + 1)) == OLD_IDLE_YEAR))
                 continue;
-            /* The running campaign was made by the old build: for an edition after the table it has the
-             * original's shape (open item 58). The Euro qualifying's rules bytes, which the load's constructor
-             * set for the new shape (0x57d03b), go back to the original's. */
+            /* The running campaign was made by the old build: for an edition after the table it has the original's
+             * shape (open item 58). */
             if (running && !season_intl_table_edition(file, running))
                 for (int q = 0; q < n_quals; q++) {
                     season_intl_mark_old(quals[q]);
@@ -2126,12 +1861,7 @@ static void repair_idle(void)
         } else {
             target = cls == INTL_CONFED ? NEVER_YEAR : repair_target(k, today_year);
         }
-        /* The Confederations Cup never holds 2200 since 0.6.2 (NEVER_YEAR with changing rules on, odd years with
-         * them off), so at 2200 it always moves to NEVER_YEAR. Another class holds a real 2200 from the season
-         * pass after its edition before (the Copa America of 2196 with changing rules on): the target above is
-         * then that past edition, so the test takes the first edition from the next year. Only 2200 itself is
-         * real: a World Cup at 2200 (real 2198 and 2202) or an Africa Cup of Nations (odd years) moves in 2199
-         * too. */
+        /* The Confederations Cup never holds 2200 since 0.6.2. */
         if (!target || (idle && !with_qual && cls != INTL_CONFED && repair_target(k, today_year + 1) == OLD_IDLE_YEAR))
             continue;
         int before = season_changing_rules() && cls != INTL_CONFED ? target - 1 : target - step;
@@ -2149,26 +1879,10 @@ static void repair_idle(void)
     if (!rt_unwinding) repair_confed_row();
 }
 
-/* A load: the side names of intl_sides, then the repair of finals at the idle year. The rules bytes of a Euro
- * qualifying (+0xbe, +0xbf, +0xff to +0x101) are not in the save: the load's constructor sets them at 0x57d03b
- * (rt_euroq_rules), before the competition table holds the object, so a marked campaign of a version 5 save got
- * the new shape's bytes there. They are set again now that the marks find their objects. */
+/* A load: the side names of intl_sides, then the repair of finals at the idle year. */
 #define EUROQ_VTABLE 0x0096a0d4u        /* the Euro qualifying class (season_intl_euroq.c QUAL_VTABLE) */
 
-/* The OFC Champions League of a save made before the fix of open item 82 (rt_oceania_entry_kept above). In a game
- * that moved a selected Australia to Asia, every load after 1 January 2006 made no OceaniaClubChamp object, and
- * each save packed again the part file of the last load before the move. A load in this build makes the object from
- * that part, so it holds an edition long past (2011 or 2012 in the run set) and never plays again: a 2021 save of
- * the Tier A game a2001s1 loaded and played 230 days with no edition (run-logs/0.6.2-s4b82/red). The edition of
- * year Y draws its clubs on its draw day (+0xb6, year +0x40 plus +0xb8; update_for_date 0x797b40 compares it with
- * today at 0x797b75..0x797bf3: about day 231 of Y in that game) and plays in January of Y + 1 (5 to 16 January).
- * The object takes the next edition whose draw is still to come: its year is set to the one before (the step of
- * rt_oceania_step) and its own start_new_season (0x797d60, vtable +8) makes the edition, as a season change does,
- * once more when that draw day has passed. The rules table holds the cup in every season
- * (tests/seasons/future/competitions.tsv, oceania_club_champ, cycle 1), so that edition is one the table holds.
- * Only a game that moved a selected Australia (rt_discipline_oceania_body) is repaired. There a class holds a past
- * edition for about a year at most (the season pass of 15 August starts its next one) unless its save came from
- * before the fix. */
+/* The OFC Champions League of a save made before the fix of open item 82 (rt_oceania_entry_kept above). */
 #define OFC_CLUB_NEW_SEASON 0x00797d60u
 static void repair_ofc_club(void)
 {

@@ -1,7 +1,4 @@
-/* The periods of a league of any size (season_periods.h; 0.7.2 league sizes, slice 10, D6).
- *
- * D6: the period limits and lengths of the class scale to the rounds of the season, rounded, so that the lengths add
- * up to the rounds. The callers are season_sizes_hol.c (HolFirst) and season_sizes_bel.c (BelSecond). */
+/* The periods of a league of any size (season_periods.h; 0.7.2 league sizes, slice 10, D6). */
 #include "season_periods.h"
 
 int season_period_bound(const int *starts, int parts, int class_rounds, int rounds, int k)

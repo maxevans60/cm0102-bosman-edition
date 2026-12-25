@@ -1,22 +1,4 @@
-/* Real new players (RULE_REAL_PLAYERS, 0.8.0 slice 33, issue 208). Functions, addresses and the save part:
- * docs/research/2026-12-02-real-players-entry-0.8.0.md.
- *
- * A player of the list (Seasons/real_players.tsv) takes over a new player that PLAYER_REGEN::
- * regenerate_as_youth_player 0x7abac0 makes when an old player retired, so the world keeps its size. He is due in
- * the season of his entry, and in the two seasons after it when he found no place, and only when his entry is later
- * than the start season of the game. The best potential goes first, then the lower row of the list. A player whom the game holds at its start is left out.
- *
- * 0x7abac0 gets his nation through the pool entry (youth_pool.c), and the two picks of a club give none in the call.
- * After the call his own values replace those of the new player: names, birth date, nations, bytes, abilities and
- * reputations. Then player_regen_sign_for_club 0x7a6f10 gives him his contract at his club.
- *
- * The save part bosman_real_players.dat, version 1, little endian, only with the option on:
- *   +0  u32 format version (1)
- *   +4  u32 length of the part in bytes
- *   +8  u32 count
- *   +12 u32 0
- *   +16 count u64 keys (real_player_key) of the players who joined or whom the game held at its start
- * A later version only adds fields after the keys; this version keeps them and the version. */
+/* Real new players (RULE_REAL_PLAYERS, 0.8.0 slice 33, issue 208). */
 #include "win.h"
 #include "season_english.h"
 #include "real_players.h"
@@ -116,8 +98,7 @@ static int logging(void)
     return on;
 }
 
-/* RECOMP_REAL_PLAYERS_NOW=1, a test aid: every player of the list is due at once. His birth year moves so that he has
- * the age of his real entry. */
+/* RECOMP_REAL_PLAYERS_NOW=1, a test aid: every player of the list is due at once. */
 static int all_due(void)
 {
     static int on = -1;
@@ -166,8 +147,7 @@ int real_players_write(const char *host)
 }
 
 /* Whom a real new player replaces (issue 261), kept after the keys in the save part: u32 "REPL", u32 count, then rows
- * of u32 staff id and 60 bytes of name (the game's Latin-1, with its end). Bytes of another kind there are left as
- * they are and no row is kept. */
+ * of u32 staff id and 60 bytes of name (the game's Latin-1, with its end). */
 #define REPL_MAGIC 0x4c504552u
 #define REPL_HEAD 8u
 #define REPL_ROW 64u
@@ -405,10 +385,7 @@ static void reputations(uint32_t p, int ca, int age)
     wr16(g_mem, p + 0xb, (uint32_t)(home + regen_game_random(50)));
 }
 
-/* The training of the retired person, which stays with the player row and the slot. Training manager +0x651d: 6 bytes
- * a player row, the schedule +0 and the progress in the nibbles of +3, +4 and +5, which 0x8b3640 takes off and puts
- * back around 0x538ec0 and 0x538bc0. The new entry is that of a new game (0x8b3c50). Position training: +5 bit 0x10,
- * and the rows of 8 bytes at +0x6521 (count +0x6525), sorted by staff id (0x8b49b0, 0x8b4b20). */
+/* The training of the retired person, which stays with the player row and the slot. */
 static void clear_training(uint32_t s, uint32_t p)
 {
     uint32_t t = rd32(g_mem, TRAINING);
@@ -476,7 +453,7 @@ void real_players_enter(uint32_t self, uint32_t s, const RealNew *n, const char 
 }
 
 /* The test aid: up to 250 free agents a day go through 0x7abac0 as if they had retired, until every listed player is
- * in. The pool gets the player data of each (add_player_data_to_pool 0x7a8350, ret 0xc), so it keeps its size. */
+ * in. */
 void real_players_test_day(uint32_t self)
 {
     static int at;

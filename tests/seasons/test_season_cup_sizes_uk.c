@@ -1,21 +1,5 @@
 /* Cups of Britain and Ireland follow the divisions (0.7.2 league sizes, slice 4, D14 and D19;
- * src/recomp_rt/win/season_cup_sizes_uk.c). Each fake original below does what the original's collect_entrants
- * does with the club table, as read at its address, and marks a write past the end of its list or stack array:
- * - NirCup 0x78ac90: 32 places, the Premier and First Division clubs from place 12 with no bound (0x78ad9c),
- *   then 12 clubs of the lower pool (at most 30, 0x78ad57) at places 0 to 11 with byte4 2 (0x78ade6..0x78ae14);
- * - WelLgeCup 0x927010: 18 pointers (calloc at 0x92702a), every Welsh Premier club with no bound (0x9270cf), a box
- *   (wel_lge_cup.cpp 743, 0x92716b) when fewer than 18;
- * - EngFaCup 0x56fab0: the Conference clubs in a stack array of 22 (0x56fd98, no bound), 38 lower English clubs,
- *   then the 22 Conference places, the FA Trophy finalists, then the League clubs up to 152 (0x56fbc1).
- * The checks:
- * - rt_cup_clubs: the sum of the divisions in a season game, the original outside it and with sizes off;
- * - an Irish Cup with 20, 24 and 29 Premier and First Division clubs: 32 places, every such club in it with byte4 1,
- *   the rest from the lower pool, nothing past the list, the divisions given back;
- * - a Welsh League Cup with a Premier of 12: 18 clubs, the 12 and the 6 best Welsh lower clubs, no box;
- * - an FA Cup with a Conference of 24: 152 places, all 24 Conference clubs and the 92 League clubs once, nothing past
- *   the array, with FA Trophy finalists below the Conference, in its first 22 and hidden (after 22);
- * - sizes off (D19): each wrap is the original.
- * ctest season_cup_sizes_uk. */
+ * src/recomp_rt/win/season_cup_sizes_uk.c). */
 #include "win.h"
 
 #include <stdio.h>
@@ -222,8 +206,8 @@ void o_0056fab0(void)
             if (nat && rd32(g_mem, nat) == rd32(g_mem, K_ENGLAND)) lower[nlower++] = c;
         }
     }
-    /* Each finalist leaves its array and takes one of its places (0x56fdbc..0x56ff9a); a club with no division
-     * (+0x57 0) is skipped there and still added after the Conference places. */
+    /* Each finalist leaves its array and takes one of its places (0x56fdbc..0x56ff9a); a club with no division (+0x57
+     * 0) is skipped there and still added after the Conference places. */
     for (int k = 0; k < 2; k++) {
         uint32_t f = finalist[k];
         if (!f || !rd32(g_mem, f + DIVISION)) continue;

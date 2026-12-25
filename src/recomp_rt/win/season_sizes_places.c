@@ -1,6 +1,4 @@
-/* The places of Japan and Finland that the rules table decides (0.7.3 slice 4, open items 283 and 284). This file
- * reads only the tables, so tests/seasons/test_season_sizes_places.c checks it. The game code that uses the answers is
- * in season_playoffs.c (the tie between J1 and J2), season_sizes.c (J2's relegation places) and season_sizes_fin.c. */
+/* The places of Japan and Finland that the rules table decides (0.7.3 slice 4, open items 283 and 284). */
 #include "season_league.h"
 #include "season_rules.h"
 #include "season_sizes.h"

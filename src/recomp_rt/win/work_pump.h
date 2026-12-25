@@ -1,5 +1,5 @@
-/* The window while the game works (user32.c win_work_pump, 0.8.0 slice 22, issue 84): which SDL events are handled
- * at once, and the list that keeps the others for the next input poll (win_poll_events). No game memory here. */
+/* The window while the game works (user32.c win_work_pump, 0.8.0 slice 22, issue 84): which SDL events are handled at
+ * once, and the list that keeps the others for the next input poll (win_poll_events). */
 #ifndef WORK_PUMP_H
 #define WORK_PUMP_H
 
@@ -31,9 +31,7 @@ typedef struct {
     int repeat;                    /* the last key event was a repeat that was left out: its text goes too */
 } WorkList;
 
-/* Adds e in order. A pointer move directly after a pointer move takes its place, so a long day with a moving
- * pointer cannot fill the message queue and push a click out. When the list is full, presses and text are lost, and
- * the ups and a quit are kept: 1 when e is in the list. */
+/* Adds e in order. */
 static inline int work_list_add(WorkList *l, const SDL_Event *e)
 {
     if (e->type == SDL_MOUSEMOTION && l->n && l->e[l->n - 1].type == SDL_MOUSEMOTION) {

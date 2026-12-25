@@ -1,33 +1,4 @@
-/* Daily invariant checks (checks_core.h). Each check tests one data state that an earlier fault left in the game
- * before its error box or stall came, often weeks later. The fault ids are the rows of docs/faults/faults.tsv; the
- * research note docs/research/2026-12-05-daily-checks.md gives the cause of each.
- *
- * The fields, as the original reads them:
- * - Club records [0xae23b4], 0x245 bytes, count [0xae235c]; the national sides are the last 2 * [0xae2350] rows (the
- *   senior and under-21 sides, tier_a.c). +0 the id (= row), +0x53 nation (NULL: none, VIRTUAL_STAFF top-up test
- *   0x90db33), +0x57 division record (comp_util_is_league_division 0x4b0765), +0xd7 the squad, 50 staff pointers
- *   (MATCH_MAN::pick_team duplicate test 0x6dd3c1, slot count 0x90d43a..0x90d469).
- * - Staff records [0xae23bc], 0x6e bytes, count [0xae2364]; +0 id, +0x1a and +0x1e the nations, +0x39 the club. A
- *   virtual player has an id at or above the count (0x90d4f0 adds, 0x90d6b0 removes).
- * - The contract links [0xae2d0c] + id * 79: +0 main, +4 loan contract index, -1 none (sign_loan_contract
- *   0x4d0444..0x4d0467, end_loan 0x4d0857..0x4d088b). The contracts [[0xae1050]] + index * 0x50, +4 the club id.
- * - g_discipline [0xae28f0]: +0xc the international ban index, s16 count +0x12, entries of 8 bytes (staff id,
- *   nation key), filed under the first nation's key (0x556c10..0x556c43), searched under +0x1a and +0x1e by
- *   Discipline::release_ban 0x556d00 (box 0x556dcf).
- * - Competition objects [0xadadfc][record id], [0xadadf8] slots: +4 record (+0 its id), +0xc stage array, +0x2c stage
- *   count, +0x30 the current stage (League::add_result 0x685ddb), +0x3e s16 clubs, +0x40 s16 year, +0x43 type (1 cup,
- *   2 league; 0x4b0749), +0x44 the stage byte (0xff: stages; 0x685dc4), +0x45 made, +0xa7 s16 matches a club
- *   (League::check_complete 0x689b1d), +0xb1 the table, rows of 0x3b bytes with the club at +0 and s8 played at +0x11
- *   (0x689b47..0x689b64), +0xdd complete (0x689b01). A cup's entrant list is +0xee with its s16 count at +0xf2
- *   (Cup::process_fixture's tie search; GreCup 0x5e9a80 sets 0x2c).
- * - League table entries 0xb63d60, 35 of 0x48 bytes: +0 nation, +0xc comp count, +0x10 comp array, +0x35 s16 season
- *   year (game_season_update_pass 0x5d5c0f); nation +0x11c the selected flag (0x5d5be5).
- * - Fixture store [0xae2a58]: year blocks in a ring (+0x112c next, +0x1130 s16 year); block + (day * 3 + slice) * 4
- *   the type lists of a slice, [0xb64738] types; a list's first node at +2, node +0 the fixture, +6 next
- *   (fix_man_get_fixture_list_for_date 0x5ae6a0, foreign.c). Fixture +0x14 record, +0x1c and +0x20 the home and away
- *   clubs (FIXTURE_MANAGER::collect_day_clashes 0x5ade7b..0x5ade9f), +0x42 stage, +0x43 result (-1 unplayed).
- * - Club key ids 0x9d00a4..0x9d0524 (without 0x9d0300 and 0x9d034c) and 0xb63c9c..0xb63d00: club rows, -1 for none
- *   (remap_club_key_id 0x60ba80, original_faults.c group club_keys). */
+/* Daily invariant checks (checks_core.h). */
 #include "checks_core.h"
 
 #include <stdarg.h>
@@ -54,7 +25,8 @@ const char *const checks_names[] = {
     "key_club_row",         /* 16 F083: a club key id past the club table (Database 13126) */
     "edition_behind",       /* 17 F036 F040 F041 F042: an open league edition of a selected nation 2 or more seasons behind */
     "loan_own_club",        /* 18 F002: a loan contract with the club of the main contract (the player sits in its
-                             *    squad twice: new games of 2017, 2018, 2019 and 2025 in the H4 fan-out) */
+                             * squad twice: new games of 2017, 2018, 2019 and 2025 in the
+                             * H4 fan-out). */
 };
 const int checks_count = (int)(sizeof checks_names / sizeof checks_names[0]);
 
@@ -148,13 +120,7 @@ static int human_club(uint32_t club)
     return 0;
 }
 
-/* The clubs whose squads VIRTUAL_STAFF tops up for a person who views them. The squad list builder 0x4841d0 calls
- * VIRTUAL_STAFF::fill_viewed_club_squad 0x90d4f0 (this [0xde2f70], call at 0x484215) for any club a screen lists,
- * an AI club too. 0x90d4f0 keeps the club in its slot (+0x18, the human's slot or 16) with virtual ids from
- * count + (slot + 36) * 25 (0x90e760), and frees the slot's previous club (0x90d860, or 0x90e9a0 when a fixture or
- * another slot still holds it). No screen exit frees it. A fixture's release 0x90d6b0 renumbers a viewed club's
- * virtual players into its view range (0x90e9a0) and keeps them. Only the next view and a signing (0x90d860 from
- * 0x4cf720, 0x4d01e0, 0x8c9720) free them. So the last AI club a person viewed keeps them in the original too. */
+/* The clubs whose squads VIRTUAL_STAFF tops up for a person who views them. */
 static int viewed_club(uint32_t club)
 {
     uint32_t vs = r32(CHK_VIRTUAL);
@@ -175,10 +141,10 @@ static void check_clubs(uint32_t mask)
         if (readable(div)) {
             uint32_t id = r32(div);
             if (id < MAX_RECORDS) records[id]++;
-            /* A Lower Division (key [0x9cf764], the turbo's test at 0x5cdd46) holds the clubs with no league: it plays
-             * no fixture, so a club there needs no nation (38 such clubs in the 2016 to 2026 checkpoints). */
-            /* Only a division that plays: one with a league object. Record 433 of the 2024 and 2025 games holds 370
-             * clubs of many nations and has none (fan-out 2, AD Esposende and Oriental Dragon). */
+            /* A Lower Division (key [0x9cf764], the turbo's test at 0x5cdd46) holds the clubs with no league: it
+             * plays no fixture, so a club there needs no nation (38 such clubs in the 2016 to 2026
+             * checkpoints). */
+            /* Only a division that plays: one with a league object. */
             if (on(mask, 3) && !r32(club + 0x53) && i < national_from && id != r32(CHK_KEY_LOWER) && id < MAX_RECORDS &&
                 comp_of(id) && r8(comp_of(id) + 0x43) == 2)
                 fail("division_no_nation", key2(i, 0), "club %u '%s' is in division record %u and has no nation", i,
@@ -201,17 +167,15 @@ static void check_clubs(uint32_t mask)
                     }
             if (!readable(p)) continue;
             uint32_t id = r32(p);
-            /* VIRTUAL_STAFF tops up the squad of the club a human views (0x90d4f0, picker.c): Arsenal, the soak's
-             * club, holds two on the first day of each new game, and an AI club that a screen lists keeps them until
-             * the next view (viewed_club). Only a virtual player of a club in no viewed slot is the fault. */
+            /* VIRTUAL_STAFF tops up the squad of the club a human views (0x90d4f0, picker.c). */
             if (id >= staff_count) {
                 if (on(mask, 1) && !human_club(club) && !viewed_club(club))
                     fail("squad_virtual", key2(i, id), "club %u '%s' slot %d holds virtual player %u (staff count %u)",
                          i, name_at(club + 4, nm), k, id, staff_count);
                 continue;
             }
-            /* Clubs in a division only: the MLS All-Star sides (no division) keep last summer's picks, some of
-             * them released since (fan-out leg 2017), and national sides take players with no club. */
+            /* Clubs in a division only: the MLS All-Star sides (no division) keep last summer's picks, some of them
+             * released since (fan-out leg 2017), and national sides take players with no club. */
             if (on(mask, 2) && i < national_from && readable(div) && !r32(p + 0x39))
                 fail("squad_no_club", key2(i, id), "club %u '%s' slot %d holds staff %u, whose club is empty", i,
                      name_at(club + 4, nm), k, id);
@@ -342,9 +306,7 @@ static void check_comps(uint32_t mask)
             if (readable(st)) check_table(st, mask, (uint32_t)id, s);
         }
         if (on(mask, 12) && type == 2 && count > 0 && count <= 64) {
-            /* The bound is the stage array, not +0x2c: League::update_for_date calls stages 0 to +0x30 (0x6848ee..
-             * 0x684901, 0x6849b3..0x6849cf), and League::save and load go to +0x30 too (0x689912..0x6899f1,
-             * 0x68900d). The Eerste Divisie with six periods keeps +0x2c 6 and its play-off at stages 6 and 7 (F124). */
+            /* The bound is the stage array, not +0x2c. */
             int32_t room = C->stage_slots ? (int32_t)C->stage_slots(C->ctx, o, (uint32_t)count) : count;
             if (cur >= room || cur < -1)
                 fail("stage_index", key2((uint32_t)id, (uint32_t)cur), "%s record %d: current stage %d of %d stages",
@@ -359,7 +321,8 @@ static void check_comps(uint32_t mask)
         if (on(mask, 10) && type == 2 && r32(o + 0x45) && !r32(o + 0xdd) && readable(rows) && n > 0 && n <= MAX_ROWS &&
             readable(rec) && r32(rec) == (uint32_t)id) {
             /* Fewer only: a division of groups or zones (Brazilian Serie C, Belgian Third Division, Ykkonen, Russian
-             * Second League B in the calibration run) holds more clubs than the one table of its object. */
+             * Second League B in the calibration run) holds more clubs than the one table of its object.
+             * */
             /* A joint table holds clubs of another division by design (the J2/J3 100 Year Vision League of 2026: 40
              * rows, 20 clubs of J2 and 20 of J3, fan-out leg 2025): left out. */
             uint32_t first = r32(rows);
@@ -459,7 +422,7 @@ static void check_editions(void)
         for (int32_t k = 0; readable(arr) && k < n && k < 256; k++) {
             uint32_t o = r32(arr + 4u * (uint32_t)k);
             /* A complete edition (+0xdd) waits by design: the rules table skips a cup in the seasons it is not held
-             * (season_kind_cup_breaks.c; the FAI Super Cup stays at 2001 in the soak). A stall is an open edition. */
+             * (season_kind_cup_breaks.c; the FAI Super Cup stays at 2001 in the soak). */
             if (!readable(o) || r8(o + 0x43) != 2 || !r32(o + 0x45) || r32(o + 0xdd)) continue;
             int y = r16(o + 0x40);
             if (y < season - 1)

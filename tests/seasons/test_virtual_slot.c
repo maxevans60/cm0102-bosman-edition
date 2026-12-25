@@ -1,5 +1,5 @@
-/* ctest virtual_slot (fault F325): the viewed slot of VIRTUAL_STAFF after 0x90d860 frees a club, on a made-up
- * memory image. The test clears the slot as 0x90d860 does (0x90d886) and then applies the fix of virtual_slot.c. */
+/* ctest virtual_slot (fault F325): the viewed slot of VIRTUAL_STAFF after 0x90d860 frees a club, on a made-up memory
+ * image. */
 #include "virtual_slot.h"
 
 #include <stdio.h>

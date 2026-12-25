@@ -1,5 +1,5 @@
-/* The pick, the cut and the fill of a state's record (0.7.4 slice 21c, season_bra_pick.h): 12 clubs in the record, a form of
- * 16, the class's 12, a form of 16 again, with two down and two up by the exchange each time. */
+/* The pick, the cut and the fill of a state's record (0.7.4 slice 21c, season_bra_pick.h): 12 clubs in the record, a
+ * form of 16, the class's 12, a form of 16 again, with two down and two up by the exchange each time. */
 #include "season_bra_pick.h"
 
 #include <stdio.h>

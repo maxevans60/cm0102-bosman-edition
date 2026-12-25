@@ -35,6 +35,7 @@ Each download is ready to play. It includes the game files from the free release
 
 - macOS 11 or later (Apple silicon and Intel), Windows 10 and 11 (64-bit) and 64-bit Linux. The AppImage also runs on the Steam Deck in desktop mode.
 - Widescreen at 1280 × 800 in a resizable window with sharp scaling, or the original 800 × 600 layout.
+- A Dark skin with sharp text, and a match screen with a 2D pitch of all 22 players, a replay of each goal (at Fast and slower commentary speeds) and a momentum graph. Classic, the game's own look, is the default.
 - Any season from 2001/02 to 2026/27, each with its own database, leagues, cups, European and international competitions, substitute rules, foreign player rules and transfer windows.
 - In a long game the rules change each July as they did in real life, with a news item that lists the changes. You can switch this off.
 - Real club counts, play-offs, play-outs, splits and cups by season in many nations. The changelog lists the formats that are not exact.
@@ -72,6 +73,8 @@ The original program is about 9,400 functions of 32-bit x86 code. The recompiler
 
 This section is for developers. To play, use the downloads above, which include everything.
 
+The source code here is that of 0.8.16. The source code of the new parts of 0.9.0 is not published, so a build from source gives 0.8.16.
+
 The source code in this repository holds no part of the original game, so a build from source needs your own copy of the 2008 free release (`CM0102.iso`) and the official 3.9.68 patch (`cm0102_3968.exe`).
 
 ```bash
@@ -91,8 +94,14 @@ Open an [issue](https://github.com/maxevans60/cm0102-bosman-edition/issues/new/c
 
 Sports Interactive made Championship Manager 01/02. Eidos published it and made it free in 2008. The CM 01/02 Update Team at [champman0102.co.uk](https://champman0102.co.uk) makes the yearly databases, and the download includes 21 of them.
 
+The movement of the players on the 2D pitch uses figures that this project derived from open football data. The download holds no raw data. The fonts of the Dark skin are Barlow and Arimo, under the [SIL Open Font License 1.1](https://openfontlicense.org).
+
+- IDSSE: Bassek, Rein, Weber and Memmert (2025), "An integrated dataset of spatiotemporal and event data in elite soccer", Scientific Data 12:195. Data on [figshare](https://doi.org/10.6084/m9.figshare.28196177), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- [SkillCorner Open Data](https://github.com/SkillCorner/opendata), Copyright (c) 2020 SkillCorner, under the MIT licence.
+- Wyscout events: Pappalardo, Cintia, Rossi, Massucco, Ferragina, Pedreschi and Giannotti (2019), "A public data set of spatio-temporal match events in soccer competitions", Scientific Data 6:236. Data on [figshare](https://doi.org/10.6084/m9.figshare.c.4415000), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Legal
 
 The Bosman Edition is an unofficial fan project. It is not affiliated with or endorsed by Sports Interactive, SEGA, Eidos or Square Enix. Championship Manager is a trademark of Square Enix. The downloads include the game files from the 2008 free release.
 
-The code in this repository is released under the [GNU General Public License v3.0](LICENSE) from 0.6.0, and under CC0 1.0 up to 0.5.0. The licence covers only the code written for this project, not the original game, its data, its logo or the Update Team databases, which belong to their owners. The function map (`docs/research/function-map/`) and the data map (`docs/research/data-map/`) are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as in their own repository, [cm0102-function-map](https://github.com/maxevans60/cm0102-function-map).
+The code in this repository is released under the [GNU General Public License v3.0](LICENSE) from 0.6.0, and under CC0 1.0 up to 0.5.0. The licence covers only the code written for this project, not the original game, its data, its logo or the Update Team databases, which belong to their owners. The function names in `docs/research/function-map/names.tsv` are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The full function map has its own repository, [cm0102-function-map](https://github.com/maxevans60/cm0102-function-map). The new code of 0.9.0 is not in this repository and is not under this licence.

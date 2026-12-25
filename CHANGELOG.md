@@ -2,6 +2,35 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
+## 0.9.0 (pre-release)
+
+This release adds a Dark skin. It draws the game in dark colours with sharp text, and the match screen gets a 2D pitch with all 22 players, a replay of each goal and a momentum graph. Classic stays the default and looks as before.
+
+- Skin (`skin`, Classic by default), on the Graphics tab of Bosman Edition Options. Classic is the game's own look. Dark turns on everything below. The row acts at once, with no restart.
+- At the first start of 0.9.0, a screen shows one moment of a match in Classic and in Dark, with a line that you drag between them. Pick Use Dark or Keep Classic. It shows once.
+- Dark draws every screen in dark colours: panels, buttons, lists, tables and text. Each button and list stays where the game puts it.
+- Sharp text: in Dark, the text is drawn at the full resolution of the window in place of the game's pixel letters. When a computer cannot draw it, the game keeps its own letters and writes the reason to its log.
+- The left menu in Dark has an icon for each item and a card with the date and your club's colours. The menu, its icons and the date card stay in place while the screen changes. Screens and lists move in for half a second when they open.
+- In a squad list in Dark, the Sus and Abs marks and the Inj mark of a long injury have a red box.
+- League tables in Dark mark the places for Europe, promotion, play-offs and relegation at the left of each row. After a result, the rows slide to their new places and show how many places each club moved.
+- In Dark the match screen has the tabs Match, Match Stats, Commentary and Match Report. Each match opens on Match. One header on all four tabs fills each half with the team's colour behind its name, with the score and the minute on a dark plate in the middle. In widescreen it also shows the competition and the venue.
+- The Match page shows a large 2D pitch with the 22 players as numbered discs, the referee and the ball. The player on the ball has a white ring and his name under his disc. The newest commentary line is under the pitch. At the right are the Momentum graph, the match events, and possession in the last 5 minutes, shots and time attacking. At 800 x 600 the graph is a strip at the foot of the page.
+- Goals, corners, free kicks with a wall, penalties, fouls, cards, injuries and substitutions show on the pitch, and the teams change ends at half time. The pitch can fade out while the match clock runs on with nothing new in the commentary, and comes back at the next passage of play.
+- At Fastest and Maximum the 2D pitch plays at the pace of Very Fast and leaves out more of the plain play. The match itself takes no longer. The commentary text can be ahead of the picture, and at Very Fast and above a shot can start while the pitch still fades in.
+- Goal replay: after a goal, the 2D pitch plays the end of the attack again and slows down before the shot. It plays at Fast and slower commentary speeds. At Very Fast and above there is no replay.
+- The Commentary page takes the place of Action Zones. It shows the commentary with the lines before it, the goals and cards, a small pitch and the Momentum graph of the whole match.
+- Momentum graph: one bar for each minute. A bar above the middle shows that the home team spent more of that minute in the third that it attacks, and a bar below it the away team. A ball marks a goal and a red card marks a sending off.
+- Each team has one colour on the pitch and in the graphs. When a kit is too close to the other team's colour or to the grass, the pitch uses the club's next clear kit, or white or black. The game's own kits do not change.
+- Click sounds in Dark for buttons, tabs, Back, Next and Continue Game. They play only when the game's sound is on.
+- The Dark skin only draws. Matches, results and saves are the same in Classic and in Dark.
+- When your computer has reduced motion on (Reduce motion on a Mac, the animation setting on Windows, animations off in GNOME on Linux), Dark has no slides, fades or slow motion, and a goal replay is one still picture of the goal. The game reads the setting at start.
+- In a network game, a player who joins keeps the game's own match screen in Dark, without the 2D pitch, because the host's computer plays the match.
+- The Dark skin's own words are in Turkish in a Turkish game.
+- The start screen has a Follow on X link at the foot of the side bar, in Classic and in Dark. It opens the X page in your browser.
+- The star beside your three best players in the squad list is smaller, about as tall as a capital letter, and has smooth edges, in Classic and in Dark.
+- Fix: with Rating decimals on, the Player Ratings view at 800 x 600 cut off some ratings. The column is now wider.
+- Fix: news about an award now gives the league its name of that season, as the menus do. A 2001/02 game with changing rules said "English Premier Division Player of the Month" in the news and "FA Premier League" in the menu. Every league with a season name has the fix.
+
 ## 0.8.16 (pre-release)
 
 Fixes for the Turkish language and for a fault of the original game that made two games differ.
@@ -420,7 +449,7 @@ In a season game with Changing rules on, the game plays more of the real play-of
 
 - Play-offs and play-outs: a play-off of 3 to 8 clubs with byes, one-leg rounds and a final at home, away or on neutral ground, and a play-out of two clubs, with a points-gap rule. A play-off whose winner takes a continental place. Groups after the season, and finals between stage winners. England (the Championship play-off of six from 2026/27), Scotland, Germany, France, Italy (the Serie B promotion play-off and play-out, and the 28 clubs of the Serie C play-offs), Spain, Portugal, the Netherlands, Belgium, Greece, Croatia, Denmark, Norway, Sweden, Finland, Russia, Turkey, Poland, Northern Ireland, Ireland, Wales, Japan, South Korea, MLS, the A-League and Argentina play the forms of their rows where they are built. Argentina plays the Reducido and the promoción of 2004 to 2006.
 - Brazil: the state championships of São Paulo, Rio de Janeiro, Minas Gerais, Rio Grande do Sul, Paraná, Bahia, Pernambuco and Ceará play forms by season. Of 208 rows in those states, 83 are exact, 57 use a level rule that no source proves and 68 are open. The other 16 states keep the 0.7.3 form. The 57 rows are listed in `docs/research/bra-states/not-exact-rows.txt`.
-- Cups: one cup engine takes the entrants, rounds, byes and groups of each cup by season. A cup keeps its real size, and a missing club place goes to a club of the same nation, from the divisions nearest to the real entry level. In the eight cups that this applies to, 3,123 of 15,990 places over 179 editions are filled that way (the Emperor's Cup 669, the Danish Cup 653, the Belgian Cup 577, the Russian Cup 425, the KNVB Cup 370, the Greek Cup 229, the Turkish Cup 194 and the J.League Cup 6). Counts per edition are in `docs/research/2026-12-02-cup-fields.md`.
+- Cups: one cup engine takes the entrants, rounds, byes and groups of each cup by season. A cup keeps its real size, and a missing club place goes to a club of the same nation, from the divisions nearest to the real entry level. In the eight cups that this applies to, 3,123 of 15,990 places over 179 editions are filled that way (the Emperor's Cup 669, the Danish Cup 653, the Belgian Cup 577, the Russian Cup 425, the KNVB Cup 370, the Greek Cup 229, the Turkish Cup 194 and the J.League Cup 6). Counts per edition are in `the research notes`.
 - Cups and super cups that the game did not hold now play: among them the DFL-Supercup, the Taça da Liga, the Liigacup, the Svenska Supercupen, the Croatian and Danish Super Cups, the Supercopa do Brasil, the Supercopa Argentina and Trofeo de Campeones, the Copa de la Liga Profesional, the regional Brazilian cups, and the Copa Argentina and the Australia Cup (with a part open, see Known limits).
 - Calendar moves take place at the season change of the real year: Russia moves to an autumn-to-spring season through one long 2011/12 season, and Ireland, Argentina, Japan and MLS move in their real years.
 - Tie rules come from a table by competition and season: golden goal, away goals, replays and penalties. The Champions League final no longer uses the golden goal after UEFA ended it in 2004, and away goals end at their real end date in the Belgian Cup and elsewhere (issue 223). A silver goal plays as full extra time, because the engine has none. The bench and the substitutes of each cup follow the season too (issue 224).
@@ -524,7 +553,7 @@ Saves from 0.7.2 and earlier load in 0.7.3. Do not open a season game saved by 0
 - Sweden: Division 1 plays two groups, Norra and Södra, from 2006, with 14 clubs in each and 16 from 2018. When the Allsvenskan grows, the best placed clubs of the two groups fill the Superettan (issue 106).
 - Belgium: the Play-off II final and the Europa League play-off from 2009/10 to 2018/19, the First Division B clubs in Play-off II from 2016/17 to 2018/19, and the final round of the second division (issue 150).
 - The Netherlands: the Eerste Divisie promotion and relegation knockout plays from 2005/06, with ten clubs to 2018/19, no club moves in 2019/20, seven clubs from 2020/21 and four rounds from 2025/26 (issue 150).
-- Relegation play-offs over a play-off of four clubs: Norway, Ireland, J1 and J2, and Ligue 2 and Ligue 3 play them in their real seasons. The research note `docs/research/2026-11-18-relegation-playoffs-over-four.md` lists them (issue 160).
+- Relegation play-offs over a play-off of four clubs: Norway, Ireland, J1 and J2, and Ligue 2 and Ligue 3 play them in their real seasons. The research note `the research notes` lists them (issue 160).
 - All of these act only in a season game with changing rules on. The base game (2001/02 with changing rules off) stays the original.
 
 ### European cups

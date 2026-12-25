@@ -1,31 +1,4 @@
-/* The real forms of the Turkish third tier by season (season_tur_b_plan.h). No game memory.
- *
- * Sources (all read 2 December 2026):
- * - 2002/03 to 2004/05: tr.wikipedia "2002-03", "2003-04" and "2004-05 2. Futbol Ligi B Kategorisi": three groups, the
- *   winners up, the last two of each down.
- * - 2005/06: rsssf.org tur06: five groups (11 and four of 10), the top two of each in a promotion group of 10 (points
- *   from 0, 18 rounds), the rest in classification groups with their record; 1st and 2nd up, 3rd to 8th and the top two
- *   of each classification group in a knockout of 16 of one match each (13 to 23 May 2006); the last two of each
- *   classification group down.
- * - 2008/09: rsssf.org tur09: five groups (11, 11, 11, 11, 10), the same, 3rd to 5th and the classification winners in
- *   a knockout of 8 (25 to 31 May 2009), the last three of each classification group down.
- * - 2009/10: rsssf.org tur2010 and tr.wikipedia "2009-10 2. Lig": four groups (11, 11, 12, 11), the top two and the top
- *   three of the group of 12 in a promotion group of 9 (16 matches each), 3rd to 6th and the four classification winners
- *   in a knockout of 8, all in Antalya; the last three of each classification group down.
- * - 2010/11 to 2012/13: two groups; the 2nd to 5th of both in one knockout, the pairs drawn (2010/11: Bandırmaspor v
- *   Beypazarı Şekerspor of one group, Yeni Malatyaspor v Adana Demirspor of two), one match at one neutral ground:
- *   Antalya (tr.wikipedia "2010-11 2. Lig"), Denizli (en.wikipedia "2011–12 TFF 2. Lig"), Konya (tr.wikipedia "2012-13
- *   2. Lig": "kura çekimi ile eşleşerek").
- * - 2013/14 to 2018/19, 2020/21, 2021/22: in each group 5th v 2nd and 4th v 3rd, then the winner of 4th v 3rd at home
- *   first to the other winner, two legs; a neutral final of the two group winners (tr.wikipedia "2013-14 2. Lig" to
- *   "2018-19 2. Lig"; the statutes of 2016/17, 2017/18, 2018/19, 2020/21 and 2021/22 at tff.org, play-offs A a, A b and B).
- * - 2019/20: the same ties, one match each in Antalya, no club down (tr.wikipedia "2019-20 2. Lig"; L22).
- * - 2022/23 to 2024/25: 3rd v 6th and 4th v 5th, one match at the 3rd and 4th; the winners over two legs, the lower at
- *   home first; that winner at home first to the 2nd, two legs; a neutral final (the statutes of those seasons, A a to d
- *   and B). Down: 3 of each group in 2022/23 (en.wikipedia: Batman Petrolspor, Bayburt and Sivas Belediyespor, Balıkesirspor,
- *   Pazarspor and Tarsus; two other clubs withdrew), 4 in 2023/24, 3 in 2024/25.
- * - From 2025/26: 5th v 2nd and 4th v 3rd over two legs, then a neutral final of each group; both winners up
- *   (tr.wikipedia "2025-26 2. Lig"; the statute of 2026/27). Down: 4 and 3 in 2025/26, 3 and 2 in 2026/27 (the rows). */
+/* The real forms of the Turkish third tier by season (season_tur_b_plan.h). */
 #include "season_tur_b_plan.h"
 
 #include <stdio.h>

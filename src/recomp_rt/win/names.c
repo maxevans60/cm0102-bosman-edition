@@ -1,15 +1,4 @@
-/* Clickable names (issues #11 and #18) and the original's mouse cursors.
- *
- * The original already puts a button widget on each name of a person or club: the news text gets an
- * empty button over each linked name (comp_text.cpp, 0x4aeaf0), and lists such as the squad give the
- * name's own widget an action id and the record. A click goes through the game's own handler (0x7643d0),
- * which opens the profile, so Back works. Over such a widget the hit test sets cursor kind 2 (0x9c36e8),
- * and the original shows its cursor resource 0x67. See docs/research/2026-10-14-clickable-names-inventory.md.
- *
- * This file adds two things and changes nothing in the game's memory:
- * - win_cursor_shape gives the system cursor for each cursor handle of the game. Always on.
- * - with clickable_names = on, a line under the name under the mouse. The line goes on the frame that the
- *   runtime shows (and on the screen dumps), never into the game's screen. */
+/* Clickable names (issues #11 and #18) and the original's mouse cursors. */
 #include "win.h"
 #include "turkish.h"
 #include "options.h"
@@ -27,9 +16,8 @@
 
 #define CURSOR_BASE 0x00030000u             /* LoadCursorA in user32.c: CURSOR_BASE + resource id */
 
-/* The cursors of the original (loader 0x5e2650): resource 0x65 normal, 0x67 over a widget with an
- * action, 0x69 busy. The Windows cursors IDC_ARROW (0x7f00), IDC_IBEAM (0x7f01) and IDC_WAIT (0x7f02)
- * are the fallbacks when a resource does not load. */
+/* The cursors of the original (loader 0x5e2650): resource 0x65 normal, 0x67 over a widget with an action, 0x69 busy.
+ * */
 int win_cursor_shape(uint32_t handle)
 {
     switch (handle - CURSOR_BASE) {
@@ -44,15 +32,13 @@ static uint32_t widget(int i) { return WIDGETS + WIDGET_SIZE * (uint32_t)i; }
 static int s16at(uint32_t a) { return (int16_t)rd16(g_mem, a); }
 static int s32at(uint32_t a) { return (int32_t)rd32(g_mem, a); }
 
-/* Where the widget draw put the text of each widget: the first and last x of the text, and the start of
- * the text, so that a later change of the text is seen. */
+/* Where the widget draw put the text of each widget: the first and last x of the text, and the start of the text, so
+ * that a later change of the text is seen. */
 typedef struct { int set, x1, x2; char text[24]; } TextPlace;
 static TextPlace places[MAX_WIDGETS];
 static uint32_t drawn_widget;               /* the widget that 0x5ee590 draws, or 0 */
 
-/* What each widget's box looked like when the game drew it: a hash of its pixels. A box or popup that the
- * game paints over a name later changes those pixels, while the hit test still finds the name under it
- * (the goal box of the match screen does). Then the name gets no line (Q150). */
+/* What each widget's box looked like when the game drew it: a hash of its pixels. */
 static uint32_t drawn_hash[MAX_WIDGETS];
 static uint8_t hashed[MAX_WIDGETS];
 #define DRAW_SURFACE 0xaebde4u              /* the surface that the draw functions of the original draw on */
@@ -71,9 +57,8 @@ void star_players_widget_drawn(uint32_t w);
 void version_mark_widget_drawn(uint32_t w);
 void foreign_forget(void);
 
-/* The reset of a Display to empty (0x55f7c0, thiscall, 1 stack argument): the game does it when it builds
- * a screen again. The pictures that widget i showed on the old screen are gone with it: a new widget i
- * that the game has not drawn yet must not be compared with the old hash (Q150). */
+/* The reset of a Display to empty (0x55f7c0, thiscall, 1 stack argument): the game does it when it builds a screen
+ * again. */
 RT_WRAP(0055f7c0, display_reset)
 {
     star_players_forget(cpu.ecx);               /* the marks and the ranking of the squad list (star_players.c) */
@@ -129,15 +114,7 @@ static int text_width(int font, uint32_t text)
     return (int32_t)w;
 }
 
-/* The text box 0x5e6d80, cdecl: (x1, y1, x2, y2, flags, font, colour, text, cursor). For the text of a
- * widget of screen manager 0 it keeps where one line of text lands, with the alignment rules of the
- * text box (flag 1 left, flag 0x40 right, else centred). Text on more than one line is not kept.
- *
- * Same game (Q152): it measures with clickable_names off too. The measure goes through the original's text
- * engine, which keeps work memory for the glyphs it meets (docs/research/2026-10-16-hd-text.md), so a measure
- * in only one state moved the game's memory blocks between clickable_names on and off (a heap trace showed
- * one block made at another moment; same-save yeovil.sav with the menu of 0.6.0 differed in Friendly
- * League_453.tmp). Only the underline reads the places, and only with the option on. */
+/* The text box 0x5e6d80, cdecl: (x1, y1, x2, y2, flags, font, colour, text, cursor). */
 RT_WRAP(005e6d80, text_box)
 {
     int i = drawn_widget ? widget_index(drawn_widget) : -1;
@@ -154,19 +131,14 @@ RT_WRAP(005e6d80, text_box)
         p->set = 0;
         if (*s && !strchr(s, '\n') && !(flags & 0x80)) {
             int w = text_width(font, text), box = x2 - x1 + 1;
-            /* A Turkish text is often wider than the English one (D/DOS SğSlM against D/DM RLC): when it does not fit,
-             * the spaces that the game puts before it (the Training position cell) are left out one at a time, so
-             * the text does not lose its last letter. Display only; the measures are parts of the text. */
+            /* A Turkish text is often wider than the English one. */
             if (w > box && turkish_screen_shown() && s[0] == ' ') {
                 int k = 0;
                 while (s[k] == ' ' && s[k + 1] && w > box) w = text_width(font, text + (uint32_t)++k);
                 if (k && w <= box) { text += (uint32_t)k; s += k; wr32(g_mem, at, text); trimmed = 1; }
                 else w = text_width(font, text);
             }
-            /* A text of a list cell (font 1 or 2) that is still up to 8 px too wide gets that much more box on its left, so
-             * that its last letter is not cut and its right edge stays where it was (a position such as D/DOS SğM in the
-             * 57 px cell of the tactics list, which is followed by the rating). Names in font 3 and over are left as
-             * they are, as in the English game. */
+            /* A text of a list cell. */
             if (w > box && w - box <= 8 && font <= 2 && turkish_screen_shown()) {
                 int over = w - box;
                 saved_x1 = (int32_t)rt_arg(0);
@@ -193,10 +165,8 @@ RT_WRAP(005e6d80, text_box)
             if (cut_log && w > box)
                 fprintf(stderr, "recomp: text cut width %d box %d font %d x %d..%d y %d..%d: %s\n", w, box, font, x1, x2,
                         (int)rt_arg(1), (int)rt_arg(3), s);
-            /* The game pads many texts with spaces, for example "  Edu sent off" on the match screen, so the
-             * place leaves out the width of the spaces before and after the text: the width of the text after
-             * its first spaces, and of its last spaces alone. Both are parts of the text, so the measures meet
-             * no new glyph. */
+            /* The game pads many texts with spaces, for example " Edu sent off" on the match screen, so the place
+             * leaves out the width of the spaces before and after the text. */
             int len = (int)strlen(s), lead = 0, trail = 0;
             while (lead < len && s[lead] == ' ') lead++;
             while (trail < len - lead && s[len - 1 - trail] == ' ') trail++;
@@ -222,8 +192,8 @@ RT_WRAP(005e6d80, text_box)
 /* The underline that the frame shows: on, x1..x2 at row y, in an RGB565 colour, for widget i. */
 static struct { int on, x1, x2, y, i; uint16_t colour; } line;
 
-/* True for the action ids that open a person's or a club's profile (0x7643d0): 7d5 club, 7d6 club
- * reserves, 7d7, 7d8, 7da..7dd and 7e7 a staff profile at different pages. */
+/* True for the action ids that open a person's or a club's profile (0x7643d0): 7d5 club, 7d6 club reserves, 7d7, 7d8,
+ * 7da..7dd and 7e7 a staff profile at different pages. */
 static int name_action(uint32_t id)
 {
     return (id >= 0x7d5 && id <= 0x7d8) || (id >= 0x7da && id <= 0x7dd) || id == 0x7e7;
@@ -234,8 +204,8 @@ static int inside(uint32_t w, int x, int y)
     return s32at(w + 0x10) <= x && x <= s32at(w + 0x18) && s32at(w + 0x14) <= y && y <= s32at(w + 0x1c);
 }
 
-/* The widget that the hit test 0x560490 would take under (x, y): the last button in its order, first the
- * widgets with no area, then the rows in view of each open area that is not a popup. -1 for none. */
+/* The widget that the hit test 0x560490 would take under (x, y): the last button in its order, first the widgets with
+ * no area, then the rows in view of each open area that is not a popup. -1 for none. */
 static int widget_under(int x, int y)
 {
     int hit = -1;
@@ -283,8 +253,7 @@ static uint16_t label_colour(int link)
 uint32_t win_primary_pixels(void);
 extern int win_screen_dirty;
 
-/* True when the shown picture of widget i differs from the picture that the game drew for it: something
- * covers it. A widget with no hash (not drawn yet) counts as not covered. */
+/* True when the shown picture of widget i differs from the picture that the game drew for it: something covers it. */
 static int covered(int i)
 {
     if (i < 0 || i >= MAX_WIDGETS || !hashed[i]) return 0;
@@ -294,8 +263,8 @@ static int covered(int i)
     return now != drawn_hash[i];
 }
 
-/* The row for the line: two pixels under the lowest row of x1..x2 that holds a pixel of the text colour,
- * inside the widget. Without such a pixel, the bottom row of the widget. */
+/* The row for the line: two pixels under the lowest row of x1..x2 that holds a pixel of the text colour, inside the
+ * widget. */
 static int line_row(uint32_t w, int x1, int x2, uint16_t colour)
 {
     int y1 = s32at(w + 0x14), y2 = s32at(w + 0x1c), low = -1;
@@ -308,9 +277,7 @@ static int line_row(uint32_t w, int x1, int x2, uint16_t colour)
     return low + 2 < y2 ? low + 2 : y2;
 }
 
-/* The x extent of a link over a name in running text. The news text can put more than one empty link on
- * one name, for example one on the whole name and one on the surname. The extent joins every empty link
- * on the same row with the same action and the same record, so that the whole name gets one line. */
+/* The x extent of a link over a name in running text. */
 static void link_extent(int link, int *x1, int *x2)
 {
     uint32_t w = widget(link);
@@ -328,8 +295,8 @@ static void link_extent(int link, int *x1, int *x2)
     }
 }
 
-/* Moves x1 and x2 in to the first and last columns that hold a pixel of the text colour inside the
- * widget, so that the line does not start under the space before a name. No change without such a pixel. */
+/* Moves x1 and x2 in to the first and last columns that hold a pixel of the text colour inside the widget, so that
+ * the line does not start under the space before a name. */
 static void trim_to_text(uint32_t w, int *x1, int *x2, uint16_t colour)
 {
     int y1 = s32at(w + 0x14), y2 = s32at(w + 0x1c), first = -1, last = -1;
@@ -343,8 +310,8 @@ static void trim_to_text(uint32_t w, int *x1, int *x2, uint16_t colour)
                 break;
             }
     if (first < 0) return;
-    /* A full stop or comma after the name: a last run of columns whose pixels all sit in the bottom
-     * third of the text. Letters reach higher, so they stay. */
+    /* A full stop or comma after the name: a last run of columns whose pixels all sit in the bottom third of the
+     * text. */
     int top = y2, bottom = y1;
     for (int x = first; x <= last; x++)
         for (int y = y1; y <= y2; y++)
@@ -380,8 +347,7 @@ static void trim_to_text(uint32_t w, int *x1, int *x2, uint16_t colour)
  * frame for the next present. */
 void names_after_poll(void)
 {
-    /* Test runs only: RECOMP_TEST_COVER="x1 y1 x2 y2" paints a red box on the shown screen after the game
-     * draws, as the goal box of the match screen does (tests/smoke/name_cover_run.py). */
+    /* Test runs only. */
     const char *cover = getenv("RECOMP_TEST_COVER");
     int c[4];
     uint32_t shown = win_primary_pixels();

@@ -1,6 +1,4 @@
-/* The game's sockets (src/recomp_rt/win/net_core.c, 0.7.0 slice 2): the WinSock behaviour that the original's
- * network code expects, on the host's own sockets over 127.0.0.1 (docs/research/2026-10-27-network-code-reading.md,
- * section 9). Each check names its item of section 9. */
+/* The game's sockets. */
 #include "net_core.h"
 #include "host_net.h"
 
@@ -60,8 +58,7 @@ int main(void)
     CHECK(nc_recv(a, buf, 1) == -1 && nc_error() == HN_WOULDBLOCK && hn_ms() - t0 < 100,
           "item 5: recv on an accepted socket is 10035 at once (%llu ms)", (unsigned long long)(hn_ms() - t0));
 
-    /* Item 4: send_packet 0x77ac30 sends 4 one-byte length sends, then the body. A body larger than the system
-     * takes at once still gives the whole count, with no short send. */
+    /* Item 4: send_packet 0x77ac30 sends 4 one-byte length sends, then the body. */
     uint32_t big = 3u << 20;       /* not a packet of the game (over 50,000), so 0 packets */
     uint8_t *body = malloc(big), *got = malloc(big);
     for (uint32_t i = 0; i < big; i++) body[i] = (uint8_t)(i * 7 + 3);
@@ -188,9 +185,7 @@ int main(void)
     } else
         printf("net_core: no adapter with a broadcast address, the broadcast check is skipped\n");
 
-    /* Slice 6: on a joiner's connection to a host that is not 127.x, the host's quit packet sets nc_host_left. A
-     * connection that breaks between packets gives the game the quit packet 0x04, then the error. Kick closes the
-     * host's side, and the game's next recv there fails, so the original's leave path runs. */
+    /* Slice 6: on a joiner's connection to a host that is not 127.x, the host's quit packet sets nc_host_left. */
     if (n > 0) {
         uint16_t kp = (uint16_t)(port + 4);
         uint32_t kl = tcp();
@@ -251,10 +246,7 @@ int main(void)
         nc_close(kl);
     }
 
-    /* A joiner that quits while the host works out a day (0.7.0, slice 9's four-player run): WinSock takes the host's
-     * sends after the peer closed and reports the close at the next recv, where the original's leave path runs
-     * (Network::receive_packet 0x77af20 at 0x77b4e9..0x77b508). A send that failed instead made send_packet 0x77ac30
-     * return 0, and ScreenManager::send_clear_click 0x800000 showed "scrman.cpp 2480" (0x8000e2..0x80013a). */
+    /* A joiner that quits while the host works out a day (0.7.0, slice 9's four-player run). */
     {
         uint16_t dp = (uint16_t)(port + 6);
         uint32_t dl = tcp();

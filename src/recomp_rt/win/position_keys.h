@@ -1,11 +1,5 @@
-/* The key attributes of a position, the fit of a player for a position mask, and the colour of a fit, without
- * game memory, so that tests/positions can test them (picker.c, best_xi.c, position_views.c).
- *
- * The ratings are the bytes +0x0f to +0x19 of the player data, in this order: goalkeeper, sweeper, defender,
- * defensive midfielder, midfielder, attacking midfielder, forward, wing-back, right side, left side, centre
- * (0x5b7d20, 0x6e2f20). A position mask has the bits 0x1 goalkeeper, 0x2 sweeper, 0x4 defender, 0x8 defensive
- * midfielder, 0x10 midfielder, 0x20 attacking midfielder, 0x40 forward, and for the side 0x80 left, 0x800 right,
- * 0x100 0x200 0x400 centre. */
+/* The key attributes of a position, the fit of a player for a position mask, and the colour of a fit, without game
+ * memory, so that tests/positions can test them (picker.c, best_xi.c, position_views.c). */
 #ifndef RECOMP_POSITION_KEYS_H
 #define RECOMP_POSITION_KEYS_H
 
@@ -17,9 +11,7 @@ enum { ACCELERATION = 1, AGGRESSION, AGILITY, ANTICIPATION, BALANCE, BRAVERY, CR
        LONG_SHOTS, MARKING, OFF_THE_BALL, PACE, PASSING, POSITIONING, REFLEXES, SET_PIECES, STAMINA,
        STRENGTH, TACKLING, TEAMWORK, TECHNIQUE, WORK_RATE };
 
-/* The key attributes of each position (spec 2026-10-15-features-0.4.0, Q138 to Q140), ended by 0. A
- * sweeper uses the DC list, a slot without a side (a sub) the centre list, and AML, AMR and DM on a side
- * the AMC and DMC lists. */
+/* The key attributes of each position, ended by 0. */
 enum { ROLE_GK, ROLE_DC, ROLE_DLR, ROLE_DMC, ROLE_MC, ROLE_MLR, ROLE_AM, ROLE_FC };
 static const uint8_t pk_keys[][7] = {
     [ROLE_GK] = {HANDLING, REFLEXES, AGILITY, POSITIONING, JUMPING},
@@ -29,17 +21,14 @@ static const uint8_t pk_keys[][7] = {
     [ROLE_MC] = {PASSING, DECISIONS, TEAMWORK, WORK_RATE, TECHNIQUE},
     [ROLE_MLR] = {CROSSING, DRIBBLING, PACE, PASSING, TECHNIQUE},
     [ROLE_AM] = {PASSING, CREATIVITY, DECISIONS, TECHNIQUE, FLAIR},
-    [ROLE_FC] = {FINISHING, OFF_THE_BALL, ANTICIPATION, TECHNIQUE, PACE},   /* Q140 */
+    [ROLE_FC] = {FINISHING, OFF_THE_BALL, ANTICIPATION, TECHNIQUE, PACE},
 };
 
 #define PK_RATINGS 11      /* the bytes +0x0f to +0x19 of the player data */
 enum { PK_WING_BACK = 7, PK_RIGHT = 8, PK_LEFT = 9, PK_CENTRE = 10 };
 static const uint16_t pk_bits[7] = {0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x40};
 
-/* The fit of a player for a slot mask, 1 to 20: the lower of the position and the side rating. For D or DM
- * with a side, the wing-back rating counts as a position rating (0x6e2f20). *bit gets the position bit of the
- * mask whose rating gives the fit (the first on a tie; D or DM for the wing-back rating), or 0; bit may be
- * NULL. Same as fit_bit of picker.c. */
+/* The fit of a player for a slot mask, 1 to 20: the lower of the position and the side rating. */
 static inline int pk_fit(const uint8_t r[PK_RATINGS], uint16_t mask, uint16_t *bit)
 {
     int pos = 0, side = 20;
@@ -69,10 +58,7 @@ static inline int pk_role_of_bit(uint16_t bit, int wide)
          : ROLE_FC;
 }
 
-/* The role of a player's main position, from his ratings alone (the profile's key attributes, issue 108): the
- * position with the highest rating (the first on a tie, but the forward before the attacking midfielder), on a side
- * when his left or right rating is above his centre rating; for a defender or defensive midfielder on a side the
- * wing-back rating counts too. -1 for a player with no position rating. */
+/* The role of a player's main position, from his ratings alone. */
 static inline int pk_main_role(const uint8_t r[PK_RATINGS])
 {
     int wide = (r[PK_LEFT] > r[PK_RIGHT] ? r[PK_LEFT] : r[PK_RIGHT]) > r[PK_CENTRE];
@@ -96,8 +82,8 @@ static inline int pk_is_key(int role, int k)
     return 0;
 }
 
-/* The colour (RGB565) of a fit for a position (issue 75): green for 15 or more (natural, accomplished), amber for
- * 10 to 14 (competent), red below 10. The game's own bands: natural is 15 (0x5b7d20), able is 10 (picker.c). */
+/* The colour (RGB565) of a fit for a position (issue 75): green for 15 or more (natural, accomplished), amber for 10
+ * to 14 (competent), red below 10. */
 static inline uint16_t pk_fit_colour(int fit)
 {
     return fit >= 15 ? 0x37E6u : fit >= 10 ? 0xFD84u : 0xFA8Au;

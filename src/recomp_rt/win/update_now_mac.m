@@ -1,25 +1,4 @@
-/* Update now on the Mac (game updates spec U3, Q654, Q662): the Mac bodies of update_now.h. The Mac build compiles
- * this file in place of update_now.c (CMakeLists.txt).
- *
- * Sparkle 2 is in the app (tools/mac/add_sparkle.sh puts Sparkle.framework into Contents/Frameworks and its keys into
- * Info.plist). The game loads it at run time, the first time the update notice asks for it (update_now_available), so
- * a game started outside an app, or without Sparkle, has no Update now and the notice shows Download alone. Nothing
- * here runs before the notice opens: a game with no notice never loads Sparkle (same-game rule, Q152).
- *
- * Update now hands over to Sparkle's own update window (checkForUpdates of SPUStandardUpdaterController). Sparkle
- * reads appcast.xml of the site (SUFeedURL, signed: SURequireSignedFeed), downloads the .dmg, checks its ed25519
- * signature against SUPublicEDKey (the update key of update_key.h) and Apple's signature, replaces the app and starts
- * it again. To quit, Sparkle asks the app to terminate; SDL turns that into SDL_QUIT and the game quits as on Cmd+Q
- * (user32.c). The notice shows only on the start screen, before any game; if a game was made or loaded by the time
- * Sparkle wants to start the new version, the game asks the player to save and quit, and Sparkle's installer, which
- * waits for the game's process to end, installs the update when the game quits by any way, with no restart (tested
- * 10 December 2026 with a process that ends without NSApp terminate, as win_quit_now does).
- *
- * Test only (Q668), and only in a test build (Info.plist CM0102UpdateTest, made by add_sparkle.sh with a test key, never
- * a release): RECOMP_UPDATE_URL (a local address, as update_check.h) gives Sparkle the appcast.xml of that test site,
- * RECOMP_UPDATE_TEST_CLICK=1 clicks Sparkle's buttons Install Update and Install and Relaunch, and OK or Cancel Update of an alert, as a
- * player would, and
- * RECOMP_UPDATE_TEST_SHOTS=<folder> saves a picture of each Sparkle window there. */
+/* Update now on the Mac: the Mac bodies of update_now.h. */
 #import <AppKit/AppKit.h>
 
 #include <stdio.h>
@@ -30,8 +9,7 @@
 #include "season.h"
 #include "win.h"
 
-/* The parts of Sparkle's interface used here (Sparkle 2.10.1, SPUStandardUpdaterController.h, SPUUpdater.h). The
- * game does not link Sparkle, so these are protocols and the class comes from NSClassFromString. */
+/* The parts of Sparkle's interface used here (Sparkle 2.10.1, SPUStandardUpdaterController.h, SPUUpdater.h). */
 @protocol CmSparkleUpdater <NSObject>
 - (BOOL)startUpdater:(NSError **)error;
 @property (nonatomic, readonly) BOOL canCheckForUpdates;

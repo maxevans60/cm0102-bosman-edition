@@ -1,36 +1,4 @@
-/* England: League Two and the Conference exchange the clubs of the places of their rows (0.7.2 league sizes, slice 8,
- * D15; spec docs/specs/2026-11-13-league-sizes-0.7.2-spec.md).
- *
- * The original. EngPrm::start_new_season 0x574c10 runs the chain (vtable +0xb0, 0x574c23) and then one of two
- * Conference exchanges (0x574c3a: the Conference object of [0x9cf69c] in the object table [0xadadfc]):
- * - A Conference that the game plays: the chain 0x5752e0 calls league_promote_and_relegate 0x689c80 for League
- *   Two and the Conference (0x57548d, pairs 1) when the Conference champion may go up (0x599e00 at 0x57541a). Else the
- *   last row of League Two gets status 0xfe (0x575438) and stays, and no club moves (0x57545f, 0x575468). In pairs
- *   the call moves as many clubs as the places of both divisions give, so this path takes the places of the rows once
- *   both divisions have them (season_sizes.c sizes_rules). exchange_conference_feeder_clubs 0x5750a0 then swaps 3
- *   clubs of three feeder leagues (push 3 at 0x5751f8, cmp bl, 3 at 0x575289) with the Conference rows of status 3.
- * - A Conference that the game does not play (the default: the setup screen has it as an extra division):
- *   exchange_conference_clubs_unplayed 0x574e60 lists the clubs of the Conference record (0x574ed9..0x574f01), sorts
- *   them and shuffles the top 1 (comp_util_sort_and_shuffle_top_clubs 0x4afbd0, push 1 at 0x574f7c), moves the first
- *   to League Two when it may go up (0x599e00 at 0x574fb7; League::move_club_to_division 0x6830b0 at 0x57502e), and
- *   then sends every League Two row of status 3 to the Conference record (0x6831a0 at 0x575070). An ineligible first
- *   club leaves the last League Two row at 0xfe and moves nothing (0x574fcd, 0x575002). So it is 1 up and every row of
- *   status 3 down: League Two relegates 1 in the class (EngThird::set_up_rules 0x578111), and with the 2 of the rows
- *   from 2002/03 it fell to 23 clubs (slice 4).
- *
- * The fix. League Two takes the relegation places of its row in a season game whether or not the Conference object
- * exists (season_sizes_eng_below): the object of a played Conference can be made after League Two at a new game, and
- * an unplayed one has none. The wrap of 0x574e60 runs the original and then moves up as many more clubs of the
- * Conference record as went down beyond the one it moved. It picks them as the original picks its one
- * (comp_util_sort_and_shuffle_top_clubs 0x4afbd0, cdecl (list, count, need): qsort by reputation from high to low,
- * compare 0x4b07d0 on club +0x80 at 0x4afc02, then random swaps among the first 3 * need, 0x4afc13..0x4afc57), the
- * first that may go up (0x599e00 as 0x574f85..0x574fb7). With no table to place them, this pick is the nearest form
- * of the real champion and play-off winner (gap row 27). When none is left, the best placed of the clubs that went
- * down stay in League Two. The base game and a League Two of one relegation place keep the original alone.
- *
- * Gap fixes (15 November 2026, lead-notes/sizes-gaps.md rows 25 to 29): the feeder exchange takes the places of the
- * Conference's row (eng_conf_feeders), a champion that may not go up gives its place to the next club (eng_chain),
- * and the unplayed exchange picks as the original picks (above). */
+/* England. */
 #include "win.h"
 #include "inflation.h"
 #include "../rt_host.h"
@@ -111,8 +79,8 @@ static int in_division(uint32_t club, uint32_t key)
 
 static const char *name_of(uint32_t club) { return win_str(club + 4); }
 
-/* The clubs of the Conference record in the order of the original's pick for need clubs (0x4afbd0 on a list in
- * the game's heap, as 0x574f7c calls it). Returns the count put back in conf. */
+/* The clubs of the Conference record in the order of the original's pick for need clubs (0x4afbd0 on a list in the
+ * game's heap, as 0x574f7c calls it). */
 static int pick_order(uint32_t *conf, int nconf, int need)
 {
     uint32_t list = season_sizes_game_malloc(4u * (uint32_t)nconf);
@@ -207,12 +175,7 @@ RT_WRAP(00574e60, eng_conf_unplayed)
                         name_of(club));
         }
         /* No Conference club left that may go up: the best placed League Two clubs that went down stay up, as the
-         * original keeps its last row (0xfe at 0x574fcd) when its one club may not go up. Real life (gap row 28):
-         * the FA's National League System regulations 2025/26, 5.5.2, fill a vacancy at step 1 or 2 with the best
-         * placed relegated club
-         * (thefa.com/-/media/files/thefaportal/governance-docs/rules-of-the-association/2025-26/
-         * 21---national-league-system-regulations.ashx). League Two keeps its count
-         * also with changing rules off, where no size step runs. went[] is in the order of the table. */
+         * original keeps its last row (0xfe at 0x574fcd) when its one club may not go up. */
         for (int k = 0; k < nwent && need > 0 && !rt_unwinding; k++) {
             if (!readable(went[k]) || !in_division(went[k], KEY_CONF)) continue;
             uint32_t a[3] = {went[k], rd32(g_mem, RECORDS) + rec * RECORD_SIZE, 1};
@@ -272,8 +235,8 @@ static void stadium_upgrade(void)
     infl_close(mark);
 }
 
-/* The check 0x599e00, thiscall (club object: +8 the club's index, 0x599e0f..0x599e22), (+0xe4, +0xe2 of a league,
- * its record id, 1), ret 0x10: al 1 when the club may go up. Only the test seam changes it. */
+/* The check 0x599e00, thiscall (club object: +8 the club's index, 0x599e0f..0x599e22), (+0xe4, +0xe2 of a league, its
+ * record id, 1), ret 0x10: al 1 when the club may go up. */
 RT_WRAP(00599e00, may_go_up_check)
 {
     if (!refuse_champion() || !season_sizes_on()) {
@@ -292,16 +255,7 @@ RT_WRAP(00599e00, may_go_up_check)
 
 void o_005752e0(void);
 
-/* EngPrm::process_promotion_relegation_chain 0x5752e0, thiscall (EngPrm), one argument, ret 4. With a played
- * Conference it checks the Conference champion (row 0) with 0x599e00 (0x575400..0x57541a). A champion that may not
- * go up gets the original's refusal: the last League Two row gets 0xfe (0x575438), a news item (0x48ece0 at
- * 0x57545f), and no club moves (return at 0x575468, before the call 0x689c80 at 0x57548d).
- *
- * Real life (gap row 26): the FA's National League System regulations 2025/26, 5.2: a champion that fails the
- * criteria is not promoted and the club placed next takes its place. A play-off winner is not replaced. So after
- * the refusal the first row below that may go up and that the exchange does not send up already gets status 5,
- * the champion's row loses it, League Two's last row is again a relegation row, and the exchange runs as at
- * 0x57546b..0x57548d. With no such row the original's refusal stays. */
+/* EngPrm::process_promotion_relegation_chain 0x5752e0, thiscall (EngPrm), one argument, ret 4. */
 RT_WRAP(005752e0, eng_chain)
 {
     uint32_t self = cpu.ecx, arg = rt_arg(0);
@@ -332,8 +286,8 @@ RT_WRAP(005752e0, eng_chain)
     call_this(F_EXCHANGE, self, 6, a);
 }
 
-/* A club of England below the Conference: the pool of 0x575158..0x5751dd (a division and a nation, the division
- * none of the records [0x9cf764], [0x9cf5bc] to [0x9cf5c8] and [0x9cf69c], the nation's id [0x9cf2e4]). */
+/* A club of England below the Conference: the pool of 0x575158..0x5751dd (a division and a nation, the division none
+ * of the records [0x9cf764], [0x9cf5bc] to [0x9cf5c8] and [0x9cf69c], the nation's id [0x9cf2e4]). */
 static int feeder_club(uint32_t club)
 {
     static const uint32_t keys[] = {0x9cf764u, 0x9cf5bcu, 0x9cf5c0u, 0x9cf5c4u, 0x9cf5c8u, KEY_CONF};
@@ -356,17 +310,7 @@ static int conf_count(void)
 
 void o_005750a0(void);
 
-/* EngPrm::exchange_conference_feeder_clubs 0x5750a0, thiscall (EngPrm), no arguments. The original takes the clubs
- * of England below the Conference (0x575158..0x5751dd), orders them with 0x4afbd0 for 3 (push 3 at 0x5751f8),
- * moves up the first club of each of three divisions (0x57520f..0x575268), and sends the Conference rows of status
- * 3 down, one to each of those divisions, at most 3 (cmp bl, 3 at 0x575289; 0x6831a0 at 0x5752b7).
- *
- * Real life (gap row 25): the Conference relegates the count of its row (4 from 2006/07; season_sizes.c
- * sizes_rules sets it), and as many clubs come up (2 from each of Conference North and South). So the rows of
- * status 3 that the original leaves go down too, each to the division of a club that comes up in its place, picked
- * as the original picks (0x4afbd0, then 0x6830b0). The base game and a Conference of 3 or fewer relegation places
- * keep the original alone. A Conference of fewer than 3 takes 3 (the original); the size step (D13) brings it to
- * its row's count. */
+/* EngPrm::exchange_conference_feeder_clubs 0x5750a0, thiscall (EngPrm), no arguments. */
 RT_WRAP(005750a0, eng_conf_feeders)
 {
     uint32_t self = cpu.ecx, conf = object_of(KEY_CONF);

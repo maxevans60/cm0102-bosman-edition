@@ -1,14 +1,4 @@
-/* The calendar of the Argentine leagues in the game (season_arg_cal.h).
- *
- * The change of 1 August is the original's: game_season_update_pass 0x5d5ae0 starts each complete competition of entry 8
- * (0x5d5ccb..0x5d5d1c). The change of January is this file's: both leagues complete, from 5 January of the year of the
- * next edition, season_change_late_start of ArgPrm and then of ArgSecond. ArgPrm::start_new_season 0x4056f0 makes the
- * exchange with the third division (0x4068d0 at 0x40573f), the chain (0x68a980 at 0x405760 and 0x40577c) and the size step
- * (free_table at 0x405789), and only then adds 1 to its edition (inc word [esi+0x40] at 0x4057d9). So for the change both
- * leagues hold the next edition less one, and the lookups below give that year the row of the edition that ends.
- *
- * The relegation averages hold no edition: ArgPrm::update_relegation_averages 0x406570 moves the three seasons of points
- * one place on at a change (0x406651..0x406699), so each edition is one season of them. */
+/* The calendar of the Argentine leagues in the game (season_arg_cal.h). */
 #include "win.h"
 #include "season.h"
 #include "season_arg_cal.h"
@@ -28,8 +18,9 @@
 #define COMP_CLUBS 0x3eu
 #define COMP_YEAR 0x40u
 #define COMP_DATES 0xa9u            /* s16 the records of the template */
-#define COMP_TEMPLATE 0xbau         /* the template: 0x41 bytes a record, +0 s16 day, +2 s16 year offset; it is in the save
-                                     * (League::save_to_temp_file 0x6891c0) */
+#define COMP_TEMPLATE 0xbau         /* the template: 0x41 bytes a record, +0 s16 day, +2 s16 year offset; it is in the
+                                     * save (League::save_to_temp_file 0x6891c0).
+                                     * */
 #define DATE_SIZE 0x41u
 #define GAME_DATE 0xae2c90u         /* s16 day of the year, s16 year */
 
@@ -234,7 +225,7 @@ static void close_change(void)
 }
 
 /* The stages of a league are complete: check_complete (vtable +0x10, (1, 1)), as all_stages_complete 0x48ce10 asks at
- * 0x48ce25. That function itself is no test of ArgSecond: it is false for a league with a division above (+0x1c, 0x48ce13). */
+ * 0x48ce25. */
 static int complete(uint32_t obj)
 {
     Cpu saved = cpu;
@@ -308,10 +299,8 @@ void season_arg_cal_january_day(void)
     close_change();
 }
 
-/* ---- A new game ----
- *
- * The creator gives both constructors the game year (0x8322a4..0x8322c1 and 0x8322f9..0x832316; thiscall (year, record),
- * ret 8). A game that starts in 2020 has no Argentine league before 2021 (season_arg_cal_first). */
+/* ---- A new game ---- The creator gives both constructors the game year (0x8322a4..0x8322c1 and 0x8322f9..0x832316;
+ * thiscall (year, record), ret 8). */
 static void ctor(void (*original)(void))
 {
     if (season_change_is_creating() && season_arg_cal_on()) {

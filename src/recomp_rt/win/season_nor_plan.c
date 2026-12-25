@@ -16,8 +16,8 @@ int season_nor_plan(int season, NorPlan *p)
 
 const char *season_nor_text(const NorPlan *p, int neutral, char *out, size_t size)
 {
-    /* U the top division's 14th, W0 the winner of the first tie; a the first club at home, h the better place, d drawn,
-     * n neutral, 2a two legs with the first at the first club. */
+    /* U the top division's 14th, W0 the winner of the first tie; a the first club at home, h the better place, d
+     * drawn, n neutral, 2a two legs with the first at the first club. */
     static const char *const first[] = {"3v6.1a,4v5.1a,W0vW1.1h", "Uv5.1a,3v4.1a,W0vW1.2a", "5v6.1a,4vW0.1a,3vW1.1a"};
     if (p->form == NOR_FOUR && !p->final_better) {
         snprintf(out, size, "3v6.1a,4v5.1a,W0vW1.1a,W2vU.2d");

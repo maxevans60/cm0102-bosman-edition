@@ -21,7 +21,7 @@ Usage:
     python3 tests/seasons/rules_report_check.py --formats-self-test
         the format-row check (0.7.4 slice 1): changing rules on, one run per start (at most 4 at once), the shape
         key that the game built against the format table (tools/seasons/make_format_table.py). The shape keys,
-        statuses and limits: docs/research/2026-12-01-format-shapes.md
+        statuses and limits: the research notes
 
     python3 tests/seasons/rules_report_check.py --league-advance <report> [<report> ...]
         the gate check of the divisions (league_stalls): at the end of each season every division's edition must
@@ -40,7 +40,7 @@ in the real day loop. RECOMP_RULES_REPORT writes the competitions at the start o
 then 1 August) and at its end (1 June of the next year) (src/recomp_rt/win/season_report.c). The run ends after
 the end report of the last season. --year starts the game in that season (RECOMP_START_SEASON) with the
 database folder. Without --database a start year plays the database that its expected files were written on
-(docs/research/2026-10-21-expected-files-060.md; 0.6.2 open item 129): the folder of --databases (default
+(the research notes; 0.6.2 open item 129): the folder of --databases (default
 /Users/max/Projects/cm0102/test-fixtures/databases) whose name starts with SEASON_DATABASES[year], or for 2004 and
 2006 our own database (Summer 2004.zip, Summer 2006.zip in --own-dbs, default /Users/max/Projects/cm0102/own-dbs),
 unpacked for the run and deleted after it. 2001 and 2002 play the base data (3.9.68). --nations picks the leagues on
@@ -2126,7 +2126,7 @@ SEASON_DATABASES = {2003: "October 2003", 2005: "September 2005", 2007: "Novembe
 OWN_DBS = "/Users/max/Projects/cm0102/own-dbs"
 OWN_DATABASES = {2002: "Summer 2002", 2004: "Summer 2004", 2006: "Summer 2006"}
 # The start years whose expected files were written on the base data (3.9.68), not on a season database: 2001, and
-# 2002, written before Summer 2002 was made (docs/research/2026-10-21-expected-files-060.md). gate_run.py plays
+# 2002, written before Summer 2002 was made. gate_run.py plays
 # Summer 2002 for 2002; it has no expected file.
 BASE_DATA_YEARS = (2001, 2002)
 

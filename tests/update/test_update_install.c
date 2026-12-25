@@ -1,8 +1,4 @@
-/* Test of the parts of Update now on Windows that need no Windows call (src/recomp_rt/win/update_install.c, game
- * updates spec U4): the download address (the test-only address of Q668 only when local), SHA-256, the mark of a
- * started update and the texts.
- *
- *   update_install_test [folder]     the folder for the mark (default: $TMPDIR) */
+/* Test of the parts of Update now on Windows that need no Windows call. */
 #include "update_install.h"
 
 #include <stdio.h>
@@ -32,7 +28,7 @@ static void test_source(void)
     CHECK(update_download_source(&d, NULL, out, sizeof out) && !strcmp(out, d.url));
     CHECK(update_download_source(&d, "http://127.0.0.1:8123/files/", out, sizeof out) &&
           !strcmp(out, "http://127.0.0.1:8123/files/CM0102-Bosman-Edition-0.9.9-Setup.exe"));
-    /* Q668: the test address is local http only. */
+    /* the test address is local http only. */
     CHECK(!update_download_source(&d, "http://127.0.0.1:8123/files", out, sizeof out));
     CHECK(!update_download_source(&d, "https://127.0.0.1:8123/files/", out, sizeof out));
     CHECK(!update_download_source(&d, "http://evil.example/files/", out, sizeof out));
@@ -43,7 +39,7 @@ static void test_source(void)
     CHECK(!update_download_source(&d, NULL, out, sizeof out));
 }
 
-/* Q668: the test switches count only with a local RECOMP_UPDATE_URL. */
+/* the test switches count only with a local RECOMP_UPDATE_URL. */
 static void test_switches(void)
 {
     unsetenv("RECOMP_UPDATE_URL");
@@ -114,7 +110,7 @@ static void test_texts(void)
         t[0] = 0;
         update_say_text((UpdateSay)w, "0.9.9", "0.8.4", t, sizeof t);
         CHECK(strstr(t, "0.9.9") && strstr(t, "0.8.4"));
-        CHECK(!strstr(t, "Editor"));                                          /* Q655 */
+        CHECK(!strstr(t, "Editor"));
     }
 }
 

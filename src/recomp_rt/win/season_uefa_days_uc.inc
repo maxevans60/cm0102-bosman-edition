@@ -1,12 +1,7 @@
-/* The UEFA Cup 2007/08 group stage as played (season_uefa_days.c): the Thursday of each matchday. Sources: English
- * Wikipedia (2007-08 UEFA Cup group stage) and rsssf.org (https://www.rsssf.org/ec/ec200708.html), read 26 October
- * 2026 (docs/research/2026-10-26-uefa-group-dates.tsv). */
+/* The UEFA Cup 2007/08 group stage as played (season_uefa_days.c): the Thursday of each matchday. */
 static const SeasonLeagueDay UC_2007[5] = {{25, 9, 0}, {8, 10, 0}, {29, 10, 0}, {6, 11, 0}, {20, 11, 0}};
 /* The Europa League group stages as played, 2009/10 to 2023/24 (season_uefa_days.c): the Thursday of each matchday;
- * the Conference League groups of 2021/22 to 2023/24 played on the same Thursdays. Two sources for each season: English
- * Wikipedia ("20XX-YY UEFA Europa League group stage", "... Europa Conference League group stage") and rsssf.org
- * (https://www.rsssf.org/ec/ecYYYYYY.html), read 26 October 2026; the rows with their sources:
- * docs/research/2026-10-26-uefa-group-dates-el.tsv. */
+ * the Conference League groups of 2021/22 to 2023/24 played on the same Thursdays. */
 typedef struct {
     short season;
     SeasonLeagueDay thu[6];

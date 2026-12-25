@@ -1,10 +1,5 @@
-/* The game's sockets (0.7.0 slice 2, #45). net.c reads the WSOCK32 arguments from the game's memory and
- * calls these. They keep the game's socket handles and the traffic counts, and give the game the
- * WinSock behaviour that the original's code expects
- * (docs/research/2026-10-27-network-code-reading.md, sections 4 and 9).
- *
- * An address is IPv4 in network byte order, a port a plain number. A call that fails returns -1
- * (NC_INVALID for a handle) and sets the error that nc_error gives (the game's WSAGetLastError). */
+/* The game's sockets (0.7.0 slice 2, #45). net.c reads the WSOCK32 arguments from the game's memory and calls these.
+ * */
 #ifndef NET_CORE_H
 #define NET_CORE_H
 
@@ -50,37 +45,26 @@ int nc_connect(uint32_t h, uint32_t addr, uint16_t port);
 long nc_send(uint32_t h, const void *buf, uint32_t n);
 long nc_recv(uint32_t h, void *buf, uint32_t n);
 long nc_sendto(uint32_t h, const void *buf, uint32_t n, uint32_t addr, uint16_t port);
-/* The packets with opcode 0 that the game read from all TCP connections so far. Each host screen starts with
- * one: Display::process_command_packet 0x564080, case 0 at 0x564131, calls Display::reset 0x55f7c0. The click
- * rule of the input poll (user32.c) reads it. */
+/* The packets with opcode 0 that the game read from all TCP connections so far. */
 uint64_t nc_resets_in(void);
 long nc_recvfrom(uint32_t h, void *buf, uint32_t n, uint32_t *addr, uint16_t *port);
 
-/* The runtime's lobby and game list (net_lobby.c) under the game's UDP reads and its connects (0.7.0 slice 4).
- * Each hook may be NULL. Without hooks every call behaves as above. */
+/* The runtime's lobby and game list (net_lobby.c) under the game's UDP reads and its connects (0.7.0 slice 4). */
 typedef struct {
     void (*sent)(const uint8_t *p, uint32_t n, uint32_t addr, uint16_t port);   /* a datagram the game sent */
     int (*arrived)(const uint8_t *p, long n, uint32_t addr);   /* a datagram the game reads: 0 drops it */
     long (*extra)(uint8_t *buf, uint32_t room, uint32_t *addr, uint16_t *port);  /* one to add, or -1 */
     int (*connect)(uint32_t addr, uint16_t port);  /* before a connect: -1 refuses it (the hook sets the error) */
     void (*tick)(void);                            /* at each call of the game */
-    /* 0.7.0 slice 5, the relay (relay.h). route: before a connect that the connect hook let through. 1: *s is a
-     * connected socket that takes the place of the system's connect, 0: connect as usual, -1: refused (the hook
-     * sets the error). incoming: a new connection for the game's listen socket, or HN_INVALID. */
+    /* 0.7.0 slice 5, the relay. */
     int (*route)(uint32_t addr, uint16_t port, intptr_t *s);
     intptr_t (*incoming)(uint32_t *addr, uint16_t *port);
 } NcHooks;
 void nc_set_hooks(const NcHooks *h);
 
-/* The join check (0.7.0 slice 4). When an identity is set, a joiner's connect to an address that is not
- * 127.x sends one line block before the game sees the connection:
- *     "BOSMAN HELLO 1\nversion=<v>\npassword=<p>\n\n"
- * and the host's accept answers "BOSMAN OK\n", "BOSMAN VERSION <host version>\n" or "BOSMAN PASSWORD\n"
- * before it gives the game the connection. The game's own bytes come only after "OK". The loopback test
- * 0x8af290 connects to 127.0.0.1 and gets no check. A host waits NC_HELLO_MS for the block, then closes. */
+/* The join check (0.7.0 slice 4). */
 #define NC_HELLO_MS 5000
-/* What a joiner waits for the answer. The host answers at each network call of its game; a game that works
- * out a day makes none for a few seconds. The original's connect waited with no limit. */
+/* What a joiner waits for the answer. */
 #define NC_HELLO_WAIT_MS 8000
 void nc_set_identity(const char *version, const char *host_password, const char *join_password);
 /* 0.7.0 slice 6: the passwords alone, from the Network tab (host) and the password box (joiner). */
@@ -96,15 +80,11 @@ void nc_refusal_clear(void);
 /* The connections that this host accepted and that are open (the human managers who joined). */
 int nc_peers(void);
 
-/* Drop in, drop out and host quit (0.7.0 slice 6). The keepalive timers of every game connection: a peer
- * that stops answering breaks the connection in about NC_KEEP_IDLE_S + NC_KEEP_INTERVAL_S * NC_KEEP_COUNT seconds
- * (Windows uses its own count of 10). */
+/* Drop in, drop out and host quit (0.7.0 slice 6). */
 #define NC_KEEP_IDLE_S 20
 #define NC_KEEP_INTERVAL_S 5
 #define NC_KEEP_COUNT 4
-/* 1 when the joiner's connection to its host ended: the host's quit packet 0x04 came, or the connection broke.
- * When it broke between two packets, the game reads the quit packet 0x04 in place of the close, so the
- * client loop 0x7fdc00 ends as at a quit. A new connect clears it. */
+/* 1 when the joiner's connection to its host ended: the host's quit packet 0x04 came, or the connection broke. */
 int nc_host_left(void);
 /* Host: until the next call with NC_INVALID, a read of the game on a joiner's connection other than handle gives
  * "would block" between two packets (net_session.c, the screen loop's reads). */
@@ -112,13 +92,11 @@ void nc_hold_others(uint32_t handle);
 void nc_host_left_clear(void);
 /* The joiners' connections that this host accepted and that are open: handles, addresses, ports. The count. */
 int nc_peer_list(uint32_t *handle, uint32_t *addr, uint16_t *port, int max);
-/* The host removes a joiner: its connection closes, and the game's next call on the handle fails, so the
- * original's leave path runs (setup_on_network_player_left 0x838c00). 0 on success. */
+/* The host removes a joiner: its connection closes, and the game's next call on the handle fails, so the original's
+ * leave path runs (setup_on_network_player_left 0x838c00). 0 on success. */
 int nc_kick(uint32_t handle);
 
-/* Clear errors and ping (0.7.0 slice 7). Control packets: see net_core.c. The host sends a PING to each joiner every
- * NC_PING_MS, and the joiner's runtime answers PONG at once. A ping is the shortest of the last NC_PING_KEEP round
- * trips, so that a host that was busy with a day does not count. */
+/* Clear errors and ping (0.7.0 slice 7). */
 #define NC_CONTROL_OP 0xbe
 #define NC_CONTROL_MAX 48           /* the longest control packet body */
 #define NC_PING_MS 3000
@@ -141,9 +119,7 @@ void nc_bind_error_clear(void);
 /* The adapter table of 0x8aee20: at most max addresses and their subnet broadcasts. The count. */
 int nc_adapters(uint32_t *addr, uint32_t *broadcast, int max);
 
-/* Traffic log (RECOMP_NET_LOG=<file>, or "-" for stderr): set by nc_start from the environment, or by a
- * test. Each TCP connection prints a line when it opens and closes, and one line every
- * NC_LOG_MS while it moves bytes. */
+/* Traffic log (RECOMP_NET_LOG=<file>, or "-" for stderr): set by nc_start from the environment, or by a test. */
 #define NC_LOG_MS 10000
 void nc_log_to(const char *path);
 void nc_log_all(const char *why);

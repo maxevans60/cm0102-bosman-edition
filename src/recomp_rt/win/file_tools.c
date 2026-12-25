@@ -389,16 +389,15 @@ static void take_file(Walk *w, const char *path, const char *name, const char *d
     if (w->pump) w->pump();
 }
 
-/* A file of a database: every file but the pictures (the game reads pictures from its own Data, Q205). A Data
- * folder of a game gives only its database and configuration files. */
+/* A file of a database: every file but the pictures. */
 static int database_file(const char *name, int of_data)
 {
     if (of_data) return has_ending(name, ".dat") || has_ending(name, ".cfg");
     return !has_ending(name, ".rgn") && !has_ending(name, ".sav") && !has_ending(name, ".tct");
 }
 
-/* 1 when every database file of the folder dir has the same bytes in other. of_data: a file that other does not
- * have does not count, as a game's Data folder can hold more than the 20 database files. */
+/* 1 when every database file of the folder dir has the same bytes in other. of_data: a file that other does not have
+ * does not count, as a game's Data folder can hold more than the 20 database files. */
 static int same_database(const char *dir, const char *other, int of_data)
 {
     HostDir *d = host_opendir(dir);

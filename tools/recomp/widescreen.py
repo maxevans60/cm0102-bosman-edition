@@ -6,7 +6,7 @@ sets rt_screen_w and rt_screen_h (rt.c: 800x600 by default, main.c: from the set
 
 Only constants that do not go into the area or widget create functions are here: the runtime scales
 those coordinates when it creates the area or widget (src/recomp_rt/win/display.c). The evidence for
-each address is in docs/research/2026-10-14-widescreen-inventory.md.
+each address is in the research notes.
 """
 
 W = "rt_screen_w"
@@ -132,7 +132,7 @@ assert not set(SQUAD_PATCHES) & set(PATCHES)
 PATCHES.update(SQUAD_PATCHES)
 
 # Not a screen size: a fix for an endless loop (0.4.0 slice 12, custom data sets). euro.cfg is read by 0x9059e0
-# (docs/research/2026-10-16-update-team-databases.md). When a line of it is not a "*" header (after a header
+# (the research notes). When a line of it is not a "*" header (after a header
 # that names an unknown nation, or a file that does not match the database), the original tests the same line
 # again for ever: 0x905a45 cmp [0xde1f64], '*' / 0x905a4c jne 0x905c21 / 0x905c21 test eax, eax / jne 0x905a45.
 # The fix reads the next line first (the read call 0x90cba0 of 0x905a35: file in edi, buffer 0xde1f64, cdecl)

@@ -1,62 +1,6 @@
 /* The promotion play-offs of the Serie C1 groups (2013/14) and of the single Serie C (2014/15 on), and the play-out
  * between two groups of 2018/19 (0.7.4 slice 10, items P13 to P16; the forms and their sources: season_ita_c_plan.h).
- * A shape that only Italy plays (L7).
- *
- * The classes. ItaSerC1a (vtable 0x96c534), ItaSerC1b (0x96c5e8) and ItaSerC2a (0x96c69c, group C of the Serie C era)
- * share their result handler +0x44 0x654180 (ItaSerC2a::update_staff_records_for_status). advance_stage (C1a 0x64b9e0,
- * C1b 0x64fba0, C2a 0x653e00) adds 1 to +0x30 and calls the stage builder when +0x30 becomes 0 (0x64ba5b..0x64ba63,
- * 0x653e7b..0x653e83); else it does nothing more, and past +0x2c - 1 it shows an error box (0x64b9ef, 0x653e0f).
- * League::update_for_date 0x6847c0 calls advance_stage on each day the table is final (+0xdd 1, 0x684997) while every
- * stage 0 to +0x30 is complete (0x6849b3..0x6849cf) and +0x30 is below +0x2c - 1 (0x6849d1..0x6849e3), and closes the
- * season when it is not (0x6849e8). The builders (C1a 0x64ba70, C1b 0x64fc30, C2a 0x653e90) put the champion of C1/A
- * and C1/B into the Serie C1 Super Cup's list (the object of [0x9cf938], list +0xa7: slot 0, or slot 1 at +6 when slot 0
- * holds a club; 0x64ba8b..0x64bacc, 0x64fc4b..0x64fc8c; C2/A has none), then build the play-off of places 2 to 5
- * (stage 0, id 0, 0x64bb5b..0x64bbfd, drawn at once by Cup::set_up_round 0x51c800, which calls Cup::draw_round 0x51c410
- * at 0x51c86c) and the play-out (stage 1, id 1, 0x64bc1f..0x64bd57). start_new_season deletes the stages 0 to +0x30
- * (0x64b85c..0x64b87c, 0x653c7c..0x653c9c). The result handler (club, code, stage id, ...) looks for the club in its own
- * table (0x654234..0x654266): for stage 0, code 1 (the winner of a last-round tie, 0x51af97) gives the row status 0
- * (0x65429c), which the chain sends up, and code 2 (a loser) 0xfe (0x6542f2); for stage 1, code 1 gives 0xfe (0x654353)
- * and code 2 status 3 (0x654382), which the chain sends down; another club or stage changes nothing.
- *
- * In a season of a form (with changing rules and the league sizes on, as the C1 play-out of season_divisions_ita.c),
- * the builder wrap there calls season_ita_c_build in place of the class's builder:
- * - GROUP8 (2013/14): each C1 group builds its own play-off of 8 (stage 0, id 0) and the Super Cup entry; the season
- *   has no play-out (season_ita_rules.h, ita_c1_playout 2013).
- * - CROSS8, NAT16, NAT: group A (C1/A) hosts one stage of every round of the play-off (stage 0, id 0) once the tables of
- *   groups B and C are final too (else +0x30 goes back to -1 and advance_stage runs again the next day); its clubs come
- *   from the three tables. Each group builds its play-out as the class does (create_schedule +0x3c stage 1, the rows and
- *   the points gap of season_ita_playout_final) as its next stage. A stage's id is its slot: League +0x04 0x685d30 finds
- *   the stage by it (0x685dd0..0x685dec).
- * - The play-out between groups (2018/19, P16): after the play-outs of groups A and C, their winners (the play-out row
- *   that did not get status 3) play one tie of two legs in group C, the better place at home in the second leg, extra
- *   time and penalties (it.wikipedia "Serie C 2018-2019": Lucchese of group A v Bisceglie of group C; "si disputeranno
- *   due tempi supplementari"); its loser goes down. The wrap of C2/A's advance_stage builds it when group C's stages are
- *   complete, or waits a day while group A's play-out is not over. The real plan was the winners of groups A and B; after
- *   the two exclusions groups A and C played it, and the game plays the tie that was held (lead decision of slice 10).
- *
- * The results. The wrap of 0x654180 sends a result of these stages to the table of the club's own group (cpu.ecx), with
- * the stage id 0 for a stage of two or more rounds (the play-off) and 1 for a stage of one round (a play-out): so the
- * play-off's winner gets status 0 in its group and goes up with the three group winners (season_divisions_ita.c,
- * choose_promoted, Q627), and a play-out loser status 3.
- *
- * The ties. Before Cup::draw_round builds a round of the play-off (season_playoffs_draw_round), season_ita_c_draw_round
- * reads the plan again from the three tables and the cup (a save holds no plan) and writes the round's ties
- * (season_ita_c_plan.c ita_c_pairs; every round has fixed pairs 0x200, so the draw 0x51e220 is skipped,
- * 0x51c5e4..0x51c5f1): the sides of a tie record are +0x00 the list slot, +0x0a the tie of the round before that the
- * side won, +0x0e that round, +0x34 1 once built. The draws use the game's utils_random 0x90cfc0. One match with the
- * better side through on a level score: its list byte +4 below the other's (Cup::create_tie_fixtures 0x51cd87..0x51cdce,
- * as the ladder). Two legs: the better side at home in the second leg, through on a level aggregate (+0x0f 0x800 | 0x4,
- * 0x51f64c..0x51f670) or, for extra time and penalties, +0x0f 0x2 | 0x1 | 0x4 (no away goals). The round table copies
- * EngFirst's (EngFirst::create_schedule 0x571980 stage 0: a two-leg row and a one-match row with extra time and
- * penalties), as season_ladder.c does; the dates run from the day the table is final, a round drawn the day after the
- * last match before it.
- *
- * Time. When the play-off cannot end before the season change can wait (season_playoffs_days_left plus 60 days), it is
- * not held: in 2013/14 the 2nd goes up (status 0), as the ladder; in the Serie C the chain then takes the next club by
- * points (choose_promoted). An entry waits for these stages at its season change (season_playoffs.c entry_playoffs,
- * season_ita_c_pending).
- *
- * The base game and RECOMP_SEASON_CODE=off: season_playoffs_on is 0, so every wrap passes to the original. */
+ * */
 #include "win.h"
 #include "../rt_host.h"
 #include "season.h"
@@ -93,8 +37,9 @@ int season_cup_engine_ita_c_schedule(void (*original)(void));     /* season_cup_
 #define COMP_SLOTS 0x00adadf8u
 #define COMP_RECORDS 0x00ae23d0u
 #define COMP_RECORD_SIZE 0x6bu
-#define HISTORY 0x00ae23d4u             /* the honours: 0x1a bytes, +4 the record, +8 s16 the year, +0xa the winner, +0xe
-                                         * the runner-up (history_club 0x4afd80, the compare 0x540780) */
+#define HISTORY 0x00ae23d4u             /* the honours: 0x1a bytes, +4 the record, +8 s16 the year, +0xa the winner,
+                                         * +0xe the runner-up (history_club
+                                         * 0x4afd80, the compare 0x540780). */
 #define HISTORY_COUNT 0x00ae237cu
 #define KEY_C_CUP 0x009cf720u           /* ItaCCup (create_italian_comps 0x8357b4..0x8357d1) */
 #define KEY_C1_SUPER 0x009cf938u        /* the Serie C1 Super Cup (0x64ba9a) */
@@ -268,10 +213,8 @@ static int club_place(uint32_t club, int *place)
     return -1;
 }
 
-/* The Coppa Italia Serie C final of the season that ends in `year`: the honours row of the cup's record for `year`, its spring
- * (k 0 the winner, 1 the runner-up). An honours row holds the year when its final was played, the year where the season
- * ends (comp_util_add_history_record 0x4afce0; docs/research/2026-10-17-season-date-shifts.md), and that final is in the
- * spring. No row (the final is not played yet, or the cup is not held, as in 2020/21): group -1. */
+/* The Coppa Italia Serie C final of the season that ends in `year`: the honours row of the cup's record for `year`,
+ * its spring (k 0 the winner, 1 the runner-up). */
 static ItaCCupClub cup_club(int k, int year)
 {
     ItaCCupClub c = {-1, 0};
@@ -290,8 +233,8 @@ static ItaCCupClub cup_club(int k, int year)
     return c;
 }
 
-/* 1 when the season's cup final is still to play: the cup's edition (+0x40) is the season of obj and no honours row of
- * its spring exists. Only to 20 May: a later plan takes the place of the cup's club from the table. */
+/* 1 when the season's cup final is still to play: the cup's edition (+0x40) is the season of obj and no honours row
+ * of its spring exists. */
 static int cup_pending(int year)
 {
     uint32_t cup = object_of(KEY_C_CUP), recs = rd32(g_mem, COMP_RECORDS), hist = rd32(g_mem, HISTORY);
@@ -307,10 +250,7 @@ static int cup_pending(int year)
     return 1;
 }
 
-/* ItaCCup::create_schedule 0x63cf90, thiscall (stage, &rounds, &name, flag) ret 0x10: stage 15 is the knockout (5 rounds:
- * the semi-finals the fourth, matches 0x63d380, days to the second leg +0x22 0x63d3de, the final the fifth, draw 0x63d40c,
- * first leg 0x63d424, days 0x63d487). In the Serie C era both take their real dates (ita_c_cup_dates). The semi-finals keep
- * their draw of 30 November (0x63d36a). */
+/* ItaCCup. */
 static void cup_match_date(uint32_t table, uint32_t round, int day, int month, int gap, uint32_t year)
 {
     uint32_t m[9] = {table, round, (uint32_t)day, (uint32_t)(month - 1), 1, 0xffffffffu, 2, year, 0};
@@ -358,9 +298,7 @@ static void log_cup(int year)
     if (!found) fprintf(stderr, "recomp: serie c play-off: no cup final in %d\n", year);
 }
 
-/* The plan of obj's season: GROUP8 from obj's table, the others from the three groups. tables[] gets the objects of
- * the plan's groups. no_cup 1: as if the cup had no result (a stage built before the cup's final, read again after it:
- * season_ita_c_draw_round tries both). */
+/* The plan of obj's season. */
 static int plan_of(uint32_t obj, ItaCPlan *p, uint32_t *tables, int no_cup)
 {
     int year = 0, form = form_of(obj, &year);
@@ -413,7 +351,7 @@ void season_ita_c_rules(uint32_t obj)
     g_mem[obj + UP] = 1;
     g_mem[obj + UP_PLAYOFF] = (uint8_t)clubs;
     /* No stage yet: advance_stage runs on the day the table is final (-1 < +0x2c - 1), and the builder sets the stage
-     * count of what it built. A load in the middle of the stages keeps them. */
+     * count of what it built. */
     if ((int32_t)rd32(g_mem, obj + COMP_STAGE_NOW) < 0) wr32(g_mem, obj + COMP_STAGE_COUNT, 1);
     season_shape_ladder(obj, season_sizes_row_season(obj, season_change_file(obj)), clubs);
 }
@@ -477,9 +415,8 @@ static void write_round(uint32_t t, uint32_t eng, int r, int name, int clubs, in
     g_mem[t + 0x0b] &= (uint8_t)~0x09u;     /* no home swap (Cup::set_home_teams_for_round 0x51e8b7, 0x51e9c7) */
 }
 
-/* The days of the stage's rounds from today: round 0 drawn on day 1 and played on day 3, each later round drawn the day
- * after the last match before it and played 3 days after the draw; a second leg `gap` days after the first. Gives the
- * day of the last match; with table, writes the dates. */
+/* The days of the stage's rounds from today: round 0 drawn on day 1 and played on day 3, each later round drawn the
+ * day after the last match before it and played 3 days after the draw; a second leg `gap` days after the first. */
 static int stage_days(uint32_t table, const ItaCPlan *p, int gap, uint32_t year)
 {
     int last = 0;
@@ -529,11 +466,7 @@ static uint32_t make_playoff(uint32_t obj, const ItaCPlan *p, const uint32_t *ta
     return stage;
 }
 
-/* The group's play-out as the class builds it (0x64bc0d..0x64bcd7): create_schedule (+0x3c) stage 1 gives the round
- * table (one round of the season's ties, season_sizes_ita_playout_template while the play-out is set), the list holds
- * the rows of the ties (lower, higher, ...), the seeds the same rows (0x64bc61..0x64bc70) and the order bytes 4, 1, 3, 2
- * (0x64ba95..0x64bab0). The points gap first (season_ita_playout_final): a tie it takes out sends its lower row down
- * (status 3) and keeps its higher row (0xfe), as the builder wrap of season_divisions_ita.c. Gives the stage or 0. */
+/* The group's play-out as the class builds it. */
 static uint32_t make_playout(uint32_t obj, uint32_t id, uint32_t year)
 {
     ItaPlayout p;
@@ -742,9 +675,7 @@ RT_WRAP(00653e00, ita_c_advance)
     int year = 0, form = form_of(obj, &year);
     int now = (int32_t)rd32(g_mem, obj + COMP_STAGE_NOW), count = (int32_t)rd32(g_mem, obj + COMP_STAGE_COUNT);
     uint32_t arr = rd32(g_mem, obj + COMP_STAGES);
-    /* Only the state that season_ita_c_build leaves for it: a stage count one past the stages built. A load reads the
-     * stages 0 to +0x30 into an array of +0x2c slots that it does not clear (0x688e44..0x688e5b, 0x688ea1), so the
-     * slot itself is not read. */
+    /* Only the state that season_ita_c_build leaves for it: a stage count one past the stages built. */
     if (form == ITA_C_NAT && year == 2018 && season_ita_group(obj) == 2 && now >= 0 && now + 1 < count &&
         readable(arr)) {
         int r = make_intergroup(obj, now + 1, (uint32_t)(int16_t)rd16(g_mem, obj + COMP_YEAR));
@@ -758,9 +689,7 @@ RT_WRAP(00653e00, ita_c_advance)
 
 /* ---- Results ---- */
 
-/* The result handler 0x654180 (club, code, stage, &status, fixture, arg) ret 0x18 of the three groups: a result of these
- * stages goes to the table of the club's own group, with id 0 for the play-off (two or more rounds) and 1 for a
- * play-out (one round). */
+/* The result handler 0x654180. */
 void o_00654180(void);
 RT_WRAP(00654180, ita_c_result)
 {
@@ -853,9 +782,7 @@ int season_ita_c_draw_round(uint32_t cup, int round)
             wr16(g_mem, tie + 0x0eu + 2u * (uint32_t)side, (uint16_t)out[2 * t + side][2]);
         }
         int h = s[pair[t][0]].entrant, a = s[pair[t][1]].entrant;
-        /* The side through on a level score: its list byte +4 below the other's. One match: 0x51cdb6..0x51cdc1. Two legs:
-         * apply_round_rules 0x521d60 compares the bytes when it ORs +0x0f 0x800 into the second leg: the second leg's
-         * home side through (0x521ddf) or its away side (0x1000, 0x521dcb), and penalties with equal bytes (0x521deb). */
+        /* The side through on a level score: its list byte +4 below the other's. */
         if (high) {
             g_mem[list + 6u * (uint32_t)(through[t] ? a : h) + 4] = 1;
             g_mem[list + 6u * (uint32_t)(through[t] ? h : a) + 4] = 2;
@@ -872,12 +799,7 @@ int season_ita_c_draw_round(uint32_t cup, int round)
 
 /* ---- The season change ---- */
 
-/* ItaSerC1a and ItaSerC1b record_final_positions 0x650050 (slot +0xa4, thiscall () ret 0): each row's place, as
- * League::record_final_positions 0x68aa30 (0x650062..0x6500a3), then the clubs of stage 0 (0x65005b) by their result in
- * it, with no test of the stage: the winner gets place 2, the runner-up 3, the others 4 and on (0x6500a7..0x6500ef). That
- * is right for the group's own play-off (the class's, and the complete one of 2013/14, whose eight clubs are places 2 to
- * 9). In the other forms stage 0 is not made, is the play-out or holds clubs of three groups: there the table gives the
- * places. */
+/* ItaSerC1a and ItaSerC1b record_final_positions 0x650050. */
 void o_00650050(void);
 RT_WRAP(00650050, ita_c1_final_places)
 {

@@ -1,22 +1,4 @@
-/* The commentary of a Turkish game. The engine decides on the ENGLISH lines, the Turkish line is put in only for
- * the drawn text.
- *
- * The game keeps the lines of events_eng.cfg in a table at 0xb68790 (18 bytes for each event, 0x110 bytes for each
- * block: +0x108 the G line, +0x10c the R line). The commentary 0x6d7b00 measures the part of the line that it shows
- * (0x5e5ad0 at 0x6d7d8c and 0x6d7f07) and gives the test "narrower than 300 pixels" (0x12c) to the name formatter
- * 0x6db2d0, which draws a number from the game's random pool when the flag says so. A Turkish line has another
- * width, so another branch and a different number of draws, and every later number shifts: a Turkish game played
- * another match than an English game with the same seed.
- *
- * So the game loads the English file as in an English game (the same blocks of the heap), and these calls change
- * only what the draw reads:
- * - while 0x6d7b00 runs, the G pointer of the block it shows points to our Turkish line, and the R pointer for the
- *   report 0x6d8d10, so the line is formed, wrapped and drawn in Turkish (the wrap at 0x6d88e2 and 0x6d89a4 measures
- *   the formed text: that is the drawing);
- * - the two width calls that decide measure the English part of the line (turkish_event_width_text, called by the
- *   width wrap in display.c).
- * Everything else reads the English table: the part count and the length tests of 0x6d78xx, the table free of 0x6d5b50.
- * Our lines are strings of the zone, so the blocks of the game heap stay as they are in an English game. */
+/* The commentary of a Turkish game. */
 #include "win.h"
 #include "turkish.h"
 #include "turkish_data.h"
@@ -51,8 +33,7 @@ static struct {
 
 static int zone_always(void) { return 1; }
 
-/* Our lines go into game memory once, from the zone. A line ends in CR as every line of the file does that the game
- * reads (the loader at 0x6da7a4 keeps the CR of a CRLF line), so the Turkish line draws as it did from events_tur.cfg. */
+/* Our lines go into game memory once, from the zone. */
 static void build(void)
 {
     if (part_room) return;
@@ -127,8 +108,7 @@ void turkish_event_enter(uint32_t event)
 void turkish_event_leave(void) { leave(); }
 
 /* The English part of the line for the width call at a deciding site: the text that the engine of an English game
- * measures. The commentary takes the part after as many bars as the part number, and ends it at the next bar
- * (0x6d7cb9 to 0x6d7cd6, 0x6d7d46). 0 when the call is not one of the two, or no Turkish line is on. */
+ * measures. */
 uint32_t turkish_event_width_text(uint32_t ret)
 {
     if (!swap.active || (ret != SITE_WIDTH_A && ret != SITE_WIDTH_B) || !swap.english_g || !part_room) return 0;

@@ -1,5 +1,4 @@
-/* The plans of the Greek and Croatian play-offs (0.7.4 slice 14): season_gre_po_plan.c and season_cro_po_plan.c, against
- * the rules rows (argv[1]: docs/research/rules-0.6.0), the form table (argv[2]) and the start points of the season pages. */
+/* The plans of the Greek and Croatian play-offs. */
 #include "season_cro_po.h"
 #include "season_gre_po_plan.h"
 #include "season_po_plan.h"
@@ -143,8 +142,8 @@ int main(int argc, char **argv)
     /* A changed text has no form. */
     same("changed text", 2013, season_gre_po_form("gre_second", 2013, "none"), GRE_PO_NONE);
     same("changed text", 2003, season_cro_po_form(2003, "none"), 0);
-    /* 2005/06 (rows gre-pol-cro-356, -383): the rows give the form of 2004/05 (0.8.3, issue 156, decision P1-1), so the
-     * ties are played. A row with the text "none" keeps form 3 (no ties, no form text). */
+    /* 2005/06 (rows gre-pol-cro-356, -383): the rows give the form of 2004/05 (0.8.3, issue 156, decision P1-1), so
+     * the ties are played. */
     CroPoPlan cp;
     char ct[CRO_PO_TEXT];
     same("2005/06", 2005, season_cro_po_form(2005, "none"), 3);

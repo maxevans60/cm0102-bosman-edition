@@ -1,48 +1,4 @@
-/* A league table with a blank row (F535, the French First Division of a reported save, 0.8.9).
- *
- * The reported save (October 2026 database, a game started on 0.8.6, game date 6 January 2028) holds a Ligue 1 table
- * of 18 rows whose last row names club 0 (UE Olot) with no game played and the values of League::init_table_row
- * 0x687430 (status +0x37 0xff, +0x39 1, +0x3a the club count). Angers SCO has the division Ligue 1 (club +0x57) and
- * no row. The other 17 rows played 34 games each, the results against Angers included, and the division's club list
- * in the league's part holds Angers with its form. So Angers played its 34 fixtures, and
- * League::apply_result_to_table 0x685f60 found no row for it: it finds a row by the club pointer at row +0, home at
- * fixture +0x1c and away at +0x20 (0x685faf..0x685ff9). The row history of positions (+9) of the other rows shows the
- * blank row from the first round on. League::check_complete 0x689ad0 compares the played games of each row (+0x11)
- * with the games of a club (+0xa7), so the edition never ends and FraFirst::start_new_season 0x5bc4d0, which moves
- * the clubs of Ligue 1, Ligue 2 and the National, never runs. The cause of the blank row is not found.
- *
- * The repair, at the load of a saved game. A league (comp +0x43 2) with a table (+0xb1, +0x3e rows of 0x3b bytes)
- * is repaired when exactly one row is blank (no club, or a club of another division, and no game played) and exactly
- * one club whose division is the league's record (+4) has no row. The club goes into the blank row.
- *
- * Its results come from the fixture files fixtures_<year>.tmp that this load wrote from the save (save_parts_loaded;
- * FIXTURE_MANAGER::save_fixtures 0x5ac060 writes a u32 count and then each fixture as its 0x4f bytes, 0x5ac1a2;
- * load_fixtures 0x5ac3b0 reads them back), from the year before the edition to the year after, up to the game year. A
- * fixture holds the club ids of home and away at +0x0c and +0x10 next to their pointers at +0x1c and +0x20, the record
- * pointer at +0x14, the year and day at +0x28 and +0x2a and the goals at +0x43 and +0x44 (-1 unplayed). The pointers
- * in a file are those of the game that wrote it, so the league's fixtures of a file are the played fixtures between
- * clubs of the table with the record pointer that most of them have (at least as many as the rows). Newest first (a
- * full order: date, home, away, bytes), each match once, a fixture counts when each table club in it still has games
- * of its row to account for, so the fixtures of an earlier edition are left out. The repair goes on only when the
- * fixtures give every other row exactly its played games, so a match that is missing from the files stops it.
- *
- * The repair refuses (a "not repaired" line, the table as it was) when no game of the table is played, when the rows
- * keep head-to-head results (+5), when the league splits (season_split.c, the Scottish Premier), when the points of a
- * row are not 3 (or 2) a win and 1 a draw (halved or deducted), when a fixture file was not written by this load, or
- * when the league has no update_positions_and_status.
- *
- * Each fixture of the club is copied into game memory with the record and the two club pointers of this game, and goes
- * through apply_result_to_table (thiscall (fixture, rows, count, mark, NULL, NULL), ret 0x18) with the blank row alone
- * as the table. So the original counts the points, the home and away blocks and the totals (0x686452..0x6864b1), and
- * the other rows, which hold the result already, stay as they are. Mark 0 leaves the bytes +0x3d and +0x3e of the
- * copy alone. Then the league's update_positions_and_status (vtable +0x94, League 0x684cd0) sorts the table
- * (0x6827d0) and sets the statuses again from the best and worst places: the club's own (its row starts from the
- * values of init_table_row), and for another club only a status that its place now makes sure, with its news once
- * (see the note at the call). The club's history of positions (+9, +0xa7 bytes) gets its final place for each game
- * played. On an unwind the table goes back as it was.
- *
- * A healthy save has no blank row, so the repair only reads its tables, and its game stays the same.
- * RECOMP_BLANK_ROW=off turns the repair off (tests). */
+/* A league table with a blank row (F535, the French First Division of a reported save, 0.8.9). */
 #include "win.h"
 #include "league_blank_row.h"
 #include "season_change.h"
@@ -208,9 +164,7 @@ static int repair(uint32_t league)
                 "division is without a row");
         return 0;
     }
-    /* Before the first round a row can hold a club that left the division, and the fixtures prove nothing. With head
-     * to head entries (+5), a split (season_split.c, the Scottish Premier) or points that are not 3 or 2 a win and 1 a
-     * draw in each row (halved or deducted), the count of the results would not be the table's own. */
+    /* Before the first round a row can hold a club that left the division, and the fixtures prove nothing. */
     int played = 0, by3 = 1, by2 = 1;
     for (int i = 0; i < rows; i++) {
         uint32_t row = table + ROW * (uint32_t)i;
@@ -293,20 +247,7 @@ static int repair(uint32_t league)
         memcpy(g_mem + table, keep, ROW * (uint32_t)rows);
         return 0;
     }
-    /* The row starts from the values of init_table_row 0x687430 (status 0xff, +0x38 0, best place +0x39 1, worst
-     * place +0x3a the count): the blank row's own values are not the club's. update_positions_and_status 0x684cd0
-     * then gives the club its best and worst place (0x684f07..0x6850dc) and its status.
-     * The other rows keep theirs, and no status of theirs is wrong. A row's best and worst place count every row
-     * that can still end above or below it, by the points it can still win ((+0xa7 - +0x11) x +0xc2 + +0x19,
-     * 0x684f3c..0x684f5b). The blank row had played no game, so it could still end anywhere: no other row's range
-     * left it out, and the club's real result falls inside every range. A status comes from that range: 0x685149
-     * (5) from the worst place, 0x6851a5, 0x6851c8, 0x6851ef and 0x685213 (0, 7, 6, 1) from the zone of the worst
-     * place, 0x68525e and 0x685281 (3, 2) from the zone of the best place, 0x685327 (0xfe) when every place of the
-     * range is in no zone. So each status still holds, and the update moves a status on where the club's place makes
-     * it sure (2 or 0xfc to 3 at 0x685252..0x68525e, 0xfe to 2 at 0x685277..0x685281, 1 to 0, 7 or 6 at 0x685176), with its news once. A row
-     * whose best and worst place were equal was sure of its place with the blank row anywhere, and keeps it
-     * (0x684f24). The reported table: Troyes (16th, worst 17th) had 2, Le Havre 3; with Angers 6th they end 17th and
-     * 18th, and the update gives Troyes 3 and Strasbourg 2. */
+    /* The row starts from the values of init_table_row 0x687430. */
     g_mem[row + 0x37u] = 0xff;
     g_mem[row + 0x38u] = 0;
     g_mem[row + 0x39u] = 1;

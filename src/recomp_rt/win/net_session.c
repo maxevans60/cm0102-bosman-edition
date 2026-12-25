@@ -1,41 +1,4 @@
-/* Drop in, drop out and host quit (0.7.0 slice 6, #45, docs/specs/2026-10-27-online-play-0.7.0-spec.md).
- *
- * What the original already does (docs/research/2026-10-27-network-code-reading.md, section 7):
- * - A human manager whose connection closes goes on holiday. Network::receive_packet 0x77af20 frees the slot and
- *   calls scrman_remove_player_records 0x7ff7b0, which reaches setup_on_network_player_left 0x838c00. It calls
- *   HUMAN_MANAGER::set_on_holiday(1, 0) (0x838c3e..0x838c41) for a manager who is made and not on holiday, and
- *   frees a manager row that is still being made (state 0 or 5 at +0x5f, 0x838c48). Away is this holiday.
- * - Rejoin. A joiner who connects again gets setup_on_network_player_joined 0x838a80. When a manager is
- *   computer controlled (+8 of the human manager object 0xb63c98) or on holiday (+0xc), it opens Manager Status
- *   (0x81ff10, 0x838a85..0x838a95, 0x838b86..0x838b9b). A click on a manager's row (command 0x18,
- *   setup_handle_manager_status_input 0x820950 at 0x820b9d) opens the password box (0x822ec0, input 0x8230b0,
- *   0x820bf2..0x820c01) when the manager has a password, else the confirm of resume_control (0x823420,
- *   0x820c36..0x820c45). The right password calls set_computer_controlled(0) and set_on_holiday(0)
- *   (0x823363..0x82337a) and gives the club back. A restored game does the same: setup_assign_restored_network_
- *   managers 0x8387e0 makes each manager with a password computer controlled until its owner returns
- *   (0x83888d..0x8388a5). So rejoin needs no new code: the runtime only has to see the drop (net_core.c,
- *   keepalive timers).
- * - Host quit. ScreenManager::disconnect_network 0x7fc690 sends the quit packet 0x04 to every joiner
- *   (0x7fc738..0x7fc766). On a joiner, opcode 4 ends the client loop run_network_client 0x7fdc00 (0x7fdeba), and
- *   the game list input returns -2 (0x81fe11..0x81fe31). The original shows nothing, and it has no save at a quit.
- *   A host that crashes or drops sends no 0x04: the joiner learns of it only at its next click (0x569456).
- *
- * What this file adds:
- * - The host's save when it closes the window (or the script quits), which skips the original's quit question. The
- *   close waits for the poll of the screen loop (0x7fcc14 in ScreenManager::monitor 0x7fc7e0), saves there, then
- *   ends the program (net_session_defer_quit). The save is the Auto Save's: save_game_data 0x82e430 with the flags
- *   0x16 and the path of _makepath 0x945b13 at 0x7617c9 (no drive, the save folder of the game options [0xae3138] +
- *   0xf, the game's file name + 0x113, ".sav"). Exit Game gets no save of the runtime: the original asks "Save Game
- *   Before Exit" when the game changed since its last save (0x762b9e..0x762c3d), and its No stands (decision of
- *   2026-10-28 for Q7).
- * - The joiner's box. After the client loop ends because the host left (net_core.c, nc_host_left), the game's
- *   message box 0x5e8290 says so. The original's network error box is the same box (0x56946b). Then Network Play
- *   goes back to the start screen.
- * - Kick (Q39): the list of the human managers online and the Kick of one player slot, for the Network tab of the
- *   Options box (options_screen.c).
- * - Clear errors (0.7.0 slice 7): the joiner's box names why the session ended. The host's KICK control packet
- *   (net_core.c) gives "kicked", a connection that broke with no quit packet gives "the connection was lost", and
- *   the host's quit packet gives "the host left" (net_errors.c). */
+/* Drop in, drop out and host quit (0.7.0 slice 6, #45, docs/specs/2026-10-27-online-play-0.7.0-spec.md). */
 #include "win.h"
 #include "invite.h"
 #include "net_core.h"
@@ -48,7 +11,9 @@
 #include <string.h>
 
 #define NETWORK_HOST 0xb77c80u      /* 1 on the host, 0 on a joiner (setup_create_or_join_network_game 0x8388e0 at
-                                     * 0x838993..0x83899f); scrman_remove_player_records 0x7ff7b0 tests it */
+                                     * 0x838993..0x83899f);
+                                     * scrman_remove_player_records 0x7ff7b0 tests
+                                     * it. */
 #define NETWORK_SESSION 0xb77c90u   /* the screen manager's Network object (+0x3840 of 0xb74450), 0 with none */
 #define GAME_OPTIONS 0xae3138u      /* +0xf the save folder, +0x113 the game's file name (0x7617ab..0x7617bb) */
 #define SAVE_GAME 0x0082e430u       /* cdecl (path, flags) */
@@ -66,7 +31,7 @@ int net_session_hosting(void)
 }
 
 /* The path of the Auto Save in game memory, made by the game's own _makepath as at 0x7617c9, else 0 when the game
- * options are not there. A game that was never saved has no file name yet: it takes "Network Game". */
+ * options are not there. */
 static uint32_t save_path(void)
 {
     static uint32_t out, fallback, extension;
@@ -105,10 +70,7 @@ void net_session_game_ends(void)
     nc_hold_others(NC_INVALID);    /* the hold of the screen loop's reads (below) ends with the game */
 }
 
-/* A window close, or the script's quit, while this game hosts a game that has started. The program does not end
- * in the event loop: that runs inside any call of the game that pumps messages, also in the middle of a day. It
- * ends at the next poll of the screen loop (net_session_screen_idle), after the save, or after QUIT_WAIT_MS with no
- * save when the game does not come back to its screen loop. */
+/* A window close, or the script's quit, while this game hosts a game that has started. */
 #define QUIT_WAIT_MS 20000u
 static uint64_t quit_asked;
 
@@ -178,10 +140,7 @@ RT_WRAP(007fdc00, run_network_client)
 
 void o_0081ef70(void);
 
-/* setup_handle_network_play_input, cdecl (short item, -1 for none): the screen result. After the client loop the
- * game list input returns -2 (0x81fe31), and the screen loop goes back one screen (0x7fd423), to Network Play
- * (build 0x81edd0). Its first input after the host left gives -2 as its Back does, so the joiner is on the start
- * screen (0x81bab0, which pushes Network Play at 0x81cb99). */
+/* setup_handle_network_play_input, cdecl (short item, -1 for none): the screen result. */
 RT_WRAP(0081ef70, network_play_input)
 {
     if (back_to_start) {
@@ -199,12 +158,7 @@ RT_WRAP(0081ef70, network_play_input)
     o_0081ef70();
 }
 
-/* The human managers online, for the Kick list of the Network tab (Q39). The screen manager keeps up to 16
- * channels, 0x300 bytes apart, with the count of their records at 0xb77c5a + 2 * channel. A record is 0x30 bytes
- * from 0xb74c24 + 0x300 * channel: +0 the player slot (s16; 0 is this computer), +2 the manager's staff row or 0
- * while the manager is being made (scrman_add_player_record 0x7ff630 at 0x7ff6d8..0x7ff6f2). The name is the one
- * of Manager Status (database_format_staff_name 0x53dba0, called at 0x820210 with 200 and style 1), the club the
- * staff row's club at +0x39 with its short name at +0x38 (net_lobby.c). */
+/* The human managers online, for the Kick list of the Network tab. */
 #define CHANNEL_RECORDS 0xb74c24u
 #define CHANNEL_COUNTS 0xb77c5au
 #define STAFF_NAME 0x0053dba0u
@@ -224,9 +178,7 @@ int net_session_managers(NetManager *out, int max)
             uint32_t r = CHANNEL_RECORDS + ch * 0x300u + (uint32_t)rec * 0x30u;
             int slot = (int16_t)rd16(g_mem, r);
             if (slot <= 0 || slot > 16) continue;
-            /* One row for each player slot, that is each joining computer: Kick closes its connection, so every
-             * manager of that computer leaves. A computer with two managers has a record for each (the second
-             * through add_manager_record 0x7ff8f0, called at 0x8233dc): the row names both. */
+            /* One row for each player slot, that is each joining computer. */
             NetManager *m = NULL;
             for (int i = 0; i < n; i++)
                 if (out[i].slot == slot) m = &out[i];
@@ -252,9 +204,7 @@ int net_session_managers(NetManager *out, int max)
     return n;
 }
 
-/* The socket of a player slot: the index at +0x4b8 + 2 * slot of the Network object (s16, -1 with none; release_
- * slot_socket 0x77ac00 at 0x77ac13), then the handle at that index of the connection table at +0 of the object
- * (TcpIp::send_to_connection 0x8ae8d0 at 0x8ae8d1..0x8ae8f6), 16 entries (0x77a7eb). */
+/* The socket of a player slot. */
 static uint32_t slot_socket(int slot)
 {
     uint32_t net = rd32(g_mem, NETWORK_SESSION);
@@ -280,14 +230,8 @@ int net_session_ping(int slot)
     return h == NC_INVALID ? -1 : nc_ping_ms(h);
 }
 
-
 /* The packet trace (RECOMP_NET_TRACE=1, test runs): what the host's screen loop ScreenManager::monitor 0x7fc7e0 does
- * with each packet of a human manager. A line at each start of the loop (with its caller), one for each packet that
- * its read reads (Network::receive_packet, call at 0x7fcaed): the out slot, the first body bytes and, for each
- * channel, the slot of its first record, its record count and the flags +0x16, +0x1a and +0x1e of that record, which
- * the loop reads as "has run", "takes no input" and "done" (0x7fc889..0x7fc898, 0x7fcb48, 0x7fd25a..0x7fd27b); and
- * one with the result of Display::process_command_packet for it (call at 0x7fcb68), the widget that the loop gives
- * the channel's input, or -1. A joiner prints each click packet that it sends (net_core.c). */
+ * with each packet of a human manager. */
 #define SCREENS 0xb74450u
 #define NET_BUFFER (SCREENS + 0x37feu)     /* the screen manager's network buffer, the packet body */
 #define CURRENT_CHANNEL (SCREENS + 0x382au)
@@ -325,17 +269,7 @@ RT_WRAP(007fc7e0, monitor_trace)
     o_007fc7e0();
 }
 
-/* One human manager's packet at a time. The input of a screen first checks that the screen is not out of date: Manager
- * Status (setup_handle_manager_status_input 0x820950) compares the human managers in use and count_idle_channels
- * 0x7fff70 with the counts that its build saved, and returns -11 (build again) when they differ, before it looks at
- * the widget (0x8209ee..0x820a38). A Finish changes those counts for every channel. The screen loop gives each other
- * channel's input -1 in its passes with no packet, one channel a pass (0x7fcb8b..0x7fcc1d), and that builds its
- * screen again. A packet of another channel in the very next pass found its screen out of date, and the original
- * dropped its click: through the relay three joiners' Finish clicks came within 5 ms, and the host stayed on Manager
- * Status (slice 9's quit leg, 2026-10-30, packet trace: "channel 3 gets 22", "widget 22 gives -11"). Over WinSock,
- * packets of three sockets almost never come in the same few milliseconds. So after the screen loop's read (call at
- * 0x7fcaed) gives a packet of one human manager, the other joiners' connections wait (nc_hold_others) until the loop
- * has made one read with no packet for each channel and one more; the order of the packets stays the same. */
+/* One human manager's packet at a time. */
 static int hold_reads;              /* reads with no packet still to come before the other joiners' packets */
 
 void o_0077af20(void);

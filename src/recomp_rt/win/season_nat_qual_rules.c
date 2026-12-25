@@ -1,6 +1,5 @@
-/* The qualifying of the Gold Cup, the OFC Nations Cup, the Africa Cup of Nations and the Asian Cup, and the draws of the Gold
- * Cup (season_nat_qual.h). Pure: no game
- * memory. Each row names its page (W is en.wikipedia.org, read on 2 December 2026). */
+/* The qualifying of the Gold Cup, the OFC Nations Cup, the Africa Cup of Nations and the Asian Cup, and the draws of
+ * the Gold Cup (season_nat_qual.h). */
 #include "season_nat_qual.h"
 
 #include <stdio.h>
@@ -109,13 +108,7 @@
 #define YEM "Yemen"
 #define AUS "Australia"
 
-/* Gold Cup, the order of the teams. 2021 and 2023: the thirds of League A, the seconds of League B and the winners of
- * League C of the Nations League. 2025 on: the play-in in pairs, the League C nation first, at home in the first leg
- * (the best second against the best fifth of League A, the third winner against the other fifth, the second winner
- * against the best sixth, the best winner against the other sixth), then the quarter-final losers, the thirds and
- * fourths of League A and the two best seconds of League B.
- * The play-off of 2002 (Cuba v Panama, July and August 2001) was over before a game makes the object. The Gold Cups of
- * 2005 to 2013 and of 2019 had no qualifying of their own (regional cups; the Nations League qualifying). */
+/* Gold Cup, the order of the teams. 2021 and 2023. */
 const NatQualEdition season_nat_qual_editions[] = {
     /* W 2003 CONCACAF Gold Cup qualification, "Qualifying round" */
     {NATQ_GOLD, 2003, 2003, "Martinique;Trinidad & Tobago;Honduras", "", "Martinique", 2},
@@ -139,8 +132,7 @@ const NatQualEdition season_nat_qual_editions[] = {
      "Honduras;Puerto Rico;French Guiana", "", "", 1},
     /* W 2002 OFC Nations Cup qualification (the Cook Islands withdrew before the first match) */
     {NATQ_OFC, 2002, 2002, "Samoa;Tonga;Papua New Guinea;American Samoa;New Caledonia", "Cook Islands", "Samoa", 2},
-    /* W 2006 FIFA World Cup qualification - OFC first round: group 1 in Honiara and group 2 in Apia. The host table of the
-     * game has one host a year for both groups: the Solomon Islands. */
+    /* W 2006 FIFA World Cup qualification - OFC first round: group 1 in Honiara and group 2 in Apia. */
     {NATQ_OFC, 2004, 2004, "Solomon Islands;Tahiti;New Caledonia;Tonga;Cook Islands;Vanuatu;Fiji;Papua New Guinea;Samoa;"
      "American Samoa", "", "Solomon Islands", 2},
     /* W 2014 FIFA World Cup qualification - OFC first round */
@@ -163,16 +155,14 @@ const NatQualEdition season_nat_qual_editions[] = {
      CMR ";" EQG ";" RWA ";" LBR "|" ANG ";" ERI ";" KEN ";" SWZ "|" SEN ";" MOZ ";" TAN ";" BFA "|" GUI ";" ALG ";" GAM ";" CPV "|"
      MLI ";" BEN ";" TOG ";" SLE "|" NAM ";" COD ";" LBY ";" ETH "|" ZAM ";" RSA ";" CGO ";" CHA "|" MAR ";" ZIM ";" MWI,
      GHA, TUN ";" BEN ";" RSA, 3, 4, 0},
-    /* 2012: A to J, and group K of five (its runner-up qualified too); Mauritania withdrew from F before the first match.
-     * Its runner-up stays in the ranking of the runners-up, so the ranking is by matches played. */
+    /* 2012. */
     {NATQ_ACN, 2010, 2012, "", "", "", 1,
      MLI ";" CPV ";" ZIM ";" LBR "|" GUI ";" NGA ";" ETH ";" MAD "|"
      ZAM ";" LBY ";" MOZ ";" COM "|" MAR ";" CTA ";" ALG ";" TAN "|" SEN ";" CMR ";" COD ";" MRI "|" BFA ";" GAM ";" NAM "|"
      NIG ";" RSA ";" SLE ";" EGY "|" CIV ";" RWA ";" BDI ";" BEN "|" GHA ";" SUD ";" CGO ";" SWZ "|" ANG ";" UGA ";" KEN ";" GNB "|"
      BOT ";" TUN ";" MWI ";" TOG ";" CHA,
      GAB ";" EQG, LBY ";" SUD, 2, 0, 11},
-    /* 2013: three knockout rounds. Swaziland withdrew. The second round: pot 1, then pot 2 (the 16 of the finals of 2012 and
-     * the winners of the first round). */
+    /* 2013: three knockout rounds. */
     {NATQ_ACN, 2012, 2013, SEY ";-;" STP ";" LES ";"
      ETH ";" BEN ";" RWA ";" NGA ";" CGO ";" UGA ";" BDI ";" ZIM ";" GAM ";" ALG ";" KEN ";" TOG ";"
      SLE ";" GNB ";" CMR ";" CHA ";" MWI ";" COD ";" TAN ";" MOZ ";" EGY ";" CTA ";" MAD ";" CPV ";" LBR ";" NAM ";"
@@ -199,7 +189,7 @@ const NatQualEdition season_nat_qual_editions[] = {
      NGA ";" RSA ";" LBY ";" SEY "|" GHA ";" KEN ";" ETH ";" SLE "|" ZIM ";" COD ";" LBR ";" CGO "|" GUI ";" CIV ";" CTA ";" RWA "|"
      ANG ";" MTN ";" BFA ";" BOT "|" TUN ";" EGY ";" NIG ";" SWZ "|" GNB ";" NAM ";" MOZ ";" ZAM "|" UGA ";" TAN ";" LES ";" CPV,
      EGY, "", 0, 0, 0, 1},
-    /* 2021, as it was planned for January 2021 (Q277). */
+    /* 2021, as it was planned for January 2021. */
     {NATQ_ACN, 2019, 2021, LBR ";" CHA ";" SSD ";" SEY ";" MRI ";" STP ";" DJI ";" GAM, "", "", 2,
      MLI ";" GUI ";" NAM ";" CHA "*1|" BFA ";" MWI ";" UGA ";" SSD "*2|" GHA ";" SUD ";" RSA ";" STP "*3|" GAM "*4;" GAB ";" COD ";" ANG "|"
      MAR ";" MTN ";" BDI ";" CTA "|" CMR ";" CPV ";" RWA ";" MOZ "|" EGY ";" COM ";" KEN ";" TOG "|" ALG ";" ZIM ";" ZAM ";" BOT "|"
@@ -235,8 +225,7 @@ const NatQualEdition season_nat_qual_editions[] = {
     {NATQ_ASIAN, 2005, 2007, BAN ";" PAK, "", "", 2,
      JPN ";" KSA ";" YEM ";" IND "|" IRN ";" KOR ";" SYR ";" TPE "|" UAE ";" OMA ";" JOR ";" PAK "*2|" AUS ";" BHR ";" KUW ";" LIB "|"
      IRQ ";" CHN ";" SIN ";" PLE "|" QAT ";" UZB ";" HKG ";" BAN "*1", IDN ";" MAS ";" THA ";" VIE, "", 0, 0, 0},
-    /* 2011: India withdrew from group C. Direct: the host, the first three of 2007 and the winners of the Challenge Cups
-     * of 2008 and 2010, which the game does not play. */
+    /* 2011. */
     {NATQ_ASIAN, 2008, 2011, LIB ";" MDV, "", "", 2,
      JPN ";" BHR ";" YEM ";" HKG "|" AUS ";" KUW ";" OMA ";" IDN "|" UAE ";" UZB ";" MAS "|" SYR ";" CHN ";" VIE ";" LIB "*1|"
      IRN ";" JOR ";" THA ";" SIN, QAT ";" IRQ ";" KSA ";" KOR ";" IND ";" PRK, "", 0, 0, 0},
@@ -244,8 +233,8 @@ const NatQualEdition season_nat_qual_editions[] = {
     {NATQ_ASIAN, 2013, 2015, "", "", "", 2,
      OMA ";" JOR ";" SYR ";" SIN "|" IRN ";" KUW ";" LIB ";" THA "|" KSA ";" IRQ ";" CHN ";" IDN "|" BHR ";" QAT ";" MAS ";" YEM "|"
      UAE ";" UZB ";" HKG ";" VIE, AUS ";" JPN ";" KOR ";" PRK ";" PLE, CHN, 1, 0, 0},
-    /* 2019, 2023 and 2027: the two joint rounds with the World Cup are not played here: direct are the real teams of their
-     * second round, and the real entrants play the play-off rounds and the third round (item X98). */
+    /* 2019, 2023 and 2027: the two joint rounds with the World Cup are not played here: direct are the real teams of
+     * their second round, and the real entrants play the play-off rounds and the third round (item X98). */
     {NATQ_ASIAN, 2016, 2019, TPE ";" CAM ";" MDV ";" YEM ";" TJK ";" BAN ";" MAS ";" TLS ";" LAO ";" IND ";" BHU, "", "", 2,
      IND "*5;" KGZ ";" MYA ";" MAC "|" LIB ";" PRK ";" HKG ";" MAS "*4|" JOR ";" VIE ";" AFG ";" CAM "*1|" OMA ";" PLE ";" MDV "*6;" BHU "*7|"
      BHR ";" TKM ";" TPE "*8;" SIN "|" PHI ";" YEM "*2;" TJK "*3;" NEP,
@@ -263,8 +252,8 @@ const NatQualEdition season_nat_qual_editions[] = {
 };
 const int season_nat_qual_edition_count = (int)(sizeof season_nat_qual_editions / sizeof season_nat_qual_editions[0]);
 
-/* The last round of the CAF section, W 2006 and 2010 FIFA World Cup qualification (CAF): "the top three nations of each group";
- * the host's place went to the fourth of its group. The teams: W 2006 and 2010 Africa Cup of Nations. */
+/* The last round of the CAF section, W 2006 and 2010 FIFA World Cup qualification (CAF): "the top three nations of
+ * each group"; the host's place went to the fourth of its group. */
 static const NatQualJoint joint[] = {
     {NATQ_C_ACN, 2006, 5, 3, EGY, CIV ";" MAR ";" LBY ";" CMR ";" COD ";" ANG ";" TOG ";" GUI ";" TUN ";" ZAM ";" RSA ";" NGA ";" SEN ";"
      GHA ";" ZIM},
@@ -412,12 +401,7 @@ int season_nat_qual_name(const char *list, int i, char *out, int room)
     return 1;
 }
 
-/* The quarter-finals of the Gold Cups of three groups, from the year on (W 2005 to 2017 CONCACAF Gold Cup, the group and
- * knockout pages of 2011 to 2017: the matches with the group tables; W 2017 CONCACAF Gold Cup knockout stage has the
- * table of the combinations). Pairs 1 and 2 give a semi-final, pairs 3 and 4 the other. The thirds: x meets 1B (C or A),
- * z meets 1A (C or B) and y meets 1C (the other third). The pages of 2005 to 2015 show one combination each, and the
- * others follow: no third meets the winner of its own group, which leaves one choice when C is in. For A and B, 1B takes
- * A in the table of 2017 and 1A took B in 2011. */
+/* The quarter-finals of the Gold Cups of three groups, from the year on. */
 static const struct { int from; const char *pair[8]; } brackets12[] = {
     {2005, {"1A", "2B", "1B", "3x", "2C", "2A", "1C", "3y"}},
     {2011, {"1B", "2C", "1C", "3y", "2A", "2B", "1A", "3z"}},

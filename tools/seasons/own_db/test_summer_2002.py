@@ -6,7 +6,7 @@ Usage: python3 -I test_summer_2002.py [<work root>]
 disc/data (the Xbox data). Default: xbox-0203-work beside the main checkout of the repo. The 3.9.68 Data folder is
 clean-3968/Data beside it. The data stays outside the repo; this test reads it only.
 
-Checks (spec docs/specs/2026-10-24-summer-2002-db-spec.md, Testing):
+Checks (spec the research notes, Testing):
 - every applied row of the change list is in the folder: club, join date, contract end and job of kinds 1 to 3
   (through ids.tsv, the staff ids after the duplicate merge; staff_slots.py places none of these people), ratings
   of kind 4, divisions of kind 5, the club name of kind 6, and an applied row of another kind fails;

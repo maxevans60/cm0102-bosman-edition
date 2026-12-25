@@ -1,66 +1,5 @@
 /* Host copies of hot loops of the original that game creation and the game days spend their time in
- * (docs/research/2026-10-29-new-game-speed.md, 0.6.2 slice 14). Each copy gives the same memory, stack bytes and
- * registers as the recompiled code, so the game stays the same (rule Q152). RECOMP_HOT=original runs the
- * recompiled code; RECOMP_HOT=check runs both on each call and stops at the first difference. The
- * self-test (RECOMP_QSORT_TEST, crt.c) calls hot_loops_self_test.
- *
- * 0x7ae350, thiscall (int *id), ret 4: is the id in the list of this? The list holds [this+8] rows of
- * 0x1a bytes from [this+4], with the id at +0 of a row. With all nations, the second "Initialising game
- * data" of a 2025/26 start spent most of its 50 s in this loop. It pushes esi and edi, so it leaves them
- * below esp. al is 1 when found, else 0; the upper bytes of eax are those of the found row, of the row
- * after the last, or of the argument; edx is the index of the row, or the count, when the loop runs.
- *
- * 0x69fc60, thiscall (int *id), ret 4: is the id in the linked list at [this+8]? (0.6.2 slice 14.) The
- * shortlist search fill_shortlist_slot 0x83f3a0 calls it for each candidate (0x83fa8e), and with its calls
- * of the list step 0x68d1b0 it took 13 % of the samples of July to September 2025 in the profile of
- * 30 October 2026. The other callers are 0x4ceca2 and add_job_vacancy 0x69ba50 (0x69bd8f, 0x69bfb3,
- * 0x69c20c, 0x69c5c2); each tests al next, so none reads the flags. The list holds a
- * 16-bit count at +0, the first node at +2 and a cursor at +0xa; a node holds its data at +0 and the next
- * node at +6, and the id is at +6 of the data. The code (0x69fc60..0x69fd4a) saves the cursor in ebx, sets
- * it to the first node, steps it with 0x68d1b0 up to count times and puts the saved cursor back, so the
- * list ends as it was. It pushes ebx, ebp, esi and edi below 0x200 bytes of locals, and each step pushes
- * its return address 0x69fc8e. al is 1 when found, else 0; the upper bytes of eax are those of the list
- * when found or when the count is 0 or less, else those of the count (movsx); edx is the id of the last
- * data read. A node or data of 0 before the count ends gives the original's error box: the host copy finds
- * that before it writes, and then runs the recompiled code.
- *
- * The index of 0x7ae350 (item 151). The only caller of 0x7ae350 is is_staff_suitable_for_job 0x69f810
- * (0x69fa4b, ecx = the PLAYER_REGEN of [0xb7434c]), and add_job_vacancy 0x69ba50 calls that for each
- * member of staff. With all nations a 2025/26 start makes 790,068 searches of a list of many thousand
- * rows. While a call of 0x69ba50 runs, the copy finds the row in a hash index of the ids (the first row
- * of each id) in place of the scan, and gives the same eax, edx and stack. The index lives from the first
- * search in a call of 0x69ba50 to the end of that call, and is made again when the list, its rows or its
- * count change. The list (rows at +4, count at +8, room at +0xc) is written only by the members of
- * PLAYER_REGEN: every reference to the object [0xb7434c] passes it to a member, and of the members that
- * give a pointer into the rows (0x7a7ed0) the callers 0x696ba5, 0x696bd7 and 0x83d3cb only test it for 0.
- * Each member that stores to +4, +8 or +0xc of a register or calls add_retirement 0x7a8510 or
- * remove_retirement 0x7a8690 drops the index when it starts and when it ends, whatever calls it, directly
- * or through an address (REGEN_WRITER below; 0x7abac0 matches that scan only by its writes to the staff
- * record). Of them 0x69ba50 reaches by direct calls only the destructor 0x7a56f0. The index also lives only
- * while esp is below the esp of the outermost 0x69ba50, so code that an unwind runs in an older frame scans.
- * A found row whose id differs from the index prints "recomp: hot index stale" and the copy scans;
- * RECOMP_HOT=check compares each search with the recompiled code. Outside 0x69ba50 the copy scans.
- *
- * 0x600a50 human_manager_is_human_club, cdecl (club, ignore_holiday, quick, manager, any), item 151. The
- * shortlist search fill_shortlist_slot 0x83f3a0 calls it for each candidate (0x83fab3), and it took 13 % of
- * "Creating Shortlists" with all nations. The copy runs only the common path of a club of the computer:
- * a club, and either no manager at [club+0xcf], or a manager other than the argument, or a manager below
- * the first human id ([0xae2364] - 0x10, jl at 0x600aa5); then club_is_national_team 0x5409b0 (called at
- * 0x600be6) gives 0: the club id [club] is below [0xae235c] - [0xae2350] (setge at 0x540a40). Every other
- * case runs the recompiled code, before the copy writes anything. The path leaves ebx, ebp, esi and edi
- * (pushes at 0x600a56..0x600a59) at esp - 0x204..esp - 0x210, the argument and return address 0x600beb
- * of the call at esp - 0x214 and esp - 0x218, and the esi that 0x5409b0 pushes (0x540a36) at esp - 0x41c.
- * eax and edx are 0, ecx holds [0xae235c] - [0xae2350]. No caller reads the flags (the port keeps no flags
- * across a call).
- *
- * 0x53a610 database_player_to_attribute_vector, cdecl (player, staff, vector, sides_end, positions_end,
- * weighted_end), item 151. database_player_initialisation 0x535a80 calls it for each player, and with all
- * nations it took 36 % of "Player Initialisation". It has no branch on the data: it clears the third byte of
- * the 63 rows of 3 bytes of the vector, writes 55 words (each a signed byte of the player record, the last of
- * the staff record at +0x58), 18 bytes of 1 or 2, and 9, 12 and 32 to the three end pointers that are not 0.
- * The tables below are read from 0x53a610..0x53a8a4 in that order. It pushes esi (esp - 4). It returns eax =
- * the vector, ecx = the upper half of the player pointer and the sign-extended byte at staff + 0x58 in cx, and
- * edx = the staff. */
+ * (docs/research/2026-10-29-new-game-speed.md, 0.6.2 slice 14). */
 #include "style_marks.h"
 #include "regen_rules_game.h"
 #include "win.h"
@@ -345,9 +284,7 @@ RT_WRAP(00600a50, human_club)
     if (!human_club_host()) NATIVE_OR(00600a50);
 }
 
-/* 0x53a610: its writes in the order of the code (0x53a625..0x53a8a4). W: a word of the vector at +a from the signed
- * byte of the player at +b; T: the same from the staff; B: the byte b at +a; P, S, G: the byte b to positions_end,
- * sides_end, weighted_end when that pointer is not 0; U: push esi. */
+/* 0x53a610: its writes in the order of the code (0x53a625..0x53a8a4). */
 static const struct { char op; uint8_t a, b; } attr_ops[77] = {
     {'W', 0x0, 0xf},
     {'W', 0x3, 0x10},
@@ -508,9 +445,7 @@ RT_WRAP(007a7f20, regen_writer_007a7f20) { ridx.valid = 0; o_007a7f20(); ridx.va
 void o_007a8050(void);
 RT_WRAP(007a8050, regen_writer_007a8050) { ridx.valid = 0; o_007a8050(); ridx.valid = 0; }
 void o_007a82b0(void); /* remove_spare_non_player_record */
-/* thiscall (PLAYER_REGEN, id): every taker of a spare non-player record (process_retirements 0x7a59e0, process_regen_queue
- * 0x7a65d0, take_spare_non_player_record 0x7a6e30) removes it here, to give it to a new person or to hold it for a
- * contract offer. A spare record has no person, so it loses its researched style marks (style_marks.h, issue 289). */
+/* thiscall. */
 RT_WRAP(007a82b0, regen_writer_007a82b0)
 {
     uint32_t id = rt_arg(0);
@@ -565,8 +500,7 @@ RT_WRAP(0069fc60, llist_has_id)
     if (!llist_has_host()) NATIVE_OR(0069fc60);
 }
 
-/* Lists of 0 to 40 rows with ids from a small range, found and not found, a null argument and a count
- * below 0. Gives the count of calls that differ. */
+/* Lists of 0 to 40 rows with ids from a small range, found and not found, a null argument and a count below 0. */
 int hot_loops_self_test(void)
 {
     uint32_t list = rt_alloc(16), rows = rt_alloc(41 * 0x1a), idp = rt_alloc(4), seed = 777;
@@ -589,9 +523,7 @@ int hot_loops_self_test(void)
             rt_callback(LIST_HAS, 1, args);
             calls++;
         }
-    /* The index (item 151): as inside add_job_vacancy, one list and many searches. The rows change only
-     * with the index dropped, as the destructor and a new call of 0x69ba50 drop it. Lists of up to 3000
-     * rows hold repeated ids, so the first row of an id must win. */
+    /* The index (item 151): as inside add_job_vacancy, one list and many searches. */
     uint32_t big = rt_alloc(3001 * 0x1a);
     vacancy_depth = 1;
     vacancy_esp = 0xffffffffu;
@@ -618,9 +550,7 @@ int hot_loops_self_test(void)
         }
     }
     if (!ridx_builds) hot_test_fails++;            /* the index must have run */
-    /* A row whose id changes while the index is valid: the copy must see that the found row is stale and scan.
-     * Then a search with esp at or above the esp of 0x69ba50 (an older frame): the copy must scan, with no
-     * index made. */
+    /* A row whose id changes while the index is valid: the copy must see that the found row is stale and scan. */
     wr32(g_mem, list + 8, 3000);
     wr32(g_mem, big + 1500 * 0x1a, 0x55555555u);    /* an id no other row holds */
     ridx.valid = 0;
@@ -645,8 +575,8 @@ int hot_loops_self_test(void)
     if (ridx_builds != builds) hot_test_fails++;
     vacancy_depth = 0;
     ridx.valid = 0;
-    /* 0x600a50 (item 151): clubs with ids around the national-side limit, with no manager, the argument's
-     * manager or another, and manager ids around the first human id. The three globals are put back. */
+    /* 0x600a50 (item 151): clubs with ids around the national-side limit, with no manager, the argument's manager or
+     * another, and manager ids around the first human id. */
     uint32_t g64 = rd32(g_mem, 0xae2364u), g5c = rd32(g_mem, 0xae235cu), g50 = rd32(g_mem, 0xae2350u);
     uint32_t club = rt_alloc(0x100), man = rt_alloc(8), other = rt_alloc(8);
     wr32(g_mem, 0xae2364u, 5000);
@@ -699,8 +629,8 @@ int hot_loops_self_test(void)
         rt_callback(ATTR_VECTOR, 6, args);
         calls++;
     }
-    /* Linked lists of 0 to 30 nodes, a count from -2 to the length (a count below the length stops early),
-     * ids from a small range, found and not found. */
+    /* Linked lists of 0 to 30 nodes, a count from -2 to the length (a count below the length stops early), ids from a
+     * small range, found and not found. */
     uint32_t head = rt_alloc(16), nodes = rt_alloc(31 * 10), datas = rt_alloc(31 * 10), this_ = rt_alloc(12);
     wr32(g_mem, this_ + 8, head);
     for (int len = 0; len <= 30; len++)

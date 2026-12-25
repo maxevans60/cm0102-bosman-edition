@@ -1,13 +1,4 @@
-/* The original's host rows (0.6.2 open item 103, src/recomp_rt/win/season_intl_rows.c).
- *
- * The constructor HostCountry 0x5f97c0 takes the 57 rows from malloc(0x792) (0x5f98b8..0x5f98c3), which does not
- * clear them, and HostCountry::init_default_table 0x5f9970 writes all six host fields of the first 16 rows (World
- * Cup and Euro) but only the first two of rows 16 to 56, which are all fixed (choice 0xfd). find_hosts 0x5fa730
- * reads those two of a fixed row, so the original never sees the other four. season_intl_host_ids reads all six
- * of a fixed row. In the a2001esb game the other four held 0, which is Afghanistan, so Afghanistan played the
- * Africa Cup of Nations 2002 as a third host. The clean sets those four fields of each fixed row to -1 (no host)
- * and leaves every other byte. The game calls it only while the table holds the original's 57 rows (season_intl.c
- * hosts_unset_clean). ctest season_intl_rows. */
+/* The original's host rows (0.6.2 open item 103, src/recomp_rt/win/season_intl_rows.c). */
 #include "season_intl.h"
 
 #include <stdint.h>
@@ -41,9 +32,7 @@ static void row(uint8_t *r, int32_t key, int16_t year, const int32_t pairs[6], u
 int main(void)
 {
     uint8_t rows[4 * ROW], before[sizeof rows];
-    /* The rows of the a2001esb save (July 2011): the Africa Cup of Nations 2002 (Egypt, then 0 for Afghanistan),
-     * the OFC club row of every year (New Zealand twice), a World Cup row as drawn rows have it, and a fixed row of
-     * the a2001s1 save with other leftovers. */
+    /* The rows of the a2001esb save. */
     row(rows, 0x1c3, 2002, (const int32_t[6]){59, -1, 0, 0, 0, 0}, FIXED, 169, 0x10);
     row(rows + ROW, 0x1b5, 0, (const int32_t[6]){134, 134, 0, 0, 0, 0}, FIXED, 13, 0);
     row(rows + 2 * ROW, 0x1c1, 2006, (const int32_t[6]){74, -1, 70, -1, 192, -1}, 0xfe, 200, 0x20);
@@ -65,9 +54,7 @@ int main(void)
     CHECK(season_intl_rows_clean(rows, 4) == 0, "a second clean changes nothing");
     CHECK(season_intl_rows_clean(rows, 0) == 0, "no rows");
 
-    /* 0.6.2 item 181: the draw of the 2002 Africa Cup of Nations in a 2001 game. The original's row (Egypt 59,
-     * fixed, day 169, move 16, cleaned) takes the table's host, Mali (118), in pair 2 with choice 1: find_hosts
-     * 0x5fa730 then gives Mali (0x5fa788), and pair 1 keeps Egypt for the copy at the first season change. */
+    /* 0.6.2 item 181: the draw of the 2002 Africa Cup of Nations in a 2001 game. */
     uint8_t acn[ROW], orig[ROW];
     row(acn, 0x1c3, 2002, (const int32_t[6]){59, -1, -1, -1, -1, -1}, FIXED, 169, 0x10);
     memcpy(orig, acn, ROW);
@@ -90,8 +77,7 @@ int main(void)
     CHECK(season_intl_row_undo_draw_hosts(copy, mali, 1) == 0, "a second undo changes nothing");
     CHECK(season_intl_row_undo_draw_hosts(orig, mali, 1) == 0, "the original's row stays");
 
-    /* The World Cup 2002 row (0x5f9a1f..0x5f9a55): South Korea 70 and Japan 74 drawn as pair 1 (choice 0); the table
-     * names both, in another order. */
+    /* The World Cup 2002 row (0x5f9a1f..0x5f9a55). */
     uint8_t wc[ROW], wc0[ROW];
     row(wc, 0x1c1, 2002, (const int32_t[6]){70, 74, 12, -1, 192, -1}, 0, 200, 0x20);
     memcpy(wc0, wc, ROW);

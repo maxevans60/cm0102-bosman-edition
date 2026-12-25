@@ -1,32 +1,4 @@
-/* The UEFA Nations League in the game (0.6.0 slice 28, season_nl.h). Research and evidence:
- * docs/research/2026-10-18-nations-league.md (the design), 2026-10-18-nations-league-class.md (the class
- * euro_champ_qual, named "class doc" below) and 2026-10-18-national-team-comps.md ("nations doc").
- *
- * The object. One object of the class euro_champ_qual (constructor 0x57ce10, size 0x102, vtable 0x96a0d4) holds
- * every league of an edition: the League object is group A1 and stage[0..G-2] are the other groups, in the
- * order of the leagues (class doc 10, "One object or four"). The quarter-finals, the play-offs, the finals of four and
- * the late ties are the stages after them (held_groups below). It takes the
- * record "Asian Cup Qualifying" (record 444 in the 3.9.68 data), the one nation competition record that no
- * code of the original reads and that has no history (nations doc 5.5), through the shared module
- * season_comps.h, in league table entry 1 (create_other_int_comps 0x830ac0, update day 15 August).
- *
- * The class runs its own daily update (0x57fd60): on its draw day it calls collect_entrants 0x57f600, the draw
- * 0x57dab0, the table of group one 0x57e7e0, the fixtures, the group stages 0x57ed10 (eight, `cmp edi, 8` at
- * 0x57ff34) and the runners-up stage 0x57f920. These are direct calls (class doc 0, point 3), so the wraps
- * below test the object: for the Nations League the entrants and the runners-up do nothing, the draw writes the
- * groups of the edition into the draw grid +0xf7, the group sizes come from that draw, and the site at 0x57ff34
- * makes G - 1 group stages. A vtable copy changes start_new_season (slot 2), update_for_date (slot 5),
- * advance_stage (slot 10, the finals), the history (slot 12) and the round template (slot 15), and takes the
- * League base functions for the slots that feed the European Championship (slots 14, 17, 18, 23, 26, 28, 29,
- * 30 and 37, class doc 10).
- *
- * The leagues of each nation. The first edition of a game takes the real leagues and groups of the edition
- * (season_nl_tiers). A later edition takes the leagues from the results of the one before (season_nl_rules.c):
- * start_new_season keeps the tables of the edition that ended, so the save holds them until the draw of the
- * next edition, which reads them, then clears them with the original start_new_season 0x57eb20. The save needs
- * no new field.
- *
- * Every function here acts only in a season game (season_comps_on) and on the Nations League object. */
+/* The UEFA Nations League in the game (0.6.0 slice 28, season_nl.h). */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -183,8 +155,7 @@ static int random_below(int n)
 
 static int year_of(uint32_t comp) { return (int16_t)rd16(g_mem, comp + F_YEAR); }
 
-/* The day of the year of a date (Date::Date 0x549f70 with weekday 0xffff: no move, 0x54a0f2): +0 of the Date.
- * The game compares dates by year (+2) and day of the year (+0), as update_for_date does (0x57fdcf..0x57fdf0). */
+/* The day of the year of a date (Date::Date 0x549f70 with weekday 0xffff: no move, 0x54a0f2): +0 of the Date. */
 int season_nl_day_of_year(int day, int month1, int year)
 {
     uint32_t d = game_malloc(8);
@@ -216,31 +187,20 @@ int season_nl_nation_of_club(uint32_t club)
     return id < nation_count() ? id : -1;
 }
 
-/* 1 when the nation has a continent (nation +0x71). The data keeps nations with no continent (-1 or -2), such as
- * Martinique, Guadeloupe, Bonaire, French Guiana, Sint Maarten and Netherlands Antilles in the October 2022
- * database; NationalTeams gives them no squad sizes (0x775520 reads 0 for each kind), so the top-up 0x90dae0 gives
- * their national team no players and init_match 0x6b7f20 stops at match_eng.cpp 612 or 652 (fewer than 11 at
- * 0x6b89be): Martinique in its first CONCACAF Nations League match of 2023/24 in a 2022 start. The field is a
- * pointer after the load's id pass and an id before it (the draw at game creation). The first form of this test
- * took NULL for continent id 0, so after the pass the nations with no continent still played: Bonaire, French
- * Guiana, Guadeloupe, Martinique and Saint-Martin in the 2019-20 CONCACAF Nations League (gate (a) run 7, 2018
- * start, where the national fill gave them squad sizes). */
+/* 1 when the nation has a continent (nation +0x71). */
 int season_nl_nation_can_play(int id)
 {
     if (id < 0 || id >= nation_count()) return 0;
     uint32_t c = rd32(g_mem, nation_at(id) + NATION_CONTINENT);
     if (readable(c)) return 1;
     /* After the id pass a continent id below 0 is NULL (0x5315a0), so NULL is no continent; before it the field is
-     * the id, and 0 is a continent. The pass has run when any nation holds a pointer there. */
+     * the id, and 0 is a continent. */
     for (int k = 0; k < nation_count(); k++)
         if (readable(rd32(g_mem, nation_at(k) + NATION_CONTINENT))) return 0;
     return (int32_t)c >= 0;
 }
 
-/* The national team of a nation: national_team 0x53b3d0 gives the club of the nation's row, which in some
- * season databases is an empty club with no nation (docs/research/2026-10-18-international.md, "Finals that
- * start before their qualifying ends"). Then the national team rows (from clubs - 2 * nations, 0x53b4c2) are
- * searched for the club whose nation is this one. 0 when none. */
+/* The national team of a nation. */
 uint32_t season_nl_nation_team(int id)
 {
     uint32_t a[1] = {nation_at(id)};
@@ -273,12 +233,7 @@ static int name_matches(const char *names, const char *data)
     return 0;
 }
 
-/* The nation of a table name "Old/New": the latest name first. A database can hold the old record and a record
- * with the new name (December 2025: nation 66 "FYR of Macedonia", with no clubs and no players, and nation 229
- * "North Macedonia"), and a first match by id took the old record: its national team had no squad, and the first
- * 2026-27 match stopped at virtual_staff.cpp 195 (VIRTUAL_STAFF::fill_fixture_squads 0x90d2f0, box at 0x90d4c1:
- * fewer than 15 filled squad slots of +0xd7 after the virtual players). A database with the old name only (and
- * slice 27's rename, season_intl.c) still finds it by the earlier name. */
+/* The nation of a table name "Old/New": the latest name first. */
 static int nation_by_name(const char *names)
 {
     char buf[128], *alt[8];
@@ -291,9 +246,7 @@ static int nation_by_name(const char *names)
         alt[n++] = p;
         p = slash ? slash + 1 : NULL;
     }
-    /* A nation that can play first: the season databases from 2013 keep the dissolved Netherlands Antilles (no
-     * continent) beside Curaçao, so "Curaçao/Netherlands Antilles" takes Curaçao there and the Antilles only in
-     * the data that has no Curaçao. */
+    /* A nation that can play first. */
     int any = -1;
     for (int k = n - 1; k >= 0; k--)
         for (int id = 0; id < nation_count(); id++)
@@ -308,8 +261,7 @@ int season_nl_nation_by_name(const char *names) { return nation_by_name(names); 
 
 /* ---- Editions ---- */
 
-/* One object per confederation: the UEFA Nations League and the CONCACAF Nations League (part b). Each holds its
- * own edition after the table (`repeat`). */
+/* One object per confederation: the UEFA Nations League and the CONCACAF Nations League (part b). */
 typedef struct {
     const char *confed;
     const SeasonCompDef *def;
@@ -345,8 +297,8 @@ static const SeasonNlEdition *last_edition(const NlConf *c)
     return last;
 }
 
-/* 1 when a World Cup is played in year y: the table's World Cup years (season_intl_table.c, the year the class
- * holds is the finals year), then its last step (decision A). Reads only the table, so it changes no state. */
+/* 1 when a World Cup is played in year y: the table's World Cup years (season_intl_table.c, the year the class holds
+ * is the finals year), then its last step (decision A). */
 static int wc_year(int y)
 {
     int last = 0, prev = 0;
@@ -360,10 +312,7 @@ static int wc_year(int y)
     return last && prev && step > 0 && y > last && (y - last) % step == 0;
 }
 
-/* The edition of a year in this game. With changing rules on, the table's edition; after the table's last
- * edition the last one again: every two years for UEFA (Q248: the rules stay), in the years that the CONCACAF World
- * Cup qualifying leaves free for CONCACAF (item 209, season_nl_held_after). With changing rules off, the edition of
- * the start season, again every two years (Q232). NULL for a year with no edition. */
+/* The edition of a year in this game. */
 static const SeasonNlEdition *edition(NlConf *c, int year)
 {
     const SeasonNlEdition *base = NULL;
@@ -375,33 +324,30 @@ static const SeasonNlEdition *edition(NlConf *c, int year)
                 base = &season_nl_editions[i];
     } else {
         base = season_nl_first(c->confed, season_start_year());
-        if (!base) base = last_edition(c);      /* open item 61: a start after the table takes its last row (Q248) */
+        if (!base) base = last_edition(c);      /* open item 61: a start after the table takes its last row */
         if (base && base->year == year) return base;
         if (base && base->year > year) base = NULL;
     }
     if (!base) return NULL;
-    /* After the table with changing rules on, an edition of the item 209 year rule; a held object of a year on
-     * the old two-year step (a save of round AG or before) plays its edition out (held_year below moves a
-     * waiting one). */
+    /* After the table with changing rules on, an edition of the item 209 year rule; a held object of a year on the
+     * old two-year step (a save of round AG or before) plays its edition out (held_year below moves a waiting
+     * one). */
     if (season_changing_rules() ? !season_nl_held_after(c->confed, base->year, year, wc_year) && (year - base->year) % 2
                                 : (year - base->year) % 2)
         return NULL;
     c->repeat = *base;
     c->repeat.season = base->season + (year - base->year);
     c->repeat.year = year;
-    /* Item 209: the draw of an edition after the table is far enough ahead of its first window that the friendlies
-     * of that window are arranged around it (season_nl_draw_of). The 2026-27 draw (23 July) lay 9 weeks before
-     * its first matchday: copied to the 2027 and 2031 editions, the friendlies of the North American rows of
-     * 7 September and 9 October (0x5ca4f0, offset 1) came first, and 35 matches of the 2031 league phase in a
-     * replay (run-logs/0.6.2-s209/rep-fix) moved off the FIFA days. */
+    /* Item 209: the draw of an edition after the table is far enough ahead of its first window that the friendlies of
+     * that window are arranged around it (season_nl_draw_of). */
     const SeasonNlEdition *d = season_changing_rules() && year > base->year ? season_nl_draw_of(c->confed, year,
                                                                                                   wc_year) : NULL;
     if (d) c->repeat.draw = d->draw;
     return &c->repeat;
 }
 
-/* Item 209: 1 for a year that holds an edition of this game (edition() also takes a year of the old step, for
- * an edition that a save already plays). */
+/* Item 209: 1 for a year that holds an edition of this game (edition() also takes a year of the old step, for an
+ * edition that a save already plays). */
 static int held_year(const NlConf *c, int year)
 {
     const SeasonNlEdition *last = last_edition(c);
@@ -409,9 +355,7 @@ static int held_year(const NlConf *c, int year)
     return season_nl_held_after(c->confed, last->year, year, wc_year);
 }
 
-/* The first edition of a new game for season s: the table's first edition from s on, else (open item 61: a start
- * after the table, for example a date jump to 2098) the first edition of `edition` whose league phase starts in
- * season s or later. Up to 0.6.1 such a game had no Nations League: season_nl_first gives NULL after the table. */
+/* The first edition of a new game for season s. */
 static const SeasonNlEdition *first_edition(NlConf *c, int s)
 {
     const SeasonNlEdition *e = season_nl_first(c->confed, s);
@@ -494,15 +438,7 @@ static uint32_t stage_at(uint32_t self, int i)
     return rd32(g_mem, stages + 4u * (uint32_t)i);
 }
 
-/* The stages of an edition (0.7.4 slice 29, item C31). Group 1 is the League object and stage[0..G-2] are the others
- * (G groups). Then, in an edition with quarter-finals, stage[G-1] holds them and stage[G] the play-offs of the same
- * days; in a CONCACAF edition from 2023-24 (C32) stage[G-1] holds the quarter-finals alone. The finals of four come
- * next, and after them, for UEFA from LATE_MONTH of the year after the finals, the late ties. The stage count +0x2c is
- * G (an edition with no stage between, and an edition that a build of 0.7.3 or older drew), G + 1 (CONCACAF with
- * quarter-finals) or G + 2 (UEFA), and one more once the late ties are made. So the count and the confederation give
- * the layout, and the save needs no new field (League::save writes the count and the stages 0 to +0x30, each of which
- * must exist: 0x689912..0x689925). +0xff is G - 2: make_stages writes it, and a load takes G from the types of the
- * stages (held_groups_at_load). */
+/* The stages of an edition (0.7.4 slice 29, item C31). */
 static int held_groups(uint32_t self) { return (int8_t)rd8(g_mem, self + F_LAST_GROUP) + 2; }
 static int stage_count(uint32_t self) { return (int32_t)rd32(g_mem, self + F_STAGE_COUNT); }
 /* 1 for a CONCACAF object with a slot for its quarter-finals. */
@@ -530,8 +466,7 @@ static void set_stage_bytes(uint32_t self, int groups, int qf)
 #define F_STAGE_TYPE 0x43u
 #define STAGE_LEAGUE 2
 
-/* After a load: the leading League_Stages are the groups after the first. An object that has drawn no edition yet has
- * no stage; its draw writes the bytes (make_stages). */
+/* After a load: the leading League_Stages are the groups after the first. */
 static void held_groups_at_load(uint32_t self, int concacaf)
 {
     int last = (int32_t)rd32(g_mem, self + F_STAGE), g = 0, count = stage_count(self);
@@ -543,8 +478,7 @@ static void held_groups_at_load(uint32_t self, int concacaf)
 /* The stage count of a new edition before its late ties. */
 static int edition_stages(const SeasonNlEdition *e) { return group_count(e) + (e->qf ? 2 : 0) + (e->byes > 0); }
 
-/* A new stage array of `count` slots for an edition of `groups` groups. The class's start_new_season keeps the
- * array (class doc 7) and the League load makes it from the saved count +0x2c (0x688e11, 0x688e53). */
+/* A new stage array of `count` slots for an edition of `groups` groups. */
 static void make_stages(uint32_t self, int groups, int count)
 {
     if (stage_count(self) != count) {
@@ -562,8 +496,7 @@ static void make_stages(uint32_t self, int groups, int count)
     set_stage_bytes(self, groups, count == groups + 1);
 }
 
-/* The draw day of the edition at +0x40 into +0xb6 and +0xb8. A draw day that has passed becomes tomorrow
- * (the 2018-19 draw of 24 January 2018 lies before a game that starts in July 2018). */
+/* The draw day of the edition at +0x40 into +0xb6 and +0xb8. */
 static void set_draw_day(uint32_t self, const SeasonNlEdition *e)
 {
     int year = year_of(self);
@@ -582,8 +515,8 @@ static void set_draw_day(uint32_t self, const SeasonNlEdition *e)
     wr16(g_mem, self + F_DRAW_YEAR, (uint32_t)(y - year));
 }
 
-/* The rules, the draw day and the template of group one for the edition at +0x40: set_up_rules 0x57e8f0 (its
- * template comes through vtable +0x3c, so from round_template below), then the draw day of the table. */
+/* The rules, the draw day and the template of group one for the edition at +0x40: set_up_rules 0x57e8f0 (its template
+ * comes through vtable +0x3c, so from round_template below), then the draw day of the table. */
 static void set_up(uint32_t self, const SeasonNlEdition *e)
 {
     game_free(rd32(g_mem, self + F_TEMPLATE));
@@ -612,8 +545,7 @@ static int by_rep(const void *a, const void *b)
     return x->nation - y->nation;
 }
 
-/* C32: the groups of League A of CONCACAF from 2023-24. The real groups and pots of the table, in pot order. Else the
- * `byes` nations of the highest reputation are not drawn, and the others go to the groups by pots of two. */
+/* C32: the groups of League A of CONCACAF from 2023-24. */
 static void draw_league_a(const SeasonNlEdition *e, Entrant *mine, int k)
 {
     int real = k > 0, groups = e->groups[0];
@@ -685,8 +617,8 @@ uint32_t season_nl_fixtures(uint32_t league)
     return block + 4u;
 }
 
-/* Fills the groups of league l with its nations: the real groups of the table where they are known, else by
- * pots of the reputation (nation +0x8e), one nation of each pot a group, at random. */
+/* Fills the groups of league l with its nations: the real groups of the table where they are known, else by pots of
+ * the reputation (nation +0x8e), one nation of each pot a group, at random. */
 static void draw_league(const SeasonNlEdition *e, int l, Entrant *list, int n)
 {
     int groups = e->groups[l], g0 = first_group(e, l);
@@ -759,8 +691,8 @@ static int real_entrants(const SeasonNlEdition *e, Entrant *out)
     return n;
 }
 
-/* 1 when the real leagues of the edition leave out a nation (Russia from 2022-23: the table holds it with out
- * set, and later editions do not list it). An edition with no real leagues leaves out none. */
+/* 1 when the real leagues of the edition leave out a nation (Russia from 2022-23: the table holds it with out set,
+ * and later editions do not list it). */
 static int left_out(const SeasonNlEdition *e, int nation)
 {
     int any = 0;
@@ -795,8 +727,7 @@ static int bye_nations(const SeasonNlRow *rows, int n, const SeasonNlEdition *e,
 }
 
 /* The team and status of row i of a Cup_Stage: 1 the winner and 2 the loser of a tie of the last round (Cup::
- * process_fixture 0x51af95..0x51afac). The rows keep the order of the list that made the stage, so rows 2k and 2k + 1
- * are the two sides of tie k. */
+ * process_fixture 0x51af95..0x51afac). */
 static uint32_t cup_team(uint32_t cup, int i, int *status)
 {
     uint32_t rows = readable(cup) ? rd32(g_mem, cup + F_CUP_ROWS) : 0;
@@ -872,8 +803,8 @@ int season_nl_held_results(int year, SeasonNlRow *rows)
     return n;
 }
 
-/* The entrants of the edition e: the leagues from the results of the edition that the object holds, or the
- * real leagues of e when the object holds none. */
+/* The entrants of the edition e: the leagues from the results of the edition that the object holds, or the real
+ * leagues of e when the object holds none. */
 static int entrants(uint32_t self, const SeasonNlEdition *e, Entrant *out)
 {
     uint32_t st0 = stage_at(self, 0);
@@ -888,12 +819,8 @@ static int entrants(uint32_t self, const SeasonNlEdition *e, Entrant *out)
     int n = old ? read_results(self, &from, rows) : 0;
     if (rt_unwinding) return 0;
     if (n < 4) return real_entrants(e, out);
-    /* A nation of the real leagues that did not play the edition before (a nation new in the data, or one that
-     * a load of an older save gives a continent: Martinique and Guadeloupe in a 0.6 save of 2035). It joins the
-     * rows with no place (pos 0), so the fill puts it where room is left (season_nl_next_leagues). Open item 183:
-     * it was added to its real league after the fill, which gave League A 17 nations in four groups; the group of
-     * five had more rounds than the six match dates (round_template), its later rounds had day 0 and the edition
-     * never ended. */
+    /* A nation of the real leagues that did not play the edition before (a nation new in the data, or one that a load
+     * of an older save gives a continent. */
     Entrant real[NL_MAX_NATIONS];
     int m = real_entrants(e, real), played = n;
     for (int j = 0; j < m && n < NL_MAX_NATIONS; j++) {
@@ -918,13 +845,8 @@ static int entrants(uint32_t self, const SeasonNlEdition *e, Entrant *out)
     return k;
 }
 
-/* Every group needs two nations: a group of one club has no matches, and League_Stage::load_from_file 0x68b720
- * stops at the box "league_stage.cpp 533" when it reads the 0 bytes of its results (0x68c88d..0x68c898). A league
- * can hold fewer nations than two a group when the data lacks nations of the table (the non-FIFA members of
- * CONCACAF, and more of them in an old database: a 2001 start in 2022-23 had a League C group of one). A short
- * group takes the last nation (the lowest pot) of the largest group of its league that holds more than two, else
- * of the nearest league (above first). The nation then plays that edition in the group's league; the next
- * edition's leagues come from these groups (read_results). */
+/* Every group needs two nations: a group of one club has no matches, and League_Stage::load_from_file 0x68b720 stops
+ * at the box "league_stage.cpp 533" when it reads the 0 bytes of its results (0x68c88d..0x68c898). */
 static void balance_groups(const SeasonNlEdition *e)
 {
     for (int pass = 0; pass < MAX_GROUPS * GROUP_ROOM; pass++) {
@@ -985,8 +907,8 @@ static int draw_ties_n;
 
 void season_nl_league_round(uint32_t rec, int i, SeasonNlDate d, int year)
 {
-    /* The weekday of the date itself, so the date does not move; flag 1 for a weekend and 2 for a midweek
-     * round, as the class's own rounds (Saturday 1, Wednesday 2: 0x57d22b..0x57d261). */
+    /* The weekday of the date itself, so the date does not move; flag 1 for a weekend and 2 for a midweek round, as
+     * the class's own rounds (Saturday 1, Wednesday 2: 0x57d22b..0x57d261). */
     int weekday = season_nl_weekday(d.day, d.month, year + d.year), flag = weekday >= 5 ? 1 : 2;
     uint32_t a[9] = {rec, (uint32_t)i, (uint32_t)d.day, (uint32_t)(d.month - 1), (uint32_t)d.year,
                      (uint32_t)weekday, (uint32_t)flag, (uint32_t)year, 0};
@@ -1002,10 +924,7 @@ static void cup_round(uint32_t rec, int round, SeasonNlDate draw, SeasonNlDate d
                       uint32_t flags, int gap)
 {
     /* gap: the days to the second leg (C32), 0 for one match. */
-    /* A cup round record keeps the day of the year and a year offset from the stage's year (+0x00 and +0x02 for
-     * the draw, +0x03 and +0x05 for the match: 0x521ea6, 0x521ea9, 0x521ef6, 0x521efe), so the year argument is
-     * the edition year and the offset is the day's (the class's play-off passes +0x40 and 1, 0x57d494..0x57d4b6).
-     * The draw on its day, or with none on the first day of the month of the match, weekday -1 (no move). */
+    /* A cup round record keeps the day of the year and a year offset from the stage's year. */
     if (!draw.month) draw = (SeasonNlDate){1, d.month, d.year};
     uint32_t f[7] = {rec, (uint32_t)round, (uint32_t)draw.day, (uint32_t)(draw.month - 1), (uint32_t)draw.year,
                      0xffffffffu, (uint32_t)year};
@@ -1038,10 +957,7 @@ static void cup_round(uint32_t rec, int round, SeasonNlDate draw, SeasonNlDate d
     wr32(g_mem, r + 0x64u, 0);
 }
 
-/* A round of two-leg ties (C31), as the two-leg play-off of season_nl_euro.c (tie_round, the class's own 0x57d4bf..
- * 0x57d530): +0x21 2, +0x22 the days to the second leg, +0x0d 0x200 keeps the pairs of the list, +0x0f 7 for extra
- * time and penalties in the second leg and no away goals (bit 0x4, docs/research/2026-10-17-cup-round-record.md 2).
- * The pages of the editions give this rule: the away goals rule is not applied, also in March 2022. */
+/* A round of two-leg ties. */
 static void tie_round(uint32_t rec, SeasonNlDate draw, SeasonNlDate d, int gap, int year, int teams, int value)
 {
     cup_round(rec, 0, draw, d, year, teams, value, 0x200u, 0);
@@ -1051,18 +967,12 @@ static void tie_round(uint32_t rec, SeasonNlDate draw, SeasonNlDate d, int gap, 
     wr8(g_mem, rec + 0x22u, (uint32_t)gap);
 }
 
-/* The draws of the two-leg stages. The March ties: 22 November (https://en.wikipedia.org/wiki/
- * 2024–25_UEFA_Nations_League_promotion/relegation_play-offs, "held on 22 November 2024"; 2026-27 the same, an
- * inference). The late ties: the first day of the month in which they are made (LATE_MONTH), so that their fixtures
- * exist 12 weeks before the matches, when the friendlies of March are arranged (0x5cbb00). */
+/* The draws of the two-leg stages. */
 #define LATE_MONTH 12
 static const SeasonNlDate march_draw = {22, 11, 0};
 
-/* vtable +0x3c, thiscall (stage as a byte, short *rounds, short *code, int *is_league), ret 0x10 (the class's
- * own 0x57d190). A group (stage up to +0xff): six rounds on the matchdays of the edition, home and away (+0x3c
- * = 2); a group of three rests one team each round (create_fixtures rounds the count up, 0x6835e9, class doc
- * 3). The finals: semi-finals and final, one match each with extra time and penalties (flags 3; 0x100
- * and 0x200 as the Euro's rounds: the match-day list and the fixed bracket, sweep-international section 7). */
+/* vtable +0x3c, thiscall (stage as a byte, short *rounds, short *code, int *is_league), ret 0x10 (the class's own
+ * 0x57d190). */
 static void round_template(void)
 {
     uint32_t self = cpu.ecx, sp = cpu.esp;
@@ -1075,7 +985,7 @@ static void round_template(void)
     if (e && stage <= (int8_t)rd8(g_mem, self + F_LAST_GROUP)) {
         if (readable(out_league)) wr32(g_mem, out_league, 1);
         /* C32: a League A group of the draw that is being made has 4 match days (5 with 5 nations: the fifth 3 days
-         * after the fourth). A group of 3 or 2 plays twice against each nation on the 6 days. */
+         * after the fourth). */
         int8_t h[NL_SWISS_DAYS][3], v[NL_SWISS_DAYS][3];
         int each, g = stage + 1, rounds = 6;
         int swiss = e->byes && draw_edition && draw_edition->byes && g < e->groups[0] ? season_nl_swiss(draw_size[g], &each, h, v) : 0;
@@ -1105,9 +1015,7 @@ static void round_template(void)
         rec = game_malloc((uint32_t)rounds * ROUND_SIZE);
         if (rec && !rt_unwinding) cup_round(rec, 0, no_date, e->sf, year, 4, 0x82, 0x303, 0);
         if (rec && !rt_unwinding) cup_round(rec, 1, no_date, e->final, year, 2, 0x96, 0x203, 0);
-        /* The third place match is the last record, of round id 0x8c, as in the Africa Cup of Nations (0x4018f3..
-         * 0x401994): the fixture tree leaves it out of the links (0x524580, 0x524bb8) and process_fixture gives its
-         * sides the places 3 and 4 (0x51af63..0x51af8e). Extra time in 2019, penalties only from 2021. */
+        /* The third place match is the last record, of round id 0x8c, as in the Africa Cup of Nations. */
         if (rec && rounds == 3 && !rt_unwinding)
             cup_round(rec, 2, no_date, concacaf ? e->third_day : e->final, year, 2, 0x8c, third == 2 ? 0x203u : 0x201u, 0);
         if (rec && concacaf && !rt_unwinding) {         /* its draw: the day after the semi-finals, as the Copa's (0x5e0ea4) */
@@ -1133,11 +1041,10 @@ static void round_template(void)
     rt_ret_stdcall(rec, 4);
 }
 
-
 /* ---- The vtable slots ---- */
 
 /* A Cup_Stage of `n` teams in stage slot `idx` of the object, with the template of the slot (round_template), in the
- * pairs of the list. Returns 1 when it was made. */
+ * pairs of the list. */
 static int make_cup(uint32_t self, int idx, const uint32_t *list, int n)
 {
     uint32_t teams = game_malloc(4u * (uint32_t)n), out = game_malloc(8), cup = 0;
@@ -1200,9 +1107,7 @@ static const char *rule_text(uint32_t cup)
     return out;
 }
 
-/* 1 when the team is in the European play-offs of March of `year`: the play-off stage (+0x101) of the Euro qualifying
- * or of the World Cup's European section whose campaign ends then (both hold the year of the finals - 2 at +0x40:
- * season_nl_euro.c, season_nl_wc.c). */
+/* 1 when the team is in the European play-offs of March of `year`. */
 static int in_european_playoff(uint32_t team, int year)
 {
     static const uint32_t keys[2] = {EURO_QUAL_KEY, WC_EUROPE_KEY};
@@ -1219,13 +1124,7 @@ static int in_european_playoff(uint32_t team, int year)
     return 0;
 }
 
-/* The late ties of the edition (C31: the play-outs of March 2022 and 2024, the C/D play-offs of March 2026), made on
- * the first update day from 1 December before them, once the finals are over. 1 while the edition is not over for
- * them: they are to come, or they are made now or in play. 0 when the edition has none, when they cannot be made any
- * more, or when they are cancelled: a side of them plays the European play-offs of the same days (the rule of the
- * pages of the three editions; then the lowest of League C go down, or nobody moves in 2026).
- * Until then the object is complete (its finals are the last stage of +0x2c), so the winner is known in June
- * (0x6849e8..0x684a9e). Then the array gets one more slot. +0x4c keeps the end news from coming twice (0x6849e8). */
+/* The late ties of the edition. */
 static int late_wait(uint32_t self)
 {
     NlConf *c = conf_of(self);
@@ -1283,9 +1182,7 @@ static int late_wait(uint32_t self)
     return 1;
 }
 
-/* The move to the next edition once the edition that the object holds is complete: its year and draw day.
- * The tables stay (the next draw reads them). The object then waits: its update does nothing before the draw
- * day (0x57fddf). A second call before the draw changes nothing. */
+/* The move to the next edition once the edition that the object holds is complete: its year and draw day. */
 static void next_edition(uint32_t self)
 {
     uint32_t st0 = stage_at(self, 0);
@@ -1303,15 +1200,12 @@ static void next_edition(uint32_t self)
                 c->confed, year, label(e), next, (int16_t)rd16(g_mem, self + F_DRAW_DAY), next + (int16_t)rd16(g_mem, self + F_DRAW_YEAR));
 }
 
-/* vtable +0x8, thiscall (): the season pass calls it on the update day of entry 1 (15 August) for a complete
- * competition whose vtable +0x2c gives 0 (0x5d5cab..0x5d5d1c; the copy takes the League base 0x48ce70 there,
- * the class's 0x57eb10 gives 1). Entry 1 changes its season only every second year (year step 2 at
- * 0x830fb6), so the update below also moves the object on the day after its finals end. */
+/* vtable +0x8, thiscall. */
 static void start_new_season(void)
 {
     uint32_t self = cpu.ecx;
-    /* The hooks of the season change around it, as the wraps of every start_new_season do (season_starts.c):
-     * the slot is a runtime function, so no wrap runs for it. The comps kind names the new season there. */
+    /* The hooks of the season change around it, as the wraps of every start_new_season do (season_starts.c): the slot
+     * is a runtime function, so no wrap runs for it. */
     int skip = season_change_start(self, 0);
     if (rt_unwinding) return;
     if (!skip && is_nl(self)) next_edition(self);
@@ -1324,10 +1218,7 @@ static void start_new_season(void)
 static int group_done(uint32_t stage);
 static void early_quarter_finals(uint32_t self, const SeasonNlEdition *e);
 
-/* vtable +0x14, thiscall (Date *today, int full), ret 8. On the draw day of a new edition: the leagues from the
- * tables of the edition that ended, then the original start_new_season 0x57eb20 (it frees the tables and
- * stages, keeps the year, which is the game year, and calls set_up_rules), the stage array of the edition, and
- * the groups for the class's draw. Then the class's update 0x57fd60. */
+/* vtable +0x14, thiscall (Date *today, int full), ret 8. */
 static void update_for_date(void)
 {
     uint32_t self = cpu.ecx, sp = cpu.esp, today = rd32(g_mem, sp + 4u), full = rd32(g_mem, sp + 8u);
@@ -1338,9 +1229,7 @@ static void update_for_date(void)
         int day = (int16_t)rd16(g_mem, today), ty = (int16_t)rd16(g_mem, today + 2u);
         uint32_t held0 = stage_at(self, 0);
         if (!held_year(conf, year) && !(rd32(g_mem, self + F_DRAWN) && readable(held0) && year_of(held0) == year)) {
-            /* Item 209: an object of a save that waits for a draw in a year with no edition now (2028 or 2032 for
-             * CONCACAF) moves to the year after its last edition (stage one keeps that edition's year) that
-             * holds one: after 2030-31 the 2031 edition, whose draw day becomes tomorrow if it has passed. */
+            /* Item 209. */
             const SeasonNlEdition *last = last_edition(conf);
             int played = rd32(g_mem, self + F_DRAWN) && readable(held0) ? year_of(held0) : 0;
             int next = next_year(conf, last && played >= last->year && played < year ? played : year - 1);
@@ -1412,9 +1301,7 @@ static void update_for_date(void)
     if (now && now->byes && readable(stage_at(self, 0)) && year_of(stage_at(self, 0)) == year_of(self))
         early_quarter_finals(self, now);
     if (rt_unwinding) return;
-    /* All stages complete, the finals too: Comp::all_stages_complete (vtable +0xc, 0x48ce10) calls
-     * check_complete (1, 1), which tests every stage up to +0x30 (0x689bb6..0x689be8). The flag +0xdd alone
-     * is set when the League object's own table is done (0x689bea). */
+    /* All stages complete, the finals too. */
     if (is_nl(self) && rd32(g_mem, self + F_FINISHED) && (int32_t)rd32(g_mem, self + F_STAGE) == stage_count(self) - 1 &&
         (vcall(self, 0xcu, 0, NULL) & 0xffu))
         next_edition(self);
@@ -1424,8 +1311,8 @@ static void update_for_date(void)
         if (rt_unwinding) return;
     }
     if (conf && logging() && readable(today)) {
-        /* Test log: the state of the edition when it changes (stage, +0xdd of 0x689c06, the finals' complete
-         * byte +0xb1 that Cup::check_complete 0x521e00 tests). */
+        /* Test log: the state of the edition when it changes (stage, +0xdd of 0x689c06, the finals' complete byte
+         * +0xb1 that Cup::check_complete 0x521e00 tests). */
         int fin = finals_stage(self);
         uint32_t cup = (int32_t)rd32(g_mem, self + F_STAGE) >= fin ? stage_at(self, fin) : 0;
         uint32_t state = (rd32(g_mem, self + F_STAGE) & 0xff) | (rd32(g_mem, self + F_FINISHED) ? 0x100u : 0) |
@@ -1439,9 +1326,7 @@ static void update_for_date(void)
     rt_ret_stdcall(r, 2);
 }
 
-/* C32: the quarter-finals of League A of CONCACAF: the fourth and the third of the four nations with byes against the
- * best and the other group winner, the second and the first against the best and the other runner-up; the nation with
- * the bye at home in the second leg (the pages of the three editions: the choice was theirs, three of four took it). */
+/* C32. */
 static void quarter_finals(uint32_t self, const SeasonNlEdition *e)
 {
     uint32_t club[4] = {0}, list[8];                    /* best winner, other winner, best second, other second */
@@ -1539,9 +1424,7 @@ static int group_done(uint32_t stage)
 }
 
 /* The quarter-finals play in the November window, before the last match days of Leagues B and C, and League calls
- * advance_stage only when every stage up to +0x30 is complete (0x6849aa..0x6849e0). So they are made on the day after
- * the League A groups end, in their slot after the groups: +0x30 then covers the groups of B and C and them, and
- * advance_stage makes the finals when all are complete. */
+ * advance_stage only when every stage up to +0x30 is complete (0x6849aa..0x6849e0). */
 static void early_quarter_finals(uint32_t self, const SeasonNlEdition *e)
 {
     if (!has_qf(self) || !e->byes || !rd32(g_mem, self + F_DRAWN) ||
@@ -1608,8 +1491,7 @@ static int make_march(uint32_t self, const SeasonNlEdition *e)
     return 1;
 }
 
-/* The finals of four: A1 v A4 and A2 v A3 for CONCACAF (item C32, slice 28); for UEFA an open draw, as the pages of
- * the finals of 2021, 2023 and 2025 give it (the pairs of the list at random). */
+/* The finals of four. */
 static void make_finals(uint32_t self, const SeasonNlEdition *e, const uint32_t w[4])
 {
     uint32_t bracket[4] = {w[0], w[3], w[1], w[2]};
@@ -1665,9 +1547,7 @@ static void make_finals(uint32_t self, const SeasonNlEdition *e, const uint32_t 
 }
 
 /* vtable +0x28, thiscall (), called when every stage up to +0x30 is complete and +0x30 is not the last one
- * (0x6849aa..0x6849e0). After the groups: the March stages of an edition that has them, else the finals of the group
- * winners of League A. After the March stages: the finals of the quarter-final winners. The late ties come from the
- * update (late_wait). */
+ * (0x6849aa..0x6849e0). */
 static void advance_stage(void)
 {
     uint32_t self = cpu.ecx;
@@ -1680,8 +1560,8 @@ static void advance_stage(void)
         old_layout(self, &e);
     }
     if (now && has_qf(self) && e.byes && cur < groups - 1) {
-        /* The quarter-finals could not be made (fewer than four nations with byes): the edition goes on with no slot for
-         * them, and the first two of each group play the finals. */
+        /* The quarter-finals could not be made (fewer than four nations with byes): the edition goes on with no slot
+         * for them, and the first two of each group play the finals. */
         wr32(g_mem, self + F_STAGE_COUNT, (uint32_t)groups);
         set_stage_bytes(self, groups, 0);
         cur = groups - 2;
@@ -1716,9 +1596,7 @@ static void advance_stage(void)
 }
 
 /* vtable +0x44, thiscall (team, status, stage as a byte, &code, fixture, arg), ret 0x18, from Cup::
- * add_team_result_news 0x519690 (0x51970c): the League base 0x686940 for the groups and the finals, as before. A
- * result of the two-leg stages (C31) is no title and no fate of the competition: -1 gives no news item and no record
- * (0x519711..0x519716). */
+ * add_team_result_news 0x519690 (0x51970c): the League base 0x686940 for the groups and the finals, as before. */
 static void stage_result(void)
 {
     uint32_t self = cpu.ecx, args[6];
@@ -1731,10 +1609,7 @@ static void stage_result(void)
     rt_ret_stdcall(r, 6);
 }
 
-/* vtable +0x30, thiscall () (the class's 0x90fbe0 takes no argument, ret at 0x90fbef): the history of the edition (the winner, runner-up and third), from the finals:
- * the Cup version takes the clubs with fates 1, 2 and 3 of its club list and writes them with 0x4afce0
- * (docs/research/2026-10-18-club-world-formats.md, slot 12 0x519a90). The Euro forwards to its knockout stage
- * the same way (0x40f590). With no finals, no history. */
+/* vtable +0x30, thiscall. */
 static void history(void)
 {
     uint32_t self = cpu.ecx;
@@ -1753,8 +1628,8 @@ static uint32_t build_vtable(const SeasonCompDef *d)
 {
     uint32_t v = season_comps_vtable(d, QUAL_VTABLE, VTABLE_SLOTS);
     if (!v) return 0;
-    /* The League base functions where the class feeds the European Championship (class doc 10), and slot 11
-     * (0x48ce70 returns 0, so the season pass may start the object; the class's 0x57eb10 returns 1). */
+    /* The League base functions where the class feeds the European Championship (class doc 10), and slot 11 (0x48ce70
+     * returns 0, so the season pass may start the object; the class's 0x57eb10 returns 1). */
     /* Slot 18 is the base Comp::build_fate_news_text too: comp_fate.c writes the news of its groups. */
     static const int base_slots[] = {11, 14, 17, 18, 23, 26, 28, 29, 30, 37};
     for (size_t i = 0; i < sizeof base_slots / sizeof base_slots[0]; i++)
@@ -1768,33 +1643,12 @@ static uint32_t build_vtable(const SeasonCompDef *d)
     return v;
 }
 
-/* The make function of the def (season_comps.h). New: the constructor with the edition year (an even year, so
- * the constructor's year, rounded to the Euro cycle from year - 1, is not below it and the 2002 history of
- * 0x57d01a does not run), then the vtable copy, the year, the stage array and the rules of the edition. Load:
- * the constructor reads the object from its file (0x57cf21); the stage bytes follow the saved stage count. */
-/* 1 while nl_make runs the Euro qualifying constructor: its epilogue (0x57d03b) calls rt_euroq_rules while the
- * object still has the class's vtable, so the loaded places +0xbe and +0xbf of a Nations League would take the
- * Euro qualifying's (load sweep). */
+/* The make function of the def (season_comps.h). */
+/* 1 while nl_make runs the Euro qualifying constructor. */
 static int in_ctor;
 int season_nl_in_ctor(void) { return in_ctor; }
 
-/* 0.6.2 slice 8, open items 4 and 21: the record "Asian Cup Qualifying" keeps its short name "Asian Cup Quals"
- * (+0x38, the name of the history screen) and its continent Asia (+0x59) after the rename of its long name, so the
- * history screen showed European winners of the "Asian Cup Quals". The record takes the short name of the
- * competition and the continent and colours (+0x59, +0x61, +0x65) of the record "European Championship
- * Qualifying" (key id 0x9cf784: its name check at 0x606e24 names EUROPEAN_CHAMPIONSHIP_QUALIFYING, 0x9d7a68). The
- * copy holds whatever the fields hold, ids before the id pass or pointers after it, as the two records are in the
- * same state. The nation (+0x5d, -2 for both) and the level (+0x69: 12; the officials code compares it at 0x79d447)
- * stay. The type of its fixtures does not change: 0x48dd70 asks the list 0x669ae0 before 0x669470, and the wrap
- * nl_international below holds the Nations League. The game's decisions do change, as intended: the match day
- * code plays the matches of a continental competition on the full engine when its continent (+0x59) holds a
- * loaded nation (0x6b66b6..0x6b66ce mark the continents, 0x6b6919..0x6b692d test the record's), so on continent
- * Asia the Nations League of a European game had quick results, and now it plays as the Euro qualifying does.
- * Other readers of +0x59 (inference from a search, not each read): the human interest flags 0x6b634b, the entrant
- * test 0x48dba5 and the key nation entry 0x669597. The make function runs at the first edition and at every load,
- * so a save of 0.6.0 or 0.6.1 gets the record at load, and its next save keeps it (the record is in
- * nation_comp.dat of the save). Only the Nations League uses the record (nations doc 5.5), so no other
- * competition changes. */
+/* 0.6.2 slice 8, open items 4 and 21. */
 
 static void nl_record_to_europe(const SeasonCompDef *d, uint32_t rec, int loading)
 {
@@ -1816,9 +1670,7 @@ static void nl_record_to_europe(const SeasonCompDef *d, uint32_t rec, int loadin
                 (int)rd32(g_mem, rec), d->comp, (int)rd32(g_mem, euro), loading ? " (repaired at load)" : "");
 }
 
-/* A history row of the Nations League written before its first edition (the lists of season_history.c, issue 145):
- * the record takes the short name, continent and colours of the Nations League at once, as nl_make does at the first
- * edition. Without it the history screen and the record show a European winner under the free Asian record. */
+/* A history row of the Nations League written before its first edition. */
 void season_nl_history_record(uint32_t rec)
 {
     if (rec && rec == season_comps_record(season_nl_comp.record)) nl_record_to_europe(&season_nl_comp, rec, 0);
@@ -1857,13 +1709,7 @@ static uint32_t nl_make(const SeasonCompDef *d, uint32_t rec, int year, int load
     return obj;
 }
 
-/* Open item 61: the rule of a season for the comps module (season_comps.h, `held`). The rules table ends with a
- * row "not_held" for 2027 (no edition known after 2026-27), and after the last row its rule stays (Q248), so a
- * game that started from 2027 on got no Nations League: the module made no object and, for CONCACAF, no
- * record. After the last table edition the last cycle continues (decision A): for UEFA an edition's league phase
- * is in every second season and its finals in the season after, so every season holds one; CONCACAF has seasons
- * with none (item 209), where the object waits for its next draw. A game that started
- * earlier keeps its object and is not changed (the module makes an object once). Inside the table: the table. */
+/* Open item 61: the rule of a season for the comps module (season_comps.h, `held`). */
 static int nl_held(const SeasonCompDef *d, int s)
 {
     NlConf *c = conf_of_def(d);
@@ -1875,9 +1721,8 @@ static int nl_held(const SeasonCompDef *d, int s)
 const SeasonCompDef season_nl_comp = {"UEFA Nations League", "new_uefa_nations_league", RECORD_NAME, ENTRY, nl_make,
                                       NULL, NULL, 0, 0, nl_held};
 
-/* Part b (Q368): the CONCACAF Nations League on a new record (season_comps.h, `like`): the continent, nation and
- * colour ids of the CONCACAF World Cup qualifying record. Level 14 (inference: below the qualifying of a finals,
- * which the officials code compares at 0x79d447; the World Cup has 20). */
+/* Part b: the CONCACAF Nations League on a new record (season_comps.h, `like`): the continent, nation and
+ * colour ids of the CONCACAF World Cup qualifying record. */
 const SeasonCompDef season_nl_concacaf_comp = {"CONCACAF Nations League", "new_concacaf_nations_league",
                                                "CONCACAF Nations League", ENTRY, nl_make,
                                                "World Cup CONCACAF Qualifying Section", "CONCACAF Nations League", 14,
@@ -1937,8 +1782,7 @@ RT_WRAP(0057d9d0, nl_group_size)
     rt_ret_stdcall(g >= 0 && g < draw_groups_n ? (uint32_t)draw_size[g] : 0u, 1);
 }
 
-/* create_runners_up_stage, thiscall (): none. The current stage is the last group (the original's sets
- * +0x30 = +0x100 at 0x57f9eb), so the League update calls advance_stage when every group is complete. */
+/* create_runners_up_stage, thiscall (): none. */
 RT_WRAP(0057f920, nl_runners_up)
 {
     uint32_t self = cpu.ecx;
@@ -1975,9 +1819,7 @@ int season_nl_international(uint32_t rec)
     return season_gold_cup_record(rec);
 }
 
-/* 0x669ae0, cdecl (record), returns 1 for the records of the list of international competitions (nations doc
- * 2.1): their fixtures are of type 1, so the squads are called up, the players are released, the friendlies
- * keep off them and the FIFA ranking counts them as the Euro qualifiers do (nations doc 1, point 4). */
+/* 0x669ae0, cdecl. */
 RT_WRAP(00669ae0, nl_international)
 {
     uint32_t rec = rd32(g_mem, cpu.esp + 4u);

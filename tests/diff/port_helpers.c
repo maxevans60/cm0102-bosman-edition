@@ -1,9 +1,4 @@
-/*
- * Commands of the port driver for the helpers of the screens
- * (tests/diff/cases_helpers.py): the text function, the widget helpers, the
- * menu builder, the Back and Next bar and the text box, on g_screen_stack with
- * the screen manager of the test scene.
- */
+/* Commands of the port driver for the helpers of the screens. */
 #include "port_helpers.h"
 #include "gui_menu.h"
 #include "langlib.h"

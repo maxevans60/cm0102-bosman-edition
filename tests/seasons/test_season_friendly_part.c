@@ -1,8 +1,5 @@
-/* The list of row A18 in the season part of a save (season_friendly_dates.c): the write puts exactly the bytes
- * that the size gives. The save (season.c add_part) allocates the size of the part and the write fills it, so
- * a write past the size overruns that heap block. In 0.6.0 the write of an empty list stored its count of 4 bytes
- * while the size was 0 (forum report, 0.6.1 item 4: a hard crash at the first save of a 2002/03 game on
- * Windows, and the save left without its season part). ctest season_friendly_part. */
+/* The list of row A18 in the season part of a save (season_friendly_dates.c): the write puts exactly the bytes that
+ * the size gives. */
 #include "win.h"
 #include "season.h"
 #include "season_uefa_days.h"

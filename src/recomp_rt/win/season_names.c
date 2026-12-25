@@ -1,5 +1,4 @@
-/* Competition names of each season (season_names.h). The table lives in host memory. The names go into the
- * competition records of the game's memory only in a season game. */
+/* Competition names of each season (season_names.h). */
 #include "win.h"
 #include "season.h"
 #include "season_names.h"
@@ -170,9 +169,7 @@ int season_names_init(const char *game_dir)
     return n;
 }
 
-/* A file whose second object is a regional group that later stops (Greece's second tier, Germany's Regionalliga). The
- * idle group stays in the competitions menu, so it keeps the last name it had. With the name of the last row it showed
- * the same name as the one division left ("Super League 2" twice, issue 313). */
+/* A file whose second object is a regional group that later stops (Greece's second tier, Germany's Regionalliga). */
 static int ends_a_group(const char *comp_file)
 {
     return !strcmp(comp_file, "gre_second") || !strcmp(comp_file, "ger_regional");
@@ -182,8 +179,7 @@ static const NameRow *row_of(const char *comp_file, int season, int n)
 {
     const NameRow *exact = NULL, *last = NULL;
     /* After the last season of the table each file keeps the names of its last season with a name (the after-table
-     * rule; Argentina's last names are of 2025/26). A new game after 2027/28 (a date jump) took the database's 2001
-     * names, such as "English Premier Division" for the Premier League. Up to the last season nothing changes. */
+     * rule; Argentina's last names are of 2025/26). */
     if (season > last_season) {
         int named = 0;
         for (int i = 0; i < nrows; i++)
@@ -273,8 +269,7 @@ static const SeasonCompClass *class_of(uint32_t vtable)
     return NULL;
 }
 
-/* The long name that the n-th competition object of a file has now (n from 0, counted as in
- * season_names_apply). NULL when the game has no such object. */
+/* The long name that the n-th competition object of a file has now (n from 0, counted as in season_names_apply). */
 static const char *names_file(uint32_t obj);
 
 static const char *current_name_of(const char *comp_file, int n)
@@ -300,10 +295,8 @@ static void put_name(uint32_t at, uint32_t size, const char *name)
     memcpy(g_mem + at, name, strnlen(name, size - 1));
 }
 
-/* 1 when the abbreviation of a league row goes into a record that has (or now gets) the row's long name
- * (0.6.1 item 2). A row of a name that the data already gives (a 2001/02 game with changing rules on, or a
- * division that keeps its name) leaves the data's abbreviation ("Russian First Division" keeps "RD1"), unless
- * the record has none (a record that the season code adds). A cup row has no abbreviation. */
+/* 1 when the abbreviation of a league row goes into a record that has (or now gets) the row's long name (0.6.1 item
+ * 2). */
 static int abbr_wanted(uint32_t rec, const NameRow *r)
 {
     if (!*r->abbr || !strncmp(win_str(rec + ABBR_AT), r->abbr, ABBR_SIZE)) return 0;
@@ -311,9 +304,8 @@ static int abbr_wanted(uint32_t rec, const NameRow *r)
     return !*win_str(rec + ABBR_AT) || !data || strncmp(data, r->long_name, LONG_SIZE);
 }
 
-/* The one place that renames a record: the long name through season_change_rename (slice 16), which keeps
- * the name in the data for the key match at a load (0x60efd0) and writes the season part. The short name and
- * the abbreviation are not matched at a load, so they go in directly. */
+/* The one place that renames a record: the long name through season_change_rename (slice 16), which keeps the name in
+ * the data for the key match at a load (0x60efd0) and writes the season part. */
 static int rename_record(uint32_t rec, const NameRow *r)
 {
     int abbr = abbr_wanted(rec, r);
@@ -326,11 +318,9 @@ static int rename_record(uint32_t rec, const NameRow *r)
     return 1;
 }
 
-/* The file of an object's class and its number among the objects of that file (from 0), as
- * season_names_apply counts. 0 when the object is not one of the game's competition objects. */
-/* The file of an object for the names table: a new competition that takes a class of the original has the file
- * of its def (season_comps_file: the Conference League is a Uefa_Cup object, not the second "uefa_cup"), else the
- * file of its class. NULL for an object of no known class. */
+/* The file of an object's class and its number among the objects of that file (from 0), as season_names_apply counts.
+ * 0 when the object is not one of the game's competition objects. */
+/* The file of an object for the names table. */
 static const char *names_file(uint32_t obj)
 {
     const char *f = season_comps_file(obj);
@@ -393,9 +383,8 @@ int season_names_apply(int season)
     return changed;
 }
 
-/* A load of a save whose records hold season names: the abbreviations of a save of 0.6.0 are still those of
- * the data ("PRM" next to "Premier League"). Each record whose long name is the name of its row of the season
- * gets the row's abbreviation (abbr_wanted); no other byte changes, and a save of 0.6.1 on has them already. */
+/* A load of a save whose records hold season names: the abbreviations of a save of 0.6.0 are still those of the data
+ * ("PRM" next to "Premier League"). */
 static int fit_abbreviations(int season)
 {
     static uint32_t objs[MAX_OBJECTS];
@@ -470,12 +459,7 @@ int season_names_shown_season(void)
 
 void o_008386f0(void);
 
-/* build_comp_object_table 0x8386f0, cdecl, no arguments: one slot per club competition record (count
- * 0xae2378). A new game calls it at 0x829640, a load at 0x82c5f6 (return addresses 0x829645 and 0x82c5fb).
- * A load reads the season part before the original's load runs (load_game 0x82a9c0 in season.c), so here the
- * renames of the part are known. A save whose part holds names has them in its data already, so a load
- * changes no name, and nor does a part with news fields and no names; a part of version 1 (or a save made
- * before the names went into the part) takes the names of the season of the game date. */
+/* build_comp_object_table 0x8386f0, cdecl, no arguments: one slot per club competition record (count 0xae2378). */
 RT_WRAP(008386f0, build_comp_table)
 {
     int load = rd32(g_mem, cpu.esp) == 0x82c5fbu;
@@ -491,9 +475,8 @@ RT_WRAP(008386f0, build_comp_table)
                 "%d abbreviations fitted\n", season_change_renames(), fit);
         return;
     }
-    /* A part with news fields (version 2 on: its season point is above 0) and no renames: no name has changed
-     * in this game, and the data of the save holds the names. The names of the season of the date would
-     * rename a competition before its update day, and its "is now called" news would not come (load sweep). */
+    /* A part with news fields (version 2 on: its season point is above 0) and no renames: no name has changed in this
+     * game, and the data of the save holds the names. */
     if (load && season_change_point() > 0) {
         fprintf(stderr, "recomp: names of the save: no renames, the names of the data stay\n");
         return;

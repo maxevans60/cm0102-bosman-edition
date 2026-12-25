@@ -11,16 +11,14 @@ typedef struct {
     int stayed, down;               /* of the last edition: stayed up, went down */
 } BraPickClub;
 
-/* Puts the n clubs in pick order. known: the last edition is known. The clubs that came up (in the record, not stayed), the
- * other clubs of the record, the lower record, and last the clubs that went down; each by reputation, then index. */
+/* Puts the n clubs in pick order. known: the last edition is known. */
 void season_bra_pick_order(BraPickClub *c, int n, int known);
 
-/* The record of an edition of `want` clubs: puts the clubs in order, the first want get record 1 and the others 0. Returns
- * the clubs with the record (fewer than want when n is). */
+/* The record of an edition of `want` clubs: puts the clubs in order, the first want get record 1 and the others 0. */
 int season_bra_pick_record(BraPickClub *c, int n, int known, int want);
 
-/* 1 when the record of an edition of the class's form is set to the class's count: fewer clubs than it, or more after an
- * edition of a form. have clubs with the record; known and form: the last edition is known and played a form. */
+/* 1 when the record of an edition of the class's form is set to the class's count: fewer clubs than it, or more after
+ * an edition of a form. have clubs with the record; known and form: the last edition is known and played a form. */
 int season_bra_pick_class_acts(int have, int count, int known, int form);
 
 /* The first row that goes down of n rows when `down` do, or -1 (no such table). */

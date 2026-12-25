@@ -1,44 +1,4 @@
-/* The qsort of the original's CRT (MSVC 6, 0x945333) in host code, for the player history lists.
- *
- * Game creation adds the rows of staff_history.dat to lists of 6-byte rows with 0x7c6a30, and that
- * function sorts the whole list again after each row (qsort 0x945333 with the compare 0x7c6d40).
- * The recompiled qsort makes each compare a call through the runtime, and with all nations selected
- * the "Player histories" step took 204 s (2001/02) and 260 s (2025/26) on the Mac
- * (docs/research/2026-10-29-new-game-speed.md). qsort is not stable, so this is a copy of the same
- * steps, read from the code at 0x945333 (qsort), 0x945487 (the short sort below 9 rows) and 0x9454d5
- * (the swap), not a different sort. The self-test (RECOMP_QSORT_TEST, crt.c) runs both on the same rows.
- *
- * The rows are not all that the original changes. It also leaves values in eax and on the stack of the
- * game: its frame, the frames of the short sort, the swap and the compare below esp, and its first two
- * arguments, which it uses as the pointers into its own stack of ranges. Later code reads some of these
- * stack bytes before it writes them: with the rows alone the same-save check from start.sav gave
- * another general.dat. So qsort6 also writes each of these stack words, in the same order, and gives
- * back the eax, ecx and edx of the original (0x7c6a30 returns it, and its caller at 0x7c0166 sets only al).
- *
- * Pointer compares are unsigned, as in the original (jb, ja, jbe, jae), and the size test after the
- * partition is signed (jl at 0x945420).
- *
- * Rows in strict order (item 151b). 0x7c6a30 sorts the whole list again after each new row, and with the
- * December 2025 data set of Max's game the list holds about 59,000 rows at each of 28,339 sorts. Before 27,000
- * of those sorts the list is already in strict order: the rows before the new row have no two rows that
- * compare equal, and the new row compares above the last. When st->sorted says so, the steps of the sort are
- * known without a compare, and qsort6 takes them with the same stack writes, swaps and eax:
- *  - the partition: the middle row P goes to lo. The rows from lo + 1 to mid - 1 and the old lo row (now at
- *    mid) compare below P, and the row at mid + 1 above it, so the up scan stops at mid + 1. The rows from hi
- *    down to mid + 1 compare above P and the row at mid below it, so the down scan stops at mid. down < up
- *    ends the loop at once, and the swap of lo and mid puts the rows back in order. Both parts are in order.
- *  - the short sort: the largest row of lo..hi is always the row at hi, after a search that ends at hi + 1.
- * A strict order needs a compare that is an order: the id compare is the 32-bit difference (wrong for ids
- * 0x80000000 or more apart), and 0xff makes two rows of one id equal. qsort6_strict asks for ids below
- * 0x80000000 and each row below the next. Then rows of one id have no 0xff byte (or are alone), and any two
- * rows compare as their places in the list.
- *
- * Other compares (0.8.0 slice 2, docs/research/2026-12-02-speed-0.8.0.md). The steps and the stack words do not
- * depend on the compare as long as it writes no more of the stack than its two arguments, its return address and
- * one push: the note at short_sort says why these four words never stay. qsort6_host_cmp has the compares of the shortlist
- * sorts 0x757ea0, 0x844740 and 0x83b670 (each pushes esi) and of the club sort 0x4b0810 (no push), each copied
- * from its code. The path for a null row (0x757ea9, 0x757eb6, 0x844749, 0x844756) cannot run in a sort of rows. Some
- * of the compares are no order (a wildcard of -1 equals all), so only the same steps give the same rows. */
+/* The qsort of the original's CRT (MSVC 6, 0x945333) in host code, for the player history lists. */
 #include "qsort6.h"
 #include "win.h"
 
@@ -84,8 +44,8 @@ static int cmp_83b670(const uint8_t *a, const uint8_t *b)
     return (int32_t)(d ? d : word(a + 4) - word(b + 4));
 }
 
-/* 0x4b0810: rows of one pointer each; the difference of the signed 16-bit values at +0x80 of what they point to,
- * the first minus the second, with a null pointer after the others. */
+/* 0x4b0810: rows of one pointer each; the difference of the signed 16-bit values at +0x80 of what they point to, the
+ * first minus the second, with a null pointer after the others. */
 static int cmp_4b0810(const uint8_t *a, const uint8_t *b)
 {
     uint32_t x = word(a), y = word(b);
@@ -142,11 +102,7 @@ static inline void put(const Sort *s, int32_t off, uint32_t v)
     m[0] = (uint8_t)v; m[1] = (uint8_t)(v >> 8); m[2] = (uint8_t)(v >> 16); m[3] = (uint8_t)(v >> 24);
 }
 
-/* A compare. The original pushes its two arguments and the return address, and 0x7c6d40 pushes esi, at the
- * four stack words from 0x108 (the partition) or 0x12c (the short sort) below q. Each loop of compares ends
- * with pushes to all four words before any code reads the stack (the partition 0x9453f3..0x9453ff or
- * 0x9453f3..0x94540a, the short sort 0x9454bb..0x9454c0), so the words of the compares are left out and the
- * stack ends the same (0.6.2 slice 14). */
+/* A compare. */
 /* The swap 0x9454d5 after its three arguments are on the stack; at is the offset of its return
  * address. Gives back its eax. */
 static uint8_t *swap(const Sort *s, int32_t at, uint8_t *a, uint8_t *b, uint32_t esi, uint32_t ebx)

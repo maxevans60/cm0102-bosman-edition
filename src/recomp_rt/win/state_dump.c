@@ -1,61 +1,4 @@
-/* State dump for the state audit (test framework layer L4, track H6b). Test runs only: without RECOMP_STATE_DUMP the
- * two entry points return at once and change nothing. It only reads the game's memory.
- *
- * RECOMP_STATE_DUMP=<folder>: the runtime writes one subfolder of TSV files (Windows-1252 text, as the data) for each
- * dump point:
- *   load          right after the load of the database files 0x524d50 (season_dates.c), before the year shifts of
- *                 season_dates.c and the history fill of season_history.c: the data as the files hold it, after the
- *                 id pass (resolve_database_indexes 0x5315a0) has made the ids into pointers;
- *   create        at the creation of the game (season_history_log_create, after season_dates.c and the history
- *                 rows): the shifted data. careers.tsv is right here only: from the first turn the staff history
- *                 rows no longer point at the staff rows (season_dates.c log_careers);
- *   start-<Y>     at the first human turn of the game (Y the start year), before the rules report of that turn;
- *   turn-<Y>      instead of start-<Y>, at the first human turn of a game loaded a year or more after its start (Y the
- *                 year of the game date); such a run writes no end-<Y> of a season that ended before it;
- *   end-<Y>       at the first human turn on or after 1 June of Y + 1, the day of the rules report's end report
- *                 (season_report.c), so one dump for each season that ends in a soak.
- * tests/audit/state_audit.py reads the folders. Each folder holds:
- *   meta.tsv      key and value: phase, season, start year, the game date, the changing rules switch, the counts.
- *   clubs.tsv     every club and national side of the club table [0xae23b4] ([0xae235c] rows of 0x245 bytes,
- *                 include/database.h): row, id +0, long name +4, nation (+0x53 a nation pointer: id +0, name +4),
- *                 division (+0x57 a club_comp record: id +0, long name +4; set by resolve_database_indexes 0x5315a0
- *                 at 0x531625), reputation +0x80.
- *   staff.tsv     every staff row of [0xae23bc] ([0xae2364] rows of 0x6e bytes) with a name: row, id +0, the first,
- *                 second and common names (+4, +8, +0xc: name records with the text at +0), the birth date +0x10 (s16
- *                 day of the year from 0, u16 year; the year 1900 is an empty date), the age field +0x18, the age that
- *                 the game shows (below), nation +0x1a, club +0x39 and job +0x3d (11 a player; 12, 13, 15 player and
- *                 staff), the date joined +0x3e, the contract end of the data +0x46 (read by the contract set-up
- *                 0x4c7560), a player flag (+0x61 the player record is set), +0x5f (6 a reserve row, 1 a human
- *                 manager), and the main contract of the contract manager (below).
- *   history.tsv   every used row of the competition history [0xae23d4] ([0xae237c] rows of 0x1a bytes, the last
- *                 [0xae2384] the nation competition rows; docs/research/2026-10-17-competition-history-fill.md): row,
- *                 kind, the competition (+4, a club_comp record: id +0, long name +4), the label year +8 (u16), the
- *                 first +0xa, second +0xe, third +0x12 and host +0x16 (club pointers: id +0, name +4). A row with no
- *                 competition is a free row (0x4afce0 reuses it) and is left out.
- *   careers.tsv   every used row of the staff history [0xae23cc] ([0xae2374] rows of 0x11 bytes, include/database.h): row,
- *                 the staff row and id (+4, a staff pointer after the id pass), the year +8 (u16, the season the row
- *                 ends in, as season_dates.c shifts it), the club +0xa (id, name), and the bytes +0xe, +0xf, +0x10
- *                 (on loan, appearances, goals in the known file layout). A row with no staff is left out.
- *   done.txt      written last, so a dump cut short by a crash shows.
- *
- * Money (issue 240): clubs.tsv also holds the database cash +0x65 and the balance of the club's finance record (+0,
- * int64; empty before the FinanceTable exists) and this year's block of the record (+0x110: the int64 sums of players
- * bought and sold, then the 16 int32 lines +0x10 to +0x4c, joined by '.'). staff.tsv also holds the database wage +0x4e, the value +0x52 and the
- * weekly wage +0xc of the main contract.
- *
- * staff.tsv also holds "positions": the 11 position and side ratings of the player data +0x0f to +0x19 (goalkeeper,
- * sweeper, defender, defensive midfielder, midfielder, attacking midfielder, attacker, wing-back, right, left,
- * centre; position_keys.h), joined by '.', empty for a staff member with no player data.
- *
- * The age that the game shows: database_get_staff_age 0x53ab90 (cdecl: staff, date) returns the date's year +2 less
- * the birth year +0x12, less one more when the birth day of the year +0x10 is after the date's day +0 (0x53ac12 to
- * 0x53ac34); the screens pass today 0xae2c90. original_faults.c caps it at 127 (Q27). It is computed here the same way,
- * without the call.
- *
- * The main contract: the staff row of 79 bytes at [0xae2d0c] + id * 79 holds at +0 the index of his main contract, -1
- * for none (loan_release.c). A contract is 80 bytes in the table [[0xae1050]]: +4 the club id, +0x2d the end day of
- * the year and +0x2f the end year (CONTRACT_MANAGER::daily_update 0x4c7ac0 compares today with them at 0x4c7ea0 and
- * 0x4c7eaa). At the load the contract manager has no table yet: the columns are empty. */
+/* State dump for the state audit (test framework layer L4, track H6b). */
 #include "win.h"
 #include "season.h"
 #include "state_dump.h"
@@ -307,9 +250,7 @@ void state_dump_turn(void)
     int y = 0, m = 0, d = 0;
     if (!win_game_date(&y, &m, &d)) return;
     if (!started) {
-        /* A game loaded in a later season (a fan-out leg) writes turn-<year> and no end dump of a season that ended
-         * before this run: before 0.8.3 every leg wrote start-<start year> and, at its next turn in July, end-<Y> of
-         * the season before, over the dumps of the leg that played them (issue 240). */
+        /* A game loaded in a later season. */
         int later = y * 12 + m >= (season_start_year() + 1) * 12 + 7;
         started = 1;
         last_end = m >= 6 ? y - 1 : y - 2;

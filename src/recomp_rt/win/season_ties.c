@@ -1,31 +1,4 @@
-/* The tie rules of a cup round by season (0.7.4 slice 7, issues 223 and 224, decision L11; season_tie_rules.h).
- * Evidence: docs/research/2026-12-01-tie-rules.md.
- *
- * How the original plays a tie. A round of a cup is a record of 0x68 bytes in the table at cup+0xa3. Three of its
- * words are the match flags (docs/research/2026-10-17-cup-round-record.md, sections 1 and 2): +0x0d for the first
- * match (both legs of a two-leg tie), copied whole to fixture+0x38 by Cup::create_tie_fixtures 0x51cb90 (at
- * 0x51cd1d); +0x0f for the deciding match, OR'd into the second leg after the first (apply_round_rules 0x521d60,
- * 0x521d76) or used for the first replay (0x51a9f0); +0x11 for a second replay or the play-off after two legs
- * (0x51aa26, 0x51ae44). Bit 0x80 is the golden goal: CM3_MATCH_ENGINE::is_golden_goal_active 0x6d4250 tests it in
- * the fixture at 0x6d4269 (called at 0x706ea0, 0x70ae31 and 0x70c4dc). Bit 0x4 turns the away goals rule off: the
- * match engine 0x6bd930 (0x6bdab9, 0x6bdbc1) and the tie result code of the Cup (0x51f751) test it. Bit 0x4000 counts
- * away goals only after extra time. The classes write the words when they make their round table (the club
- * competitions with the golden goal: the list in the research note, for example 0x83 at 0x5844e5 for the Champions
- * League final and at 0x57a4be for the Super Cup).
- *
- * This file. Before the original's create_tie_fixtures makes the fixtures of a round (the wrap is in
- * season_kind_cup_breaks.c), the three words of the round get the season's rules: no golden goal from the season
- * the table gives (the IFAB end of 2004 for every competition, UEFA's silver goal of 2002/03 and 2003/04 as full
- * extra time), and the away goals rule on or off in a round of two legs. A final of two legs (round code 150) can
- * have a rule of its own: no away goals, and extra time (column final of the table; the CONMEBOL finals). Every later read of the round (the second
- * leg, a replay, the play-off) then has the rules too, and the fixture screen shows them. The words are changed in
- * the record, so a saved game keeps them. A knockout stage (Cup_Stage, vtable 0x969468, made by Cup_Stage::Cup_Stage
- * 0x522e00) has no class of its own: its competition is the object of its record in the competition table (the
- * record id at record+0, the same record at +0x4 of both).
- *
- * It acts only in a season game (start year not 2001, or changing rules on, as the substitutes kind), never in the
- * base game or with no rules table, and not with RECOMP_SEASON_CODE=off or the test switch RECOMP_SEASON_TIES=off. The season is the start year with changing rules off (Q232), else
- * the competition's year (+0x40). */
+/* The tie rules of a cup round by season (0.7.4 slice 7, issues 223 and 224, decision L11; season_tie_rules.h). */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -77,8 +50,7 @@ uint32_t season_ties_competition(uint32_t obj, const char **file)
         *file = season_change_file(obj);
         return strcmp(*file, "?") ? obj : 0;
     }
-    /* A knockout stage: season_change_file gives the class "cup_stage". Its competition is the object of its record
-     * id in the competition table, below the slot count, with the same record. */
+    /* A knockout stage: season_change_file gives the class "cup_stage". */
     uint32_t rec = rd32(g_mem, obj + COMP_RECORD), table = rd32(g_mem, COMP_TABLE);
     int32_t slots = (int32_t)rd32(g_mem, COMP_SLOTS);
     if (!readable(rec) || !readable(table) || slots <= 0) return 0;
@@ -120,8 +92,7 @@ void season_ties_round(uint32_t cup, int round)
     uint16_t f = first, d = deciding, s = second;
     int legs = g_mem[r + ROUND_LEGS];
     /* +0x11 is read only for a second replay (+0x20 above 1, 0x51aa26) or the play-off after a level two-leg tie
-     * whose deciding match has no penalties (0x51ac80, 0x51ae44). Else it can hold heap bytes (the record is not
-     * zeroed), so it stays as it is. */
+     * whose deciding match has no penalties (0x51ac80, 0x51ae44). */
     int second_used = g_mem[r + ROUND_REPLAYS] > 1 || (legs == 2 && !(deciding & 0x1u));
     season_tie_final_rule(last, &away, &d);         /* a final of two legs (M8) */
     int changed = season_tie_round(golden, away, legs, second_used, &f, &d, &s) || d != deciding;

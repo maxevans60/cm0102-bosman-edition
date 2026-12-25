@@ -79,9 +79,7 @@ void fin_plan_kor_six(FinPlan *p)
     add(p, seed(0), won(3), 2, FIN_HOST_A);
 }
 
-/* The double chance of six: the major semi-final of the top two (its loser plays the preliminary final), the
- * elimination finals 3rd v 6th and 4th v 5th, the minor semi-final of their winners, the preliminary final and the
- * grand final at the major semi-final's winner. major, elim: the grounds. */
+/* The double chance of six. */
 static void double_six(FinPlan *p, int major, int elim_legs, int elim)
 {
     p->clubs = 6;
@@ -111,10 +109,7 @@ int fin_plan_aus(const char *text, int season, FinPlan *p)
     if (!text) return 0;
     if (strstr(text, "page play-off system")) {
         /* The modified Page system of four: two-leg semi-finals 1st v 2nd (major) and 3rd v 4th (minor), the
-         * preliminary final at the major's loser, the grand final at the major's winner. The better place has the
-         * second leg (the pages of 2006/07 to 2008/09); in 2005/06 the 1st (Adelaide) had the first leg of the major
-         * semi-final, and in 2007/08 the 3rd (Sydney) the first leg of the minor. The 2007/08 grand final (Central
-         * Coast v Newcastle) was at the Sydney Football Stadium, a neutral ground (issue 192, research r7). */
+         * preliminary final at the major's loser, the grand final at the major's winner. */
         p->clubs = 4;
         add(p, seed(0), seed(1), 2, season == 2005 ? FIN_A_FIRST : FIN_HOST_A);
         add(p, seed(2), seed(3), 2, season == 2007 ? FIN_A_FIRST : FIN_HOST_A);

@@ -1,19 +1,4 @@
-/* Inflation (0.8.0 slice 13, corrected in 0.8.3 for issue 240): the growth table and the arithmetic. No game memory
- * here.
- *
- * The rise in July at the start of each season, in tenths of a percent. 2001/02 is the base. No series falls. The
- * sources and the method are in docs/research/2026-12-08-inflation-start-level.md, and the reference figures are in
- * tests/seasons/inflation_series_check.py:
- * - wages: the Premier League wage bill (Deloitte) to 2015/16; from 2016/17 the level at which the English top
- *   division of the season database gets the real Premier League pay (Spotrac): the geometric mean of the top 10 and
- *   the median ratio is 1 in 2016/17, 2021/22 and 2026/27, with even yearly steps between;
- * - fees: the mean of the 10 highest transfer fees of each summer in pounds (Transfermarkt, ECB rates), over three
- *   summers;
- * - club income: Premier League club income (Deloitte) to 2015/16, as in 0.8.0. From 2016/17 it follows the wage
- *   level (the income column is 0, and the higher of the two counts): real clubs spent the rest of their growth on
- *   squads and staff that the game does not have, and in the game the balance of income against wages counts.
- * Club income takes the higher of its own level and the wage level of the season, so that a club can pay its squad.
- * One table for every nation. The seasons after the last row keep its level. */
+/* Inflation (0.8.0 slice 13, corrected in 0.8.3 for issue 240): the growth table and the arithmetic. */
 #include "inflation.h"
 
 #include <math.h>
@@ -86,9 +71,7 @@ int32_t infl_sum(int kind, int32_t v, double f)
     return (int32_t)(v < 0 ? -r : r);
 }
 
-/* The original lets a person ask up to 250,000 a week, 2.5 times the top wage of its database. Scaled by the wage
- * factor that is about 1,000,000 in 2026/27, and about 500 people ask it. The highest real wages are about 525,000 a
- * week (docs/research/2026-12-08-inflation-start-level.md, "Wage demands"). */
+/* The original lets a person ask up to 250,000 a week, 2.5 times the top wage of its database. */
 int32_t infl_demand_over(int32_t wage, double f)
 {
     int32_t cap = (int32_t)(INFL_DEMAND_CAP / f);     /* down, so that the cap times f is not above it */

@@ -1,10 +1,4 @@
-/* The UEFA group and league phase days against the FIFA days (row A18, the maintainer, 26 October 2026): for every running
- * season from 2002/03 to 2030/31, each Champions League, UEFA Cup / Europa League and Conference League group or
- * league phase matchday the game uses (season_uefa_days.c, with each season's format from the UEFA table), and
- * each day a qualifier can move to (season_fifa_day: every FIFA day of the list). No matchday meets a FIFA day
- * (season_fifa_meets: within a day of one, or inside a window). With --list it prints every matchday and every
- * FIFA day. The first knockout draw of each competition (season_uefa_ko_date) comes after its last group or league
- * phase day. ctest season_uefa_days. */
+/* The UEFA group and league phase days against the FIFA days. */
 #include "season_uefa.h"
 #include "season_uefa_days.h"
 
@@ -161,12 +155,7 @@ int main(int argc, char **argv)
             failures++;
         }
     }
-    /* Item 298: the UEFA Cup before its groups (2001/02 to 2003/04) takes the same rule in a season game. The real
-     * qualifying round first legs and first round draws (en.wikipedia.org "2001-02 UEFA Cup", "2002-03 UEFA Cup",
-     * "2003-04 UEFA Cup", rsssf.org ec200102, ec200203, ec200304, kassiesa.net dates2001 to dates2003, read 19
-     * November 2026): 9 and 24 August 2001, 15 and 30 August 2002, 14 and 29 August 2003. The real first rounds
-     * (20 September 2001 after the postponement from 13 September, 19 September 2002, 24 September 2003) are not
-     * matched: the rule gives 13, 12 and 18 September, whose two legs meet no FIFA day. */
+    /* Item 298: the UEFA Cup before its groups (2001/02 to 2003/04) takes the same rule in a season game. */
     static const int pre[][5] = {{2001, 8, 9, 8, 24}, {2002, 8, 15, 8, 30}, {2003, 8, 14, 8, 29}};
     for (size_t i = 0; i < sizeof pre / sizeof pre[0]; i++) {
         int got[4], y, m, d;

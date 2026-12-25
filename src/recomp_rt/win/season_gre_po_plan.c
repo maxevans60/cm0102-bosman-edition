@@ -15,8 +15,7 @@ static const struct {
 } FORMS[] = {
     {"gre_prm", 2007, 2016, GRE_PO_EUROPE, "2nd-5th: European play-off mini-league"},
     {"gre_second", 2009, 2009, GRE_PO_2009, "13th-16th: relegation play-out group"},
-    /* 0.8.3 (issue 156, R8 decision P1-3): 2010/11 plays the groups of 2009/10 (the real play-outs were cancelled after the
-     * demotions, an outcome, Q272). */
+    /* 0.8.3 (issue 156, R8 decision P1-3): 2010/11 plays the groups of 2009/10. */
     {"gre_second", 2010, 2010, GRE_PO_2009, "13th-16th: relegation play-out group"},
     {"gre_second", 2013, 2013, GRE_PO_2013, "top 4 of each group: promotion play-off round of 8"},
     {"gre_second", 2014, 2014, GRE_PO_2014, "top 3 of each group: promotion play-off round of 6"},
@@ -128,8 +127,8 @@ int season_gre_po_need_days(GrePoForm f)
 
 int season_gre_po_tie(int season, int *legs, int *neutral, int *upper_first)
 {
-    /* 1 June 2003 at Volos and 30 May 2004 at the Makedonikos Stadium, one match; 2018/19 and 2020/21 the second tier's
-     * club at home first (Platanias, Xanthi); 2019/20 the Super League's 13th (Xanthi). */
+    /* 1 June 2003 at Volos and 30 May 2004 at the Makedonikos Stadium, one match; 2018/19 and 2020/21 the second
+     * tier's club at home first (Platanias, Xanthi); 2019/20 the Super League's 13th (Xanthi). */
     *legs = 2, *neutral = 0, *upper_first = 0;
     switch (season) {
     case 2002:

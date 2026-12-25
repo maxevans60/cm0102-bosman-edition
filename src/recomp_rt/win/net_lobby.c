@@ -1,64 +1,4 @@
-/* Online games in the game list (0.7.0 slice 4, #45, docs/specs/2026-10-27-online-play-0.7.0-spec.md).
- *
- * The runtime does all of this under the game's own network code, which runs unchanged
- * (docs/research/2026-10-27-network-code-reading.md, section 9). It watches the datagrams that the game sends
- * (net_core.c hooks):
- * - "CM3 LIST SERVER ACK" leaves only a host: Network::host_or_join_game 0x77a9f0 broadcasts it when the host
- *   starts (0x77aa7c..0x77aafd), and Network::receive_packet 0x77af20 sends it as the answer to a REQ
- *   (0x77aff2..0x77b088). The first one makes this game a host. Its bytes 19..68 hold the computer name
- *   (gethostname at 0x77aa77) and bytes 69..118 the game name (+0xc3a6c).
- * - "CM3 LIST SERVER BYE" leaves a host when its Network object goes (Network::~Network 0x77a890, host flag
- *   only): the game ended, and its lobby entry closes.
- * - "CM3 LIST SERVER REQ" leaves the game list (0x81f906, 0x81fc2d, 0x81fddc): the list asks the lobby too.
- *
- * Where the runtime reads the fields of a host's entry (each read at most once a second, in the hook of a
- * network call of the game, so on the game's own thread):
- * - The game data is loaded when the competition table [0xadadfc] is set (setup_create_or_join_network_game
- *   0x8388e0 tests it at 0x8389c7 before free_game_data) and the staff table [0xae23bc] is set. A host
- *   registers only then: a new network game is made at Select League(s) before its data loads
- *   (tests/smoke/network_run.py), and until then the game date is not the game's.
- * - The day: the game date 0xae2c90, s16 day of the year and s16 year (savename.c, win_game_date). The season
- *   is its start year: the year of the date from July, else the year before.
- * - The human clubs: the 16 human managers are the last 16 rows of the staff table [0xae23bc] (0x6e bytes a
- *   row, count [0xae2364]). A row is in use when its byte +0x5f is not 0 (HUMAN_MANAGER::
- *   clear_invalid_watched_fixtures 0x5fe8d0 at 0x5fe8e3..0x5fe903; setup_assign_restored_network_managers
- *   0x8387e0 reads the same rows at 0x8387f0..0x83880f). Its club is at +0x39 (the side bar 0x76300e), with
- *   the short name at club +0x38 (0x763017) and the long name at club +4 (savename.c).
- * - Away (0.7.0 slice 6): a human manager on holiday. HUMAN_MANAGER::is_on_holiday 0x5fd210 reads the dword at
- *   +0x9a01 of row i (0x5fd2a5..0x5fd2d2) of the rows at +0 of the object [0xb63c98], with i the staff index less
- *   (count - 16) and rows of 0xa6ef bytes, after a check of i against the count at +4 (0x5fd2b3..0x5fd2b9). A
- *   human manager whose connection drops goes on holiday (setup_on_network_player_left 0x838c00, net_session.c).
- * - Managers online: the host itself and each connection that it accepted and that is open (nc_peers).
- *   Free seats: 16, the original's limit, less the larger of the rows in use and the managers online.
- * - The database: the name of the data set's folder (win_data_set_dir), else 3.9.68, the game's own Data.
- * - The version: CM0102_VERSION. The test variable RECOMP_TEST_VERSION sets another one.
- * The game id is new for each hosting: the save has no id that the runtime knows yet (one open copy of a
- * save, Q23, is open for slice 6).
- *
- * Joins through the relay (slice 5, relay.h): a connect to a lobby row gets a ticket from the lobby and a socket
- * to the host through the relay (route), and a host that is open in the lobby holds a relay connection whose
- * human managers come to its listen socket (incoming).
- *
- * The lobby address: RECOMP_LOBBY_URL, else LOBBY_ADDRESS, the deployed server. The
- * option online_play (on by default) gates every lobby request at the moment of the request: with it off,
- * the game list shows LAN games only and a host stays off the lobby.
- *
- * The reason of a refused join. The original shows "The network game "<name>" could not be joined." with
- * the title "Unable To Join" (setup_create_or_join_network_game 0x8388e0: the text 0xa82348 is formatted
- * into 0xde1f64 at 0x838a46 and goes to confirm_push 0x591840 at 0x838a67 as its third argument). When the
- * runtime knows why the join failed, the wrap of 0x591840 gives that box the reason in place of the text.
- *
- * Clear errors (0.7.0 slice 7). Every text comes from net_errors.c. The same function shows "The network game
- * "<name>" could not be created." with the title "Unable To Create" (the text 0xa8238c, formatted at 0x838a0f, to
- * confirm_push at 0x838a67) when Network::host_or_join_game 0x77a9f0 gives 0 for a host (0x8389be..0x8389c5): no
- * listen socket opened (TcpIp::open_listen_sockets 0x8ae370 binds each adapter to port 6667 at 0x8ae5bd). The wrap
- * gives that box the reason too: the bind's error (nc_bind_error), or no adapter at all. The wrap acts only on the
- * call at 0x838a67 (its return address): the folder box at 0x590060 also says "could not be created". For a join, the reason is
- * the lobby row (full today, the lobby does not answer, another version), the join check's answer (nc_refusal), or
- * the connect's own error (nc_connect_error: a refused connection, no answer within NC_CONNECT_MS, no route).
- *
- * The ping (slice 7). The host's entry carries pingMs, the highest ping of its human managers (nc_ping_ms), so the
- * game list row shows it. */
+/* Online games in the game list (0.7.0 slice 4, #45, docs/specs/2026-10-27-online-play-0.7.0-spec.md). */
 #include "win.h"
 #include "options.h"
 #include "net_core.h"
@@ -91,8 +31,7 @@
 #define HM_HOLIDAY 0x9a01u          /* the dword that 0x5fd2d2 reads */
 #define JOIN_TEXT "could not be joined"
 #define CREATE_TEXT "could not be created"
-#define SETUP_BOX_RET 0x00838a6cu   /* the return address of confirm_push at 0x838a67: the network game's box only.
-                                     * The folder box at 0x590060 has the same title and "could not be created". */
+#define SETUP_BOX_RET 0x00838a6cu   /* the return address of confirm_push at 0x838a67: the network game's box only. */
 #define LIST_CACHE_MS 5000
 #define PORT 6667
 #define JOIN_MS 8000                /* the ticket, then the relay: each at most this */
@@ -211,8 +150,7 @@ static int arrived(const uint8_t *p, long n, uint32_t addr)
 
 static long extra(uint8_t *buf, uint32_t room, uint32_t *addr, uint16_t *port)
 {
-    /* Test runs on the public lobby: RECOMP_TEST_LOBBY_ONLY=<game name> keeps only the lobby rows of that game, so
-     * a real player's game that sorts first is not the row the joiner clicks (release test 1, 15 Dec 2026). */
+    /* Test runs on the public lobby. */
     static const char *only = (const char *)-1;
     if (only == (const char *)-1) only = getenv("RECOMP_TEST_LOBBY_ONLY");
     long r;
@@ -384,8 +322,7 @@ RT_WRAP(00591840, confirm_push)
         if (why != NC_REFUSED_PASSWORD) net_password_reset();
         if (!reason[0] && why == NC_REFUSED_VERSION) refuse_for(NE_VERSION, host_version, 0);
         else if (!reason[0] && why == NC_REFUSED_PASSWORD) {
-            /* 0.7.0 slice 6 (Q38): the joiner's password box in place of the box (net_password.c). The caller does
-             * not read the result (0x838a6c..0x838a6f). */
+            /* 0.7.0 slice 6: the joiner's password box in place of the box (net_password.c). */
             if (net_password_ask(net_password_typed())) {
                 rt_ret_cdecl(0);
                 return;

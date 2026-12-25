@@ -16,7 +16,7 @@ RECOMP_SEASON_CHANGE_LOG=1. The runs and the editions each must show:
     2016-on   October 2016, 2016/17 only (a later World Cup draw stops the run until slice 27): the Recopa and the
               Copa Sudamericana of 2016 (47 clubs), the Sudamericana of 2017 made with 44 clubs
     (0.7.4 slice 27: the club counts are those of the chain's list, without the holder and the clubs of another
-    competition; docs/research/2026-12-02-afc-conmebol-cups.md)
+    competition; the research notes)
     2024-on   October 2024 to 2025/26: the FIFA Intercontinental Cup of 2024 (6 clubs, final 18 December 2024),
               the AFC Champions League Two of 2024/25 (32 clubs, final May 2025), the Recopa and the Copa
               Sudamericana of 2025

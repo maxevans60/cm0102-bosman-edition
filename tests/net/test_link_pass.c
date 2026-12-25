@@ -1,6 +1,4 @@
-/* One copy takes the cm0102:// links (0.7.0 slice 8, Q41, src/recomp_rt/host/link_pass.c). ctest runs it on macOS
- * and Linux. tests/net/link_container.sh also runs the Windows build under wine, in one process and as two
- * processes ("serve" and "pass"). The two-start run of the game checks the same channel with the real program. */
+/* One copy takes the cm0102. */
 #include "host.h"
 
 #include <stdint.h>
@@ -34,8 +32,8 @@ static int take(char *out, size_t room)
     return 0;
 }
 
-/* Two processes (link_container.sh): "serve <dir>" listens and prints the first link within 10 s, "pass <dir>
- * <link>" gives a link and exits 0 when the copy that listens kept it. */
+/* Two processes (link_container.sh): "serve <dir>" listens and prints the first link within 10 s, "pass <dir> <link>"
+ * gives a link and exits 0 when the copy that listens kept it. */
 static int two_processes(int argc, char **argv)
 {
     char got[128];

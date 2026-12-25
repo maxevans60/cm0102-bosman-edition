@@ -1,6 +1,5 @@
-/* The three star players of a squad, without game memory, so that tests/colours can test it
- * (star_players.c, 0.8.0 slice 15, issue 123). Input: a rating for each player (the best XI rating,
- * pick_score.h) and PICK_UNSCORED for a player with no visible key attribute. */
+/* The three star players of a squad, without game memory, so that tests/colours can test it (star_players.c, 0.8.0
+ * slice 15, issue 123). */
 #ifndef RECOMP_STAR_RANK_H
 #define RECOMP_STAR_RANK_H
 
@@ -8,9 +7,7 @@
 
 #define STAR_COUNT 3
 
-/* Puts the ids of the best STAR_COUNT players into out (0 for an empty place) and returns how many. A
- * player appears once, with his best rating, even when ids repeats him. A player with no rating (a negative
- * rating) is never a star. A tie goes to the lower id, so the answer does not depend on the input order. */
+/* Puts the ids of the best STAR_COUNT players into out (0 for an empty place) and returns how many. */
 static inline int star_rank(const uint32_t *ids, const int *rating, int n, uint32_t out[STAR_COUNT])
 {
     int count = 0, best[STAR_COUNT] = {0};
@@ -37,10 +34,7 @@ static inline int star_rank(const uint32_t *ids, const int *rating, int n, uint3
     return count;
 }
 
-/* The marks of the names that get a star or a "*". A mark is the display, the widget number and the staff record of a
- * name, with how the name was built: ink is the colour of its "*" (star_style = asterisk), or STAR_MARK_YELLOW. The game's display reset (0x55f7c0) forgets the marks of that display, so a mark never outlives the
- * build of its screen. Two names in one row (the squad list puts two halves side by side, 0x45c013) are two
- * marks: adding a mark never removes another. */
+/* The marks of the names that get a star or a "*". */
 #define STAR_MARKS 64
 #define STAR_MARK_YELLOW (-1)
 typedef struct { uint32_t display; int widget; uint32_t person; int ink; } StarMark;

@@ -1,8 +1,5 @@
-/*
- * The test scene of the port driver: a few areas and widgets that the
- * differential test fills field by field, in step with the same structs of
- * the original (tests/diff/scene.py).
- */
+/* The test scene of the port driver: a few areas and widgets that the differential test fills field by field, in step
+ * with the same structs of the original (tests/diff/scene.py). */
 #include "port_scene.h"
 #include "area.h"
 #include "display.h"
@@ -515,14 +512,7 @@ static SDL_Keycode sdl_key(long vk)
     return SDLK_UNKNOWN;
 }
 
-/*
- * "sdl kind a b c": one SDL event into input_poll, the same one that the
- * test gives the window procedure of the original as a Windows message.
- * kind: 0 key down (a = virtual key), 1 wheel (a = notches), 2 mouse move
- * (a, b = x, y), 3 button (a = 1 down or 0 up, b = 1 left or 3 right, c = x
- * packed with y as y * 65536 + x), 4 text (a = a Latin-1 character, sent as
- * UTF-8). Prints the mouse globals, the key code and the character.
- */
+/* "sdl kind a b c". */
 static bool sdl_event(const char *args)
 {
     long v[4] = {0};

@@ -4,7 +4,7 @@ The original stops at these sites when a pointer is NULL, because Windows does n
 page 0 (src/recomp_rt/host/posix.c, win32.c), so without a guard the game goes on with wrong data, and a NULL
 write puts bytes at a low address that later NULL reads see. Each guard tests the pointer just before the
 instruction that reads or writes through it. If the pointer is NULL, the guard goes to the exit that the
-crash research lists (docs/research/2026-10-16-crash-fixes.md, section 1a). If the pointer
+crash research lists (the research notes, section 1a). If the pointer
 is not NULL, the instruction runs as before: a game that does not reach the fault takes the same path. A guard
 does not change the flags.
 

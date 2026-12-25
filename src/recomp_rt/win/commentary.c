@@ -1,20 +1,5 @@
-/* Faster commentary (#31, #81, #245): three commentary speeds above Very Fast, "Faster" (0.8.0 slice 14),
- * "Fastest", which is twice as fast as Very Fast, and "Maximum" (data 5), twice as fast as Fastest.
- *
- * The speed is a percentage of each line's delay: Very Fast 20, Fast 55, Medium 90, Slow 125,
- * Very Slow 150. The human manager record keeps it (+0x9ad2, getter 0x5fcff0, setter 0x5fd100) and the
- * match screen build copies it into the match (byte +0x2db0, 0x719c4e). The line delay is
- * line_delay * speed / 100 (0x6d8bc7 in 0x6d7b00). The match input 0x71a240 stores the data of any item
- * with action id 0xc, so an item with data 10 needs no input code.
- * See docs/research/2026-10-15-commentary-speed-inventory.md.
- *
- * The runtime adds the items "Fastest" (data 10) and "Faster" (data 15) above Very Fast in the speed popup. The
- * original skips an extra pause after special events only at Very Fast (0x6b5686 in the commentary step 0x6b55c0),
- * so during that step the match shows 20, and during a line's delay (0x6d7b00) its own speed again.
- *
- * The speed changes how often other matches of the day step while a line waits. In the original
- * those steps take numbers from the human match, so its result depends on the speed. Since item 155
- * they take numbers from a second stream (match_numbers.c), and the speed, Faster and Fastest too, does not change it. */
+/* Faster commentary (#31, #81, #245): three commentary speeds above Very Fast, "Faster" (0.8.0 slice 14), "Fastest",
+ * which is twice as fast as Very Fast, and "Maximum" (data 5), twice as fast as Fastest. */
 #include "win.h"
 #include "turkish.h"
 
@@ -36,16 +21,14 @@ extern const uint32_t rt_site_speed_copy;
 #define VERY_FAST 20
 
 static uint32_t match;                 /* the match of the last match screen build, 0: none */
-/* smoke_run.py has_faster looks for this text in the program. The volatile pointer keeps it there: the compiler puts
- * a memcpy of the literal into the code. */
+/* smoke_run.py has_faster looks for this text in the program. */
 static const char *volatile faster_text = "  Faster";
 static const char *volatile maximum_text = "  Maximum";
 
 static uint8_t in_step;                /* the speed while the commentary step runs with it shown as Very Fast, else 0 */
 
-/* The Very Fast item create: create the Fastest and Faster items first, with the same arguments except the text,
- * the data and the current-item style. The text of Faster goes through the buffer that the original formats its own
- * item texts in (0x7197ad), and not on the game's heap: one more heap block changes the save. */
+/* The Very Fast item create: create the Fastest and Faster items first, with the same arguments except the text, the
+ * data and the current-item style. */
 void commentary_widget_before(void)
 {
     if (rd32(g_mem, cpu.esp) != rt_site_speed_very_fast) return;
@@ -97,9 +80,8 @@ RT_WRAP(005fcff0, speed_get)
     o_005fcff0();
 }
 
-/* RECOMP_PROBE_RND=1 (tests only): a line "probe: step n ptr p off o" each time the pointer of the game's random
- * pool changes at a commentary step. Two games that play the same match write the same lines
- * (tests/turkish/same_match_run.py). */
+/* RECOMP_PROBE_RND=1 (tests only): a line "probe: step n ptr p off o" each time the pointer of the game's random pool
+ * changes at a commentary step. */
 static void probe_random_pool(void)
 {
     static int on = -1;

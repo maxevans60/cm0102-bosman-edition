@@ -1,18 +1,11 @@
-/* The subgroups shape, pure part (season_subgroups.h): the rows, the subgroups, the sections and the match plans.
- * Host code only; ctest season_subgroups. */
+/* The subgroups shape, pure part (season_subgroups.h): the rows, the subgroups, the sections and the match plans. */
 #include "season_subgroups.h"
 #include "season_rules.h"
 
 #include <stddef.h>
 #include <string.h>
 
-/* S14. Segunda División B 2020/21 (row spa-156): the groups split into two subgroups that play a double round robin;
- * then the 1st to 3rd of each subgroup (the promotion groups, "C"), the 4th to 6th (the groups for places in the
- * Primera División RFEF, "D") and the rest (the groups of permanence, "E") play the clubs of the other subgroup of
- * their section home and away, with the points and goals of the first phase (es.wikipedia "Segunda División B de
- * España 2020-21": "comenzando cada equipo su fase específica con los puntos y goles obtenidos"; en.wikipedia
- * "2020-21 Segunda División B"). In a subgroup of 11 the 4th to 7th play for the Primera RFEF places and the 8th to
- * 11th in E (es.wikipedia: groups II-D and III-D of 7 clubs, 26 matches each). */
+/* S14. */
 const SeasonSubgroups season_subgroups_rows[] = {
     {"spa_second_b", 2020, 2020, "first phase in subgroups", 2, 2, 3, {3, 6}, 10},
 };
@@ -55,7 +48,7 @@ static void add(SubgroupsPlan *p, int r, int home, int away)
 }
 
 /* A round robin of the m clubs in idx (the circle method: idx[0] fixed, the others turn), `meetings` times, on rounds
- * from 0. Meeting k + 1 is meeting k with home and away swapped. */
+ * from 0. */
 static int round_robin(SubgroupsPlan *p, const int *idx, int m, int meetings)
 {
     int ring[SUBGROUPS_CLUBS_MAX + 1], size = m + (m & 1);

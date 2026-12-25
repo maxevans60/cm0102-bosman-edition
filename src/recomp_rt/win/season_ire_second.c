@@ -1,57 +1,4 @@
-/* Republic of Ireland: a reserve side does not go up from the First Division (open item 241, 0.7.2).
- *
- * The real rule, season by season. The League of Ireland plays a calendar year, and the game's season Y/Y+1 holds
- * the League of Ireland season of the year Y+1 (docs/research/rules-0.6.0/wal-nir-irl.md, "New lists"). Sources,
- * read on 14 November 2026 (notes: run-logs/0.7.2-nor-b/research-ire.md, outside the repo):
- * - 2014 (game 2013/14): Shamrock Rovers B played the First Division. 98fm, 20 December 2013: "not eligible for
- *   promotion to the Premier division" (https://www.98fm.com/sport/shamrock-rovers-b-team-to-play-in-first-division-
- *   211124); the42.ie, 9 January 2014, the same. It finished sixth of eight, so no place was handed on in real life.
- *   The club withdrew the side after the one season (en.wikipedia "Shamrock Rovers F.C. II").
- * - 2020 (game 2019/20): Shamrock Rovers II played the First Division. leagueofireland.ie, the 2020 First Division
- *   fixtures: it "cannot gain promotion, compete in the play-off series for promotion". The FAI replaced it with
- *   Treaty United for 2021. Press of 2020 counts the play-off places among the nine "eligible" clubs, so the next club
- *   of the table takes a barred place (the decision of the 0.7.2 brief).
- * - Every other season from 2001/02 to 2026/27: no reserve side played the First Division, and no source gives a
- *   rule for one. I don't know the rule there, so the game keeps its behaviour (the brief: a season with no source
- *   keeps the game). The FAI National League of 2026 is a third tier that the game does not play.
- *
- * The original. IreFirst::set_up_rules 0x635aa0 gives the First Division the Premier Division [0x9cf80c] above and
- * no league below (season_size_wraps.c wraps it for the places). League::update_positions_and_status 0x684cd0 sets
- * the row statuses: 5 the title, 0 promotion, 1 the play-off. IreFirst::advance_stage 0x635cf0 updates the Premier
- * Division when it ends (vtable +0x94 at 0x635d9a) and calls IreFirst::create_promotion_playoff_stage 0x635dc0 (at
- * 0x635dab), which pairs the First Division row of status 1 (0x635e2f..0x635e44) with the Premier Division row of
- * status 2 (0x635ed4..0x635ef4). IrePrm::start_new_season 0x63a9b0 calls the promotion chain 0x689c20 (vtable +0xb0
- * at 0x63a9c2), which moves the rows of status 0 or 5 of the First Division [0x9cf810] up and the rows of status 3 of
- * the Premier Division down, then adds 1 to the year +0x40 (0x63a9f9). Nothing tests a reserve side, and club_get_
- * linked_b_team 0x540a50 has no Irish pairs. So a reserve side that tops the table goes up, and can meet its club.
- *
- * The fix (season games, season_game_changes; the rule of season Y through season_rule_year, so with changing rules
- * off the start year's rule holds in every season). In the seasons of the rule (rule years 2013 and 2019):
- * - Before each 0x684cd0 of the First Division (the shared wrap of season_second_teams.c), an Irish reserve side gets
- *   the original's mark 0xfc (st_mark), so the next club takes the title, promotion and the play-off.
- * - Before 0x635dc0 and before the chain (a save made after the table was complete), st_shift_up hands the places on.
- * - Before the chain, a reserve side in the Premier Division (an old save, or one that went up in a season of no
- *   rule) gets status 3, and the best placed club of status 3 stays up (0xff) in its place. The chain moves rows in
- *   pairs, so with no club of status 3 the reserve side stays one more season (logged).
- * - The club moves of a new game put no Irish reserve side into the Premier Division (barred_at_start).
- * A reserve side: an Irish club (club +0x53 the nation [0x9cf2dc]) whose name passes season_clubs_reserve_name (last
- * word B, II, 2, Reserves, a word U19 or U20, ...). The rule bars every such side, so the code needs no first team;
- * the log names it (the name less its last word, case aside, among the Irish clubs). Over the 49 databases of
- * run-logs/0.7.2-nor-b/db each reserve side of the Premier or First Division finds its first team this way
- * (Shamrock Rovers B, Shamrock Rovers U19; the season lists add Shamrock Rovers II), so no pair table is needed. No
- * Irish first team of those databases has a reserve-looking name.
- *
- * Test switches (tests/seasons/ire_second_run.py): RECOMP_IRE_SECOND=off (the original), RECOMP_IRE_SECOND_LOG=1 (the
- * marks, the hand-ons, the clubs that go up and down and a census before and after each change),
- * RECOMP_TEST_IRE_SECOND_TOP=1 or 2 (before each update a reserve side of either division gets 300 more points, as
- * season_bel_second.c, or the leader's points less 1, so it tops the table or holds the play-off place),
- * RECOMP_TEST_IRE_SECOND_YEAR=<y> (the rule of y in place of the real one), RECOMP_TEST_IRE_SECOND_NO_MARK=1 (no 0xfc,
- * as a save made after the table was complete), RECOMP_TEST_IRE_SECOND_OLD=<n> (the original until n Irish season
- * changes are done, as a game of an older build), RECOMP_TEST_IRE_SECOND_PLACE=1 (with _OLD: after an original change
- * the reserve side goes up in place of the last club of the Premier Division). In a 2013 start the game's Premier
- * Division has one relegation play-off place and no direct one (the rules report: +0xc0 1, +0xc1 0), so only the
- * play-off sends a club up; a reserve side of the Premier Division then has no club of status 3 to change places with
- * and stays one more season (logged). */
+/* Republic of Ireland: a reserve side does not go up from the First Division (open item 241, 0.7.2). */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -161,9 +108,7 @@ static void census(const char *when, int y)
 }
 
 /* RECOMP_TEST_IRE_SECOND_TOP=1 (tests only): the reserve sides of the table (First or Premier Division) get 300 more
- * points, so one tops the table. RECOMP_TEST_IRE_SECOND_TOP=2: each gets the points of the leader less 1, so it holds
- * the 2nd place as a rule (the play-off place of the First Division, a place far from relegation in the Premier
- * Division); the leader is the best row that is no reserve side. */
+ * points, so one tops the table. */
 static void test_top(uint32_t league)
 {
     static int mode = -1;
@@ -188,10 +133,7 @@ static void test_top(uint32_t league)
     }
 }
 
-/* RECOMP_TEST_IRE_SECOND_PLACE=1 (tests only, with RECOMP_TEST_IRE_SECOND_OLD): after the chain of an original change,
- * each reserve side of the First Division goes up (League::move_club_to_division 0x6830b0) and the lowest placed club
- * of the Premier Division's table that the chain left there goes down (League::relegate_club_to_division 0x6831a0), as a long game of an older
- * build in which the reserve side won the play-off. */
+/* RECOMP_TEST_IRE_SECOND_PLACE=1. */
 static void test_place(uint32_t prm_league)
 {
     static int on = -1;

@@ -91,8 +91,9 @@ int main(void)
                 else if (c->kind == 'b' || c->kind == 'S' || c->kind == 'N' || c->kind == 'F') in += c->count;
                 else if (strchr("DOURT", c->kind)) in += c->from ? c->to - c->from + 1 : 1000;
                 else in++;
-                /* A label of a source is one of the real clubs of the edition (L33), and the page gives no more of them than
-                 * the places of the sources with that label, or a few more (a page that counts itself otherwise). */
+                /* A label of a source is one of the real clubs of the edition (L33), and the page gives no more of
+                 * them than the places of the sources with that label, or a few more (a page that
+                 * counts itself otherwise). */
                 if (c->label) {
                     int real = -1;
                     for (int n = 0; n < season_cup_form_entry_count; n++) {
@@ -139,8 +140,7 @@ int main(void)
             season_cup_form_date(season_cup_form_abs(&d, y), &yy, &mm, &dd);
             check(yy == y && mm == m && dd == 28, "dates");
         }
-    /* The real clubs by name (L33): HJK and IFK Mariehamn are in group A of the Liigacup of 2024, AC Oulu in B; a name of a
-     * database finds the club, a part of a name does not. */
+    /* The real clubs by name (L33). */
     int hjk = season_cup_form_club('F', "HJK Helsinki"), ifk = season_cup_form_club('F', "IFK Mariehamn");
     int oulu = season_cup_form_club('F', "AC Oulu"), list[300];
     check(hjk >= 0 && hjk == season_cup_form_club('F', "Helsingin Jalkapalloklubi") && ifk >= 0 && oulu >= 0, "names");
@@ -163,8 +163,8 @@ int main(void)
     char key[40];
     season_cup_form_step_key(&f.step[0], key, sizeof key);
     check(!strcmp(key, "K100l1P"), key);
-    /* F137: the League Cup of 2022 after a played season: step 1 gets 29 clubs of 28 (one second team fewer in division
-     * 2). The club that its draw leaves out leaves the list; the same club as a new club of another step stays. */
+    /* F137: the League Cup of 2022 after a played season: step 1 gets 29 clubs of 28 (one second team fewer in
+     * division 2). */
     {
         uint8_t l[6 * 5] = {0};
         uint32_t clubs[5] = {0x1000, 0x2000, 0x3000, 0x4000, 0x2000};
@@ -178,8 +178,7 @@ int main(void)
         check(n == 4 && l[6 * 1 + 1] == 0x30 && l[6 * 1 + 4] == 2 && l[6 * 2 + 1] == 0x40 && l[6 * 3 + 1] == 0x20 &&
                   l[6 * 3 + 4] == 3, "F137: a club left out by the draw of step 1 leaves the list, the others keep their order");
     }
-    /* F136: the first step of the Copa do Nordeste of 2021 is on 11 November 2020: its stage is of 2020. A step of the
-     * edition's year or the year after keeps the edition's year. */
+    /* F136: the first step of the Copa do Nordeste of 2021 is on 11 November 2020: its stage is of 2020. */
     {
         const CupForm *ne = season_cup_form("new_bra_nordeste", 2021);
         long first = ne ? season_cup_form_abs(&ne->step[0].day[0], 2021) : 0, second = ne ? season_cup_form_abs(&ne->step[1].day[0], 2021) : 0;
@@ -188,9 +187,7 @@ int main(void)
                   season_cup_form_stage_year(season_cup_form_abs(&jan, 2020), 2020) == 2020,
               "F136: a round in the year before the edition is a stage of that year");
     }
-    /* F326: the Copa do Nordeste of 2026 has 20 places of nine states (BA 3, CE 3, the others 2). A game of a 2016
-     * database holds one club of Piauí, so its own sources give 19 clubs and the edition never started. The region of
-     * the step names all nine states, and its fill gives the 20th place, so the form can be played. */
+    /* F326: the Copa do Nordeste of 2026 has 20 places of nine states (BA 3, CE 3, the others 2). */
     {
         const CupForm *ne = season_cup_form("new_bra_nordeste", 2026);
         CupFormSrc wide;

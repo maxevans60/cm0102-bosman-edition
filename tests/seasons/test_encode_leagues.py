@@ -80,7 +80,7 @@ check(po("por_second_b", 2020) == ("-", "-", "group:4"), "Campeonato de Portugal
 check(by[("por_second_b", 2020)]["po_status"] == "ok", "Campeonato de Portugal 2020/21 read in full")
 
 # --- splits
-check(by[("sco_prm", 2001)]["split"] == "after 33: 6+6, points kept", "Scottish split")   # the points: docs/research/2026-11-15-split-points.md
+check(by[("sco_prm", 2001)]["split"] == "after 33: 6+6, points kept", "Scottish split")   # the points: the research notes
 _bel_text = {(x["comp_file"], x["season"]): x for x in e.make_rules.read_rows()}[("bel_first", 2009)]
 check(e.encode_split(_bel_text) == "after 30: 6+8, points halved", "Belgian Play-off I, points halved (the text)")
 # Gap 34: Play-off I, Play-off II in two groups and the relegation play-off by season (SPLIT_FORM_BY_HAND).

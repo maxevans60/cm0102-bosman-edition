@@ -1,16 +1,4 @@
-/* The real FIFA international match days of senior men's teams (row A18, O390), for season_friendly_dates.c.
- * 2001 to 2026: each day on which both lists show 15 or more matches that are not of a finals tournament
- * (qualifiers, Nations League and friendlies): eloratings.net yearly results
- * (https://www.eloratings.net/YYYY_results.tsv)
- * and the martj42 list (https://raw.githubusercontent.com/martj42/international_results/master/results.csv), both read
- * 25 October 2026; the counts are in docs/research/2026-10-25-fifa-match-days.tsv. 2027 to 2030: the match days of
- * each window of the FIFA Men's International Match Calendar 2023-2030, Thursday to Tuesday as in the windows of
- * 2023 to 2026 (and the second Thursday to Tuesday of each four-match September window); so is the November 2026
- * window (9 to 17 November), not yet played when the lists were read
- * (https://digitalhub.fifa.com/m/3123d37097318f7f/original/Men-s-International-Match-Calendar-2023-2030_EN.pdf,
- * April 2026 issue, read 26 October 2026).
- * July is left out: no FIFA July date in any year (two qualifier days of 2011 aside, at most three friendlies on
- * a July day). */
+/* The real FIFA international match days of senior men's teams. */
 #include "season_uefa_days.h"
 
 #include <stddef.h>
@@ -140,11 +128,7 @@ void season_from_abs_day(long z, int *y, int *m, int *d)
     *y = (int)(yoe + era * 400 + (*m <= 2));
 }
 
-/* The FIFA days of one year, in table order. Up to the last year of the table, its rows of that year. After it,
- * the last year's days, 364 days a year later, plus 7 for each time the drift passes 3 days: the drift is the
- * days of the years from the last year to the year less 364 a year. A day that the shift takes into another
- * year is not a day of the year. (0.6.2 slice 14, fault 16: the steps were one year at a time and one month and
- * day at a time; the days are the same, ctest season_fifa_days compares them with those steps to 2300.) */
+/* The FIFA days of one year, in table order. */
 typedef struct {
     int filled, year, n;
     signed char month[SEASON_FIFA_YEAR_MAX], day[SEASON_FIFA_YEAR_MAX];

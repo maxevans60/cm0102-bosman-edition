@@ -1,10 +1,4 @@
-/* Reads of the original that depend on where memory lies (0.6.2 open item 138b, tools/recomp/layout_reads.py). The
- * fixes act in every game, the base game too. The test switch RECOMP_LAYOUT_FIXES turns them off: "keep" all of them,
- * "keep:" with a list of groups some of them ("keep:captain,daily"). The groups are captain, players, daily, stats,
- * loans, squads, officials, training, contracts, schedules and fitness. The ctests layout_reads, layout_reads_kept
- * (the match player constructor), layout_reads_names (the group names) and layout_reads_check (the original's code at
- * each site) test them. A save is no test of them: the save holds heap addresses, so two layouts give different saves
- * whatever the game decides. */
+/* Reads of the original that depend on where memory lies (0.6.2 open item 138b, tools/recomp/layout_reads.py). */
 #include "win.h"
 #include "../rt.h"
 
@@ -48,9 +42,7 @@ uint32_t rt_layout_fix(uint32_t group)
 }
 
 /* RECOMP_LAYOUT_TEST (ctest layout_reads): before the game starts, the original's MATCH_PLAYER::MATCH_PLAYER 0x6eada0
- * makes a match player in two blocks that held other bytes before (0xaa and 0x55, as two heap layouts leave them).
- * The two records must be equal. With RECOMP_LAYOUT_FIXES=keep:players they differ in the bytes that the original
- * does not set (+0x1d to +0x22 among them): the ctest layout_reads_kept expects that failure. Gives the exit code. */
+ * makes a match player in two blocks that held other bytes before (0xaa and 0x55, as two heap layouts leave them). */
 #define MATCH_PLAYER_CTOR 0x6eada0u
 #define MATCH_PLAYER_SIZE 0x1beu
 

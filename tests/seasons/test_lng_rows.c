@@ -1,16 +1,4 @@
-/* The .lng rows against the records (src/recomp_rt/win/season_lng_rows.h, season_lng.c).
- *
- * 1. Names: the same name, an accent (a rename), a case, another name, one name the start of the other, 51 bytes
- *    with no 0, bytes after the 0 are not read.
- * 2. Rows that fit: no row moved, the first row -1.
- * 3. The two Fenix rows of the 3.9.68 data, neighbours that hold each other's name: they do not count, so the
- *    base game writes nothing. Two rows apart, or one of them with another name, they count.
- * 4. A delete and a create with equal counts: a club out at row 2, a new club last. Every row from 2 on moved.
- *    The same with a created club of the deleted club's name, also with one club after the deleted one: the pair
- *    of neighbours that it makes is no Fenix pair, so it counts. A Fenix row crossed with another club counts.
- * 5. A row with no record is never read, so it never moves. A record past the rows of the file moves, also when
- *    the bytes past the file hold its name.
- * 6. A rename at equal counts moves its row only, an accent too ("Malmo FF" to "Malm\xf6 FF"). */
+/* The .lng rows against the records (src/recomp_rt/win/season_lng_rows.h, season_lng.c). 1. */
 #include "season_lng_rows.h"
 
 #include <stdio.h>
@@ -34,8 +22,7 @@ static void name51(uint8_t *out, const char *s)
     memcpy(out, s, strlen(s) < 51 ? strlen(s) : 51);
 }
 
-/* An eng.lng section of ENTRY-byte entries in a buffer of ROOM entries. Each entry gets junk after its name, and
- * every entry of the buffer past the file holds past (a test that reads past the file then sees a name). */
+/* An eng.lng section of ENTRY-byte entries in a buffer of ROOM entries. */
 static void file_of(uint8_t *file, const char *const *names, int n, const char *past)
 {
     memset(file, 0x55, (size_t)ROOM * ENTRY);
@@ -121,7 +108,7 @@ int main(void)
     static const char *const short_shift[] = {"Arsenal", "Bury", "Grimsby Town", "Hull City", "Grindav\xedk",
                                               "England"};
     /* The deleted club had one club after it and comes back under its own name, so the two rows hold each other's
-     * name. Only the two Fenix clubs are left out, so these rows count (before: the pair rule hid them). */
+     * name. */
     expect(moved(short_shift, 6, file, 6, &first), 2, "a delete and a create of the same name, one club after");
     expect(first, 3, "a delete and a create of the same name, one club after: first");
     /* Two other clubs that hold each other's name are no exception: only the Fenix names are. */

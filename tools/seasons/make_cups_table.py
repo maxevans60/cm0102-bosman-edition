@@ -61,7 +61,7 @@ from the "format" column of the cup rows of the rules table (docs/research/rules
               alone)
 A row holds the whole format of its cup from that season on: the game takes the latest row of a cup that is not
 later than the season. The round fields that the types set are in src/recomp_rt/win/season_cups.c and in
-docs/research/2026-10-17-cup-round-record.md. The engine and its rows: docs/research/2026-12-01-format-shapes.md
+the research notes. The engine and its rows: the research notes
 (section "The cup engine"). A bad row stops the tool with exit code 1.
 """
 import csv

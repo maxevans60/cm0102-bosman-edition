@@ -1,8 +1,5 @@
-/*
- * Commands of the port driver for the start screen (tests/diff/cases_start.py):
- * the picture table, and the start screen and the "Please Confirm" screen on
- * g_screen_stack with the screen manager of the test scene.
- */
+/* Commands of the port driver for the start screen (tests/diff/cases_start.py): the picture table, and the start
+ * screen and the "Please Confirm" screen on g_screen_stack with the screen manager of the test scene. */
 #include "port_start.h"
 #include "background.h"
 #include "file_screens.h"

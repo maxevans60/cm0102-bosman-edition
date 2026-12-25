@@ -1,11 +1,4 @@
-/* Sockets of the host system (0.7.0 slice 2, #45): BSD sockets on macOS and Linux (host/net_posix.c),
- * WinSock 2 on 64-bit Windows (host/net_win32.c). The game's WSOCK32 calls reach these through
- * win/net_core.c, which keeps the game's handles.
- *
- * Every socket that hn_socket and hn_accept return is non-blocking. An address is an IPv4 address in
- * network byte order, as the bytes of a sockaddr_in hold it (s_addr). A port is a plain number.
- * A call that fails returns -1 (HN_INVALID for a socket), and hn_error gives the WinSock error code of
- * that failure: HN_WOULDBLOCK when the call would wait. */
+/* Sockets of the host system (0.7.0 slice 2, #45). */
 #ifndef RECOMP_HOST_NET_H
 #define RECOMP_HOST_NET_H
 
@@ -66,30 +59,24 @@ int hn_hostname(char *out, size_t room);
  * max. The count. */
 int hn_adapters(uint32_t *addr, uint32_t *mask, int max);
 
-/* For the lobby client (0.7.0 slice 4, win/lobby.c), which makes its HTTP calls on its own thread so that
- * the game never waits on the network. hn_error keeps one code for each thread. */
+/* For the lobby client (0.7.0 slice 4, win/lobby.c), which makes its HTTP calls on its own thread so that the game
+ * never waits on the network. hn_error keeps one code for each thread. */
 int hn_thread(void (*fn)(void *), void *arg);         /* starts a detached thread; 0 when it runs */
 void hn_lock(void);                                   /* one lock for the lobby client's shared state */
 void hn_unlock(void);
 void hn_sleep(int ms);
-/* The IPv4 address of a host name or a dotted address, in network order. A DNS look-up can wait: call it on
- * the lobby thread only. 0 on success. */
+/* The IPv4 address of a host name or a dotted address, in network order. */
 int hn_resolve(const char *name, uint32_t *addr);
 /* The address of this computer that the default route uses. No packet is sent. 0 on success. */
 int hn_route_address(uint32_t *addr);
 
-/* For the relay (0.7.0 slice 5, win/relay.c). Two connected TCP sockets on 127.0.0.1, both non-blocking. The
- * game gets one as an ordinary socket, and the relay thread passes the bytes of the other to the relay. 0 on
- * success. */
+/* For the relay (0.7.0 slice 5, win/relay.c). */
 int hn_pair(hn_sock *a, hn_sock *b);
 
-/* The trusted root certificates of this system, for the secure connection (win/secure.c). Calls add once for
- * each certificate (pem 0: DER bytes) or certificate bundle (pem 1: PEM text with its zero). The count of
- * calls. macOS and Linux: the first bundle file found. Windows: the "ROOT" store. */
+/* The trusted root certificates of this system, for the secure connection (win/secure.c). */
 int hn_trust_roots(void (*add)(void *ctx, const unsigned char *data, size_t n, int pem), void *ctx);
-/* Windows only: checks a server's certificate chain (DER, the server's own first) for host with the system's
- * own check, which also fetches a root that the store does not hold yet. 0 when the system trusts it. -1
- * elsewhere. */
+/* Windows only: checks a server's certificate chain (DER, the server's own first) for host with the system's own
+ * check, which also fetches a root that the store does not hold yet. 0 when the system trusts it. -1 elsewhere. */
 int hn_verify_server(const unsigned char *const *der, const size_t *len, int n, const char *host);
 
 #endif

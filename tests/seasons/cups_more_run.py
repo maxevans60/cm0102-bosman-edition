@@ -7,7 +7,7 @@ Usage:
 
 Each run is a season jump of tests/seasons/rules_report_check.py with the nations of its cups selected. The checks
 read the "cupmore" lines of the rules report (src/recomp_rt/win/season_super_cups.c: file, year, clubs, rounds,
-stages, groups, knockout, winners) and the log (docs/research/2026-10-18-cups-more.md).
+stages, groups, knockout, winners) and the log.
 
 The runs:
     i2023   October 2023, changing rules on, 2023/24 to 2024/25, Italy: the Supercoppa Italiana has four clubs and

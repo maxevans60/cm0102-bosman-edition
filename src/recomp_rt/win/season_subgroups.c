@@ -1,43 +1,4 @@
-/* The subgroups shape, game part (season_subgroups.h; 0.7.4 slice 11, item S14).
- *
- * How the original makes a league's fixtures. League::create_fixtures 0x6835c0 has two paths: a round robin
- * (0x683ac9), or a fixed list at +0xea when the year word +2 of its first entry equals the league's year +0x40
- * (0x68382e..0x68383d). Entry d * (clubs / 2) + i of the list is match i of match day d (0x6838ef..0x683906), +8 the
- * home club id and +0xc the away club id (0x683914..0x68391a), dated by match day d of the round table +0xba (0x41
- * bytes a day, +0xa9 days; 0x6839f8..0x683a10); the list is freed after (0x683aa1..0x683abe) and +0xea cleared. A
- * League_Stage's constructor 0x68b100 calls it too (0x68b3b9), so a group of a tier (SpaSecondB's groups, 0x857210)
- * makes its fixtures the same way. An entry with one club twice is no match: the wrap of FIXTURE_MANAGER::add_fixture
- * 0x5aa680 does not add it (fixture_season_end.c), as for the two zones of the Argentine second division (0.7.3 item
- * 291). The fixture takes its competition, stage and year from the league (0x683708..0x68379b), so a fixture of a
- * group's list goes to the group's table.
- *
- * Phase 1. The wrap of 0x6835c0 gives a group of a subgroups season the list of phase 1: each subgroup a round robin
- * on r1 of the round table's days, spread over the days before the last r2 (season_subgroups_days), byes on the
- * others. The subgroups: a club of the real season takes its real subgroup while there is room
- * (season_spa_groups_sub), the others by their places in the original's compare of the group deals 0x53fd40 (the city's
- * latitude, inference; the real subgroups were regional), then the club id: the same clubs always make the same
- * subgroups, also after a load.
- *
- * Phase 2. After League::update_for_date 0x6847c0 (season_split.c), on the first day that every club has played its
- * phase 1, the table is sorted (League::sort_table 0x6827d0, with the order below), each club's section comes from its
- * place in its subgroup, and create_fixtures runs once more with the list of phase 2 on the last r2 days of the round
- * table (a copy whose other days are no TV days: the type byte +0xb 3 makes the original move matches for TV,
- * 0x683e73..0x683ea6). Days that are past move on together, so that the first is tomorrow (as the split engine).
- *
- * The state. The section of each club is kept in its row's position array (row +9, +0xa7 bytes, init_table_row
- * 0x687570): the last byte holds 0x70 + the section once phase 2 is made. The sort writes only index played - 1
- * (0x682b0f) and a club plays fewer matches than +0xa7, so the byte stays, and the League save keeps the rows and their
- * arrays (League::save_to_temp_file 0x6891c0, League_Stage::save_to_file 0x68ca40). The save format does not change.
- *
- * The table order (+0xa3, 0 for the points): a comparator of two rows that keeps each subgroup (phase 1) or section
- * (phase 2) together, as the split engine's (League::sort_table calls it before the points, 0x683248..0x683255 and
- * 0x683438..0x683454). +0xa3 is not saved, so a load sets it again (season_load.c).
- *
- * The end of the table. League::check_complete 0x689ad0 wants each row's played count to reach +0xa7 (38 for 20 clubs
- * that meet twice; 0x689b47..0x689b58). A club plays 2 x (subgroup - 1) + 2 x (the clubs of the other subgroup in its
- * section): rt_league_played_target gives 0 (complete) once every club has played its own count.
- *
- * Only a season game with play-offs on (season_playoffs_on) and RECOMP_SUBGROUPS not off. */
+/* The subgroups shape, game part (season_subgroups.h; 0.7.4 slice 11, item S14). */
 #include "win.h"
 #include "../rt_host.h"
 #include "season_change.h"
@@ -120,9 +81,7 @@ static uint32_t hint;                   /* season_subgroups_owner_hint */
 void season_subgroups_owner_hint(uint32_t league) { hint = league; }
 
 /* The league object of a group: the object of its record id in the competition table (a League_Stage of a tier holds
- * the tier's record, 0x857496), or 0. At a new game the constructors run before the table is filled: then a league
- * other than a League_Stage is its own owner, and a League_Stage of the record of the league that its builder named
- * (season_subgroups_owner_hint; League_Stage::League_Stage 0x68b100 keeps no parent). */
+ * the tier's record, 0x857496), or 0. */
 static uint32_t owner_of(uint32_t obj)
 {
     uint32_t rec = readable(obj) ? rd32(g_mem, obj + OBJ_RECORD) : 0, table = rd32(g_mem, COMP_OBJECTS);
@@ -182,7 +141,7 @@ static int mark_at(uint32_t obj, uint32_t row)
 }
 
 /* Fills g from the object: the clubs, their subgroups (the deal compare, then the id) and, when every row holds the
- * mark, their sections. Calls the game (the compare): not from inside a sort. */
+ * mark, their sections. */
 static int fill(uint32_t obj, Group *g)
 {
     memset(g, 0, sizeof *g);
@@ -440,8 +399,7 @@ uint32_t season_subgroups_fixtures(uint32_t league)
 static void log_order(uint32_t obj, Group *g);
 
 /* The fixtures of phase 2: create_fixtures once more with the list on the last rr days of a copy of the round table.
- * The call also runs League::draw_team_order 0x686a70 (0x683703), which reorders the table rows and seeds the random
- * numbers (0x686b34), as at the start of every season; the table is sorted again after it. 1 when the list was played. */
+ * */
 static int fixtures2(uint32_t obj, const Group *g, const int *sec, const SubgroupsPlan *p, int r1, int rr,
                      const char *file, int year)
 {
@@ -528,9 +486,7 @@ static void make_phase2(uint32_t obj, const SeasonSubgroups *s, Group *g)
     int rr = rounds2(s, g->n);                  /* the days that phase 1 left (season_subgroups_fixtures) */
     int made = r2 > 0 && r2 <= rr && fixtures2(obj, g, sec, &p, r1, rr, file, year);
     if (rt_unwinding) return;
-    /* The state: each row's last position byte. With no phase 2 (no days left, or the list not played) the sections
-     * stand on phase 1 alone and the table ends there (NO2), so the season still closes; the log line says FAULT, as
-     * a real season always has the days. */
+    /* The state: each row's last position byte. */
     for (int i = 0; i < g->n; i++) {
         uint32_t row = row_at(obj, i), at = rd32(g_mem, row + ROW_POSITIONS);
         int k = index_of(g, rd32(g_mem, row)), len = (int16_t)rd16(g_mem, obj + OBJ_MATCHES);
@@ -551,8 +507,8 @@ static void make_phase2(uint32_t obj, const SeasonSubgroups *s, Group *g)
     fprintf(stderr, ", %d match days\n", made ? r2 : 0);
 }
 
-/* One line of the sections of the rows in table order ("0001..."), once a fill: after phase 2 is made, and on the first
- * day after a load. tests/seasons/spa_playoffs_run.py reads that each section stays together across a save. */
+/* One line of the sections of the rows in table order ("0001..."), once a fill: after phase 2 is made, and on the
+ * first day after a load. tests/seasons/spa_playoffs_run.py reads that each section stays together across a save. */
 static void log_order(uint32_t obj, Group *g)
 {
     if (g->logged || !g->made) return;
@@ -591,8 +547,7 @@ static void update_one(uint32_t league)
     make_phase2(league, s, g);
 }
 
-/* A league and its League_Stages (+0x43 2, the League save's type, 0x68992f..0x6899b5) of its own record: the groups of
- * a tier are its stages, and their day is the league's (League::update_for_date runs each stage's, 0x6848ee..0x6848f8). */
+/* A league and its League_Stages. */
 void season_subgroups_update(uint32_t league)
 {
     if (!on() || !readable(league)) return;

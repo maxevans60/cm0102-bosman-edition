@@ -1,8 +1,4 @@
-/* Test of the Irish calendar move (gap row 2 of 0.7.2, src/recomp_rt/win/season_calendar.c): the state of an edition,
- * the shift of the league template, the cut of the short season, the dates of the cups, the award day and the
- * labels. Pure: no game memory.
- *
- * Usage: season_calendar_test */
+/* Test of the Irish calendar move. */
 #include "season_calendar.h"
 #include "season_template.h"
 
@@ -21,10 +17,7 @@ static int at(int base, int year, int month, int day)
     return season_template_day(base, year - base, season_calendar_doy(year, month, day));
 }
 
-/* The class's dates of edition 2002 as the game made them (run-logs ire2003 run1, leg00: "league sizes: ire_prm
- * template 2002: class 34" and "ire_first template 2002: class 36"): IrePrm::create_schedule 0x639e90 makes 34 dates
- * for 3 meetings, IreFirst::create_schedule 0x634f40 36, Sundays with a Tuesday or two (0x68a160 moves each date to its
- * weekday). */
+/* The class's dates of edition 2002 as the game made them. */
 static const int PRM_2002[][3] = {
     {2002,8,18}, {2002,8,25}, {2002,9,8}, {2002,9,15}, {2002,9,22}, {2002,9,29}, {2002,10,6}, {2002,10,13},
     {2002,10,20}, {2002,10,27}, {2002,11,3}, {2002,11,10}, {2002,11,17}, {2002,11,24}, {2002,12,1}, {2002,12,8},
@@ -83,8 +76,7 @@ int main(void)
               k ? "first" : "prm", before);
     }
 
-    /* The FAI Cup in calendar years: final nearest 26 October (2003: first round 25 May, final 26 October). Class
-     * dates of IreChalCup::create_round_table 0x634360 (draw, match of each round). */
+    /* The FAI Cup in calendar years: final nearest 26 October (2003: first round 25 May, final 26 October). */
     int fai[12], out[12];
     for (int base = 2003; base <= 2010; base++) {
         int src[12] = {at(base, base, 11, 1), at(base, base, 11, 28), at(base, base, 12, 6), at(base, base + 1, 1, 9),

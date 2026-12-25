@@ -266,8 +266,8 @@ static void screen(void)
             failures++;
         }
     }
-    /* A name that two nations share has a row per file and a neutral row: a competition whose file is not known gets the
-     * neutral text, even when exactly one of the files is held, never the text of another nation. */
+    /* A name that two nations share has a row per file and a neutral row: a competition whose file is not known gets
+     * the neutral text, even when exactly one of the files is held, never the text of another nation. */
     {
         static const struct TurkishEra shared[] = {
             {"Premier Division", 2001, 2027, "Irish", "eng_prm"}, {"Premier Division", 2001, 2002, "Northern", "rus_prm"},
@@ -419,8 +419,7 @@ int main(void)
     tr_from_utf8(six, sizeof six, "çÖü€Ж");
     if (strcmp(six, "\xe7\xd6\xfc\x80?")) { puts("FAIL 1252 bytes"); failures++; }
 
-    /* The key of an English text: as the lookup 0x66fbb0, without braces and spaces. The hash is the one of
-     * tools/turkish/export_batch.py (FNV-1a of "" and "a"). */
+    /* The key of an English text: as the lookup 0x66fbb0, without braces and spaces. */
     char key[64];
     tr_lookup_key("{}Say \\\"Ok\\\" to %s ?\\n", key, sizeof key);
     if (strcmp(key, "Say\"Ok\"to%s?\n")) { puts("FAIL lookup key"); failures++; }

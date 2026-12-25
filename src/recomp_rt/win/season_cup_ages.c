@@ -1,24 +1,5 @@
 /* The last tie-break of the Taça da Liga groups: the lowest average age of the players a club fielded in its group
- * matches (0.8.3, issue 173, decision 5 of docs/research/2026-12-07-portugal-russia-083.md). The real rule from 2015/16
- * (en season pages, "Tiebreakers": goal difference, goals scored, then the lowest average age; 2016/17, 2018/19 and
- * 2022/23 inferred). The game ranks a group by points, goal difference and goals (season_cup_forms_game.c make_table).
- *
- * - The players: PlayerStats::record_match 0x7c0d70, thiscall (fixture, MatchData), reads the two sides of the match
- *   data: side 0 the fixture's home club (+0x1c), side 1 its away club (+0x20) (0x7c0e5c..0x7c0e65); slot k of side s at
- *   +0x190 + 1573 s + 0x49 k (0x7c0fbf..0x7c0fe9, 0x7c131f), 20 slots (0x7c1322), +0 the staff index and +4 the player
- *   index, -1 for none (0x7c0fff..0x7c1010); a slot after the eleventh counts only when its +0x32 is not 0xff, the
- *   substitute came on (0x7c0ff0..0x7c0ff9). The staff row is [0xae23bc] + 0x6e x index (0x7c1016..0x7c1025), its
- *   birth day of the year at +0x10 and year at +0x12. season_cup_ages_match runs at the wrap of 0x7c0d70
- *   (season_nl_stats.c), before the original, and only reads.
- * - The order: League::sort_table 0x6827d0 puts the stage's +0xa3 into the comparators' global [0xb67a00] (0x68287c..
- *   0x682884); its qsort callback 0x683210 calls that order first and compares the points only when it gives 0
- *   (season_split.c). The order here gives 0 unless the two rows are level on points, goal difference and goals.
- * - The engine's end of a match calls record_match at 0x6b613a; the table may sort before the ages of that match are in,
- *   so the forms sort a group stage again with the order just before they read its places (season_cup_ages_sort). The
- *   qsort callback 0x683210 calls the order with (row a, row b) and takes a value other than 0 as the answer
- *   (0x68323f..0x683263).
- * - A save keeps the sums in its part bosman_cup_ages.dat (season.c); +0xa3 is not saved (season_split.c), and the sort
- *   before the read sets it again. */
+ * matches (0.8.3, issue 173, decision 5 of the research notes). */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -154,8 +135,7 @@ static int younger(int edition, uint32_t a, uint32_t b)
     return l < r ? -1 : l > r;
 }
 
-/* The order (+0xa3, cdecl (row a, row b)): below 0 when row a goes first. The rows: +0 the club, the section of the
- * stage's +0xad: +0x19 the points, +0x15 goals for, +0x17 against (league_compare_table_rows 0x683210). */
+/* The order (+0xa3, cdecl (row a, row b)): below 0 when row a goes first. */
 static void order_body(void)
 {
     uint32_t a = rt_arg(0), b = rt_arg(1), st = rd32(g_mem, SORTED_LEAGUE), cup = taca_of_stage(st);

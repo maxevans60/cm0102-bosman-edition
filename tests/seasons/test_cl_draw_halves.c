@@ -1,13 +1,4 @@
-/* The halves of the Champions League group draw (fault F525, season_cl_halves.h).
- *
- * run_draw is the original's draw of the halves and the groups as EuropeanCup::draw_phase1_groups 0x585290 reads
- * (0x585528..0x5856c3), with the same random calls in the same order. With guard 0 it is the original. With guard 1
- * the pick and the half of a club come from clh_pick and clh_half. For 100000 random sets of 32 clubs (4 pots of 8, nations of
- * up to 4 clubs, so partners in earlier pots) and the same random numbers, the test checks:
- *   1. a draw that the original finishes comes out the same with the guard (every half, every group);
- *   2. a draw that the original does not finish (a club put in no group: the empty group row) finishes with the guard,
- *      when a draw can be finished at all from the start (clh_go of the empty state);
- *   3. enough sets fail in the original and enough pass, so that the test means something. */
+/* The halves of the Champions League group draw. */
 #include "season_cl_halves.h"
 
 #include <stdio.h>

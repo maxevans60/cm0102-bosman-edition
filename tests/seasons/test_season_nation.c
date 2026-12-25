@@ -1,14 +1,5 @@
 /* Test of the nation rules lookup (0.6.0 slice 17, src/recomp_rt/win/season_nation.c and the table
- * season_nation_table.c that tools/seasons/encode_rules.py makes).
- *
- * The checks: the fold of the rows of a nation up to a season (a row of "keep" leaves the earlier rule, the
- * rules stay after the last row), the English windows of 2002/03 (two windows from the first season with FIFA
- * windows) and of 2023/24 (14 June to 1 September, 1 January to 1 February), the Brexit flag from 2020/21, the
- * German non-European limits of 2004 to 2006, the Turkish limits of 2001 and 2013, a nation with no windows
- * (Sweden to 2003), the nation lookup, the global of each nation, and that the table is in order. With a rules table
- * (argument 1), the foreign player rules of a format file of version 2 (Bosman Editor G5): from the start year on, the
- * file's nation rows replace the table's four foreign player values of their nation, and the windows and the permit
- * rule stay the table's. */
+ * season_nation_table.c that tools/seasons/encode_rules.py makes). */
 #include "season_nation.h"
 #include "season_rules.h"
 
@@ -99,8 +90,7 @@ static void format_checks(const char *path)
     CHECK(s.squad_non_eu == SEASON_NATION_NONE, "cleared: Germany 2010 has no limit");
 
     /* Ireland after its calendar move (season_kind_nation.c): the table's rows and the file's rows count by the row
-     * season (the game season less one). A file row of 2004 gives its values from game season 2005. (The table's Irish
-     * rows hold the same four values in every season, so this test cannot show where the table is cut.) */
+     * season (the game season less one). */
     SeasonNationState ire04;
     season_nation_state_at("Republic of Ireland", 2004, 1, &ire04);
     body[0] = 0;
@@ -200,8 +190,8 @@ int main(int argc, char **argv)
     season_nation_state("Brazil", 2023, &s);
     CHECK(s.squad_foreign == 9, "Brazil 2023: %d", s.squad_foreign);
 
-    /* Croatia (issue 135): all foreigners count to 2012/13 (4 fielded in 2007/08); from 2013/14 only players
-     * not of the EU or EEA (HNS Glasnik 28/2013): 6, 8 from 2017/18, 6 from 2019/20, 5 from 2026/27. */
+    /* Croatia (issue 135): all foreigners count to 2012/13 (4 fielded in 2007/08); from 2013/14 only players not of
+     * the EU or EEA (HNS Glasnik 28/2013): 6, 8 from 2017/18, 6 from 2019/20, 5 from 2026/27. */
     season_nation_state("Croatia", 2012, &s);
     CHECK(s.squad_foreign == 4 && s.squad_non_eu == SEASON_NATION_KEEP, "Croatia 2012: %d %d", s.squad_foreign, s.squad_non_eu);
     season_nation_state("Croatia", 2013, &s);
@@ -213,8 +203,7 @@ int main(int argc, char **argv)
     season_nation_state("Croatia", 2026, &s);
     CHECK(s.squad_non_eu == 5 && s.squad_foreign == SEASON_NATION_NONE, "Croatia 2026: %d %d", s.squad_non_eu, s.squad_foreign);
 
-    /* The match squad record under a state (bytes +0..+2 foreign, +3..+5 non-EU, 0xff none). Croatia's filler
-     * 0x518620 writes 4 foreign at +0; the lookup 0x8cf6b0 with the collapse flag moves it to +2 (0x8cf794). */
+    /* The match squad record under a state (bytes +0..+2 foreign, +3..+5 non-EU, 0xff none). */
     {
         uint8_t rec[6] = {4, 0xff, 0xff, 0xff, 0xff, 0xff};
         season_nation_state("Croatia", 2020, &s);
@@ -309,10 +298,7 @@ int main(int argc, char **argv)
                   r->win[w].ed >= 1 && r->win[w].ed <= 31 && r->win[w].em >= 1 && r->win[w].em <= 12,
                   "row %d: window %d out of range", i, w);
     }
-    /* Open item 258 (gap row 2 of 0.7.2): the Irish windows after the calendar move. The rows hold the real season
-     * of the year after their season (row 2004/05 "2005"), so while the move is on, the season S of the game reads
-     * row S - 1 from 2003 (season_nation_row_season). 2003 and 2004 are not stated: the game's own window stays
-     * (IRELAND_RULES 0x63c210: 10 May to 31 January, 0x63c2e4..0x63c30f). 2005: 7 January to 4 March and July. */
+    /* Open item 258 (gap row 2 of 0.7.2): the Irish windows after the calendar move. */
     CHECK(season_nation_row_season("Republic of Ireland", 2005, 1) == 2004 &&
           season_nation_row_season("Republic of Ireland", 2003, 1) == 2002 &&
           season_nation_row_season("Republic of Ireland", 2002, 1) == 2002 &&

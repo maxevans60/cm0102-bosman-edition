@@ -1,14 +1,4 @@
-/* The finances of any club (0.8.0 slice 30, issue 218; docs/research/2026-12-02-screen-extras-0.8.0.md).
- *
- * The info tab of the club screen 0x460590 asks 0x600c90 (club, 0, 1), "is this a club of the manager who has the
- * turn", at two places: 0x46066f keeps or drops a finance view, 0x4608ea adds Finances, Income and Expenditure to
- * the View list. Both calls get yes for any club side. The view input stores the view number only. The finance
- * record comes from 0x5a0590, the one a B team shares with its senior side, and every club has one. The views
- * read it: the transfer budget 0x598800 runs with no player and no pending deals, which writes nothing and
- * draws no random number. So no money and no news change.
- *
- * Every other call of 0x600c90 keeps the original's answer. A national team has no finances. The club of another
- * human manager stays private. Option any_club_finances, on by default. */
+/* The finances of any club (0.8.0 slice 30, issue 218; docs/research/2026-12-02-screen-extras-0.8.0.md). */
 #include "win.h"
 #include "options.h"
 
@@ -41,8 +31,8 @@ static int other_human_at(uint32_t club)
     return (int32_t)rd32(g_mem, m) >= (int32_t)rd32(g_mem, STAFF_COUNT) - 16;
 }
 
-/* 1 when another human manager has the club, or the senior side of a B team, whose finance record the B team
- * shares (0x5a0590: 0x540a50 with the flag 0). */
+/* 1 when another human manager has the club, or the senior side of a B team, whose finance record the B team shares
+ * (0x5a0590: 0x540a50 with the flag 0). */
 static int other_human(uint32_t club)
 {
     if (other_human_at(club)) return 1;

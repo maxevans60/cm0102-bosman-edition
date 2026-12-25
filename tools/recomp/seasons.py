@@ -4,7 +4,7 @@ The original starts every game in 2001/02 and writes 2001, 2002 and 2003 as cons
 Each entry of PATCHES names the address of one instruction, the constant it holds and the C expression that
 replaces it. rt_season_year is the start year of the game (src/recomp_rt/win/season.c): 2001 in the base game,
 so every replaced instruction gives the original's result there. INSNS replaces a whole instruction, as in
-widescreen.py. The evidence for each address is in docs/research/2026-10-17-first-season-branches.md
+widescreen.py. The evidence for each address is in the research notes
 (0.6.0 slice 11).
 """
 
@@ -94,7 +94,7 @@ PATCHES = {
     0x669876: (0x9EB024, "rt_season_text_format(0x9eb024u)"),
 
     # Slice 26: the club competitions outside UEFA (src/recomp_rt/win/season_kind_club_world.c, evidence in
-    # docs/research/2026-10-18-club-world-idle.md, section 5). In a season game:
+    # the research notes, section 5). In a season game:
     0x929D9E: (2, "rt_club_world_step(2u)"),    # WorldClubChamp::start_new_season: one edition a year
     0x797DBE: (2, "rt_oceania_step(2u)"),       # OceaniaClubChamp::start_new_season: one edition a year
     0x929C39: (1, "rt_club_world_month(1u)"),   # WorldClubChamp::set_up_rules: start date Date(5, 1, year)
@@ -151,7 +151,7 @@ PATCHES = {
     0x57B255: (0xC, "(4u * rt_intl_euro_ko(esi, 3u))"),            # stage news: round record of stage[ko]
 
     # World Cup qualifying from the 2026 cycle (0.6.0 slice 29, win/season_wcq26.c; evidence in
-    # docs/research/2026-10-19-world-cup-48.md, "Qualifying"). Each gives the original's value outside the gate (a
+    # the research notes, "Qualifying"). Each gives the original's value outside the gate (a
     # section whose campaign +0x40 + 2 is a World Cup of 48 teams, in a season game). this in the register named.
     0x921098: (0x4, "rt_wcq26_south_america_direct(esi, 4u)"),     # set_up_rules 0x921040: direct places, 6
     0x92164E: (0x6, "rt_wcq26_south_america_bound(esi, 6u)"),      # 0x921630: FA expectation bound, 8 (issue 282)
@@ -200,7 +200,7 @@ PATCHES = {
     # the knockout of 16. With 48 teams stage[0..10] are groups B to L and stage[11] the knockout of 32.
     # rt_intl_wc_teams gives the team count (32 in the original), rt_intl_wc_ko the knockout stage index (7).
     # Both give the original's value in the base game and for an edition of 32 teams. this is in esi or ecx.
-    # Evidence: docs/research/2026-10-19-world-cup-48.md. The flags of the compares are read by the jumps after
+    # Evidence: the research notes. The flags of the compares are read by the jumps after
     # them only (0x92ccf5 and 0x92cea5 by two jumps, both on the same compare).
     0x92BFF0: (0x20, "rt_intl_wc_teams(esi, 0x20u)"),              # ctor: calloc count of the slot array
     0x92BFFA: (0x20, "rt_intl_wc_teams(esi, 0x20u)"),              # ctor: slot room +0x38

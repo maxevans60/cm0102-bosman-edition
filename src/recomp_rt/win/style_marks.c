@@ -243,7 +243,6 @@ struct StyleDb {
     uint32_t list_n;
 };
 
-
 /* The file of the folder by its name, without regard to case, as the game finds its files. */
 static uint8_t *read_file(const char *dir, const char *name, long *size)
 {

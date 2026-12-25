@@ -3,21 +3,7 @@
 
 #include "database.h"
 
-/*
- * Key ids of index.cpp. The original keeps 1,284 globals, at
- * 0x9cf178..0x9d0524 and 0xb63c9c..0xb63d00, one for each record that its
- * code names, such as England or Europe. FUN_00601a40 sets 1,282 of them to
- * -1, then matches each row of six tables by name (_stricmp, ASCII case
- * only) against fixed chains of names and stores the row in the global of
- * the first equal name of each chain. A later row with the same name wins.
- * The port keeps them in g_key_ids, in the order of their addresses
- * (src/cm3/key_ids_table.c, made by tools/research/gen_key_ids.py). The
- * The names are not in the repo: each chain entry holds the address of its
- * name in the image of the player's cm0102.exe (exe_image.h), which must be
- * loaded before key_index_match or key_index_set. The
- * enums below name the ones that the port reads so far, and the arrays
- * g_key_nations and g_key_continents copy them.
- */
+/* Key ids of index.cpp. */
 
 #define KEY_ID_COUNT 1284
 
@@ -96,21 +82,12 @@ enum key_continent {
 extern s32 g_key_nations[KEY_NATION_COUNT];
 extern s32 g_key_continents[KEY_CONTINENT_COUNT];
 
-/*
- * The nation loop (0x60420d, which calls FUN_0060d810 for each row) and the
- * continent loop (0x604278) of FUN_00601a40, over g_nations and
- * g_continents. Sets the named key ids to -1 first.
- */
+/* The nation loop (0x60420d, which calls FUN_0060d810 for each row) and the continent loop (0x604278) of
+ * FUN_00601a40, over g_nations and g_continents. */
 void key_index_match(void);
 
-/*
- * FUN_00601a40, the key ids at the end of the database load: every reset
- * key id to -1, then the colours, nations, club comps (without the 127
- * reserve rows), continents, staff comps and clubs. Left out: the names of
- * the eng.lng file when DAT_009b5984 is set (0x603c52, not for the shipped
- * data), and the log line and error box for each key id that stays -1
- * (0x6043ac..0x60ba6e; none with the shipped data).
- */
+/* FUN_00601a40, the key ids at the end of the database load: every reset key id to -1, then the colours, nations,
+ * club comps (without the 127 reserve rows), continents, staff comps and clubs. */
 void key_index_set(void);
 
 /* The nation of a key id, or NULL when the id is -1. */

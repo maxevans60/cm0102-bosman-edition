@@ -1,39 +1,4 @@
-/* Rule kind "nation" of the season change (season_change.h; 0.6.0 slice 17): the transfer windows, the foreign
- * player limits and the work permit rule of a nation, from the structured table that tools/seasons/encode_rules.py
- * makes (season_nation.h). Evidence and the texts the encoder cannot read: docs/research/2026-10-17-season-rules-17.md.
- *
- * The game's objects (docs/research/2026-10-16-sweep-rulebooks.md section 3, sweep-season-end.md section 4):
- * - TRANSFER_MANAGER [0xde1f54] holds 28 rules objects at +0x8ac (setup_transfer_rules 0x8d2e27..0x8d2f78): the
- *   European one first, then one for each nation. A rules object (TRANSFER_RULES::TRANSFER_RULES 0x8e84a0):
- *   +4 the window records (12 bytes each), +8 their count (byte), +9 the rules id, +0xa the nation record, +0x12
- *   the scope (1 nation), +0x13 the cap of foreign players a club may hold, +0x14 the cap of non-EU players
- *   (can_sign_player 0x8e8560 refuses a signing at the cap; 0xff turns the check off, 0x8e8614).
- * - A window record is a start bound and an end bound of 6 bytes: rules id, window index, weekday (0xff none),
- *   day, month (0 to 11), 1 for the start bound and 0 for the end bound (England's constructor 0x579c03..0x579c2f).
- * - The manager keeps a sorted table of pointers to every bound (+0x8a4, count +0x8a8; qsort 0x945333 with the
- *   comparator 0x8e5590) for the deadline news (update_transfer_window_news 0x8c6bc0). The kind makes it again
- *   as setup_transfer_rules does, after it changes a window.
- * - The match squad limits are in a 42-byte record that the lookup 0x8cf6b0 (thiscall: fixture, record, flag)
- *   fills through the nation's rules object: bytes +0..+2 foreign, +3..+5 non-EU, 0xff for none
- *   (2026-10-16-foreign-and-tactics-positions.md). The kind runs after the lookup and gives the slot that is set
- *   the number of the table, only for a fixture of a first division. It adds no limit that the game does not
- *   have: a limit in a slot that is not set stays as the game has it. A table rule of non-EU players with no
- *   foreign limit changes the kind of the game's foreign limit (Croatia from 2013/14, issue 135;
- *   season_nation_squad_record).
- * - Work permits: TRANSFER_MANAGER::player_needs_work_permit 0x8c7560 (thiscall: player, club, flag; ret 0xc)
- *   asks 0x53d740 (player, 0) whether the player is of the EU and stops when he is. With the flag set it returns 1
- *   for every other player at once (0x8c760d); with the flag clear it looks for a permit in the list (0x8c7650).
- *   Inference: the flag marks a new signing, the other calls ask about a player who is already at the club.
- *   After Brexit (Q249 keeps the real rules, R10) the kind answers 1 for a player of the EU who is not a citizen
- *   of the UK or Ireland, when the flag is set and the club is of a nation with the rule, from 1 January 2021.
- *   The players already in a squad are not asked again with the flag, so they stay, as the real transition did.
- * - Portugal keeps its own non-EU signing limit (6, 5, 4 by division) in PORTUGAL_RULES::can_sign_player 0x7d3ef0
- *   and can_make_offer 0x7d4040, not in +0x14. With sign_non_eu "none" (from 2006/07, issue 121) the kind lifts it
- *   for clubs of the Liga and the Liga de Honra (the section "Portugal's own non-EU limit" below).
- *
- * It acts only in a season game (start year not 2001, or changing rules on); the base game and
- * RECOMP_SEASON_CODE=off keep the original's rules (Q342). The rules are those of the start year with changing
- * rules off, else of the last season point. RECOMP_SEASON_NATION_LOG=1 prints each change. */
+/* Rule kind "nation" of the season change. */
 #include "win.h"
 #include "native.h"
 #include "season.h"
@@ -72,8 +37,7 @@
 #define NEEDS_PERMIT 0x008c7560u
 #define BREXIT_YEAR 2021
 
-/* The state of a nation in a season of the game: Ireland after its calendar move reads the row of its real season
- * (season_nation_row_season, open item 258). */
+/* The state of a nation in a season of the game. */
 static int state_in(const char *nation, int season, SeasonNationState *out)
 {
     return season_nation_state_at(nation, season, season_rules_moved("ire_prm"), out);
@@ -146,8 +110,8 @@ static void put_bound(uint8_t *p, int id, int index, int day, int month, int sta
     p[5] = (uint8_t)start;
 }
 
-/* The records the nation should have: regular windows from the table, and for a nation with a partial flag the
- * window of index 2 that the game keeps (Italy: free transfers only, 0x661520). Returns the count. */
+/* The records the nation should have: regular windows from the table, and for a nation with a partial flag the window
+ * of index 2 that the game keeps (Italy: free transfers only, 0x661520). */
 static int build_records(uint32_t rules, const SeasonNationState *st, int partial, uint8_t *out, int room)
 {
     int count = 0;
@@ -240,15 +204,7 @@ static int apply_windows(const SeasonNation *n, uint32_t rules, const SeasonNati
     return 1;
 }
 
-/* The foreign cap +0x13 that means no limit: 50, the base value of TRANSFER_RULES::TRANSFER_RULES (0x8e84df), the
- * 50 squad slots that both checks count. 0xff is not "no limit" there: can_sign_player 0x8e8560 skips its count at
- * 0xff (0x8e8614), but can_make_offer 0x8e8800 has no such test and compares the count with the cap as signed bytes
- * (0x8e89ab jg), so 0xff reads as -1 and refuses every offer for a foreign player with code 0x14, also at a club with
- * no foreign player (Turkey 2011/12 and 2012/13; the nations whose offers end in 0x8e8800: Japan by 0x666f90,
- * South Korea and Russia by their vtables 0x96cfec and 0x96f340; Germany's offers go through 0x424eb0 to its own
- * signing check, vtable +0x10 at 0x424f32, so 50 changes there only a squad of 50 foreign players, which
- * 0x8e8662 now refuses). The non-EU cap +0x14 is read only by
- * can_sign_player, which skips it at 0xff (0x8e8704), so "none" stays 0xff there. */
+/* The foreign cap +0x13 that means no limit. */
 #define CAP_FOREIGN_NONE 0x32u
 
 static void apply_caps(const SeasonNation *n, uint32_t rules, const SeasonNationState *st)
@@ -293,16 +249,14 @@ static void apply_some(int season, const char *only)
 static void apply_all(int season) { apply_some(season, NULL); }
 
 /* Ireland's season for its rules after a load: the edition of IrePrm when its February change came after the last
- * season point (open item 258), else 0. Only with changing rules on: off, the start season's rules stay (Q232). */
+ * season point (open item 258), else 0. */
 static int ireland_ahead(int season)
 {
     int ie = season_calendar_edition();
     return season_changing_rules() && season_rules_moved("ire_prm") && ie > season ? ie : 0;
 }
 
-/* Open item 258: after its calendar move Ireland changes season on 20 February (season_calendar.h). Its rules of the
- * real season S then hold from that change, so the first window of S (2005: 7 January to 4 March) is open from it and
- * the July window follows; the season point in June gives the same row again. */
+/* Open item 258: after its calendar move Ireland changes season on 20 February (season_calendar.h). */
 static void nation_entry(const SeasonChange *c)
 {
     if (!active() || !season_changing_rules() || c->entry != 20 || !season_rules_moved("ire_prm") || c->season < 2003)
@@ -432,8 +386,7 @@ static void nation_loaded(int start_year)
 {
     (void)start_year;
     if (!active()) return;
-    /* A load between Ireland's February change and the season point: Ireland takes the rules of its new edition (open
-     * item 258), the other nations those of the season. */
+    /* A load between Ireland's February change and the season point. */
     int season = current_season(), ie = ireland_ahead(season);
     if (!ie) {
         apply_all(season);
@@ -472,10 +425,8 @@ typedef struct {
 static FileNation file_cache[256];
 static int file_cached;
 
-/* The nation of the competition class file in the season (the first table row of the file, after the table its
- * last row: the after-table rule, 0.6.2 fault 60), and whether it is the nation's first division. A limit with a
- * number acts in the first division only; "no limit" acts in every competition of the nation, as the English
- * filler 0x579c50 sets the limit of 3 for all of them. */
+/* The nation of the competition class file in the season (the first table row of the file, after the table its last
+ * row: the after-table rule, 0.6.2 fault 60), and whether it is the nation's first division. */
 static const SeasonNation *file_nation(const char *file, int season, int *top)
 {
     static int made_at = -1;                    /* the rows changed (a format file, Bosman Editor G3): start again */
@@ -537,17 +488,7 @@ RT_WRAP(008cf6b0, restriction_lookup)
 
 /* ---- Portugal's own non-EU limit at a signing (issue 121) ---- */
 
-/* PORTUGAL_RULES::can_sign_player 0x7d3ef0 and PORTUGAL_RULES::can_make_offer 0x7d4040 keep their own non-EU
- * limit in a local, not in the rules object's cap +0x14: 6 when the club's division record (club +0x57) is the
- * competition of [0x9cf60c] (0x7d3f35, 0x7d41aa, 0x7d42ca), 5 for [0x9cf610] (0x7d3f4a), else 4. Both first ask
- * TRANSFER_RULES::check_window 0x8e8e50 (closed: code 9, 0x7d4027, 0x7d4384), then count the non-EU players of
- * the club's 50 squad slots and refuse with code 0x15 when the count passes the limit (0x7d4010, 0x7d436b).
- * Every other path ends in the base check, 0x8e8560 for a signing and 0x8e8800 for an offer, with the same
- * arguments; the offer path with no extra players and another club (0x7d4395) calls the base check alone.
- * From 2006/07 the Liga and the Liga de Honra have no limit (sign_non_eu "none"). The wraps call the original;
- * when it refuses a club of those two divisions and the window is open, its answer was the Portuguese limit or the
- * base check's own, so the answer under the rule is the base check's. The base check resets the offer's player
- * iterator (0x8e888d) and check_window writes only its out argument, so a second call changes no state. */
+/* PORTUGAL_RULES. */
 #define PT_LIGA 0x009cf60cu
 #define PT_HONRA 0x009cf610u
 #define CLUB_DIVISION 0x57u
@@ -576,8 +517,8 @@ static const char *portugal_division(uint32_t club)
     return id == rd32(g_mem, PT_LIGA) ? "liga" : id == rd32(g_mem, PT_HONRA) ? "honra" : NULL;
 }
 
-/* 1 when the season rule lifts the Portuguese limit for the club: rules on, sign_non_eu "none", and the club in
- * the Liga or the Liga de Honra (the divisions of the 30 June 2006 decision). */
+/* 1 when the season rule lifts the Portuguese limit for the club: rules on, sign_non_eu "none", and the club in the
+ * Liga or the Liga de Honra (the divisions of the 30 June 2006 decision). */
 static int portugal_no_limit(uint32_t club)
 {
     if (!active() || !portugal_division(club)) return 0;
@@ -603,10 +544,8 @@ static void portugal_recheck(uint32_t self, uint32_t date, uint32_t base, int n,
     cpu.eax = r;
 }
 
-/* Test log (RECOMP_SEASON_NATION_LOG) only: a refusal with the window open that the base check would let through
- * was the Portuguese limit's. The base check writes no global; it may stop part way through the offer's list of
- * extra players (0x8e88c7), and every reader of that list resets it first (0x7d40c4, 0x8e888d). The out code is put
- * back. */
+/* Test log (RECOMP_SEASON_NATION_LOG) only: a refusal with the window open that the base check would let through was
+ * the Portuguese limit's. */
 static void portugal_log_kept(uint32_t self, uint32_t date, uint32_t base, int n, const uint32_t *args, uint32_t out,
                               const char *what)
 {
@@ -623,8 +562,8 @@ static void portugal_log_kept(uint32_t self, uint32_t date, uint32_t base, int n
                 current_season());
 }
 
-/* Test log only: the non-EU players of each club of the Liga and the Liga de Honra, counted as 0x7d3f8b does
- * (the 50 squad slots +0xd7, a person of id below [0xae2364], foreign 0x53d980 and not of the EU 0x53d740). */
+/* Test log only: the non-EU players of each club of the Liga and the Liga de Honra, counted as 0x7d3f8b does (the 50
+ * squad slots +0xd7, a person of id below [0xae2364], foreign 0x53d980 and not of the EU 0x53d740). */
 #define CLUB_COUNT 0x00ae235cu
 #define PERSON_COUNT 0x00ae2364u
 #define IS_FOREIGN 0x0053d980u
@@ -665,11 +604,7 @@ static void portugal_log_counts(const char *when)
     }
 }
 
-/* Test only (RECOMP_TEST_PT_SIGN=1, issue 121): the signing check of a 7th non-EU player. The Liga club with the
- * most non-EU players gets non-EU players of other clubs in its empty squad slots until it holds 6, the rules
- * object's can_sign_player (vtable +0x10, 0x7d3ef0) is asked about one more on day 200 (in the window of 1 June to
- * 1 September, 0x7d3df0), and the slots are put back. The original refuses with code 0x15; under a season rule of
- * no limit the base check answers. The game's state is the same after the test, except what the checks write. */
+/* Test only (RECOMP_TEST_PT_SIGN=1, issue 121): the signing check of a 7th non-EU player. */
 static void portugal_test_sign(void)
 {
     const SeasonNation *pt = season_nation_find("Portugal");
@@ -726,15 +661,7 @@ static void portugal_test_sign(void)
             "for one more answers %u code 0x%x\n", current_season(), win_str(club + 4u), held, best, got, fn, r, code);
 }
 
-/* Test only (RECOMP_TEST_SIGN=<nation>[,<nation>...], issues 200 and 205): one foreign signing by the first division
- * club (TOP_KEYS: Poland and Turkey) of the nation that holds the fewest foreign players, then by the one that
- * holds the most. The player is the first foreign player (0x53d980 to the
- * club's nation) of a club of another nation. On day 200 the rules object of the club's nation (as 0x8ced40 and
- * 0x8cffd2 find it: +0xa the club's nation +0x53) is asked through its own entries: can_sign_player (vtable +0x10)
- * and can_make_offer (vtable +0xc) with an offer of that player to the club and no other players (offer +4 none, +8
- * the buyer's id, +0xc the player's id; 0x8e8845, 0x8e8849, 0x8e8882). Each answer is 1 (allowed) or 0 with the
- * code (0x14: the club holds the most foreign players, 0x15: non-EU, 9: no window). The game's state is the same
- * after the test, except what the checks write. */
+/* Test only. */
 /* The first divisions of the test: g_key_club_comp_polish_first_division and g_key_club_comp_turkish_premier_division
  * (the division that keeps Turkey's cap, 0x8e85a7). */
 static const struct { const char *nation; uint32_t key; } TOP_KEYS[] = {{"Poland", 0x9cf858u}, {"Turkey", 0x9cf8d8u}};
@@ -876,10 +803,7 @@ RT_WRAP(007d4040, portugal_can_make_offer)
     uint32_t self = cpu.ecx, a[4];
     for (int i = 0; i < 4; i++) a[i] = rd32(g_mem, cpu.esp + 4u + 4u * (uint32_t)i);
     int out_was = readable(a[3]) ? (int)rd16(g_mem, a[3]) : -1;
-    /* The club whose division the rule reads: the club argument. When it is the offer's club (offer +8, 0x7d4142)
-     * the original takes that club's division too. When it is another club, the original counts the squad of the
-     * player's own club (0x7d42ef) but takes the division of the offer's club (0x7d42b3); the rule lifts the limit
-     * by the division of the club the check is about, so a lower division seller keeps its limit. */
+    /* The club whose division the rule reads: the club argument. */
     uint32_t club = a[1];
     o_007d4040();
     if (rt_unwinding || cpu.eax) return;
@@ -895,8 +819,8 @@ static int32_t nation_id_of(const char *name)
     return n ? (int32_t)rd32(g_mem, n->key_global) : -2;
 }
 
-/* The nation of the club has the work permit group of the game: player_needs_work_permit answers 0 at once for
- * a club whose nation byte +0x76 is not 14 (0x8c75ed), so no permit exists there. */
+/* The nation of the club has the work permit group of the game: player_needs_work_permit answers 0 at once for a club
+ * whose nation byte +0x76 is not 14 (0x8c75ed), so no permit exists there. */
 #define NATION_GROUP 0x76u
 #define PERMIT_GROUP 14
 
@@ -912,8 +836,7 @@ static const char *uk_permit_nation(uint32_t club)
     return NULL;
 }
 
-/* The year from which the Brexit rule holds, from 1 January: 2021. The test variable RECOMP_SEASON_BREXIT_YEAR
- * moves it, so a control run has signings before the date (season_rules17_run.py). */
+/* The year from which the Brexit rule holds, from 1 January: 2021. */
 static int brexit_year(void)
 {
     static int year;
@@ -923,7 +846,6 @@ static int brexit_year(void)
     }
     return year;
 }
-
 
 /* The table name of a player's nationality (k 0: +0x1a, k 1: the second one at +0x1e), or NULL. */
 static const char *nationality_of(uint32_t player, int k)
@@ -936,18 +858,8 @@ static const char *nationality_of(uint32_t player, int k)
     return NULL;
 }
 
-/* The callers of player_needs_work_permit 0x8c7560 (call site, flag; return address = site + 5), read from the
- * .text of 3.9.68. The rule acts where a signing is decided:
- *   offer checks, flag 0 (the player has no permit in the list): transfer_manager_offer_needs_work_permit
- *     0x8c7470 at 0x8c74a9 and 0x8c7539, TRANSFER_MANAGER::check_offer_work_permits 0x8c7690 at 0x8c7704 and
- *     0x8c7872. The first is called from 0x8c31a4, the second from 0x8c6951 and 0x8cbcb3.
- *   complete_accepted_contract_offer 0x8c38b0 at 0x8c3902, flag 1: when it answers 1 the manager asks
- *     is_work_permit_granted 0x8c7950 (0x8c391b), the game's own permit decision, and a refusal ends the signing.
- * Left alone: update_work_permit_on_move 0x8c7e20 (0x8c7e5d, flag 1: the permit is stamped when a player moves);
- * the AI scout and shortlist loops (0x7b4450, 0x7b495d, 0x7b4f43, 0x7b5095, 0x7b6e99, 0x83fddd, 0x843249,
- * 0x843a4d, flag 1); the screens (0x45ccd4, 0x45eb85, 0x484bec, 0x87d9f2, 0x88939a); the contract manager
- * (0x4ceb41, 0x4d24bb); and match selection scoring (0x6dcb32, 0x6e5d60, 0x6e5ebc, 0x6e834c, 0x6e8456,
- * 0x72639f), which must not drop players who are already at a club. */
+/* The callers of player_needs_work_permit 0x8c7560 (call site, flag; return address = site + 5), read from the .text
+ * of 3.9.68. */
 extern const uint32_t rt_site_permit_offer_a, rt_site_permit_offer_b, rt_site_permit_check_a, rt_site_permit_check_b,
     rt_site_permit_complete, rt_site_permit_decide;      /* tools/recomp/callsites.py: the build checks each call */
 
@@ -976,8 +888,8 @@ RT_WRAP(008c7560, player_needs_work_permit)
         if (!rt_unwinding) cpu = saved;
         if (rt_unwinding) return;
         if (eu) {
-            /* F546 (0.8.10): an EU player who already plays at a club of a UK nation keeps no permit, as a player with
-             * settled status needed no endorsement. The game has no arrival date, so his club stands for it. */
+            /* F546 (0.8.10): an EU player who already plays at a club of a UK nation keeps no permit, as a player
+             * with settled status needed no endorsement. */
             int rule = season_brexit_blocks(nation, current_season(), (int16_t)rd16(g_mem, GAME_DATE + 2), brexit_year(), 1,
                                             nationality_of(player, 0), nationality_of(player, 1));
             if (rule && uk_permit_nation(rd32(g_mem, player + 0x39u)) != NULL) {
@@ -1004,15 +916,14 @@ RT_WRAP(008c7560, player_needs_work_permit)
 }
 
 /* TRANSFER_MANAGER::is_work_permit_granted 0x8c7950, thiscall (player, nation, record, 0, 0), ret 0x14; the third
- * argument is the record that 0x4cc9e0 gives. It answers 1 when the permit is granted: the completion goes on
- * (0x8c3920 jne). The wrap logs the answer at the completion of a signing. */
+ * argument is the record that 0x4cc9e0 gives. */
 void o_008c7950(void);
 RT_WRAP(008c7950, is_work_permit_granted)
 {
     uint32_t ret = rd32(g_mem, cpu.esp), player = rd32(g_mem, cpu.esp + 4), buy_nation = rd32(g_mem, cpu.esp + 8);
     o_008c7950();
     /* RECOMP_PERMIT_STATS=1 (test only): one line for each decision of a signing, for the counts of
-     * tests/seasons/permit_brexit_run.py. The player's own club (+0x39) tells if he already plays in the UK. */
+     * tests/seasons/permit_brexit_run.py. */
     if (!rt_unwinding && ret == rt_site_permit_decide && getenv("RECOMP_PERMIT_STATS") && readable(player)) {
         uint32_t own = rd32(g_mem, player + 0x39u);
         const char *own_nation = readable(own) ? uk_permit_nation(own) : NULL, *buy = "other";

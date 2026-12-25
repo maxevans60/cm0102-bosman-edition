@@ -1,8 +1,4 @@
-/* ctest season_uefa_league (0.6.0 slice 25): the league phase draw of season_uefa_league_draw.c. For many
- * seeds and nation mixes, with 8 matches (4 pots of 9) and 6 matches (6 pots of 6): each club has its matches,
- * half at home, its opponents by pot (8: two of each pot, one at home; 6: one of each pot, one at home of each
- * pot pair), no opponent twice, each club once on each match day, and the nation rules when the draw keeps them.
- * Then the knockout bracket: each place 9 to 24 and 1 to 8 once, in its pairs. */
+/* ctest season_uefa_league (0.6.0 slice 25): the league phase draw of season_uefa_league_draw.c. */
 #include "season_uefa_league.h"
 
 #include <stdio.h>
@@ -89,9 +85,7 @@ static void check_draw(const SeasonLeagueDraw *d, const int *nation, int days, c
     }
 }
 
-/* Decision L8 of the 0.7.3 spec: the pots of season_league_pots keep both nation rules in every draw. The clubs of
- * the largest nations stand together at the top of the seed order, the worst case for one pot. A nation of 7 is the
- * most that 8 matches can hold: k clubs play 8k matches against the 36 - k others, who each meet at most two. */
+/* Decision L8 of the 0.7.3 spec: the pots of season_league_pots keep both nation rules in every draw. */
 static void check_pots(void)
 {
     static const int CLUSTER[][6] = {{7, 0, 0, 0, 0, 0}, {7, 6, 0, 0, 0, 0}, {6, 5, 5, 4, 0, 0}, {5, 5, 4, 4, 4, 3}};

@@ -1,6 +1,6 @@
 """Club counts of TurSecondB that become run-time values for the Turkish Category B in three groups (Summer 2002,
 spec docs/specs/2026-10-24-summer-2002-db-spec.md slice 5). Runtime: src/recomp_rt/win/season_tur_groups.c.
-Evidence: docs/research/2026-10-24-summer-2002-turkish-groups.md.
+Evidence: the research notes.
 
 TurSecondB::create_table 0x9002c0 sizes its table for 10 rows (push 0x24e at 0x9002cd, the object in edi from
 0x9002c9) and stores 10 at 0x9002d2. create_group_stage 0x900780 (the object in esi from 0x90079e) allocates 10 club

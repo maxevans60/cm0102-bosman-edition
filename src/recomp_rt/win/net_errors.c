@@ -1,5 +1,4 @@
-/* The texts of network failures (0.7.0 slice 7, #45): see net_errors.h. Each text says what went wrong, then what
- * to do next. The words follow GLOSSARY.md ("Network play"). */
+/* The texts of network failures (0.7.0 slice 7, #45): see net_errors.h. */
 #include "net_errors.h"
 
 #include <stdio.h>

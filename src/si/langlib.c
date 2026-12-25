@@ -13,11 +13,7 @@ const char *langlib_version(void)
     return "3.9.68"; /* 0xad4394 */
 }
 
-/*
- * The loop at 0x66f7fe that builds the format for vsprintf. Where the
- * original reads past the end of a format with a "<" note that has no ">",
- * the port stops at the end.
- */
+/* The loop at 0x66f7fe that builds the format for vsprintf. */
 static void strip_notes(char *out, const char *s)
 {
     s32 k = 0, j = 0;

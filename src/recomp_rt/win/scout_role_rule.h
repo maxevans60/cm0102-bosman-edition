@@ -1,5 +1,5 @@
 /* The test of the rule option scout_role_offers (issue 234, scout_role_rule.c): may this person be offered the scout
- * role. No game memory, so ctest scout_role tests it alone. */
+ * role. */
 #pragma once
 
 /* Club job +0x3d and nation job +0x28 of a staff row (staff_can_take_job 0x4cb990 reads both). */

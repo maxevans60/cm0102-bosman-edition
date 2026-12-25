@@ -406,6 +406,7 @@ b, strong { color: var(--ink); }
           <li>The whole game from the 2008 free release, with the last official patch, 3.9.68.</li>
           <li>A database for every season from 2001/02 to 2026/27, from the Choose Season screen: the official 3.9.68 data, our own Summer 2002, Summer 2004 and Summer 2006, and the CM 01/02 Update Team's databases. You can add a database folder of your own.</li>
           <li>Widescreen at 1280 × 800, in a window you can resize. The old 800 × 600 layout is one setting away.</li>
+          <li>A Dark skin, with every screen in dark colours, sharp text and a 2D pitch of all 22 players on the match screen. Classic, the game's own look, is the default.</li>
           <li>One Mac app for Apple silicon and Intel, macOS 11 or later.</li>
           <li>An installer for 64-bit Windows 10 and 11.</li>
           <li>One AppImage for 64-bit Linux, which also runs on the Steam Deck in desktop mode.</li>
@@ -420,20 +421,29 @@ b, strong { color: var(--ink); }
 </section>
 
 <!-- One "New in" section, for the newest release. At the next release, its list folds into All releases as a closed panel with the same id. -->
-<section class="screen" id="news-0816" aria-labelledby="news-0816-title">
+<section class="screen" id="news-090" aria-labelledby="news-090-title">
   <div class="inner">
-    <h2 class="bar" id="news-0816-title">New in <em>0.8.16</em></h2>
-    <p class="lead" data-in>Version 0.8.16 came out in December 2026. It fixes faults of the Turkish language and a fault of the original game.</p>
+    <h2 class="bar" id="news-090-title">New in <em>0.9.0</em></h2>
+    <p class="lead" data-in>Version 0.9.0 came out in December 2026. It adds a Dark skin with sharp text, and a match screen with a 2D pitch, a replay of each goal and a momentum graph. Classic stays the default.</p>
     <div class="preview">
+      <figure class="mock real" data-in>
+        <img src="assets/bosman_skin_dark.png" width="2048" height="1280" alt="The match screen in the Dark skin: the 22 players on a 2D pitch, the newest commentary line under it, and the momentum graph and match events at the right." loading="lazy">
+        <figcaption>The Match page of the Dark skin.</figcaption>
+      </figure>
       <div class="release">
         <div class="panel" data-in>
           <h3 class="sub">What it adds</h3>
           <ul class="adds">
-            <li>Turkish names that the game stores, such as the friendly cup, are saved in English and shown in Turkish. A load repairs a save from 0.8.14, except some one-word names.</li>
-            <li>Fix of an original game fault: the same start could play two ways. A new game, and possibly a saved game, can play differently from 0.8.15.</li>
-            <li>A new Turkish game starts with Turkey as the default nation, so it differs from a new English game.</li>
-            <li>The attribute Flair is now &Ouml;zel Yetenek in Turkish.</li>
-            <li>Turkish text fixes for nationality words, competition names, the Olympic Games and word endings.</li>
+            <li>A Skin row on the Graphics tab of Bosman Edition Options: Classic, the game's own look, or Dark. It acts at once. At the first start, a screen shows a match in both so you can pick one.</li>
+            <li>Dark draws every screen in dark colours, with the text sharp at the full resolution of the window.</li>
+            <li>In Dark, each match opens on a new Match page: a large 2D pitch with all 22 players, the referee and the ball, the newest commentary line, the match events and a momentum graph.</li>
+            <li>After a goal, the 2D pitch plays the end of the attack again, at Fast and slower commentary speeds.</li>
+            <li>Corners, free kicks, penalties, fouls, cards, injuries and substitutions show on the pitch, and the teams change ends at half time. The pitch can fade out while the match clock runs on with nothing new in the commentary.</li>
+            <li>A Commentary page with the commentary, the goals and cards, a small pitch and the momentum graph of the whole match.</li>
+            <li>League tables in Dark mark the places for Europe, promotion and relegation, and the rows slide to their new places after a result.</li>
+            <li>Click sounds in Dark, when the game's sound is on.</li>
+            <li>The Dark skin only draws. Matches, results and saves are the same in Classic and in Dark.</li>
+            <li>Fix: with Rating decimals on, the Player Ratings view at 800 &times; 600 shows every rating.</li>
           </ul>
         </div>
       </div>
@@ -637,6 +647,7 @@ b, strong { color: var(--ink); }
     <div class="release history">
     <div class="panel" data-in>
       <ul>
+        <li><b>0.9.0</b> (December 2026): a Dark skin with sharp text, a Match page with a 2D pitch of all 22 players, a replay of each goal, a Commentary page and a momentum graph.</li>
         <li><b>0.8.16</b> (December 2026): Turkish fixes and a fix of an original game fault.</li>
         <li><b>0.8.15</b> (December 2026): fixes for Turkish names in later seasons, competition names and some English words.</li>
         <li><b>0.8.14</b> (December 2026): Turkish as a language, a key to report a bad Turkish line, and two fixes.</li>
@@ -672,6 +683,16 @@ b, strong { color: var(--ink); }
       </ul>
     </div>
       <div class="faq more notes" data-in>
+        <details id="news-0816"><summary>Version 0.8.16 in full</summary>
+          <p>Version 0.8.16 came out in December 2026. It fixes faults of the Turkish language and a fault of the original game.</p>
+          <ul class="adds">
+            <li>Turkish names that the game stores, such as the friendly cup, are saved in English and shown in Turkish. A load repairs a save from 0.8.14, except some one-word names.</li>
+            <li>Fix of an original game fault: the same start could play two ways. A new game, and possibly a saved game, can play differently from 0.8.15.</li>
+            <li>A new Turkish game starts with Turkey as the default nation, so it differs from a new English game.</li>
+            <li>The attribute Flair is now &Ouml;zel Yetenek in Turkish.</li>
+            <li>Turkish text fixes for nationality words, competition names, the Olympic Games and word endings.</li>
+          </ul>
+        </details>
         <details id="news-0812"><summary>Version 0.8.12 in full</summary>
           <p>This release adds ways to find players, new options and fixes. Version 0.8.12 came out in December 2026.</p>
           <ul class="adds">
@@ -956,9 +977,11 @@ b, strong { color: var(--ink); }
         <p>Only with the <code>inflation</code> rule option on. Wages, fees and club income then grow each July by a table of the real growth. A new game gives the database wages of players and staff the wage factor of the start season once: 1.00 in 2001/02 and 7.08 in 2026/27. Club cash from the database stays as it is.</p></details>
       <details><summary>How do I update the game?</summary>
         <p>From 0.8.4, the game checks once a day at start for a new version and shows a notice on the start screen. On Mac and Windows, click Update now: the game downloads the new version, checks it, installs it and starts again. On Linux, click Download and replace the AppImage. To update from 0.8.3 or older, download the new version and install it as above. On Windows, run the new Setup.exe over the old one. Your saves, settings and databases stay as they are. To turn the check off, set Check for updates to Off on the Network tab of Bosman Edition Options.</p></details>
+      <details><summary>How do I switch between the Classic and Dark skins?</summary>
+        <p>Open Bosman Edition Options from Setup Game or from Game Options, and pick Skin on the Graphics tab. The change shows at once. You can also change the line in <code>settings.txt</code> in the save folder to <code>skin = dark</code> or <code>skin = classic</code>. In a network game, only the host gets the 2D pitch, because the host's computer plays the match.</p></details>
       <details><summary>How do I get the 800 × 600 layout back?</summary>
         <p>Open Bosman Edition Options from Setup Game or from Game Options, and set Display mode to Classic. Then start the game again. You can also change the line in <code>settings.txt</code> in the save folder to <code>display = classic</code>.</p></details>
-      <details><summary>Which settings can I change in version 0.8.16?</summary>
+      <details><summary>Which settings can I change in version 0.9.0?</summary>
         <p>Open Bosman Edition Options from Setup Game or from Game Options in the side bar, or open <code>settings.txt</code> in the save folder. Each option has one line in the file, and a switch takes <code>on</code> or <code>off</code>. Each option, its default and what it does:</p>
         <p>The rule options are off by default. Each has a row on the Rules tab of Bosman Edition Options and a line in <code>settings.txt</code>, for example <code>inflation = off</code>. The line sets the default of the next new game. A game keeps the rule options it started with, and its rows on the Rules tab are grey. Two rows can have a button in a running game on your own computer: Repair for Long game repair, and Turn on or Repair for the manager style option.</p>
         <!-- options:begin (made by options_doc from options.c and rules_list.h: build/options_doc --write site/index.html) -->
@@ -981,6 +1004,7 @@ b, strong { color: var(--ink); }
           <li>Table colours, <code>table_colours = off</code> (or <code>on</code>). Colours the position of each club in league tables by its European, promotion, play-off or relegation place, with a line under each European group. Overall view only.</li>
           <li>Rating decimals, <code>rating_decimals = off</code> (or <code>on</code>). Shows the match ratings of a match you play with one decimal, such as 5.6, on the match screens.</li>
           <li>Plain background, <code>plain_background = off</code> (or <code>on</code>). Draws a black background in place of the pictures behind the screens, so that text is easier to read.</li>
+          <li>Skin, <code>skin = classic</code> (or <code>dark</code>). Classic is the game's own look. Dark draws the game in dark colours with crisp text, and adds the momentum graph, the 22 players, the goal replay and a full-size 2D view to the match screen.</li>
         </ul>
         <p>The Game tab:</p>
         <ul>
@@ -1031,6 +1055,7 @@ b, strong { color: var(--ink); }
           <li>Database, <code>database = 3.9.60</code> (or <code>3.9.68</code>, <code>3.9.65</code>). The data set of a new game: 3.9.60, 3.9.65, 3.9.68 or folder:&lt;name&gt; for a folder in Databases. The Choose Season screen sets it.</li>
           <li>Season, <code>season = 2001/02</code> (or <code>2002/03</code>, <code>2003/04</code>, <code>2004/05</code>, <code>2005/06</code>, <code>2006/07</code>, <code>2007/08</code>, <code>2008/09</code>, <code>2009/10</code>, <code>2010/11</code>, <code>2011/12</code>, <code>2012/13</code>, <code>2013/14</code>, <code>2014/15</code>, <code>2015/16</code>, <code>2016/17</code>, <code>2017/18</code>, <code>2018/19</code>, <code>2019/20</code>, <code>2020/21</code>, <code>2021/22</code>, <code>2022/23</code>, <code>2023/24</code>, <code>2024/25</code>, <code>2025/26</code>, <code>2026/27</code>). The season of a new game, 2001/02 to 2026/27. The Choose Season screen sets it.</li>
           <li>Skip this version, <code>skip_version = </code>. The version that Skip this version of the update notice hides. The notice then names only a newer version. Empty means none is skipped.</li>
+          <li>Skin screen, <code>skin_intro = </code>. The version whose first-start screen offered a new skin. The screen writes it, so that it shows once. Empty means it did not show yet.</li>
         </ul>
         <p>The Rules tab, Contracts and transfers:</p>
         <ul>
@@ -1122,7 +1147,7 @@ b, strong { color: var(--ink); }
     <img src="assets/logo-sm.png" width="647" height="335" alt="Championship Manager Season 01/02: Bosman Edition" loading="lazy">
     <p>CM 01/02 Bosman Edition is an unofficial fan project. Not affiliated with or endorsed by Sports Interactive, SEGA, Eidos or Square Enix. The download includes the game files from the 2008 free release. Logo from the 2001 manual.</p>
     <ul>
-      <li><a href="https://github.com/maxevans60/cm0102-bosman-edition">Source on GitHub</a></li>
+      <li><a href="https://github.com/maxevans60/cm0102-bosman-edition">Project on GitHub</a></li>
       <li><a href="https://github.com/maxevans60/cm0102-bosman-edition/releases">All releases</a></li>
       <li><a href="status.html">Fault tracker</a></li>
       <li><a href="https://github.com/maxevans60/cm0102-bosman-edition/issues">Report a problem</a></li>

@@ -1,51 +1,4 @@
-/* The picker of the Assistant drop-down (#12, assistant.c). Research:
- * docs/research/2026-10-15-assistant-pick-inventory.md.
- *
- * The original picks a team only inside a match (0x6db500, 0x6dbc50): it needs the match object and
- * draws random numbers. So the runtime picks the team itself, from the game's own data, and draws no
- * random numbers. It then stores the team with the game's own calls (0x896fe0, 0x896a90, 0x897760), as
- * the original's pick does.
- *
- * The slots are those of the player's active tactic (tactic +0x12d, a position mask per slot), so the
- * formation stays. A player's fit for a slot is the lower of his rating for the position and his
- * rating for the side, from the position ratings of the player data (1 to 20). A player's score in a
- * slot is the average of the key shown attributes of the slot's position times that fit, divided by 20
- * (Max, Q138 to Q140, 2026-10-15). The shown attributes come from the game's getter 0x5431e0 (1 to 20),
- * as the squad screen shows them for the player's own club. The getter does not apply the screen's
- * mask of unknown attributes (0x543280); best XI (picker_compute_view) applies it, so a pick for another
- * club uses only the values the screen shows (Q108, Q111). Current ability is not used: on Max's Yeovil save it put Weale in goal over
- * D. Williams (Agility 20), because fixed attributes such as Agility, Jumping and Technique do not feed
- * current ability. The eleven is the assignment of the highest total
- * value over all slots, found exactly with the Hungarian method (Q130). A player with a fit below 10
- * plays only when no free player has 10 or more for the slot (Q131). The subs then come from the players
- * left over, by the same rule. picker_compute picks without writing (best XI uses it, Q132);
- * picker_pick also stores the pick. 0.3.0 filled one slot at a time, and its swap pass never brought in
- * a bench player: on Max's Yeovil save Warner (a natural DR) sat on the bench.
- *
- * Candidates: the players of the squad (club +0xd7, reserve-team players too, Q134) whom the squad
- * screen shows as able to play the next match. 0x45cbe0 is the screen's own test (0x459b3d): not
- * injured, not loaned out, not banned, not away with a national team and eligible for the competition.
- * A slot of a player who fails it shows red. The virtual players are never candidates: a staff id at or
- * above the staff count [0xae2364] is a temporary row that VIRTUAL_STAFF tops up a short squad with
- * (0x90d4f0 for the club a human views, 0x90d2f0 for a fixture) and takes away again (0x90d6b0, 0x90d860).
- * The squad list shows him grey (0x45b984) and a match counts only the real players of a side (0x6dbaa1).
- * 0.6.0 picked them: on a new game as Barnsley the virtual "Cooper, J" took ML, and Continue Game then
- * said "You have only selected ten outfield players" (0.6.1 item 7).
- * - best: all candidates.
- * - match_fit: the candidates with condition 90% or more. When too few, the fittest of the others join.
- * - under_21: first the candidates under 21. The empty slots then get the best older players.
- * The candidates of the first group come before all others (weight below), so a slot takes a player from
- * outside the group only when no player of the group can take it with a fit of 10 or more (Q142).
- *
- * Goalkeeper slot: as in the original (0x6e2000, research section "scorer"), a player with a goalkeeper
- * rating below 10 (player data +0x0f) never takes a slot that allows a goalkeeper (position bit 0x1).
- * So no outfield player goes in goal. When no young keeper exists, the best older one takes the slot.
- * With no keeper at all, the slot stays empty.
- *
- * No daily update: the getters for condition (0x62c590), injury (0x62c400) and the squad test (0x45cbe0)
- * first run the daily fitness update 0x62c680, which draws random numbers and changes the player. During
- * the pick the runtime wraps 0x62c680 and skips it, so the pick only reads what the records hold. A
- * record that no screen has updated today shows the value of its last update. */
+/* The picker of the Assistant drop-down (#12, assistant.c). */
 #include "options.h"
 #include "win.h"
 #include "pick_score.h"
@@ -82,13 +35,10 @@ _Static_assert(SLOTS + MAX_SUBS <= PICK_SLOTS, "a Pick holds the eleven and the 
 #define ABLE 10
 #define KNOWN 0x543280u          /* cdecl (viewer manager, staff, index): 0 when the viewer's screens hide it */
 
-/* The positions of the substitutes. The original draws them at random (0x6dd108); the runtime uses a
- * fixed list: GK, D, M, M, F, then M, D, F, M. */
+/* The positions of the substitutes. */
 static const uint16_t sub_masks[MAX_SUBS] = {0x1, 0x4, 0x10, 0x10, 0x40, 0x10, 0x4, 0x40, 0x10};
 
-/* Position bits of a mask and the rating byte of the player data for each (0x5b7d20, 0x6e2f20):
- * GK, sweeper, D, DM, M, AM, F. Sides: 0x80 left (+0x18), 0x800 right (+0x17), 0x100, 0x200, 0x400
- * centre (+0x19). */
+/* Position bits of a mask and the rating byte of the player data for each (0x5b7d20, 0x6e2f20). */
 /* (the position bits and rating bytes are in position_keys.h) */
 
 static uint32_t call_this(uint32_t fn, uint32_t self, int n, const uint32_t *args)
@@ -127,15 +77,10 @@ static uint32_t next_fixture(uint32_t club)
     return fixture;
 }
 
-/* Set during picker_compute: the wrap of 0x62c680 skips the daily fitness update. The store of
- * picker_pick runs without it: its calls (0x896fe0, 0x896a90, 0x897760, 0x6e1cf0) do not reach the
- * daily update or the random numbers (research, section "store"). */
+/* Set during picker_compute: the wrap of 0x62c680 skips the daily fitness update. */
 static int picking;
 
-/* Planning views (0.8.0 slice 20, issue 79), set by best_xi.c around its own calls only (picker_plan), so the
- * Assistant's pick and the stars never see them. injured_fit: the squad test counts an injured player as fit
- * (the wrap of 0x62c400 below answers "not injured" during the test 0x45cbe0). leave_grey: a player who cannot
- * play for another reason (away with a national team, a ban, a loan, the competition's rules) is not listed. */
+/* Planning views. */
 static int plan_injured_fit, plan_leave_grey, ignore_injury;
 void picker_plan(int injured_fit, int leave_grey)
 {
@@ -145,8 +90,7 @@ void picker_plan(int injured_fit, int leave_grey)
 
 void o_0062c400(void);
 
-/* Injury::get_player_injury_status, thiscall (staff), ret 4: 2 is injured (0x62c400 pseudocode). Only while the
- * picker runs the squad test for a planning view, the answer is 0, fit. Else the original. */
+/* Injury::get_player_injury_status, thiscall (staff), ret 4: 2 is injured (0x62c400 pseudocode). */
 RT_WRAP(0062c400, injury_status)
 {
     if (ignore_injury) {
@@ -184,10 +128,7 @@ static int by_condition(const void *a, const void *b)
     return x->staff < y->staff ? -1 : x->staff > y->staff;
 }
 
-/* The fit of a player for a slot mask, 1 to 20: the lower of the position and the side rating. For D or
- * DM with a side, the wing-back rating (+0x16) counts as a position rating, as in the original's scorer
- * 0x6e2f20. When bit is not NULL it gets the position bit of the mask whose rating gives the fit (the
- * first on a tie; D or DM for the wing-back rating). */
+/* The fit of a player for a slot mask, 1 to 20: the lower of the position and the side rating. */
 static int fit_bit(const Candidate *c, uint16_t mask, uint16_t *bit)
 {
     uint8_t r[PK_RATINGS];     /* +0x0f to +0x19: position, wing-back and side ratings (position_keys.h pk_fit) */
@@ -208,11 +149,8 @@ static int role_of(const Candidate *c, uint16_t mask, int *f)
          : ROLE_FC;
 }
 
-/* The value of a player in a slot: the sum of the key attributes of the position times fit times 60
- * divided by their count (5 or 6), an exact integer. The score shown is value / 1200: the average of the
- * key attributes times fit / 20. -1 when the player cannot take the slot: a goalkeeper slot needs a
- * goalkeeper rating of 10 or more. PICK_UNSCORED when every key attribute is hidden from the viewer: he
- * has no score, and ranks after every player with one (rank_of). */
+/* The value of a player in a slot: the sum of the key attributes of the position times fit times 60 divided by their
+ * count (5 or 6), an exact integer. */
 static int value(const Candidate *c, uint16_t mask)
 {
     if ((mask & 1) && rd8(g_mem, c->data + 0x0f) < ABLE) return -1;
@@ -222,12 +160,8 @@ static int value(const Candidate *c, uint16_t mask)
 
 static int rank_of(int v) { return pick_rank(v); }
 
-/* The order of a pick, as weights of one player in one slot: an empty slot is worst, then a player with a
- * fit below 10, then a player from outside the pick's first group (kinds 2 and 3), then the score. Each
- * step outweighs any sum of the steps below it, so the best total first fills every slot it can, then
- * takes the fewest players with a fit below 10 (Q131), then the fewest from outside the first group
- * (Q142), then the highest score. So a player with a fit below 10 plays only when no free player, of any
- * group, has 10 or more for that slot: else the swap would lower the count of such players. */
+/* The order of a pick, as weights of one player in one slot: an empty slot is worst, then a player with a fit below
+ * 10, then a player from outside the pick's first group (kinds 2 and 3), then the score. */
 #define W_OUT 1000000LL          /* more than 20 slots x 20 x 20 x 60 */
 #define W_LOW (W_OUT * 21)
 #define W_EMPTY (W_LOW * 21)
@@ -242,8 +176,8 @@ static long long weight(const Candidate *c, int first, uint16_t mask)
     return r - 1 - (fit(c, mask) < ABLE ? W_LOW : 0) - (first ? 0 : W_OUT);
 }
 
-/* The assignment of rows (slots) to columns of the highest total weight, exactly: the Hungarian method
- * on the cost -weight (rows <= columns, O(rows^2 x columns)). col_of[r] is the column of row r. */
+/* The assignment of rows (slots) to columns of the highest total weight, exactly: the Hungarian method on the cost
+ * -weight (rows <= columns, O(rows^2 x columns)). col_of[r] is the column of row r. */
 static void hungarian(int rows, int cols, long long w[][COLUMNS], int *col_of)
 {
     long long u[SLOTS + 1] = {0}, v[COLUMNS + 1] = {0}, minv[COLUMNS + 1];
@@ -306,7 +240,7 @@ static void assign(const Candidate *c, int n, const int *first, const uint16_t *
     assign_rows(c, n, first, masks, row_slot, rows, taken, team);
 }
 
-/* The pick: the eleven first, the best assignment of all candidates (Q130). The subs then come from the
+/* The pick: the eleven first, the best assignment of all candidates. The subs then come from the
  * players left over, by the same rule. */
 static void solve(const Candidate *c, int n, const int *first, const uint16_t *masks, int slots, int *team)
 {
@@ -315,9 +249,7 @@ static void solve(const Candidate *c, int n, const int *first, const uint16_t *m
     assign(c, n, first, masks, SLOTS, slots, taken, team);      /* MAX_SUBS <= SLOTS */
 }
 
-/* The best of the 11 slots for a player: the slot of his highest value (score), on a tie the higher fit
- * (Q156). Gives the fit there, and in *mask the position bit that gives it with the slot's side bits.
- * Returns the value there (-1 when no slot takes him). */
+/* The best of the 11 slots for a player: the slot of his highest value (score), on a tie the higher fit. */
 static int best_slot(const Candidate *c, const uint16_t *masks, int *best_fit, uint16_t *mask)
 {
     int best = -1, best_rank = -1;
@@ -335,8 +267,8 @@ static int best_slot(const Candidate *c, const uint16_t *masks, int *best_fit, u
     return best;
 }
 
-/* The bench of a pick (Pick.bench): the subs in slot order, then the other candidates by their best value,
- * then by staff address (a fixed order on every system). */
+/* The bench of a pick (Pick.bench): the subs in slot order, then the other candidates by their best value, then by
+ * staff address (a fixed order on every system). */
 static void bench(const Candidate *c, int n, const uint16_t *masks, int slots, const int *team, Pick *out)
 {
     int in_team[50] = {0}, order[50], values[50], k = 0;
@@ -380,12 +312,8 @@ static void staff_name(uint32_t staff, char *out, size_t size)
                   second ? (const char *)(g_mem + second) : "");
 }
 
-/* The one rule for an attribute that another club's player shows to a viewer, for best XI, squad depth and
- * the comparison: the value that the player's screens show (0x5431e0, 1 to 20), or 0 when the game hides
- * it from the viewer's manager. The game's test 0x543280 reads the masking flag [0x9cc270] itself, and
- * answers "shown" at once when the flag is 0, when there is no unknown-player table [0xae2a60], or when the
- * viewer does not hide the player. The viewer 0 hides nothing. 0x543440, the profile's getter, calls the
- * same 0x543280 and then 0x543540, which 0x5431e0 also reaches, so this gives the profile's numbers. */
+/* The one rule for an attribute that another club's player shows to a viewer, for best XI, squad depth and the
+ * comparison. */
 int picker_attribute_known(uint32_t viewer, uint32_t staff, uint32_t k)
 {
     uint32_t q[3] = {viewer, staff, k};
@@ -400,8 +328,8 @@ int picker_shown_attribute(uint32_t viewer, uint32_t staff, uint32_t k)
     return (int)(v > 20 ? 20 : v);
 }
 
-/* The best XI rating of any player in his best position, 1 to 20, from the attributes that the viewer's screens
- * show, or 0 when there is none (search_marks.c). It draws nothing and updates nothing. */
+/* The best XI rating of any player in his best position, 1 to 20, from the attributes that the viewer's screens show,
+ * or 0 when there is none (search_marks.c). */
 int picker_best_rating(uint32_t viewer, uint32_t staff)
 {
     static const uint16_t masks[] = {0x1, 0x104, 0x84, 0x804, 0x108, 0x110, 0x90, 0x810, 0x120, 0x140};
@@ -421,9 +349,7 @@ int picker_best_rating(uint32_t viewer, uint32_t staff)
     return best;
 }
 
-/* The rating of each place of the profile's pitch (option position_fit, issue 251, pitch_layout.h): the best XI
- * value of that place, 1 to 20, from the attributes that the viewer's screens show, or 0 for a place that the player
- * cannot take. */
+/* The rating of each place of the profile's pitch. */
 void picker_position_ratings(uint32_t staff, int shown[PITCH_SPOTS])
 {
     memset(shown, 0, PITCH_SPOTS * sizeof *shown);
@@ -444,8 +370,8 @@ void picker_position_ratings(uint32_t staff, int shown[PITCH_SPOTS])
     }
 }
 
-/* RECOMP_VIEWS_LOG=1: what the viewer sees of a player: the 31 values (0 hidden) and the game's own answer
- * of 0x543280 for each (1 hidden), for the check that no hidden value is shown (tests/smoke). */
+/* RECOMP_VIEWS_LOG=1: what the viewer sees of a player: the 31 values (0 hidden) and the game's own answer of
+ * 0x543280 for each (1 hidden), for the check that no hidden value is shown (tests/smoke). */
 static void log_hidden(uint32_t viewer, uint32_t staff, const uint8_t *attr)
 {
     static int on = -1;
@@ -468,9 +394,7 @@ static int loaned_out(uint32_t club, uint32_t staff)
     return c && rd32(g_mem, c + 4) == rd32(g_mem, club);
 }
 
-/* The candidates of a club's squad (club +0xd7) into c, returns their count. Without out, only the
- * players who can play the next match (fixture, 0 for none). With out, every player, and out[i] is 1 for
- * a player who cannot play. */
+/* The candidates of a club's squad (club +0xd7) into c, returns their count. */
 static int load(uint32_t club, uint32_t fixture, uint32_t viewer, Candidate *c, int *out)
 {
     int n = 0;
@@ -482,8 +406,8 @@ static int load(uint32_t club, uint32_t fixture, uint32_t viewer, Candidate *c, 
         /* Without a fixture 0x45cbe0 answers yes at once, so test injury and national duty here too. */
         uint32_t intl[5] = {staff, TODAY, club, 0, 0};
         uint32_t av[4] = {staff, fixture, club, TODAY};
-        /* The reason, for Best XI's tags: 1 injured, 2 away with a national team, 3 the squad screen's test
-         * (a ban, a loan or the competition's rules). */
+        /* The reason, for Best XI's tags: 1 injured, 2 away with a national team, 3 the squad screen's test (a ban, a
+         * loan or the competition's rules). */
         int cannot;
         if (!plan_injured_fit)
             cannot = (call_this(0x62c400u, rd32(g_mem, FITNESS), 1, s1) & 0xff) == 2   /* al */ ? 1
@@ -497,9 +421,7 @@ static int load(uint32_t club, uint32_t fixture, uint32_t viewer, Candidate *c, 
             ignore_injury = 0;
         }
         if (cannot && !out) continue;
-        /* With no fixture (the reserves, none within 30 days) 0x45cbe0 does not run: a loan is tested here. A ban
-         * needs a competition, and with no next match none applies. The original's path is unchanged with the
-         * option off. */
+        /* With no fixture (the reserves, none within 30 days) 0x45cbe0 does not run: a loan is tested here. */
         if (plan_leave_grey && !cannot && !fixture && loaned_out(club, staff)) cannot = 3;
         if (!pk_plan_listed(cannot, plan_leave_grey)) continue;
         if (out) out[n] = cannot;
@@ -619,9 +541,7 @@ int picker_compute(uint32_t club, uint32_t team_index, int kind, Pick *out)
     return picker_compute_view(club, team_index, kind, NULL, 0, out);
 }
 
-/* formation: 11 slot masks in place of the manager's active tactic, or NULL. viewer: a manager whose
- * screens hide some attributes of other clubs' players (0x543280, as the squad list 0x45c74c asks with
- * the manager of the player slot, 0x456b1b); a hidden attribute does not count in the score. 0: all. */
+/* formation. */
 int picker_compute_view(uint32_t club, uint32_t team_index, int kind, const uint16_t *formation, uint32_t viewer,
                         Pick *out)
 {
@@ -631,12 +551,8 @@ int picker_compute_view(uint32_t club, uint32_t team_index, int kind, const uint
     return n;
 }
 
-/* The rating of each player of the club's squad for the star players of the squad list (star_players.c): his
- * best value over the 11 slots of the formation, from the attributes that the viewer's screens show. Only
- * reads the player records and the attribute getters 0x543280 and 0x5431e0. It makes no fixture search
- * (next_fixture allocates on the game's heap) and asks no availability (0x7757d0): an injured or banned player
- * has a rating too. A player who takes no slot, or whose key attributes are all hidden, has none and is not
- * listed. Returns the count of players listed, at most max. */
+/* The rating of each player of the club's squad for the star players of the squad list (star_players.c): his best
+ * value over the 11 slots of the formation, from the attributes that the viewer's screens show. */
 int picker_ratings(uint32_t club, const uint16_t *formation, uint32_t viewer, uint32_t *ids, int *rating, int max)
 {
     int n = 0;
@@ -661,12 +577,7 @@ int picker_ratings(uint32_t club, const uint16_t *formation, uint32_t viewer, ui
     return n;
 }
 
-/* Squad depth (Q106, Q107, Q161): for each row, every player of the squad who can take one of its slots,
- * unavailable players too, with his best value over the row's slots (and the fit there). xi's players in
- * the row's slots rank as the best available players (their value raised to the highest value of the
- * available players; among them by their own value), so the first available players of a row are best
- * XI's players there. An unavailable player with a higher value stays above them. The others by value,
- * then fit, then staff address. Keeps the first k + 2 of a row of k slots. Returns the number of players. */
+/* Squad depth. */
 int picker_depth(uint32_t club, uint32_t team_index, const uint16_t *formation, uint32_t viewer, const Pick *xi,
                  const int *row_of, int rows, Depth *out)
 {
@@ -744,10 +655,7 @@ static uint16_t mask_of(uint32_t tactic, int slot)
     return tactic ? (uint16_t)rd16(g_mem, tactic + 0x12d + 2 * (uint32_t)slot) : 0;
 }
 
-/* Saved teams (issue 67, saved_teams.c): fills the slots s with want[s] set from the players of the squad who can play
- * the next match and are not in staff[] yet, by the rule of Pick best team: the eleven's slots first, then the subs.
- * staff[] holds PICK_SLOTS staff records, 0 for an empty slot. A slot that no player can take stays 0. Returns the
- * number of slots filled. It only reads, as picker_compute does; the caller stores the slots. */
+/* Saved teams. */
 int picker_fill(uint32_t club, uint32_t team_index, uint32_t *staff, const int *want)
 {
     uint32_t tactic = active_tactic(club);
@@ -784,10 +692,7 @@ int picker_fill(uint32_t club, uint32_t team_index, uint32_t *staff, const int *
     return filled;
 }
 
-/* The tactics pick (issue 66, tactics_pick.c): every real player of the squad with the reason he cannot play the next
- * match (as Best XI: 0, 1 injured, 2 national team, 3 the squad screen's test), his condition and his value and fit
- * for the selection slot (for a sub slot: his best slot of the eleven). Order: by value, then fit, then staff record.
- * Only reads. Returns the count, at most max. */
+/* The tactics pick. */
 int picker_squad(uint32_t club, uint32_t team_index, int slot, PickRow *rows, int max)
 {
     uint32_t tactic = active_tactic(club);
@@ -827,9 +732,8 @@ int picker_squad(uint32_t club, uint32_t team_index, int slot, PickRow *rows, in
     return k;
 }
 
-/* The picker check (tests/smoke/picker_check.py): with RECOMP_PICK_CHECK=<file>, at the first human turn
- * the runtime computes the three picks of the player's club into the file and runs "Pick best team".
- * Then it returns 1, and the human turn (testrun.c) ends the program with code 0. Else it returns 0. */
+/* The picker check (tests/smoke/picker_check.py): with RECOMP_PICK_CHECK=<file>, at the first human turn the runtime
+ * computes the three picks of the player's club into the file and runs "Pick best team". */
 int picker_check_turn(void)
 {
     static int done;

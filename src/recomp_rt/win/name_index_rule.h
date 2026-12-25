@@ -15,12 +15,7 @@ typedef struct {
     int runs;                   /* the runs of the nation in the table: 0 for a nation with no rows */
 } NameRun;
 
-/* The runs of each nation in a name table, as the original reads it at 0x539750 (second names from 0x539880, first
- * names from 0x539932, common names from 0x539a03): a run is rows of one nation in a row, and a row with no
- * nation does not end a run. The original gives each nation the last run that a later row of another nation
- * ends, and the last run of the table to nobody. A table with the rows of a nation in two places (names that a
- * database maker added at the end of the table) gives that nation a short run. This gives each nation its
- * longest run, the first of two of the same length. `best` has `nations` entries. */
+/* The runs of each nation in a name table, as the original reads it at 0x539750. */
 void name_index_runs(const unsigned char *table, int rows, int nations, NameRun *best);
 
 #endif

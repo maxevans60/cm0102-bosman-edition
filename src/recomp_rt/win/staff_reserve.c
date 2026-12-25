@@ -1,19 +1,4 @@
-/* The reserve of blank staff rows (0.6.0, tools/recomp/staff_reserve.py).
- *
- * A database load reserves 23,000 blank staff rows (0x528540). A new game fills them from the top down with
- * the extra coaches, scouts, physios and managers that database_generate_extra_non_playing_staff 0x527240
- * makes for the clubs of the selected nations. With every league selected, some Update Team databases need
- * more than 23,000, and the game stops at the error box "Database.cpp 1844" (0x527e4c). The research is in
- * docs/research/2026-10-17-select-all-databases.md.
- *
- * The official data sets keep 23,000, so the base game allocates and plays as before. A custom data set
- * (database = folder:<name>) keeps 23,000 too, unless the estimate of its Select All need from its files is more
- * than 23,000: then it gets RESERVE_CUSTOM rows. The same estimate runs on the folder that an official choice
- * reads (the game's own Data, or Data-3.9.60 and Data-3.9.65), because players also copy a database into the
- * game's own Data folder (decision O207: the Update Team's November 2007 database then needs 24,218 and stopped
- * at the box). There only a valid estimate above 23,000 gives RESERVE_CUSTOM: the 3.9.68 files estimate 22,986,
- * 3.9.60 and 3.9.65 about 20,700, so the official data keep 23,000 and the base game is unchanged. The test switch RECOMP_STAFF_RESERVE=<rows> sets any
- * size from 23,000 up. RECOMP_SCREEN_LOG=1 prints how many rows a new game used. */
+/* The reserve of blank staff rows (0.6.0, tools/recomp/staff_reserve.py). */
 #include "load_all.h"
 #include "options.h"
 #include "season_records.h"
@@ -37,20 +22,8 @@
 #define CLUB_JOB 0x3du         /* 8, 9 and 10 from loops 1 to 3 of 0x527240, 5 from loop 4 */
 #define ROW_STATE 0x5fu         /* 6 in a blank reserve row (0x52a1c2 loop), 1 in a generated row */
 
-/* The Select All need, estimated from the files of a custom data set (docs/research/2026-10-17-select-all-databases.md,
- * "The estimate"). It counts the four loops of 0x527240 on the file records, with every one of the 27 nations of
- * the league table selected (0xb63d60, names from the key id matcher 0x60d8da..0x60ee33):
- * - a club of England with reputation (+0x80) 500 or less: none (0x527334..0x527340, and the same test at
- *   0x527600, 0x527901, 0x527bf9),
- * - loops 1 to 3, a club of a selected nation (+0x53): clamp((rep + 500) * k / 10000, 1, k) less the filled slots,
- *   with k = 5, 7, 3 slots at +0x19f, +0x1b3, +0x1cf. The test through 0x540a50 is left out (it can only lower
- *   the count),
- * - loop 4: one manager for a club with no manager (+0xcf), in a selected nation with a division (+0x57) and a
- *   reputation, or with reputation 7501 or more; and one for each national team (nat_club.dat) with none.
- * A file value of -1 is an empty slot. Before 0x527240 runs, the game clears some manager links that the files
- * hold (the staff pass, database_links.c database_leave_club and the national manager, and the trim 0x524d70),
- * so loop 4 can need more than the files show: up to 9 % more in the 22 data sets that were measured. The
- * estimate therefore adds a margin of LOOP4_MARGIN_PCT % of the loop 4 count. */
+/* The Select All need, estimated from the files of a custom data set
+ * (the research notes, "The estimate"). */
 static const char *const league_nations[] = {
     "Argentina", "Australia", "Belgium", "Brazil", "Croatia", "Denmark", "England", "Finland", "France", "Germany",
     "Greece", "Holland", "Republic Of Ireland", "Italy", "Japan", "Northern Ireland", "Norway", "Poland", "Portugal",

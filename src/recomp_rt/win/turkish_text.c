@@ -251,8 +251,7 @@ static unsigned char vowel(unsigned char c)
     }
 }
 
-/* Names whose sound differs from their letters: the last word in lower case, and a spelling that sounds right.
- * Only the harmony and the buffer letters read it; the name stays as written. */
+/* Names whose sound differs from their letters: the last word in lower case, and a spelling that sounds right. */
 static const char *const RESPELL[][2] = {
     {"arsenal", "arsenel"}, {"bolton", "bolt\x90n"}, {"united", "yunayt\x90" "d"}, {"nice", "nis"},
     {"rennes", "ren"}, {"bordeaux", "bordo"}, {"chelsea", "\xe7" "elsi"}, {"newcastle", "nyukas\x90l"},
@@ -314,8 +313,7 @@ static void sound(const char *name, char *out, size_t room)
     size_t n = end - start;
     sound_possessive = 0;
     /* A name of several words with a sound of its own ("Olympic Games"): the end of the name is the row, and the last
-     * word of its shown form gives the sound. A shown word that ends in "^" ends in the possessive: a case suffix takes
-     * the buffer n ("Oyunlar\x90'n\x90"). */
+     * word of its shown form gives the sound. */
     for (size_t i = 0; i < sound_word_count; i++) {
         const char *stored = sound_words[i].stored;
         size_t m = strlen(stored);
@@ -630,9 +628,7 @@ const char *tr_event_line(struct TurkishLines *at, const char *line, const struc
 }
 
 /* The English text of the format call, the Turkish that 0.8.14 stored, the English as stored, and whether the repair
- * may change the Turkish in a save: 0 never (a one-word Turkish text is also a name in the game's name files), 1 always,
- * 2 only when the save holds TR_REPAIR_MIN of the texts with 2: a schedule or a short list that the player named
- * "Genel Bakış" himself stays. */
+ * may change the Turkish in a save. */
 static const struct { const char *format, *turkish, *stored; int repair; } KEPT[] = {
     {"Only buy players from shortlist", "Yalnızca kısa listeden oyuncu al", "Only buy players from shortlist", 1},
     {"General<%s - COMMENT - general training schedule, max 11 characters>", "Genel", "General", 0},
@@ -661,8 +657,7 @@ int tr_keep_english(const char *english_format)
     return 0;
 }
 
-/* One pass over the memory: the whole Turkish texts of KEPT that the repair may change (tier 1 and 2). With write 0 it only
- * counts. tier2 says whether the texts of repair 2 count. Returns the texts of repair 2 in *gated. */
+/* One pass over the memory: the whole Turkish texts of KEPT that the repair may change (tier 1 and 2). */
 static size_t repair_pass(uint8_t *mem, size_t size, int write, int tier2, size_t *gated)
 {
     size_t found = 0;
@@ -688,8 +683,7 @@ static size_t repair_pass(uint8_t *mem, size_t size, int write, int tier2, size_
     return found;
 }
 
-/* The texts of repair 2 are the names that a player can type into a schedule or a short list. A save of 0.8.14 holds
- * them in every set of default schedules, so several. A game with fewer has the names of the player. */
+/* The texts of repair 2 are the names that a player can type into a schedule or a short list. */
 #define TR_REPAIR_MIN 4
 
 size_t tr_repair_english(uint8_t *mem, size_t size)

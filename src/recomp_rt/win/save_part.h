@@ -8,8 +8,8 @@
 /* Adds or replaces the part in the save at host. 0 on success; a failure leaves the old file whole. */
 int save_part_add(const char *host, const char *name, const uint8_t *data, uint32_t size);
 
-/* Reads the part into a block that the caller frees. 1 read, 0 no such part or no container, -1 damaged: its size
- * is not in min..max, or its bytes end early. */
+/* Reads the part into a block that the caller frees. 1 read, 0 no such part or no container, -1 damaged: its size is
+ * not in min..max, or its bytes end early. */
 int save_part_read(const char *host, const char *name, uint32_t min, uint32_t max, uint8_t **data, uint32_t *size);
 
 /* The decoder of zread 0x932c30: n bytes out of at most room stored bytes. 0 when the bytes end early. */

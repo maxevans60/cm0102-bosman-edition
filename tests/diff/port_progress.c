@@ -1,8 +1,5 @@
-/*
- * Commands of the port driver for the progress box and the local part of
- * opcode 7 (tests/diff/cases_progress.py), on g_screen_stack with the screen
- * manager of the test scene.
- */
+/* Commands of the port driver for the progress box and the local part of opcode 7 (tests/diff/cases_progress.py), on
+ * g_screen_stack with the screen manager of the test scene. */
 #include "port_progress.h"
 #include "port_helpers.h"
 #include "port_scene.h"

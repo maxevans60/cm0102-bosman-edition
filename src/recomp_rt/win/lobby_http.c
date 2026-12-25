@@ -121,8 +121,7 @@ void lobby_json_word(const char *body, const char *name, char *out, size_t room)
 static LhResult kind_of(LhAnswer *a)
 {
     if (!a->api) {
-        /* Not the lobby: Cloudflare's own page (server/README.md). Error 1027 means full today. A 429 is the rate
-         * limiting rule of the server's address (60 calls in 10 s from one address): not available now. */
+        /* Not the lobby. */
         if (strstr(a->body, "rror code: 1027") || strstr(a->body, "rror 1027")) return LH_FULL_TODAY;
         return LH_UNAVAILABLE;
     }

@@ -1,11 +1,5 @@
 /* Test of the CAF World Cup qualifying plan for every African nation (0.6.2 item 199,
- * src/recomp_rt/win/season_caf_pool_plan.c).
- *
- * Usage: season_caf_pool_test
- * The checks: the original's round of 50 stays for a pool of 50; a larger pool takes groups of 6 in the old shape
- * (53 nations: 46 in the first round, 7 byes, as the 42 and 9 of 2006); a World Cup of 48 teams keeps groups of 5
- * (54 nations, 9 groups: 18 in the first round); for every pool and group count the byes and the first round's
- * winners fill the groups exactly, and no pool too small for one tie gets a plan. */
+ * src/recomp_rt/win/season_caf_pool_plan.c). */
 #include "season_caf_pool.h"
 
 #include <stdio.h>

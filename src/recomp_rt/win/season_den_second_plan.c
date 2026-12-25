@@ -48,8 +48,8 @@ static void add(Den2Rounds *r, int round, int home, int away)
     if (round >= r->rounds) r->rounds = round + 1;
 }
 
-/* One round robin of m clubs (list) from `from`, by the circle: the last club (or the bye of an odd count) stays. `flip`
- * gives the return matches. Returns the rounds. */
+/* One round robin of m clubs (list) from `from`, by the circle: the last club (or the bye of an odd count) stays.
+ * `flip` gives the return matches. */
 static int circle(Den2Rounds *r, const int *list, int m, int from, int flip)
 {
     int even = m + (m & 1), days = even - 1;
@@ -82,9 +82,7 @@ int season_den2_first(const Den2Plan *p, const int *group, int n, Den2Rounds *r)
     return r->rounds;
 }
 
-/* Three groups of 4 clubs that meet only the clubs of the other groups, home and away, in 16 rounds. Each group is two
- * halves of 2. The six halves, of which the two of a group never meet, make 4 pairings of three pairs of halves; the 2 x
- * 2 clubs of a pair play 2 rounds, and all of it once more with the grounds changed. */
+/* Three groups of 4 clubs that meet only the clubs of the other groups, home and away, in 16 rounds. */
 static void cross_groups(Den2Rounds *r, const int *list, const int *group)
 {
     static const int pairing[4][3][2] = {

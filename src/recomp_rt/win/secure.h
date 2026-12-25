@@ -1,15 +1,5 @@
 /* The secure connection (0.7.0 slice 5, #45): a TCP connection with TLS, for the lobby's https:// calls
- * (lobby_http.c) and the relay's wss:// connections (websocket.c). The same calls also give a plain
- * connection, for the local copy of the server in tests (http://, ws://).
- *
- * TLS is mbedTLS 3.6 (the LTS branch, Apache-2.0), built from its release by CMake on Mac, Windows and Linux.
- * It checks the server's certificate against the system's own root certificates (hn_trust_roots) and the
- * host name. On Windows, a chain whose root the ROOT store does not hold yet goes to the system's own check
- * (hn_verify_server), which can fetch that root. The test variable RECOMP_TEST_TLS_CA names a PEM file of
- * one more root, for a test server with its own certificate.
- *
- * Each connection is used by one thread at a time. Every call returns at once except sc_open and
- * sc_send_all, which wait at most their timeout. */
+ * (lobby_http.c) and the relay's wss:// connections (websocket.c). */
 #ifndef SECURE_H
 #define SECURE_H
 

@@ -1,10 +1,4 @@
-/* Test of the pure decisions of the FA's verdict (issue 282, src/recomp_rt/win/fa_verdicts.h).
- *
- * Usage: fa_verdicts_test
- * The checks: an African favourite grades 0 only as a group winner (F513); an Asian team within the direct places of
- * its final group grades 0 as a favourite and 1 otherwise, for places 1 to 4 (F514); the South American bound is 8
- * in the 2026 gate and the original's elsewhere, and the places it counts are 5 (2006), 7 (2026) and 4 (2030 with
- * three hosts) (F511). */
+/* Test of the pure decisions of the FA's verdict (issue 282, src/recomp_rt/win/fa_verdicts.h). */
 #include "fa_verdicts.h"
 
 #include <stdio.h>

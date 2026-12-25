@@ -1,7 +1,4 @@
-/* Daily invariant checks (track H4, RECOMP_CHECKS=1): the scans of game data, with no game state of their own beyond
- * scratch arrays. checks.c runs them once a game day on g_mem; tests/seasons/test_checks.c runs each on a made-up
- * memory image with a good and a bad state. They only read. docs/research/2026-12-05-daily-checks.md lists each
- * check, the fault it comes from (docs/faults/faults.tsv) and the addresses it reads. */
+/* Daily invariant checks. */
 #ifndef CHECKS_CORE_H
 #define CHECKS_CORE_H
 
@@ -18,8 +15,7 @@ struct ChecksMem {
     uint64_t size;             /* the readable bytes from m */
     ChecksFail fail;
     void *ctx;
-    /* The slots of a league's stage array, or NULL for +0x2c. The Eerste Divisie with six periods keeps +0x2c 6 and
-     * plays its play-off at stages 6 and 7 of a room of eight (season_sizes_periods.c, rt_league_stage_bytes). */
+    /* The slots of a league's stage array, or NULL for +0x2c. */
     uint32_t (*stage_slots)(void *ctx, uint32_t comp, uint32_t count);
 };
 

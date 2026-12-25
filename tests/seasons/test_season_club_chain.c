@@ -27,8 +27,8 @@ static int rnd(int n, void *ctx)
     return (int)((seed >> 16) % (unsigned)n);
 }
 
-/* Every row reads, its dates go on from phase to phase, and the last step is a final of one tie (or the group of
- * the Pre-Libertadores, or the last qualifying stage). */
+/* Every row reads, its dates go on from phase to phase, and the last step is a final of one tie (or the group of the
+ * Pre-Libertadores, or the last qualifying stage). */
 static void rows(void)
 {
     for (int i = 0; i < season_chain_row_count; i++) {
@@ -331,8 +331,7 @@ static void afc(void)
     CHECK(season_afc_moved("UAE", "Al Ain", "Al Ain", 2010) == 'E' && !season_afc_moved("UAE", "Al Wahda (UAE)", "Al Wahda (UAE)", 2010) &&
           season_afc_moved("UZB", "FC Bunyodkor", "Bunyodkor", 2012) == 'E' && !season_afc_moved("UZB", "FC Bunyodkor", "Bunyodkor", 2013),
           "West clubs in the East");
-    /* F385: India played the West of the qualifying of 2008 to 2010. Phase 1 of 2010 (K1/1: the winners of phase 0, one
-     * of each zone, IND1 and UAE1, Al-Ain in the East) has a West tie only with the club of India in the West. */
+    /* F385. */
     CHECK(season_afc_moved("IND", "Mohun Bagan", "Mohun Bagan", 2008) == 'W' && season_afc_moved("IND", "Dempo", "Dempo", 2010) == 'W' &&
           !season_afc_moved("IND", "Dempo", "Dempo", 2007) && !season_afc_moved("IND", "Dempo", "Dempo", 2011) &&
           !season_afc_moved("IND", "Dempo", "Dempo", 2013), "F385: India in the West 2008 to 2010");
@@ -480,9 +479,7 @@ static uint32_t gap_next(const char *code, const uint32_t *used, int un, void *c
     return 0;
 }
 
-/* F370: AFC Champions League Two 2026 in a game of the 2016 database. Nine clubs of the real edition are not in it; before
- * the fix their places stayed empty (stage 2: 1 club and 0 matches, day 236 of 2026). Each takes the next club of its
- * nation, and only a nation with no free club leaves its place empty. */
+/* F370. */
 static void gaps(void)
 {
     static const char *lacks[] = {"Gol Gohar", "Al-Khaldiya", "Al-Seeb", "Al-Nahda", "Kuching", "Viettel", "Tai Po",
@@ -548,8 +545,8 @@ static void step_text(const ChainStep *s, char *out, size_t n)
     }
 }
 
-/* 0.8.3 (F420, F421): the fixed brackets of the AFC qualifying and of the Copa Sudamericana 2002 to 2008, the rule p and
- * the one tie's winner of a zone. */
+/* 0.8.3 (F420, F421): the fixed brackets of the AFC qualifying and of the Copa Sudamericana 2002 to 2008, the rule p
+ * and the one tie's winner of a zone. */
 static void brackets_083(void)
 {
     /* Rule p: a nation with exactly two clubs never meets itself; a nation with four may. */
@@ -600,8 +597,8 @@ static void brackets_083(void)
         }
         CHECK(!strcmp(text, want[i].ties), "%s %d phase %d: %s", want[i].file, want[i].y, want[i].ph, text);
     }
-    /* Copa Sudamericana 2005 to 2007: the round of 16 in three steps, Argentina at home first (s with Brazil first), then
-     * Brazil, then the others by chance; 2008 the others against Argentina and Brazil. The semi-finals of 2007 and 2008. */
+    /* Copa Sudamericana 2005 to 2007: the round of 16 in three steps, Argentina at home first (s with Brazil first),
+     * then Brazil, then the others by chance; 2008 the others against Argentina and Brazil. */
     for (int y = 2005; y <= 2008; y++) {
         c = season_chain("new_sudamericana", y);
         CHECK(c && c->phases == 6, "Sudamericana %d: 6 phases", y);

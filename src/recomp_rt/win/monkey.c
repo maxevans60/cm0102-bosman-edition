@@ -1,70 +1,4 @@
-/* The monkey manager (speed track H5): test runs only. Without RECOMP_MONKEY every function here returns at once and
- * changes nothing.
- *
- * RECOMP_MONKEY_ONLY=<kind>,...: only these kinds of action. RECOMP_MONKEY_DEBUG=1: each click and detail at once.
- *
- * RECOMP_MONKEY=<seed>: at the first human turn of each game day (testrun.c, before the original turn 0x5cde40) the
- * human manager does RECOMP_MONKEY_ACTIONS (default 3) random actions through the game's own screens. He is on
- * holiday only for the turn itself, so the days still pass with no input, and off holiday between turns, so the
- * news of each day waits for his answer (monkey_turn_end, holiday_on). The choices come from the seed alone
- * (monkey_pick.c), and the game runs with the fixed clock and its own seed, so the same seed gives the same actions:
- * a box replays. Each action writes one line "recomp: monkey: <n> <date> <action> <detail> -> <result>".
- *
- * How an action drives a screen. At the human turn the screen stack is empty: the screen loop
- * ScreenManager::monitor 0x7fc7e0 empties it when it ends (0x7fd5eb.., docs/research/2026-10-13-screen-stack-
- * inventory.md section 3). The monkey opens a screen with the function a click on a name or menu item calls (the
- * open pushes a node, ScreenManager::open_screen 0x7fe600), builds it as one pass of the loop does
- * (screen_sweep_build_now, screen_sweep.c), and clicks a widget as the loop does: the node's input function (node
- * +8) with the widget index (0x7fcd46). A button found by its id is clicked by its widget; an id with no widget is
- * passed in the command word 0xdd6bde with the index -1, as the game's own code does (0x5133c0). The loop acts on
- * the result of the input (pop, back, rebuild); the monkey does not: a result below 0 ends the action, and after
- * the last action the monkey empties the stack as the loop's end does (exit of each node from the first, leave of
- * the current one, the display reset 0x55f7c0(1), current and rebuild 0, ScreenManager::free_all_screens 0x7fef10).
- * Random clicks take only ids 1 to 999: the menu and side bar ids are 1000 and up (Go on Holiday 0x3ef, Search
- * 0x3eb), and the inputs pass those on to menubar_handle_command 0x7615d0.
- *
- * The kinds of action (weights in the table below):
- *   squad, finances  0x4542f0 open_manager_club_screen (manager, 0, 0, view 0 or 1, 0)
- *   player           0x8702a0 staff_screens_open_staff_profile (player, 1, 1, 0, 0), any player of another club
- *   club             0x453d60 open_club_squad_screen (club, 0, 0, 0, 0), any club
- *   news             0x788010 news_screens_open_news_screen (manager, 0)
- *   tactics          0x899a50 tactics_screen_open (club, 0, 0, 0, -1, 0) when human_manager_current_controls_club
- *                    0x600c90 (club, 0, 1) says so
- *   training         0x8b5930 training_screens_open (club)
- *   jobs             0x6b0a10 open_job_information_screen ()
- *   bid, list and contract go through the player's profile 0x8702a0 and its buttons (act, case A_BID), then:
- *   bid              0x8e9350 transfer_screens_open_bid_screen_for_player (player, 0); its build 0x8e9760 makes the
- *                    draft offer; id 1 (Make Offer) pushes the confirm 0x8ef240/0x8ef9f0 with code 1, and its id 3
- *                    (Yes) calls TRANSFER_MANAGER 0x8be300 (offer, 0) (transfer_screens_handle_bid_screen_action
- *                    0x8ec420, transfer_screens_handle_bid_confirm_action 0x8ef9f0)
- *   answer           the news screen, then a click on a Respond button (id 3) of an item: the news input 0x7892b0
- *                    calls the handler that the widget holds (+0x48) with (manager, item id), for example the bid
- *                    handlers 0x8f1730 and 0x8f1830 that open the bid screen 0x8e9550. On the bid screen the monkey
- *                    clicks one of ids 1, 2, 0x1d, 0x23 and then Yes (3) on the confirm
- *   list             0x8f8120 transfer_screens_open_transfer_list_dialog (own player, 0 transfer or 1 loan), then
- *                    id 2 (Yes) of its input 0x8f8450
- *   contract         0x4dd0f0 contract_screens_offer_contract_to_staff (own player, 0, 1, 0), as the profile
- *                    screen calls it, then random clicks on the role screen 0x4ddf20 and the screens after it
- *   apply            the club screen 0x453d60 and its Apply for Job button (0x65, or the Scout Club or Invite Club
- *                    button that 0x482a40 shows in its place, then 1 or 2 random clicks), which opens
- *                    0x6b19d0 open_apply_for_job_screen (club), then id 2 of its input 0x6b1c30, which calls
- *                    MANAGER_MANAGER 0x69ca00 (club, manager). Only for a club with no manager
- *                    (database_get_club_manager 0x53ca90 is 0) that club_can_be_managed 0x544820 allows, as the
- *                    club screen's Apply button (0x482a40)
- *   swap             Tactics::swap_selection_slots 0x8973e0, thiscall [0xde1d08] (club, slot, slot, 0), two of the
- *                    first 16 slots of the first team
- *   train            TRAINING_MANAGER::set_player_schedule 0x8b2250, thiscall [0xde1f44] (own player, slot 0 to
- *                    9), as TRAINING_EDIT_SESSION::apply_changes 0x8b0b40 does
- *   menu             a side bar item from MENU_IDS, clicked on the inbox (the command word and the news input, which
- *                    passes it to menubar_handle_command 0x7615d0), then 1 to 4 random clicks
- *   history          0x469e70 open_club_history_screen (any club, 0, 0 or 1)
- *   meetings         0x46e6b0 open_past_meetings_screen (own club, any other club, 0)
- *   comp             0x498780 comp_screens_open_history_screen (a competition record with an object, 0), then 1 to
- *                    4 random clicks (the competition's own screens are a click away)
- * The screen visits also make 0 to 2 random clicks (history and meetings 1 to 3).
- *
- * Holiday: HUMAN_MANAGER::set_on_holiday 0x5fd2f0, thiscall [0xb63c98] (value, manager) takes it off. The way back
- * on writes what the setter writes but skips its News::auto_respond_all 0x7874b0 (holiday_on). */
+/* The monkey manager (speed track H5): test runs only. */
 #include "win.h"
 #include "monkey_pick.h"
 
@@ -150,11 +84,8 @@ static const char *const NAMES[A_KINDS] = {"squad", "finances", "player", "club"
                                            "menu", "history", "meetings", "comp"};
 static int WEIGHTS[A_KINDS] = {6, 3, 8, 6, 6, 4, 3, 2, 8, 10, 3, 4, 2, 6, 4, 14, 3, 2, 4};
 
-/* The side bar and menu items of the menu kind: ids that menubar_handle_command 0x7615d0 turns into a screen open
- * and the result -4 (rebuild). The news input passes an id of 1000 and up to it (the command word, as a click on
- * the side bar). Left out: the items that open a confirm box at once (0x425 resign, 0x433 national resign, 0x3f0
- * back from holiday), holiday 0x3ef, retire 0x3f2, save, load, exit and the network items, and latest scores 0x418,
- * which reads the match day object [0xb67a50]. An item is clicked by its widget when the screen shows one (press). */
+/* The side bar and menu items of the menu kind: ids that menubar_handle_command 0x7615d0 turns into a screen open and
+ * the result -4 (rebuild). */
 static const int MENU_IDS[] = {
     0x3e9,  /* news 0x788010 */
     0x3eb,  /* player search 0x808540 (-1) */
@@ -288,8 +219,8 @@ static int input_after_pop(void)
     return r;
 }
 
-/* Pop, result -9 of an input (ScreenManager::monitor 0x7fc7e0 at 0x7fce46..0x7fcfa4): leave(), then free nodes
- * from the last one back until a flagged node is freed. -5 when the first node would go. */
+/* Pop, result -9 of an input (ScreenManager::monitor 0x7fc7e0 at 0x7fce46..0x7fcfa4): leave(), then free nodes from
+ * the last one back until a flagged node is freed. -5 when the first node would go. */
 static int pop(void)
 {
     uint32_t rec = record();
@@ -340,10 +271,7 @@ static int pop_chain(void)
     return rt_unwinding ? -100 : input_after_pop();
 }
 
-/* Acts on the result of an input as the loop does for the results a screen of a day gives: a pop or a pop of the
- * chain frees nodes and calls the input of the screen below; a rebuild (-4, -11) or a normal result builds the
- * current screen; back (-2) and forward (-3) move the current node after leave(); the others (-5 and below: the
- * continue and the end of the loop) end the flow. 1 while the flow can go on. */
+/* Acts on the result of an input as the loop does for the results a screen of a day gives. */
 static int flow_over;               /* the flow reached a result that ends the loop's day (continue): no more clicks */
 
 static int act_on(int r)
@@ -370,8 +298,8 @@ static int act_on(int r)
     return 0;
 }
 
-/* Clicks widget w (or, with w -1, passes id in the command word) on the current screen, and acts on the result as
- * the screen loop does (act_on). The result of the input, or 1 when nothing ran. */
+/* Clicks widget w (or, with w -1, passes id in the command word) on the current screen, and acts on the result as the
+ * screen loop does (act_on). */
 static int click(int w, int id)
 {
     uint32_t input = input_now();
@@ -533,7 +461,8 @@ static int act(int kind, uint32_t manager, uint32_t club)
     flow_over = 0;
     if (kind != A_NEWS && kind != A_ANSWER && kind != A_SWAP && kind != A_TRAIN) {
         /* A person reaches each screen from another one: the inbox is the screen under the flow, so a pop of the
-         * flow's chain comes back to it (as the turn's own news screen 0x788010 is under the screens a person opens). */
+         * flow's chain comes back to it (as the turn's own news screen 0x788010 is under the screens a person
+         * opens). */
         uint32_t a[2] = {manager, 0};
         call(OPEN_NEWS, 2, a);
         if (rt_unwinding || !build()) return 0;
@@ -599,12 +528,7 @@ static int act(int kind, uint32_t manager, uint32_t club)
         call(OPEN_JOBS, 0, NULL);
         break;
     case A_BID: case A_LIST: case A_CONTRACT: {
-        /* Through the player's profile, as a person does: the action is an item of the profile's Action menu
-         * (built by staff_screens_build_profile_screen 0x870700 with ScreenManager::add_button_item 0x804030, handled
-         * by staff_screens_handle_profile_action 0x888260), so the monkey can only do what the menu offers. The ids
-         * read from the built screen: another club's player 0x10 Approach To Buy and 0x16 Approach To Loan; an own
-         * player 0x5 Set Transfer Status (then the transfer and loan list items 7, 8, 0x19, 0x1a that it shows) and 0x6
-         * Offer New Contract (0xc on the contract tab). */
+        /* Through the player's profile, as a person does. */
         static const int BID_BUTTONS[] = {0x10, 0x16}, LIST_BUTTONS[] = {0x5}, CONTRACT_BUTTONS[] = {6, 0xc},
                          LIST_ITEMS[] = {7, 8, 0x19, 0x1a};
         if (!club || !(s = kind == A_BID ? any_player(club) : own_player(club))) return 0;
@@ -648,9 +572,7 @@ static int act(int kind, uint32_t manager, uint32_t club)
          * add_club_screen_action_button 0x482a40, and handle_club_screen_action 0x482d10 opens 0x6b19d0. */
         { uint32_t a[5] = {c, 0, 0, 0, 0}; call(OPEN_CLUB, 5, a); }
         if (rt_unwinding || !build()) return 1;
-        /* The screen shows one action button (0x482a40): Scout Club (0x6a) comes before Apply for Job when a scout
-         * is free and the club is not scouted, and Invite Club (0x66 to 0x69) when a friendly or tournament is
-         * being arranged. The monkey clicks the one it shows. */
+        /* The screen shows one action button (0x482a40). */
         { static const int ACTION_BUTTONS[] = {0x65, 0x6a, 0x66, 0x67, 0x68, 0x69};
           int id = shown_id(ACTION_BUTTONS, 6);
           if (!id) { add(" no button"); return 0; }
@@ -671,13 +593,12 @@ static int act(int kind, uint32_t manager, uint32_t club)
     }
     case A_MENU: {
         /* A side bar item from the inbox, as a person clicks it: the news input passes the id to
-         * menubar_handle_command 0x7615d0 (0x7615d0 reads the command word 0xdd6bde when the widget is -1). */
+         * menubar_handle_command 0x7615d0 (0x7615d0 reads the command word 0xdd6bde when the widget is -1).
+         * */
         int id = MENU_IDS[monkey_below(&rng, MENU_COUNT)];
         if (id == 0x41f && !club) return 0;
         if (id == 0x420 && !readable(rd32(g_mem, manager + 0x24))) return 0;
-        /* 0x3f4, 0x3f5, 0x3f6 and 0x3f9 pass the continent in the data of the clicked widget (0x761681: the widget's
-         * +0xba9a6, 0 for the command word) to open_choose_friendly_teams_screen 0x5a0650, which stops at
-         * find_screens..cpp 122 for 0: only a widget of the menu bar (menubar_build 0x75db00) can open them. */
+        /* 0x3f4, 0x3f5, 0x3f6 and 0x3f9 pass the continent in the data of the clicked widget. */
         int needs_widget = id == 0x3f4 || id == 0x3f5 || id == 0x3f6 || id == 0x3f9;
         if (needs_widget && !shown_id(&id, 1)) { add(" item %#x not shown", id); return 0; }
         add(" item %#x", id);
@@ -765,10 +686,7 @@ static uint32_t human(uint32_t *rec)
     return manager;
 }
 
-/* Holiday on for the turn, as HUMAN_MANAGER::set_on_holiday 0x5fd2f0 does with 1 (0x5fd3a6..0x5fd3c4: the flag,
- * the count of humans on holiday at +0xc of the object, MATCH_DAY::refresh_human_interest_flags 0x6b5040 on a match
- * day [0xb67a50]) but without its News::auto_respond_all 0x7874b0: the news that came since the last turn waits
- * for the monkey, as it waits for a person who plays day by day. */
+/* Holiday on for the turn, as HUMAN_MANAGER. */
 static void holiday_on(uint32_t rec)
 {
     uint32_t humans = rd32(g_mem, HUMANS);
@@ -786,10 +704,7 @@ static void holiday_off(uint32_t manager, uint32_t rec)
     call_this(SET_HOLIDAY, rd32(g_mem, HUMANS), 2, a);
 }
 
-/* A note when the squad of the manager's club holds players with no contract (CONTRACT_MANAGER::get_contract 0x4cf5a0
- * gives 0): their profile and list dialogs read the club of the contract (transfer_screens_build_transfer_list_dialog
- * 0x8f8170 passes it to database_get_club_kit_colours 0x53b640, which stops at Database..cpp 13328 for club 0). One
- * line each time the list changes. It only reads. */
+/* A note when the squad of the manager's club holds players with no contract. */
 static void note_contracts(uint32_t club)
 {
     static char last[256];
@@ -831,9 +746,7 @@ static void act_day(uint32_t manager)
     }
 }
 
-/* After each human turn (testrun.c): holiday off, so that the news of the day's work waits for the monkey
- * (News::deliver_to_manager 0x785d40 answers an item at once for a manager on holiday, 0x785d40 via
- * HUMAN_MANAGER::is_on_holiday 0x5fd210 and NewsItem::auto_respond 0x784100). */
+/* After each human turn. */
 void monkey_turn_end(void)
 {
     uint32_t rec = 0, manager;
@@ -860,11 +773,7 @@ void monkey_turn(void)
 void o_006b42a0(void);
 void o_006b4360(void);
 
-/* The match day of a manager off holiday shows the day's fixtures and waits for a click: MATCH_DAY::
- * show_match_day_screen 0x6b42a0 (open_day_fixtures_screen 0x717cc0, then the screen loop 0x7fc7e0), called by
- * game_main_day_loop 0x5cccd0, and MATCH_DAY::play_matches 0x6b4360 (the screen loop at 0x6b433e, 0x6b481a and
- * 0x6b49c7). The monkey goes on holiday for both, as the soaks are, and the next turn's end takes him off again
- * (monkey_turn_end). */
+/* The match day of a manager off holiday shows the day's fixtures and waits for a click. */
 static void holiday_for_matches(void)
 {
     uint32_t rec = 0;

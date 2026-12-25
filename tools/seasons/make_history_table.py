@@ -93,7 +93,7 @@ def read_plan(path):
     return rows
 
 
-# The League of Ireland moved to calendar years in 2003 (docs/research/2026-11-15-ireland-calendar-2003.md, decision 8;
+# The League of Ireland moved to calendar years in 2003 (the research notes, decision 8;
 # season_calendar_label in src/recomp_rt/win/season_calendar.c). The game writes the short season 2002/03 under the
 # label 2002 and the 2003 season under 2003, so a researched row of part "2002/03" takes the label 2002 too. Then the
 # start-year clear of a 2003 start meets one data row of 2003, the real 2003 season, and the game's own 2003 edition

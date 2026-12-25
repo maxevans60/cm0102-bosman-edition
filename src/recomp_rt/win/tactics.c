@@ -1,19 +1,4 @@
-/* The tactic list of the Formation drop-down of Best XI (views.h). Research:
- * docs/research/2026-10-16-tactics-inventory.md.
- *
- * The game's own Tactics drop-down (the "Set To Default" items of the Tactics button on the tactics screen,
- * 0x89a3a7) lists the preset tactics of the store [0xde1d08]: the count at +0x5fd (17) and the blocks of
- * 0x18e3 bytes from the pointer at +0x5f9, in the order of the load 0x893dc0 (4-4-2 first). Each item shows
- * the block name at +0. The game loads the presets once, at the start (0x82a9c0), from the .pct files of
- * the Data folder; the runtime reads the blocks in memory, as 0x896570 does, so the list holds any change
- * that the load makes. The 28 other blocks of the store (+0x5f1, the computer managers' tactics) are not in
- * the drop-down, and so not in this list. The drop-down's recent tactic files of the manager are left out.
- *
- * The list starts with the manager's current tactic (0x5fbd00), which the game's drop-down does not hold:
- * Best XI opens on it (Q103). A computer manager has no tactic block there (0x5fbd00 shows an error box for
- * him), so the list is always the human manager's.
- *
- * Only reads: no allocation, no write. */
+/* The tactic list of the Formation drop-down of Best XI (views.h). */
 #include "win.h"
 #include "views.h"
 

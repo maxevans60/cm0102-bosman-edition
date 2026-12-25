@@ -43,11 +43,8 @@ void key_ids_initial(void)
     for (s32 k = 0; k < KEY_CONTINENT_COUNT; k++) g_key_continents[k] = *key_id(continent_globals[k]);
 }
 
-/*
- * FUN_00951c50, _stricmp of the C locale (the locale word at 0xde3048 is
- * 0): equal when the bytes are equal after A..Z become a..z. Only the
- * equality matters here.
- */
+/* FUN_00951c50, _stricmp of the C locale (the locale word at 0xde3048 is 0): equal when the bytes are equal after
+ * A..Z become a..z. */
 static bool same_name(const char *a, const char *b)
 {
     for (;; a++, b++) {

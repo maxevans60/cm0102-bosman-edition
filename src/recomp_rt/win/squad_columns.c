@@ -1,19 +1,4 @@
-/* The squad list in three columns (0.8.0 slice 18, issue 118).
- *
- * The squad list builder 0x456900 (club_screens.cpp, squad tab) shows its Position(s) view (the view flag
- * bit 1 in node slot 7) as one area of 8 columns, two halves of 4, and the cells of a player are made in
- * the columns ebx to ebx + 3. After each player the build adds 4 to ebx (0x45c013). It goes on in the same
- * row while ebx is 4 or less (cmp ebx, 4 at 0x45c016, jle 0x45cae7), else it goes to the next row with ebx
- * at 0 (0x45c01f). The area is made at 0x45ae41, a call that the single-area views of the list share (the other
- * views pass other column counts, so the runtime tests the count 8 and the view bit), with
- * the 8 columns, the weights array local_30c and the rows that fit.
- *
- * With squad_columns = three, in widescreen mode, the area create of the Position(s) view gets 12 columns
- * (the weights of the second half repeated for the third), and tools/recomp/squad_columns.py makes the
- * compare value rt_squad_edge() = 8, so the build puts a third player in each row. With the option off, in
- * classic mode and in every other view, nothing changes. The area scrolls by rows as before. Display only:
- * the list order and the click ids are the original's.
- * Evidence: docs/research/2026-12-02-screen-fixes-0.8.0.md. */
+/* The squad list in three columns (0.8.0 slice 18, issue 118). */
 #include "win.h"
 #include "options.h"
 #include "screen_text.h"

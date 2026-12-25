@@ -1,7 +1,5 @@
 /* Test of the calendar moves of the rules table (0.7.4 slice 6, src/recomp_rt/win/season_calendar_move.c): the state
- * of an edition, the dates of the long season and of the new calendar, and the entry. Pure: no game memory.
- *
- * Usage: season_calendar_move_test */
+ * of an edition, the dates of the long season and of the new calendar, and the entry. */
 #include "season_calendar.h"
 #include "season_calendar_move.h"
 #include "season_template.h"
@@ -14,9 +12,7 @@ static int failures;
 #define CHECK(cond, ...) do { if (!(cond)) { failures++; fprintf(stderr, "FAIL %s:%d: ", __FILE__, __LINE__); \
     fprintf(stderr, __VA_ARGS__); fputc('\n', stderr); } } while (0)
 
-/* The class's dates of edition 2010 as the game made them (run-logs 0.7.4-s06 formats-try1, "league sizes: rus_prm
- * template 2010: class 30" and "rus_first template 2010: class 36"): RusPrm::create_schedule 0x7ead50 and
- * RusFirst::create_schedule 0x7ea220, each date snapped to its weekday (20 June twice). */
+/* The class's dates of edition 2010 as the game made them. */
 static const int PRM_2010[][2] = {
     {3,27}, {4,3}, {4,10}, {4,17}, {4,24}, {5,2}, {5,9}, {5,15}, {5,19}, {5,23}, {6,10}, {6,14}, {6,20}, {6,20}, {6,29},
     {7,10}, {7,17}, {7,24}, {7,31}, {8,7}, {8,15}, {8,21}, {8,29}, {9,8}, {9,25}, {10,3}, {10,16}, {10,23}, {11,7},
@@ -42,7 +38,7 @@ static void test_state(void)
     CHECK(season_move_state(2011, 2001, 1, 2012) == SEASON_MOVE_AFTER, "2001 start, edition 2012");
     CHECK(season_move_state(2011, 2010, 1, 2030) == SEASON_MOVE_AFTER, "2010 start, edition 2030");
     CHECK(season_move_state(2011, 2011, 1, 2011) == SEASON_MOVE_LONG, "2011 start, rules on");
-    /* Changing rules off (Q232): the start season's calendar stays, unless the game starts after the long season. */
+    /* Changing rules off: the start season's calendar stays, unless the game starts after the long season. */
     CHECK(season_move_state(2011, 2001, 0, 2001) == SEASON_MOVE_BEFORE, "base game");
     CHECK(season_move_state(2011, 2010, 0, 2012) == SEASON_MOVE_BEFORE, "2010 start, rules off");
     CHECK(season_move_state(2011, 2011, 0, 2011) == SEASON_MOVE_BEFORE, "2011 start, rules off");
@@ -91,8 +87,7 @@ static void test_long(void)
     CHECK(got == 0 && why[0], "rus_first long season of 60 more rounds: %d dates, want none and a reason", got);
 }
 
-/* The real dates of 2011-12 (RSSSF rus2012): Premier League 12 March 2011 to 13 May 2012, rounds 31 and 32 in November
- * 2011, none from December to February; the FNL 4 April 2011 to 12 May 2012, its second stage from 12 March. */
+/* The real dates of 2011-12 (RSSSF rus2012). */
 static void test_real(void)
 {
     int days[64];
@@ -144,13 +139,7 @@ static void test_after(void)
               plan[k].day);
 }
 
-/* F133: every edition of the new calendar plays the rules table's rounds. The class records of
- * RusFirst::create_schedule 0x7ea220 (stage -1, 0x7ea2db..0x7ea68d): 36 calls of league_round_set_date 0x68a160 with
- * day, month (0 to 11) and weekday (0 Monday .. 6 Sunday); Date::Date 0x549f70 moves each date to the nearest such
- * weekday, at most 3 days either way (0x54a2d0). The FNL's clubs from 2012/13 (docs/research/rules-0.6.0/rus.tsv,
- * rows rus-tur-39 to 53): 17, 19, 18, 20 to 2019/20, 22 in 2020/21, 20, then 18. Before the fix the plan of the moved
- * days started 3 or 4 weeks before 1 July in each season of 38 rounds (before the change of 20 June) and found no
- * room for the 42 rounds of 2020/21. */
+/* F133: every edition of the new calendar plays the rules table's rounds. */
 static const int FIRST_RECORDS[36][3] = {
     {1,3,6}, {7,3,5}, {14,3,5}, {20,3,4}, {26,3,3}, {2,4,2}, {8,4,1}, {14,4,0}, {20,4,6}, {26,4,5}, {1,5,4}, {7,5,3},
     {13,5,2}, {19,5,1}, {25,5,0}, {4,6,2}, {10,6,1}, {14,6,5}, {25,6,2}, {31,6,1}, {6,7,0}, {12,7,6}, {18,7,5},
@@ -220,8 +209,7 @@ static void test_entry(void)
           update == SEASON_MOVE_NO_UPDATE, "the long season has no update day in 2011");
     CHECK(season_move_entry(m, SEASON_MOVE_LONG, 2011, 2012, 0, &update, &start, &end) && update == 170,
           "the long season changes on 20 June 2012 (day 170)");
-    /* The new calendar: edition 2012 starts at the change of 20 June 2012 and changes on 20 June 2013. An edition 2012
-     * that began at the change of 27 December 2011 (a 0.7.3 save of 2011) has no update day in 2012 either. */
+    /* The new calendar: edition 2012 starts at the change of 20 June 2012 and changes on 20 June 2013. */
     CHECK(season_move_entry(m, SEASON_MOVE_AFTER, 2012, 2012, 0, &update, &start, &end) &&
           update == SEASON_MOVE_NO_UPDATE && start.day == 1 && start.month == 7 && start.year == 2012 &&
           end.year == 2013, "the new calendar: 1 July 2012 to 31 May 2013, no update day in 2012");

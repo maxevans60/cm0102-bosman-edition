@@ -1,31 +1,4 @@
-/* The season of a game: start year, changing rules and the season part of a save (season.h).
- *
- * The save container (zip.cpp of the original, tools/save/savfile.py): three words (version, flags, count),
- * then 1000 rows of 0x10c bytes (offset, size, name of 260 bytes), then the parts. Version 2 and 4 store each
- * part with the byte run code of zwrite 0x932e10, version 1 and 3 store it as it is (zopen 0x9326e0 maps 1
- * to 3 and 2 to 4).
- *
- * The part bosman_season.dat, version 1, 16 bytes, little endian:
- *   +0  u32 format version (1)
- *   +4  u32 length of the part in bytes (16)
- *   +8  u32 start year
- *   +12 u32 changing rules (0 or 1)
- * A later version only adds fields after these and makes the length larger. A reader takes the fields that
- * it knows and that lie inside the length, and gives the others their old meaning.
- * Version 2 (0.6.0 slice 16) adds the news texts, the changed names and the last season point of the season
- * change after +16 (season_change.h). A game with none of them writes version 1. A later version keeps the
- * fields of version 2 first, so this reader takes them and leaves what follows.
- * Version 3 (0.6.2 slice 12) adds the caps above 255 after the row A18 list, and version 4 (item 66) the goals above
- * 255 after the caps (season_change.h, caps_wide.h). A game with no player above 255 caps or goals writes version 1
- * or 2 as before. Version 5 (0.6.2 slice 4b) writes both of those fields and then the marks of qualifying campaigns
- * that keep the original's shape (season_intl.h), only while a game holds such a campaign.
- *
- * The original opens a part by its exact name (zopen 0x9326e0, the name scan at 0x93293b) and extracts only
- * the parts whose name ends in .tmp (load_game_data 0x82a9c0 calls 0x933320 with "*.tmp" at 0x82acbc), so it
- * never reads this part. The runtime adds the part to the file of the save after the original's last part
- * (save_fifa_transfer_rules 0x8395b0), before the save deletes the old file and renames its temporary file to
- * the name (0.6.1 item 10), and reads it before the load 0x82a9c0 runs. Neither touches the game's memory. The
- * proof: docs/research/2026-10-17-season-save-part.md. */
+/* The season of a game: start year, changing rules and the season part of a save (season.h). */
 #include "win.h"
 #include "season_squads.h"
 #include "turkish.h"
@@ -79,17 +52,11 @@ static int game_seen;                           /* 1 from the first made or load
 #define ROW_SIZE 0x10cu
 #define ROW_NAME 8u
 #define NAME_SIZE 260u
-/* The largest part that a reader takes. Version 1 has 16 bytes; version 2 adds the news texts (8 KB a season
- * at most, season_change.c) and the changed names. Up to 0.6.1 the limit was 1 MB, about 0.9 MB for 99 seasons.
- * 0.6.2 (slice 1) has no year limit, so the limit is 64 MB, more than 8 KB of news in each of 7000 seasons. It
- * only stops a damaged row from asking for a block of gigabytes. */
+/* The largest part that a reader takes. */
 #define PART_MAX (1u << 26)
 #define INDEX_MAX (1u << 20)       /* the largest index.dat that lacks_key_comps reads (the 1 MB of 0.6.1) */
 
-/* The test switch RECOMP_SEASON_CODE=off (Q342): the season code does nothing. The start year stays 2001, so
- * every year site of tools/recomp/seasons.py gives the original's result; the runtime reads and writes no
- * season part, takes no year from RECOMP_START_SEASON or the Choose Season screen, and changing rules stay
- * off. A base game with the switch must give the same save as the same game without it. */
+/* The test switch RECOMP_SEASON_CODE=off: the season code does nothing. */
 int season_code_on(void)
 {
     static int on = -1;
@@ -121,10 +88,7 @@ void season_init(void)
     fprintf(stderr, "recomp: a new game starts in %d/%02d\n", y, (y + 1) % 100);
 }
 
-/* Q358: the season formatters key_nation_format_club_season 0x669630 and key_nation_format_comp_season
- * 0x6697c0 write "%d/%d" (0x9eb024) with (year + 1) % 10 (0x6696d3..0x6696e6, 0x669869..0x669876): "2009/0".
- * With the season code on they write "%d/%02d" with (year + 1) % 100: "2009/10", "2001/02". The format lives
- * in runtime memory. */
+/* the season formatters key_nation_format_club_season 0x669630 and key_nation_format_comp_season 0x6697c0 write "%d/%d" (0x9eb024) with (year + 1) % 10 (0x6696d3..0x6696e6, 0x669869..0x669876): "2009/0". */
 uint32_t rt_season_text_mod(uint32_t original) { return season_code_on() ? 100u : original; }
 
 uint32_t rt_season_text_format(uint32_t original)
@@ -155,8 +119,7 @@ int season_set_new_game(int start_year, int changing_rules)
     new_rules = changing_rules < 0 ? -1 : !!changing_rules;
     if (game_on) return 1;          /* a game runs: the values apply at its end, to the next new game */
     rt_season_year = (uint32_t)start_year;
-    /* The start screen set the game date to 1 January of the old start year (0x81b938). A new game takes its
-     * season from the year of that date (key_nation_build_table 0x667150, called at 0x81cf37). */
+    /* The start screen set the game date to 1 January of the old start year (0x81b938). */
     if ((int16_t)rd16(g_mem, GAME_DATE + 2) != start_year) {
         uint32_t ecx = cpu.ecx;
         cpu.ecx = GAME_DATE;
@@ -167,8 +130,7 @@ int season_set_new_game(int start_year, int changing_rules)
     return 1;
 }
 
-/* A message box of the game (0x5e8290, cdecl (title, text, 0)) with plain words for the player. The texts
- * live in runtime memory (win_static_alloc), not in the game's heap. */
+/* A message box of the game (0x5e8290, cdecl (title, text, 0)) with plain words for the player. */
 #define MESSAGE_BOX 0x005e8290u
 #define BOX_TEXT 400u
 static void season_box(const char *title, const char *text)
@@ -187,24 +149,15 @@ static void season_box(const char *title, const char *text)
 
 void season_message_box(const char *title, const char *text) { season_box(title, text); }
 
-/* The part of a game: written only when the game is not 2001 with changing rules off, or when the season
- * code holds news or changed names (season_change.c): a load needs the names in the data (season_change_rename).
- * Also when a player has more than 255 caps (caps_wide.c, in the size): a 2001 game keeps them too. */
+/* The part of a game: written only when the game is not 2001 with changing rules off, or when the season code holds
+ * news or changed names (season_change.c): a load needs the names in the data (season_change_rename). */
 static int part_needed(void)
 {
     return rt_season_year != SEASON_FIRST_YEAR || rules_now || season_change_part_size() != 0;
 }
 
 static int add_part(const char *host);
-/* The parts of the runtime in a save, each only when it is needed: the season part, the rule options part (rules.c),
- * the part of the real new players (real_players.c), the player log (player_log.c) and the cup ages; then, in every
- * save from 0.8.4 and also with the season code off, the schema mark and the edited part of Bosman Editor
- * (editor_parts.c). They come last, so a container near its 999 parts (save_part.c) gives its last rows to the parts
- * that the game needs to load, as before 0.8.4. Then the researched style marks (style_marks.c, issue 289), also with
- * the season code off; their failure is only logged.
- * 0 on success, 1 when the season part could not be added, 2 when the rule options part could not, 3 when the part
- * of the real new players could not, 4 when the player log could not, 5 when the cup ages could not (0.8.3), 6 when the
- * schema mark could not (0.8.4), 7 when the edited part could not. */
+/* The parts of the runtime in a save, each only when it is needed. */
 static int add_parts(const char *host)
 {
     if (season_code_on()) {
@@ -219,17 +172,14 @@ static int add_parts(const char *host)
             fprintf(stderr, "cm0102_recomp: the squad lists could not be added to the save %s.\n", host);
     }
     int mark = editor_parts_write(host);
-    /* Issue 289: the researched style marks, after the parts of Bosman Editor, so a container near its 999 parts gives
-     * them its last row, and also with the season code off, as those parts. The save is whole without them: its load
-     * takes the marks from the database files. So a failure is only logged. */
+    /* Issue 289: the researched style marks, after the parts of Bosman Editor, so a container near its 999 parts
+     * gives them its last row, and also with the season code off, as those parts. */
     if (style_marks_needed() && style_marks_write(host))
         fprintf(stderr, "cm0102_recomp: the researched style marks could not be added to the save %s.\n", host);
     return mark == 2 ? 7 : mark ? 6 : 0;
 }
 
-/* Results 6 and 7 of add_parts: the save is whole and loads. Without the schema mark Bosman Editor reads it as a save
- * with no known schema version (the log says so). Without the edited part the game would no longer show that the save
- * is edited, so the player gets a box: the save of an edited game is then the one place where the mark is lost. */
+/* Results 6 and 7 of add_parts: the save is whole and loads. */
 static void marks_failed(const char *path, int failed)
 {
     if (failed == 6) {
@@ -262,18 +212,16 @@ static int add_part(const char *host)
     put32(data + 8, rt_season_year);
     put32(data + 12, (uint32_t)rules_now);
     if (extra) season_change_part_write(data + PART_SIZE);
-    /* Test switch (tests/seasons/save_crash_run.py): the program stops here, as 0.6.0 did on Linux when the
-     * write went past the block (glibc free(), 0.6.1 item 10). */
+    /* Test switch (tests/seasons/save_crash_run.py): the program stops here, as 0.6.0 did on Linux when the write
+     * went past the block (glibc free(), 0.6.1 item 10). */
     if (getenv("RECOMP_TEST_PART_CRASH")) abort();
     int bad = save_part_add(host, PART_NAME, data, size);
     free(data);
     return bad;
 }
 
-/* Reads the part of the save file at host path into year and rules. 1 when the file has the part, 0 when it
- * has none (or the file is no container: the original's load then reports that itself), -1 when the part is
- * damaged. A part of a later version is read: its first fields keep their meaning (see the top). With news 1
- * the news texts of version 2 go to season_change.c (a load); a damaged news field makes the part damaged. */
+/* Reads the part of the save file at host path into year and rules. 1 when the file has the part, 0 when it has none
+ * (or the file is no container: the original's load then reports that itself), -1 when the part is damaged. */
 static int read_part(const char *host, int *year, int *rules, int news)
 {
     uint8_t *data = NULL;
@@ -285,9 +233,7 @@ static int read_part(const char *host, int *year, int *rules, int news)
     if (form < 1 || length < PART_SIZE || length > size) goto done;
     uint32_t y = get32(data + 8), r = get32(data + 12);
     if (y > SEASON_YEAR_MAX || !season_year_ok((int)y) || r > 1) goto done;   /* the first test: no u32 to int wrap */
-    /* Version 2 and every later version hold whole news fields after +16 (see the top). A load that
-     * cannot read them is refused: the changed names in them are needed to load the game's data
-     * (season_change_rename). */
+    /* Version 2 and every later version hold whole news fields after +16 (see the top). */
     if (news && form >= PART_VERSION_NEWS &&
         (length < PART_SIZE + 12 || !season_change_part_read(data + PART_SIZE, length - PART_SIZE, form))) {
         season_change_reset();
@@ -319,13 +265,7 @@ static int saving, part_added, last_marks_failed;
 
 void o_008395b0(void);
 
-/* save_fifa_transfer_rules, cdecl (archive): the last part of every save (one caller, 0x82f5b0). The archive
- * starts with the name of its file, the name that the rename at 0x82f684 moves: temp_save_file.sav with the
- * option bit 0x20000000 (a fresh game.cfg has it), else the name of the save. The part goes in here, before the
- * save deletes the old file (0x82f5e3) and renames the new one (0x82f684): a program that stops while the part
- * goes in leaves the old save whole, and only a whole new file takes its name. Before 0.6.1 the part went in
- * after the rename, so a crash at that point left a save of renamed records without its part, which loads to
- * the box "index.cpp 5809" (0.6.1 items 4 and 10). */
+/* save_fifa_transfer_rules, cdecl (archive): the last part of every save (one caller, 0x82f5b0). */
 RT_WRAP(008395b0, save_last_part)
 {
     char path[1024], host[2048];
@@ -351,9 +291,7 @@ static int save_too_big(void)
     return 1;
 }
 
-/* The save of a game, cdecl (path, flags): 1 when the file is written. The file at path is whole when it
- * returns: with the option bit 0x20000000 the save writes temp_save_file.sav and renames it to path first
- * (0x82e5cb, 0x82f684). The test saves of testrun.c and the Auto Save (0x7617d8) come here too. */
+/* The save of a game, cdecl (path, flags): 1 when the file is written. */
 RT_WRAP(0082e430, save_game)
 {
     win_save_begin();
@@ -450,12 +388,8 @@ RT_WRAP(0082e430, save_game)
 
 static const char *exe_name(uint32_t address) { return win_str(address); }
 
-/* 1 when the save at host, which has no season part, lacks a key competition name: its load would stop at the
- * box "index.cpp 5809" (season_load_check.c). It reads the long names of club_comp.dat and nation_comp.dat.
- * Only for the English names: set_key_ids takes the records' names when the language of the names [0x9b5984]
- * is 0 (0x603c52), else the names of eng.lng, which no rename changes. A save keeps that language as the last
- * 4 bytes of index.dat (written at 0x531488 before the close at 0x531499, read at 0x52894b in database_load).
- * 0 when unsure. */
+/* 1 when the save at host, which has no season part, lacks a key competition name: its load would stop at the box
+ * "index.cpp 5809" (season_load_check.c). */
 static int lacks_key_comps(const char *host)
 {
     int fd = host_open(host, O_RDONLY, 0);
@@ -509,15 +443,7 @@ done:
     return missing > 0;
 }
 
-/* 1 when the load wrap below would refuse the save at this Windows path before the original runs: no season part and a
- * lost key competition name, a damaged season part, a damaged rule options part, or (with full) news fields that a
- * newer version made unreadable. A refused load returns 0 to 0x81c53a, and with no error screen set that ends in the
- * exit at 0x81c67d, so the button Restore Last Saved Game (save_last.c) takes a save that this test passes.
- *
- * Without full the test only reads the file and changes no state (the build of Setup Game, which asks for each
- * rebuild). The news fields can be read only by season_change_part_read, which sets the game's state (the news,
- * renames, caps), so the test of them (full) runs at the click, where the load that follows sets the state again, and
- * never while a game runs. It then puts the state back to that of a new game. */
+/* 1 when the load wrap below would refuse the save at this Windows path before the original runs. */
 int season_save_refused(const char *winpath, int full)
 {
     if (!season_code_on()) return 0;
@@ -553,8 +479,7 @@ static void teams_saved(const char *path)
     if (win_existing_file(path, host, sizeof host)) saved_teams_game_saved(host);
 }
 
-/* The load of a saved game, cdecl (path): nonzero when the game is loaded. The season comes from the save
- * before any code of the load runs: the load builds the league table from the game year (0x82b845). */
+/* The load of a saved game, cdecl (path): nonzero when the game is loaded. */
 RT_WRAP(0082a9c0, load_game)
 {
     char teams_path[1024];                      /* 0.8.7: the saved teams file next to the save (saved_teams.c) */
@@ -596,9 +521,7 @@ RT_WRAP(0082a9c0, load_game)
     snprintf(path, sizeof path, "%.1023s", win_str(rt_arg(0)));
     season_change_reset();
     int found = win_existing_file(path, host, sizeof host), part = found ? read_part(host, &year, &rules, 1) : 0;
-    /* A save of renamed records without its part (in 0.6.0, a crash after the rename of the save and before
-     * the part went in: 0.6.1 items 4 and 10) cannot give the names back, and its load would stop at the box
-     * "index.cpp 5809" (season_load_check.c). The load refuses it before any code of the original runs. */
+    /* A save of renamed records without its part. */
     if (found && part == 0 && lacks_key_comps(host)) {
         season_change_reset();
         fprintf(stderr, "cm0102_recomp: the save %s has renamed competitions but no season part, so the game does "
@@ -610,9 +533,7 @@ RT_WRAP(0082a9c0, load_game)
     if (part < 0) {
         season_change_reset();
         caps_wide_reset();
-        /* A damaged part: the season of the game is not known, so the game is not loaded. The load fails
-         * before any code of the original runs, as its own early failures do (0x82aa28), and the callers
-         * report a failed load (for example 0x81bef1). */
+        /* A damaged part: the season of the game is not known, so the game is not loaded. */
         fprintf(stderr, "cm0102_recomp: the season part of the save %s is damaged, so the game does not load it.\n",
                 path);
         season_box("Load Game", "This saved game cannot be loaded. Its season data is damaged, or it comes from "
@@ -643,8 +564,7 @@ RT_WRAP(0082a9c0, load_game)
         if (!rt_unwinding) rt_ret_cdecl(0);
         return;
     }
-    /* A load takes the formats of its save (Bosman Editor G3). The file of the last data load is forgotten only when
-     * the load succeeds: a refused load leaves that data in memory, and the next Start New Game makes no data load. */
+    /* A load takes the formats of its save (Bosman Editor G3). */
     if (season_formats_read(found ? host : NULL) < 0) {
         rules_free(&set);
         real_closed_free(&real);
@@ -726,8 +646,7 @@ RT_WRAP(0082a9c0, load_game)
 
 void o_00828110(void);
 
-/* The creation of a new game, cdecl (flag): nonzero when the game is made. Its changing rules are those of
- * the last season_set_new_game, or the option. */
+/* The creation of a new game, cdecl (flag): nonzero when the game is made. */
 RT_WRAP(00828110, create_game)
 {
     saved_teams_reset();                        /* 0.8.7: a new game has no saved teams */
@@ -766,8 +685,8 @@ RT_WRAP(00828110, create_game)
 
 void o_0082ff40(void);
 
-/* The end of a game, cdecl (flag): it frees the game and sets the game date to 1 January of the start
- * year (0x8304ec). The values go back to those of a new game first, so that date is the new game's. */
+/* The end of a game, cdecl (flag): it frees the game and sets the game date to 1 January of the start year
+ * (0x8304ec). */
 RT_WRAP(0082ff40, free_game)
 {
     saved_teams_reset();                        /* 0.8.7: the saved teams end with the game */
@@ -791,12 +710,12 @@ RT_WRAP(0082ff40, free_game)
     o_0082ff40();
 }
 
-#define FIXTURES 0xae2a58u         /* the fixture store: one block per calendar year, +0x1130 s16 year,
-                                    * +0x112c the next block (holiday_next.c); the last points to the first */
+#define FIXTURES 0xae2a58u         /* the fixture store: one block per calendar year, +0x1130 s16 year, +0x112c the
+                                    * next block (holiday_next.c); the last points
+                                    * to the first. */
 
-/* Test log (RECOMP_SEASON_LOG=1): at each human turn where it changes, the game date, the start year and
- * the calendar years of the fixture store. A game that starts in 2010 must hold no year before 2010. It
- * only reads memory. */
+/* Test log (RECOMP_SEASON_LOG=1): at each human turn where it changes, the game date, the start year and the calendar
+ * years of the fixture store. */
 void season_log_turn(void)
 {
     static int on = -1;

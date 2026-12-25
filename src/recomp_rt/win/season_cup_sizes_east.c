@@ -1,51 +1,5 @@
 /* The cups of eastern Europe and Asia follow the divisions (0.7.2 league sizes, slice 6, D14; spec
- * docs/specs/2026-11-13-league-sizes-0.7.2-spec.md). The counts are in season_cup_sizes_east.h, the instruction rows
- * in tools/recomp/cup_sizes_east.py.
- *
- * Each cup keeps its entrant count and its round table. Every club of the cup's divisions plays, and the lower
- * clubs take the places that are left (lead decision of slice 6). A place that stays empty in a list of 6 bytes a
- * place (+0xa7) gets a club of the nation before the draw (season_cup_entrants.c), so a list that is short moves its
- * clubs to the last places: the clubs of the top division keep the places of the later rounds.
- *   GreCup::collect_entrants 0x5e9a80: 44 pointers at +0xee (+0xf2 = 0x2c at 0x5e9a90). Up to 100 clubs of the
- *     lower division [0x9cf874] (0x5e9b2d..0x5e9b5a), 16 of them by 0x4afbd0 (push 0x10 at 0x5e9b60, box
- *     comp_util.cpp when the pool is smaller) and a copy of 16 (0x5e9b75..0x5e9b89), then [0x9cf870] and [0x9cf86c]
- *     up to 44 (0x5e9bb0, 0x5e9bf6), box gre_cup.cpp 802 when the list is not 44 (0x5e9c24). Here the picks are 44
- *     less both divisions (rt_gre_cup_lower), and when the pool is smaller, Greek clubs of no division of the cup
- *     join the lower division for the call, by reputation.
- *   CroCup::collect_entrants 0x517bb0: 48 places (0x517bc5). Every club of [0x9cf8a8] and [0x9cf8ac] from place 0
- *     (0x517c71..0x517cbc), then every club of [0x9cf8a4] (0x517d08..0x517d19), with no bound. The round table
- *     0x517740 plays places 0 to 31 in round 1 and adds places 32 to 47 in round 2. Here a list of more than 48
- *     clubs leaves out the second-tier clubs of the lowest reputation, and the clubs move to the last places, so
- *     the First Division clubs enter in round 2.
- *   RusCup::select_entrants 0x7e99a0: 48 places. The First Division [0x9cf92c] from place 31 down (0x7e9bc2), 14
- *     lower picks (push 0xe at 0x7e9b74, copy to 0x7e9c73) while places are left below 32 (0x7e9c30), then the
- *     Premier League [0x9cf930] from the place after the last (0x7e9c7f..0x7e9cb9), 1 when the list holds 48
- *     (0x7e9cf2). Here the picks are 32 less the First Division (rt_rus_cup_lower) and the Premier League starts
- *     at place 32 (rt_rus_cup_premier_place).
- *   TurCup::collect_entrants 0x8fcb90: 64 places. 26 of up to 30 clubs of [0x9cf8e0] (copy from [esp + 0x7c] down,
- *     0x8fcd30..0x8fcd60), up to 20 of [0x9cf8dc] from place 26 (0x8fcd71), every club of [0x9cf8d8] from place 63
- *     down (0x8fccbb), with no bound. Here the lower picks are 64 less the other two (rt_tur_cup_lower).
- *   PolLgeCup::collect_entrants 0x7cad30: 36 places in 2001, else 34 (0x7cad47, 0x7cad4f). Second-tier clubs
- *     [0x9cf85c] up to the count (0x7cae01, 0x7cae84), then the Ekstraklasa [0x9cf858] up to the count, 1 when the
- *     list is full (sete at 0x7cafd0). Here the second tier stops at the count less the Ekstraklasa.
- *   JapJCup::collect_entrants 0x665a00: 28 places (0x665a14). J2 [0x9cf768] up to the count (0x665aba, 0x665ae5),
- *     then J1 [0x9cf65c], 1 when full (sete at 0x665bad). Here J2 stops at the count less J1.
- *   JapEmpCup::collect_entrants 0x6624f0: 80 places. 47 lower picks of [0x9cf678] (pool check 0x66268b, push 0x2f
- *     at 0x6626b9, copy 0x662711), 2 of [0x9cf674] at place 47 (0x662740), 3 of [0x9cf670] at place 49 (0x662778),
- *     then J2 from place 52 (0x662789, 0x6627cc) and J1, 1 when full (sete at 0x6628c4). Here the lower picks are
- *     75 less J2 and J1 (rt_jap_emp_lower), and the places after them move with them.
- *   KorLeagueCup::select_teams 0x66cf20: 10 pointers at +0xee (push 0xa at 0x66cf2a, +0xf2 at 0x66cf30) take every
- *     club of [0x9cfa00] with no bound (0x66cfdf). Its two groups of 5 (create_group_a_table 0x66c770,
- *     create_group_b_stage 0x66cb60), the 10 group rounds (create_schedule 0x66c240) and the knockout of 4 stay.
- *     A K League of more than 10 leaves out its best clubs by last season's place, as the real cups of 2009 to
- *     2011 played their groups without the AFC Champions League clubs (lead decision of slice 6).
- *
- * The test seam RECOMP_CUP_SIZE_TEST ("gre_prm:+2,jap_j2:-3", season_cup_sizes_east.h) changes the clubs that a
- * cup sees in a division while it collects: +n clubs of the nation from no division of the cup, by reputation,
- * -n of its clubs. They are back in their own divisions after the call. With RECOMP_SIZE_LOG=1 each cup logs its
- * places and the last winner in the history.
- *
- * The base game and RECOMP_LEAGUE_SIZES=off keep every cup as the original (Q152). */
+ * the research notes). */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -177,7 +131,7 @@ static int32_t nation_of_key(uint32_t key)
 }
 
 /* n clubs of the nation whose division is none of the cup's keys join the division of `key`, the best reputation
- * first. Returns the clubs that joined. */
+ * first. */
 static int join(uint32_t key, int32_t nation, int n, const uint32_t *keys, int nkeys)
 {
     int32_t id = (int32_t)rd32(g_mem, key);
@@ -240,8 +194,8 @@ static int place_count(uint32_t cup, int pointers)
     return n < 0 ? 0 : n > 512 ? 512 : n;
 }
 
-/* The latest row of a cup in the history (club_comp_history, as season_dates.c log_comp reads it): its year, and
- * the winner's name in name (or "none"). */
+/* The latest row of a cup in the history (club_comp_history, as season_dates.c log_comp reads it): its year, and the
+ * winner's name in name (or "none"). */
 static int last_winner(uint32_t cup, char *name, size_t size)
 {
     uint32_t rec = rd32(g_mem, cup + COMP_RECORD), rows = rd32(g_mem, HISTORY);
@@ -259,8 +213,7 @@ static int last_winner(uint32_t cup, char *name, size_t size)
 }
 
 /* "recomp: cup sizes: <file> <year>: <clubs> of <places> places (<division> <in the cup>/<clubs>, ...)<more>; last
- * winner <club> (history <year>)". A collect starts an edition, so the history holds the winner of the edition
- * before: tests/seasons/cup_sizes_run.py reads that each edition of the run ends with a winner. */
+ * winner <club> (history <year>)". */
 static void log_counts(uint32_t cup, int pointers, const CupDivision *divs, int ndivs, const char *more)
 {
     if (!logging()) return;
@@ -295,8 +248,7 @@ static int list_filled(uint32_t cup)
 }
 
 /* The clubs of a list (+0xa7) move to its last places in their order, so the empty places come first, for
- * season_cup_entrants.c. A list with a hole (a sort over a range with empty places, JapJCup 0x665b9b) closes it
- * too. Returns the clubs of the list. */
+ * season_cup_entrants.c. */
 static int clubs_to_tail(uint32_t cup)
 {
     uint32_t list = rd32(g_mem, cup + CUP_LIST);
@@ -311,7 +263,6 @@ static int clubs_to_tail(uint32_t cup)
     memcpy(g_mem + list + (uint32_t)east_tail_place(count, used, 0) * ENTRY, keep, (size_t)used * ENTRY);
     return used;
 }
-
 
 /* The n clubs of the lowest reputation of the divisions of keys leave them for the call. */
 static void leave_weakest(const uint32_t *keys, int nkeys, int n)
@@ -335,8 +286,8 @@ static void leave_weakest(const uint32_t *keys, int nkeys, int n)
 static const CupDivision gre_divs[] = {{"gre_prm", GRE_PRM}, {"gre_second", GRE_SECOND}};
 static const uint32_t gre_keys[] = {GRE_PRM, GRE_SECOND, GRE_LOWER};
 
-/* The lower picks of GreCup::collect_entrants (push at 0x5e9b60, copy bound at 0x5e9b86): pool is bl, the lower
- * clubs found (at most 100). The original's 16 in the base game. */
+/* The lower picks of GreCup::collect_entrants (push at 0x5e9b60, copy bound at 0x5e9b86): pool is bl, the lower clubs
+ * found (at most 100). */
 uint32_t rt_gre_cup_lower(uint32_t pool)
 {
     if (!sizes_on()) return 0x10u;
@@ -353,9 +304,7 @@ RT_WRAP(005e9a80, gre_cup_entrants)
         return;
     }
     seam(gre_divs, 2, gre_keys, 3);
-    /* The loop finds at most 100 lower clubs (cmp bl, 0x64 at 0x5e9b3e). When they are fewer than the places left,
-     * Greek clubs of no division of the cup join the lower division for the call, so the list holds 44 and the box
-     * at 0x5e9c24 does not come. */
+    /* The loop finds at most 100 lower clubs (cmp bl, 0x64 at 0x5e9b3e). */
     int need = 44 - clubs_of_key(GRE_PRM) - clubs_of_key(GRE_SECOND), pool = clubs_of_key(GRE_LOWER), joined = 0;
     if (pool > 100) pool = 100;
     /* At least one: the copy loop (0x5e9b75..0x5e9b89) copies one place before its test. */
@@ -401,17 +350,15 @@ RT_WRAP(00517bb0, cro_cup_entrants)
 static const CupDivision rus_divs[] = {{"rus_prm", RUS_PRM}, {"rus_first", RUS_FIRST}};
 static const uint32_t rus_keys[] = {RUS_PRM, RUS_FIRST};
 
-/* The lower picks of RusCup::select_entrants (push at 0x7e9b74, copy bound at 0x7e9c73): pool is the byte at
- * [esp + 0x13], the lower clubs found. The original's 14 in the base game. */
+/* The lower picks of RusCup::select_entrants (push at 0x7e9b74, copy bound at 0x7e9c73): pool is the byte at [esp +
+ * 0x13], the lower clubs found. */
 uint32_t rt_rus_cup_lower(uint32_t pool)
 {
     if (!sizes_on()) return 0xeu;
     return (uint32_t)east_lower_picks(32, clubs_of_key(RUS_FIRST), (int8_t)pool, 1);
 }
 
-/* push 0xe at 0x7e9b74: the lower picks. With an empty pool the copy loop (0x7e9c2c..0x7e9c7d) still copies one slot
- * before its test: that slot ([esp + 0x230] before the push, lea ecx, [esp + 0x234] at 0x7e9b76) is cleared, so
- * the place stays empty and season_cup_entrants.c fills it. */
+/* push 0xe at 0x7e9b74: the lower picks. */
 uint32_t rt_rus_cup_picks(uint32_t esp)
 {
     if (!sizes_on()) return 0xeu;
@@ -447,8 +394,8 @@ RT_WRAP(007e99a0, rus_cup_entrants)
 static const CupDivision tur_divs[] = {{"tur_first", TUR_FIRST}, {"tur_second", TUR_SECOND}};
 static const uint32_t tur_keys[] = {TUR_FIRST, TUR_SECOND, TUR_LOWER};
 
-/* The lower picks of TurCup::collect_entrants: the word at [esp + 0x10] holds the clubs of the lower pool (up to
- * 30), the word at [esp + 0x14] the second-tier clubs (up to 20), the Super Lig fills from place 63 down. */
+/* The lower picks of TurCup::collect_entrants: the word at [esp + 0x10] holds the clubs of the lower pool (up to 30),
+ * the word at [esp + 0x14] the second-tier clubs (up to 20), the Super Lig fills from place 63 down. */
 static int tur_lower(uint32_t esp)
 {
     int pool = (int16_t)rd16(g_mem, esp + 0x10u), second = (int16_t)rd16(g_mem, esp + 0x14u);
@@ -456,8 +403,7 @@ static int tur_lower(uint32_t esp)
     return k < 1 ? 1 : k;
 }
 
-/* lea ecx, [esp + 0x7c] at 0x8fcd30: the last lower pick to copy (26 at [esp + 0x18] in the original). With an
- * empty pool the one copy takes a cleared slot: an empty place. */
+/* lea ecx, [esp + 0x7c] at 0x8fcd30: the last lower pick to copy (26 at [esp + 0x18] in the original). */
 uint32_t rt_tur_cup_copy_from(uint32_t esp)
 {
     if (!sizes_on()) return esp + 0x7cu;
@@ -551,8 +497,7 @@ RT_WRAP(00665a00, jap_j_cup_entrants)
         return;
     }
     seam(jcup_divs, 2, jemp_keys, 5);
-    /* The original sorts places 11 to 26 (0x665b88..0x665b9b), so a short list would sort empty places: Japanese
-     * clubs of no cup division join J2 for the call until J2 and J1 fill the 28 places. */
+    /* The original sorts places 11 to 26 (0x665b88..0x665b9b), so a short list would sort empty places. */
     int count = 28, short_by = count - clubs_of_key(JAP_J1) - clubs_of_key(JAP_J2);
     int joined = short_by > 0 ? join(JAP_J2, nation_of_key(JAP_J1), short_by, jemp_keys, 5) : 0;
     o_00665a00();
@@ -567,8 +512,7 @@ RT_WRAP(00665a00, jap_j_cup_entrants)
 
 static int jemp_lower = 0x2f;
 
-/* cmp bl, 0x2f at 0x66268b: the lower picks, 75 less J2 and J1 (47 in the original), at most the pool (bl). The
- * later sites read the value kept here, because bl changes in the copy loop (0x66271c). */
+/* cmp bl, 0x2f at 0x66268b: the lower picks, 75 less J2 and J1 (47 in the original), at most the pool (bl). */
 uint32_t rt_jap_emp_lower(uint32_t pool)
 {
     if (!sizes_on()) return 0x2fu;
@@ -604,8 +548,8 @@ RT_WRAP(006624f0, jap_emp_cup_entrants)
 static const CupDivision kor_divs[] = {{"kor_league", KOR_LEAGUE}};
 static const uint32_t kor_keys[] = {KOR_LEAGUE};
 
-/* The n best clubs of the K League by last season's place leave it for the call: a club whose last division
- * (+0x5b) is the K League by its place (+0x5f), the others after. */
+/* The n best clubs of the K League by last season's place leave it for the call: a club whose last division (+0x5b)
+ * is the K League by its place (+0x5f), the others after. */
 static void leave_best(int n)
 {
     int32_t id = (int32_t)rd32(g_mem, KOR_LEAGUE);

@@ -167,11 +167,7 @@ static void real_groups(void)
     CHECK(season_nat_qual_next(NATQ_C_ACN, 2010, always) == 2013 && season_nat_qual_next(NATQ_C_ACN, 2006, always) == 2012, "next");
 }
 
-/* F139: the Gold Cup qualifying of 2027 in a game played on from 2026. The play-in (November 2026) took the real teams,
- * among them Trinidad & Tobago and El Salvador; the game's League A put both in a place of the preliminary round (a
- * third and a fourth), so the list held them twice and the round had 12 teams of 14. The places go to the next teams of
- * League A instead (the fifths), each once. Teams are numbers here: 1 to 8 the play-in, 11 to 14 the quarter-final
- * losers, then the thirds, the fourths, the fifths and the sixths of League A. */
+/* F139: the Gold Cup qualifying of 2027 in a game played on from 2026. */
 static void prelim_places(void)
 {
     const uint32_t playin[8] = {1, 2, 3, 4, 5, 6, 7, 8};

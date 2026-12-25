@@ -1,5 +1,4 @@
-/* Test of the pixel font of the version line on the main screen (issue 252, version_font.c). Build and run
- * version_font_test, or ctest -R version_font. */
+/* Test of the pixel font of the version line on the main screen (issue 252, version_font.c). */
 #include "version_font.h"
 
 #include <stdio.h>

@@ -1,20 +1,4 @@
-/* A goal difference column in the league tables (0.8.0 slice 18, issue 105).
- *
- * The table tab of the competition screen is built by comp_screens_draw_league_table_tab 0x491380. Its
- * table is one area of 11 columns (the area create at 0x491c27, weights 4, 2, 16, 0 or 4, then 4 for each
- * of the seven number columns). Column 4 to 10 hold Pld, Won, Drn, Lst, For, Ag and Pts: the headings are
- * labels (0x491c64 to 0x491e3a, the heading of Ag at 0x491dfe), and each row makes labels with the same
- * columns (For at 0x4922ab, Ag at 0x4922e5, Pts at 0x492325). The Overall, Home and Away views use the
- * same code. The figures are texts printed from the table row (goals for at row +0x15, goals against at
- * +0x17, read by league_compare_table_rows 0x683210).
- *
- * With goal_difference = on the runtime makes the area 12 columns wide (the weight of Pts is repeated), moves
- * the widgets of column 10 (Pts) to column 11, and after the Ag heading and the Ag cell of each row it makes a
- * GD heading and a GD cell in column 10. The cell text is For minus Ag, from the texts of the two labels
- * that the build made just before ("+12", "0", "-5"). It adds widgets only and reads no game data. With the
- * option off nothing runs. The widgets are made at the end of a row's Ag label, so each row's widgets
- * stay in order.
- * Evidence: docs/research/2026-12-02-screen-fixes-0.8.0.md. */
+/* A goal difference column in the league tables (0.8.0 slice 18, issue 105). */
 #include "win.h"
 #include "options.h"
 #include "screen_text.h"
@@ -70,8 +54,8 @@ void table_gd_area_after(int area, int unwound)
     screen_gd_area(&gd.life, area, unwound);
 }
 
-/* From the widget create wrap, before the original: the widgets of the table area move from the original
- * column to the new one. Widget create: (flags, x1, y1, x2, y2, column, row, ..., area as argument 17). */
+/* From the widget create wrap, before the original: the widgets of the table area move from the original column to
+ * the new one. */
 void table_gd_widget_before(void)
 {
     if (gd.life.area < 0) return;
@@ -129,9 +113,8 @@ void table_gd_label_after(void)
     }
 }
 
-/* The end of the table tab build 0x491380, called by its wrap in season_round_names_game.c after the build,
- * also when it unwinds. The table area is known only while the build runs: it and the label state are
- * forgotten here, so that no later screen with the same area number has its column 10 moved. */
+/* The end of the table tab build 0x491380, called by its wrap in season_round_names_game.c after the build, also when
+ * it unwinds. */
 void table_gd_end(void)
 {
     screen_gd_end(&gd.life);

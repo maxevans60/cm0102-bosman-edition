@@ -1,25 +1,5 @@
-/* Domestic cups with a fixed number of places that a season's divisions leave short (0.6.0 release test, O260 row
- * A6: the causes of the cup place fills of season_cup_entrants.c, cup by cup).
- *
- * The Irish provincial cups.
- *
- * IreLeinsterCup::select_clubs 0x636a80 fills 16 places: four clubs drawn from the Leinster Senior League (the
- * division of [0x9cf854], 0x636b51; shuffle 0x4afbd0 at 0x636bdc, places 0 to 3 at 0x636bea..0x636c08), then the
- * clubs of the Premier and First Divisions ([0x9cf80c], [0x9cf810], 0x636b6d..0x636b77) whose stadium is in one of
- * seven towns (ire_club_is_in_leinster 0x6399c0: Dublin, Bray, Longford, Dundalk, Drogheda, Athlone, Kilkenny) into
- * places 4 to 15 (0x636b8c..0x636ba4). IreMunsterCup::collect_entrants 0x638e30 fills 20: sixteen drawn from the
- * Munster Senior League ([0x9cf850], 0x638f0b; 0x639081..0x6390b5) and four Premier or First Division clubs found by
- * name (Cork City, Cobh Ramblers, Waterford United, Limerick F.C., strings 0x9e9ff4..0x9e9fc0; places 16 to 19 at
- * 0x63902e..0x639046). The season databases from 2008/09 have fewer League of Ireland clubs in those seven towns and
- * other names for some of the four Munster clubs (Waterford FC, Limerick FC), or not the club at all, so places
- * stayed empty (gate (a) run 7: Leinster 1 or 2 of 16, Munster 1 or 2 of 20, ag-cup-fills.md).
- *
- * The real cups are open to the senior league clubs of the province, so after the class's pick an empty place takes
- * the next club of the cup's own provincial league that is not in the list, by reputation (+0x80): no random draw is
- * added, so the rest of the game is as before when no place is empty. Only in a season game (season_game_changes);
- * the base game's lists are full, so it is never reached there (Q152).
- *
- * Item 64 (0.6.2): every cup list of the original starts cleared in a season game (rt_cup_places_list below). */
+/* Domestic cups with a fixed number of places that a season's divisions leave short (0.6.0 release test, O260 row A6:
+ * the causes of the cup place fills of season_cup_entrants.c, cup by cup). */
 #include "win.h"
 #include "season.h"
 #include "season_names.h"
@@ -41,8 +21,8 @@
 
 static int readable(uint32_t p) { return p >= 0x10000u && p < 0xfff00000u; }
 
-/* Fills the empty places from..to - 1 of cup with the clubs of the division of key not in the list, by
- * reputation; byte4 is the entry's round byte (+4). */
+/* Fills the empty places from..to - 1 of cup with the clubs of the division of key not in the list, by reputation;
+ * byte4 is the entry's round byte (+4). */
 static void top_up(uint32_t cup, uint32_t key, int from, int to, int places, int byte4, const char *name,
                    const char *pool)
 {
@@ -77,30 +57,7 @@ static void top_up(uint32_t cup, uint32_t key, int from, int to, int places, int
 }
 
 /* The new list of IreLeinsterCup::select_clubs (0x60 bytes, 0x636a98), IreMunsterCup::collect_entrants (0x78,
- * 0x638e4b) and PolCup::collect_entrants (0x138, 0x7c856f), at its store to +0xa7 (0x636aa2, 0x638e55, 0x7c8579).
- * The allocator 0x944e46 does not clear the block, and each class writes only the places it finds clubs for:
- * Leinster places 4 to 15 for the Premier and First Division clubs in its seven towns (0x636b9a), Munster places
- * 16 to 19 for the four clubs it finds by name (0x639038), the Polish top places for the clubs of the top division
- * (0x7c885b). Each start_new_season makes a new list, and the block is often the freed list of the last edition,
- * so a place the class did not write still held last edition's club. top_up took such a place as full: in a 2008
- * game (September 2008 database, gate (a) pre-run on 53fba30a) the 2009/10 Leinster Cup had place 15 empty and
- * top_up gave it Arklow Town; in 2010/11 the four senior league clubs drawn into places 0 to 3 held Arklow Town
- * again, place 15 still held it from the old block, so Arklow Town came in twice, a tie of round 2 lost its club
- * and Cup::process_fixture 0x51a150 stopped at Cup.cpp 1187 (find_tie 0x519c90 found no tie, 0x51a336). In a
- * season game the list now starts cleared. The base game writes every place, so it keeps the original's block
- * (Q152).
- *
- * Every other cup list of the original is made the same way (0.6.2 item 64), so every one starts cleared:
- * LIST_STORES of tools/recomp/league_sizes.py holds the 55 stores, and tests/seasons/cup_list_clear_check.py finds
- * them in the original and checks each size. CroCup::collect_entrants 0x517bb0 sets 48 places (0x517bc5), takes
- * the 0x120-byte list (0x517bcb, stored at 0x517bd5) and writes every club of the two Second Divisions
- * ([0x9cf8a8], [0x9cf8ac]; 0x517c68..0x517cdf), then every club of the First Division ([0x9cf8a4];
- * 0x517cff..0x517d4e). In a 2005 start with the 3.9.68 data the club moves leave 13 clubs in the First Division,
- * so the cup has 45 clubs and places 45 to 47 kept stale bytes: one pointed to a club of Brazil, so the cup
- * entrants fill (season_cup_entrants.c) took the list for a cup of several nations and left it. Cleared, the three
- * places read as empty and the cup entrants fill gives them Croatian clubs. The First Division loop writes no
- * round byte (+4, the Second Division loop draws it at 0x517c89..0x517ca7), so in a season game those places now
- * hold 0 there instead of stale bytes. */
+ * 0x638e4b) and PolCup::collect_entrants (0x138, 0x7c856f), at its store to +0xa7 (0x636aa2, 0x638e55, 0x7c8579). */
 uint32_t rt_cup_places_list(uint32_t list, uint32_t bytes)
 {
     if (season_game_changes() && readable(list) && readable(list + bytes - 1u))
@@ -133,23 +90,7 @@ RT_WRAP(00638e30, regional_munster_clubs)
     cpu.eax = eax;
 }
 
-/* The Polish Cup. PolCup::collect_entrants 0x7c8550 fills 52 places (0x7c8569): the Second Division ([0x9cf85c])
- * by last place 13 to 20 and 1 to 12 (0x7c86d7..0x7c871a, 0x7c8759..0x7c87ae), Lower Division clubs up to 36 places
- * (0x7c87b4..0x7c880a), then every club whose last division (+0x5b) is the top division ([0x9cf858], 0x7c8846..
- * 0x7c8870, round byte 1) in the places from 36. With the October 2003 database 15 clubs have the top division as
- * their last division, so place 51 stayed empty (2003 start, gate (a) run 6; match_eng..cpp 652). The top places
- * then also take the clubs whose division of this season (+0x57) is the top division and that are not in the list,
- * by reputation: the cup gets the top division of the season it is played in.
- *
- * With changing rules on, the 2003 club moves leave no club of this season's top division outside the list (gate (a)
- * run 8 on eee3e71a, 2003 start): the clubs that went down from the top division are in the top places by their last
- * division, the clubs that came up are in the Second Division places, and the 16th club of 2002/03 has another last
- * division in the database. So "cup places: pol_cup 2003: 1 of 52 places empty, 0 from this season's top division",
- * and the cup entrants guard (season_cup_entrants.c) filled place 51. The empty top places then take the next clubs
- * of the cup's own pools, as the original fills the list: this season's Second Division ([0x9cf85c]), then the Lower
- * Division ([0x9cf868], the pool of 0x7c87b4..0x7c880a), by reputation, with the round byte of the top places (1), so
- * the rounds keep their counts. In the 2003 start every Second Division club is in the list, so a Lower Division club
- * takes place 51. */
+/* The Polish Cup. */
 #define KEY_POL_SECOND 0x9cf85cu
 #define KEY_POL_LOWER 0x9cf868u
 void o_007c8550(void);

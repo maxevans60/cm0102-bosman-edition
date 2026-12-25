@@ -1,37 +1,4 @@
-/* The Belgian third tier in its real structure (0.7.4 slice 13b, issue 180: P65, X01, X12 and the 2008/09 round). The seasons
- * are in season_bel_third_plan.c.
- *
- * The original. BelThird (vtable 0x967b48, record [0x9cf7c4]) always plays two groups of 16: the league object is group A
- * (fill_league_table 0x4224e0: 16 at 0x4224f2, the clubs whose +0x60 is Third Division A [0x9cf5a4]) and stage 0 is group B
- * (create_group_b_stage 0x422970, +0x60 Third Division B [0x9cf5a8], the count of A). Stages 1 to 6 are the period tables
- * (add_result 0x422c50, 10 rounds each), 7 the title decider, 8 the promotion round and 9 the relegation round
- * (advance_stage 0x423640), ten in all (+0x2c at 0x42175d, the array of 0x28 bytes at 0x421764). The season change is
- * BelFirst's: the chain 0x41ee80 moves the clubs between the First, Second and Third Divisions, 0x41ec90 exchanges clubs
- * with the Fourth Divisions (it reads stage 9 and the rows of both groups by A's count), 0x41ef70 deals 32 clubs into
- * the two groups by longitude (with fewer clubs it writes +0x60 through stale stack words, 0x41f009..0x41f01d), and then
- * each division makes its new table (0x41ec4b, 0x41ec5e).
- *
- * Here, in a season of a structure of its own (changing rules or not, the league sizes on):
- * - set_up_rules 0x4226f0 runs first in the constructor and in start_new_season, so the clubs are dealt there (deal): the
- *   division takes its best clubs from the Fourth Divisions or sends its worst there (with changing rules on the size step
- *   has done it already: season_bel_third_want), and each club gets its group. Then the places, the stage count and an
- *   array of that size (a load makes an array of +0x2c slots, 0x688e53).
- * - fill_league_table and create_group_b_stage take the clubs of their group, as many as there are.
- * - create_schedule 0x421a00 gives the rounds of the group.
- * - There are no period tables, so add_result and update_positions_and_status are the base League's.
- * - The stages of the season come after group B (season_po_shapes.h): advance_stage, or for the ACFF groups the day's
- *   update once that division's 22 rounds are over.
- * - Before the chain the rows get the statuses that the stages decided (season_bel_third_settle).
- * The saved state is the stage array and +0x2c, so the save format does not change. A save of an older build holds +0x2c
- * 10 and plays its season on as it began.
- *
- * 2008/09: the class's structure with the stages 8 (preliminary tie), 10 to 13 (the four ties) and 14 (semi-finals and
- * final), 15 in all.
- *
- * The pairs of 0x689c80 take the rows of status 3 of the Second Division from the top (0x689d1a), so with more of them
- * than clubs that go up only the lowest keep it (season_bel_third_share); the size step sends the others.
- *
- * RECOMP_BEL_THIRD=off (test switch) keeps the class. */
+/* The Belgian third tier in its real structure (0.7.4 slice 13b, issue 180. */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -276,8 +243,7 @@ static uint32_t best_fourth(int wing, const uint32_t *skip, int nskip)
     return best;
 }
 
-/* The Fourth Division of a wing that holds the fewest clubs: A and B for VV, C and D for ACFF (A to D by longitude in
- * the databases; the game plays none of them). */
+/* The Fourth Division of a wing that holds the fewest clubs. */
 static uint32_t fourth_for(uint32_t club)
 {
     int count, have[FOURTHS] = {0}, first = wing_of(club) ? 2 : 0;
@@ -315,8 +281,7 @@ static void deal(uint32_t third, const SeasonBelThird *f, int creating)
     uint32_t list[MAX_CLUBS];
     int merged = 0;
     if (!t || !st_readable(rec) || !st_readable(za) || !st_readable(zb)) return;
-    /* A new game: the clubs sit in the data's divisions A and B (the merge of 0x4224fa..0x422554). In a season of one
-     * division the clubs of B go to the Fourth Divisions. */
+    /* A new game: the clubs sit in the data's divisions A and B (the merge of 0x4224fa..0x422554). */
     for (int i = 0; creating && i < count; i++) {
         uint32_t c = t + (uint32_t)i * ST_CLUB_SIZE, d = division_of(c);
         if (d != za && d != zb) continue;
@@ -350,8 +315,7 @@ static void deal(uint32_t third, const SeasonBelThird *f, int creating)
         move(list[worst], fourth_for(list[worst]), 0, creating);
         list[worst] = list[n - 1];
     }
-    /* With changing rules on the size step has filled the division. A new game plays with the clubs of the real season
-     * that the database holds (L28), and never with another in the place of a missing club. */
+    /* With changing rules on the size step has filled the division. */
     for (; !creating && n < want && n < MAX_CLUBS && !rt_unwinding; came++) {
         uint32_t c = best_fourth(f->acff ? wings[1] < f->size[1] : -1, NULL, 0);
         if (!c) c = best_fourth(-1, NULL, 0);
@@ -691,8 +655,9 @@ static int make_group(uint32_t third, uint32_t league, int first, int n, int ind
     return 1;
 }
 
-/* The round with the fourth tier: the third-tier club at home first against a VV club, the other VV club at home first
- * against the ACFF club. 2022/23: single matches, the ACFF club at home to it, the final at a neutral ground. */
+/* The round with the fourth tier: the third-tier club at home first against a VV club, the other VV club at home
+ * first against the ACFF club. 2022/23: single matches, the ACFF club at home to it, the final at a neutral ground.
+ * */
 static int make_round(uint32_t third, const SeasonBelThird *f, int index)
 {
     int n = rows_of(third), place = n - f->down[0];
@@ -901,8 +866,8 @@ RT_WRAP(00423310, bel_third_news)
     else o_00423310();
 }
 
-/* BelThird +0x68 0x4241b0, the progress of a club (club, stage, three codes), thiscall, ret 0x14: it scales the codes by
- * three in the stages 0 and 1 (0x4241c4), which are groups in the class and stages of this file here. */
+/* BelThird +0x68 0x4241b0, the progress of a club (club, stage, three codes), thiscall, ret 0x14: it scales the codes
+ * by three in the stages 0 and 1 (0x4241c4), which are groups in the class and stages of this file here. */
 void o_004241b0(void);
 RT_WRAP(004241b0, bel_third_progress)
 {
@@ -1080,8 +1045,7 @@ static int form_next(uint32_t third, SeasonBelThird *f)
 }
 
 /* bel_first_move_third_division_clubs 0x41ec90, thiscall (BelFirst), no arguments: the exchange with the Fourth
- * Divisions. The clubs that come up follow in the size step or the deal, but the fourth-tier winner of the round is one
- * of them here. */
+ * Divisions. */
 void o_0041ec90(void);
 RT_WRAP(0041ec90, bel_third_exchange)
 {
@@ -1111,8 +1075,7 @@ RT_WRAP(0041ec90, bel_third_exchange)
     rt_ret_cdecl(0);
 }
 
-/* 0x41ef70, thiscall (BelFirst), no arguments: the deal of 32 clubs into the two groups. In a next season of a structure
- * of its own set_up_rules deals the clubs. */
+/* 0x41ef70, thiscall (BelFirst), no arguments: the deal of 32 clubs into the two groups. */
 void o_0041ef70(void);
 RT_WRAP(0041ef70, bel_third_deal)
 {
@@ -1121,9 +1084,8 @@ RT_WRAP(0041ef70, bel_third_deal)
     else o_0041ef70();
 }
 
-/* record_season_honours (vtable +0x30 of BelThird, 0x637750: a jump to slot +0x30 of stage 7, the title decider; IreLgeCup
- * and ItaCup use it too and keep it). A structure of its own has no stage 7: the base League's honours by the table
- * (League 0x684640), with the rows of season_bel_third_honours below. */
+/* record_season_honours (vtable +0x30 of BelThird, 0x637750: a jump to slot +0x30 of stage 7, the title decider;
+ * IreLgeCup and ItaCup use it too and keep it). */
 void o_00637750(void);
 RT_WRAP(00637750, bel_third_record_honours)
 {

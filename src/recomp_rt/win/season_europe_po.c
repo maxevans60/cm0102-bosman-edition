@@ -1,45 +1,4 @@
-/* The European play-off shape in the game (0.7.4 slice 3; season_europe_po.h, plan season_europe_po_plan.c).
- *
- * The original. A plain league (HolPrm, vtable 0x96b920: advance_stage +0x28 the empty 0x5a8f60, result handler +0x44
- * the base 0x686940, record_final_positions +0xa4 0x68aa30) has no stages. League::update_for_date 0x6847c0 closes its
- * season once the table and the stages 0..+0x30 are complete; while +0x30 < +0x2c - 1 it calls advance_stage each day
- * after the table is complete (0x6849aa..0x6849e3). check_complete 0x689ad0 with a first argument of 1 also asks the
- * stages 0..+0x30 and needs +0x30 >= +0x2c - 1 (0x689bb6..0x689be8); with 0 it asks only the table, as HolFirst does for
- * the Eredivisie before its nacompetitie (0x5f66da..0x5f66e3), so that play-off does not wait for this one.
- *
- * Here, in a season game (season_sizes_on), for a league file with a form (SEASON_EUROPE_PO):
- * - season_europe_po_rules, after the other rule steps of set_up_rules (season_sizes_rules): a new stage array of
- *   SEASON_EUROPE_PO_MAX_BRACKETS empty slots, +0x2c the bracket count, +0x30 -1, and the shape note europe:N. League::
- *   load 0x687b10 reads the saved stages into the array that the constructor's set_up_rules left, and allocates +0x2c
- *   slots only when there is none (0x688e3a..0x688e60), so the array always has room for every bracket. A season with
- *   no form clears the count. HolPrm::start_new_season 0x5f8610 and the chain 0x689c20 do not reset +0x30: this step
- *   does, for each edition.
- * - advance_stage (the wrap of 0x5a8f60, season_uefa_cup.c): once this season's domestic cup final is played (or at
- *   the latest CUP_WAIT days before the season change), the entrants of the table brackets (season_europe_po_pick)
- *   and one Cup_Stage each, as the English play-off stage of season_playoffs.c build_stage: the round table of
- *   EngFirst +0x3c 0x571980 (stage 0: a two-leg semi-final, id 0x82, and a one-match final, id 0x96, both with fixed pairs, +0x0d 0x200), Cup_Stage::Cup_Stage 0x522e00 with
- *   the bracket's stage number, and Cup::set_up_round 0x51c800. update_for_date calls advance_stage again only once all
- *   stages 0..+0x30 are complete (0x6849b3..0x6849cf): then the next later bracket, from the fates of the brackets
- *   before it (+5 of each entry of a stage's list +0xa7: 1 the winner, 2 the final's loser). +0x30 is set only once a
- *   stage exists (the save reads stages 0..+0x30, League::save 0x6891c0).
- * - A result of a bracket reaches +0x44 with its stage number (the wrap of 0x686940, season_playoffs.c): no news of
- *   promotion or relegation, as the Belgian stages.
- * - record_final_positions 0x68aa30 stores each club's place in club +0x5f (0x68aa6d), which collect_european_clubs
- *   0x904040 sorts by (0x905ce0). After it (the wrap in season_bel_playoffs.c), a form with prizes
- *   gives its prize clubs the places in the form's order (prize_places, item 306); else the winner of each complete
- *   bracket with a prize takes the +0x5f of the bracket's best placed entrant (the lowest +0x5f, after the swaps of the brackets
- *   before it), and that club the winner's. The original writes every club's +0x5f again before, so a second call
- *   gives the same places. The seeding then gives the winner that place: the nation's last league place when the
- *   form's first is 0 (season_uefa_league_places counts the places by the rank that the seeding's roll will give, and
- *   the draw takes this season's cup winner from the final, season_uefa_cup_final_clubs), else the place of the form's
- *   first entrant.
- * - The season change of the league's entry waits for the brackets (season_playoffs_hold calls
- *   season_europe_po_unfinished).
- * - After Uefa_Seeding::update_season 0x9035a0 a line gives each winner's European competition and entry code.
- * - A form with a real rank (a seeding with the original's place counts, item 306): after roll_coefficients 0x903b50
- *   the nation takes that rank in the seeding (real_ranks).
- *
- * The base game, RECOMP_LEAGUE_SIZES=off and RECOMP_EUROPE_PO=off (tests): no form, no stage, and the wraps pass on. */
+/* The European play-off shape in the game (0.7.4 slice 3; season_europe_po.h, plan season_europe_po_plan.c). */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -187,8 +146,7 @@ void season_europe_po_rules(uint32_t obj)
         return;
     }
     /* A new array of every slot each edition: one that another kind made (season_playoffs_rules gives one slot) or a
-     * load sized from the saved count would be too small for a later season's brackets. The old array stays in the heap,
-     * as a stage of an old season does (season_playoffs.c drop_stage): 16 bytes a season. */
+     * load sized from the saved count would be too small for a later season's brackets. */
     arr = season_sizes_game_malloc(4u * SEASON_EUROPE_PO_MAX_BRACKETS);
     if (!arr) return;
     memset(g_mem + arr, 0, 4u * SEASON_EUROPE_PO_MAX_BRACKETS);
@@ -200,8 +158,7 @@ void season_europe_po_rules(uint32_t obj)
 
 /* ---- The brackets ---- */
 
-/* The bracket number of a stage object of this edition, or -1. A stage of an old season can stay in the heap and its
- * block can go to another cup, so the stage must be a Cup_Stage of this league's record and edition. */
+/* The bracket number of a stage object of this edition, or -1. */
 static int bracket_of(uint32_t obj, uint32_t stage, int brackets)
 {
     if (!readable(stage) || rd32(g_mem, stage) != CUP_STAGE_VTABLE ||
@@ -259,12 +216,7 @@ static uint32_t round_table(uint32_t obj, const SeasonEuropeBracket *k, int *rou
         wr16(g_mem, t + 0x1a, (uint16_t)(last ? 1 : 2));
         wr16(g_mem, t + 0x1c, (uint16_t)(r == 0 ? k->clubs : 0));
         wr16(g_mem, t + 0x1e, 0);
-        /* Fixed pairs in both rounds (Cup::draw_round skips the draw 0x51e220, 0x51c5e4..0x51c5f1) with list 0 at home
-         * first and no home swap of Cup::set_home_teams_for_round 0x51e870 (+0x0b bits 1 and 8, 0x51e8b7..0x51ea3d), as
-         * the play-off of six (season_playoffs.c build_six). The final's home side: season_europe_po_draw_round. A
-         * two-leg round is a copy of the semi-final, so it keeps its deciding flags +0x0f 3 (0x572b0f; read at 0x51a6b3);
-         * the away goals rule of its season comes from tie_rules.tsv (season_ties.c; the copy has no away goals, +0x0d
-         * 0x204 at 0x572af3). */
+        /* Fixed pairs in both rounds. */
         wr16(g_mem, t + 0x0d, rd16(g_mem, t + 0x0d) | 0x200u);
         g_mem[t + 0x0b] &= (uint8_t)~0x09u;
         if (legs == 2) {
@@ -319,8 +271,7 @@ static uint32_t build_bracket(uint32_t obj, int b, const SeasonEuropeBracket *k,
 }
 
 /* The days from today to the update day of the league's entry (+0x15 of its league table entry, the day of the season
- * change, compared at 0x5d5bc8), or -1 when it has none. From saved data only, so a loaded game waits as a game that
- * ran on. */
+ * change, compared at 0x5d5bc8), or -1 when it has none. */
 static int days_to_change(uint32_t obj)
 {
     uint32_t buf[256];
@@ -395,9 +346,7 @@ static void build(uint32_t obj, const SeasonEuropeForm *f, int season)
         places = season_uefa_league_places(nation, &seeding);
         if (rt_unwinding) return;
         direct = places - 1;
-        /* The club that takes the cup place when the cup winner holds a league place: the runner-up to 2014/15 when it
-         * holds none (season_uefa_seeding.c, assign_all step 4: a runner-up of another division holds none), else the
-         * best club with no place, a place lower. */
+        /* The club that takes the cup place when the cup winner holds a league place. */
         if (cup_row >= 0 && cup_row < direct && season_uefa_cup_runner_up_takes(seeding)) {
             int ru_row = row_of(obj, ru);
             if (ru && (ru_row < 0 || ru_row >= direct)) cup_row = ru_row;
@@ -499,10 +448,7 @@ int season_europe_po_result(uint32_t obj, int stage, uint32_t club, int code)
 #define CUP_TIES 0xadu                  /* the ties of round r at [+0xad] + 4r, 0x35 bytes a tie (0x51c443..0x51c449) */
 #define TIE_BUILT 0x34u                 /* 1 once the round is drawn (0x51c44c) */
 
-/* Before Cup::draw_round 0x51c410 (season_playoffs_draw_round): the final of a bracket of four has its sides in the order
- * of season_europe_po_final_first, as the draw has no part in it (real life: the better placed club has the second leg, or
- * the one match, at home). A tie keeps at +0 and +2 the list slots of its sides, at +0xa and +0xc the ties and at +0xe and
- * +0x10 the rounds that they come from (swapped together as 0x51e93a..0x51e9a6 does). */
+/* Before Cup. */
 static int final_of(uint32_t cup, int round, uint32_t *league, SeasonEuropeForm *f, int *season)
 {
     uint32_t rec = readable(cup) ? rd32(g_mem, cup + COMP_RECORD) : 0, objects = rd32(g_mem, 0x00adadfcu);
@@ -531,9 +477,7 @@ static uint32_t final_tie(uint32_t cup)
     return readable(tie) && !g_mem[tie + TIE_BUILT] ? tie : 0;
 }
 
-/* The wrap of 0x51c410 (season_new_cups.c), as season_ned_playoff_round_waits (item 307): the draw of a final with an open
- * semi-final (a side of slot -1, which Cup::draw_round builds without its club, 0x51c47f and 0x51c49b) and its match go a
- * day on. 1 when it waits. */
+/* The wrap of 0x51c410. */
 int season_europe_po_round_waits(uint32_t cup, int round)
 {
     SeasonEuropeForm f;
@@ -629,11 +573,7 @@ static void best_of(uint32_t obj, const uint32_t *clubs, int n, uint32_t *best, 
 /* 1 while Uefa_Seeding::update_season runs (the wrap below). It holds only for that call, so no save carries it. */
 static int in_seeding;
 
-/* 1 when the seeding that this edition's places are for has run already: the league changes its season after the
- * seeding of the year that it ends in (a waiting entry; the chain's final places come again), so the places stay as
- * the table gives them. this+0x439 of Uefa_Seeding is the year of its last run, written at 0x9036cb before the collect
- * 0x904040 at 0x9036e5: so a call from the seeding's own collect (season_playoffs_final_places for a waiting entry)
- * is not "already". */
+/* 1 when the seeding that this edition's places are for has run already. */
 int season_europe_po_seeded_already(uint32_t obj)
 {
     uint32_t self = rd32(g_mem, SEEDING);
@@ -669,8 +609,7 @@ static uint32_t prize_club(uint32_t obj, const SeasonEuropeForm *f, const Season
 }
 
 /* 1 when the cup's UEFA Cup place goes to a club outside the prizes before the last: the cup winner, or the runner-up
- * when the winner is in the Champions League (the champion, or the first prize), as 0x904889..0x904914. A runner-up there
- * too leaves the place to the league. */
+ * when the winner is in the Champions League (the champion, or the first prize), as 0x904889..0x904914. */
 static int ticket_outside(uint32_t obj, const SeasonEuropeForm *f, const uint32_t *club)
 {
     uint32_t w = 0, ru = 0, champion = row_club(obj, 0), nation = readable(champion) ? rd32(g_mem, champion + CLUB_NATION) : 0;
@@ -682,8 +621,8 @@ static int ticket_outside(uint32_t obj, const SeasonEuropeForm *f, const uint32_
     return 1;
 }
 
-/* The places of a form with prizes: the prize clubs take the final places from the form's first on, in the order of the
- * form, and the other clubs of the table follow in the order that they had (season_europe_po_prize_places). */
+/* The places of a form with prizes: the prize clubs take the final places from the form's first on, in the order of
+ * the form, and the other clubs of the table follow in the order that they had (season_europe_po_prize_places). */
 static void prize_places(uint32_t obj, const SeasonEuropeForm *f, int season)
 {
     int n = row_count(obj), order[SEASON_EUROPE_PO_MAX_PRIZES], places[SEASON_EUROPE_PO_MAX_ROWS + 1], m = 0;
@@ -729,11 +668,7 @@ void season_europe_po_final_places(uint32_t obj)
         if (f.b[b].no_prize || bracket_of(obj, stage, f.brackets) != b || !g_mem[stage + CUP_COMPLETE] ||
             !readable(list))
             continue;
-        /* The prize: the best place for Europe now among the bracket's entrants. A later bracket also counts the other
-         * losers of its finalist's bracket (that bracket's losing semi-finalists) and every club of a bracket with no
-         * prize that its winner came from: their places are the places that those brackets give away (2005/06: the
-         * Intertoto tie's winner takes the best place of the UEFA Cup bracket's losers, whose semi-finalists took no
-         * European place in real life). */
+        /* The prize: the best place for Europe now among the bracket's entrants. */
         uint32_t win = 0, best = 0, clubs[SEASON_EUROPE_PO_MAX_CLUBS];
         int best_place = 0x7f;
         for (int i = 0; i < f.b[b].clubs; i++) {
@@ -770,17 +705,13 @@ void season_europe_po_final_places(uint32_t obj)
     }
 }
 
-/* Uefa_Seeding::update_season, thiscall (flag) ret 4 (the flag at [esp+0x10] after its pushes, 0x9035ae): after a call
- * that ran the seeding (this+0x439 took a new year), the European place of each winner (a test line). The other calls
- * of the year return early and leave the winners for the one that runs. */
+/* Uefa_Seeding::update_season, thiscall (flag) ret 4 (the flag at [esp+0x10] after its pushes, 0x9035ae): after a
+ * call that ran the seeding (this+0x439 took a new year), the European place of each winner (a test line). */
 void o_009035a0(void);
 RT_WRAP(009035a0, europe_po_seeding)
 {
     uint32_t self = cpu.ecx;
-    /* Issue 283. The daily call (flag not 0) on day 100 (10 April) asks each human club of the English table to apply
-     * for the one English Intertoto place (news type 0x16, 0x903601..0x9036a5), whether or not an Intertoto Cup is
-     * held. In a season whose row has no Intertoto Cup (2009/10 on) nobody asks: the call keeps only what it does on
-     * the other days, the registration deadlines (0x9058e0, 0x9036aa). */
+    /* Issue 283. */
     if (rt_arg(0) && rd16(g_mem, 0xae2c90u) == 0x64 && season_uefa_intertoto_not_held()) {
         /* The test line counts the human clubs that the original would ask (the loop of 0x903634..0x90369c). */
         int asked = 0;
@@ -849,11 +780,7 @@ static int seeding_form(int k, int year, SeasonEuropeForm *f)
     return season >= 0 && forms[k].fn(season, f) && season_europe_po_valid(f) && f->real_rank ? season : -1;
 }
 
-/* After roll_coefficients 0x903b50 (the entries sorted by total, 0x945333 with 0x905cb0, the rank of each nation in its
- * national team +0x1df, 0x903c90..0x903cb3): a nation whose form of the season that ended has a real rank moves to that
- * rank, the nations between one place, before set_place_counts 0x903cc0 and the three place functions read the rank as
- * the entry index (0x9046fb..0x904758). Only for a seeding with the original's place counts (no access list). The order
- * stays in the seeding (uefa_seeding.tmp) until the next roll sorts the entries again. */
+/* After roll_coefficients 0x903b50. */
 static void real_ranks(uint32_t self)
 {
     int year = (int16_t)rd16(g_mem, GAME_DATE + 2), count = readable(self) ? (int8_t)g_mem[self + SEED_COUNT] : 0;
@@ -888,8 +815,7 @@ RT_WRAP(00903b50, europe_po_roll)
 }
 
 /* set_place_counts 0x903cc0 (thiscall, ret): a form's real Intertoto places in entry +0xe, which
- * assign_intertoto_places reads (0x904f24, 0x904ff0). That function gives places until 60 clubs have one (0x905003), so
- * the place that the nation does not get goes to a nation further on in its cycle and the cup keeps its 60 clubs. */
+ * assign_intertoto_places reads (0x904f24, 0x904ff0). */
 #define SEED_INTERTOTO 0xeu
 void o_00903cc0(void);
 RT_WRAP(00903cc0, europe_po_place_counts)
@@ -910,15 +836,7 @@ RT_WRAP(00903cc0, europe_po_place_counts)
     }
 }
 
-/* Item 306: a nation of a form with a real Intertoto place that the original draws for a fair play place. The original
- * draws three nations (0x904670..0x9046db), each with one UEFA Cup place more (code 2: +1 in the count at 0x9047ac, the
- * code at 0x904a7a), and gives it to the next club with no place (0x9050d0): the club of the form's Intertoto prize, so the
- * loser behind it took the Intertoto place (run-logs/0.7.4-s03b/g2006: ADO Den Haag 328, code 2, SC Heerenveen 330; ranks 7
- * and 8 have no code 2 place of their own, 0x904713..0x90471f). The fair play place goes to the club after it, and the
- * Intertoto winner is again the first with no place for assign_intertoto_places 0x904e30. Which club took a fair play place
- * was the national fair play list's, which the game does not have: the next club is an inference. After
- * assign_uefa_cup_places 0x904580 (the wrap in season_uefa_seeding.c): records are the 12 byte entries (the club +0, the
- * nation's id +4) in the order of the places (0x905ce0). */
+/* Item 306: a nation of a form with a real Intertoto place that the original draws for a fair play place. */
 #define UEFA_CUP_ID 0x009cf6f0u
 void season_europe_po_fair_play(uint32_t self, uint32_t records, int count)
 {

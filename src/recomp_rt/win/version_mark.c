@@ -1,18 +1,4 @@
-/* The Bosman Edition version on the main screen (0.8.4, issue 252).
- *
- * The menu bar build 0x75db00 (menubar_build), in its mode 1 (the start screen and the boxes over it), makes
- * the label "Version 3.9.68" at the top of the side bar: sprintf 0x66f4e0 with "Version\n<%s - version>"
- * (0xa5a7b4) and the version 0x90d130 into 0xde1f64, then add_area_text 0x804100 at 0x75dcee with style
- * 0x1061. The widget create 0x55f990 copies the text to widget +0x80 and the style to +0x38
- * (docs/research/2026-10-13-display-and-scrman-inventory.md).
- *
- * Display only, as the star players (star_players.c): after the game draws that label, the runtime draws
- * "Bosman <version>" under its text on the game's draw surface, with the pixel font of version_font.c, in the
- * label's own text colour, so the picture gets no new colour. It makes no widget, calls no function of the
- * game and changes no text of the game, so the game stays the same (rule Q152). names.c calls it before it
- * takes the hash of the widget, so the line is part of the label's picture.
- *
- * Test switch: RECOMP_VERSION_MARK=off draws nothing (the same-save run version-mark-off). */
+/* The Bosman Edition version on the main screen (0.8.4, issue 252). */
 #include "win.h"
 #include "version_font.h"
 
@@ -73,9 +59,7 @@ void version_mark_widget_drawn(uint32_t w)
     const char *text = "Bosman " CM0102_VERSION;
     int tw = version_font_width(text, scale), th = VERSION_FONT_H * scale;
     /* The line stays inside the label's panel: the rect (x1, y1)-(x2, y2) less its bevel (VERSION_BEVEL rows and
-     * columns on each side, the same in both modes). names.c hashes that rect. Under the text, four pixels down,
-     * when there is room (widescreen). In classic mode the label leaves too little room under "3.9.68", so the
-     * line goes in the middle of the free rows above "Version". With no room either way it draws nothing. */
+     * columns on each side, the same in both modes). names.c hashes that rect. */
     int ix1 = x1 + VERSION_BEVEL * scale, iy1 = y1 + VERSION_BEVEL * scale;
     int ix2 = x2 - VERSION_BEVEL * scale, iy2 = y2 - VERSION_BEVEL * scale;
     int x = (left + right + 1 - tw) / 2, y = bottom + 4 * scale;

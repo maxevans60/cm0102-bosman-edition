@@ -8,7 +8,7 @@
 int season_jap_title_row(int season);
 
 /* The stage number that the class's result handler and news should see for a stage of the championship stage: the
- * last tie is the class's final (2), a tie before it 3 (no text, no record). Other stages unchanged. */
+ * last tie is the class's final (2), a tie before it 3 (no text, no record). */
 int season_jap_title_stage(uint32_t obj, int stage);
 
 /* For the wrap of JapJ1::update_staff_records_for_status 0x663db0 (club, code, stage, changed): 1 when handled here,

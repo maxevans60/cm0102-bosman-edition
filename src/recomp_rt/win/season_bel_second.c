@@ -1,87 +1,4 @@
-/* Belgium: U23 sides stay below their first team and out of the top tier (open item 115, 0.7.0), and from 2015/16
- * the Second Division's 16th goes down directly (open item 124).
- *
- * The real rule (Wikipedia season pages of the Challenger Pro League 2020/21 to 2025/26 and the Belgian Competition
- * Authority, press release 19/2026, all read 3 November 2026; no federation text was found):
- * - from 2020/21 a U23 side never goes up to the top tier, and its promotion or play-off place goes to the next
- *   eligible club (2024/25: Club NXT 6th, Lokeren-Temse 7th took the play-off place);
- * - a U23 side always plays at least one level below its first team, in every tier;
- * - when its first team goes down from the Pro League, the U23 side goes down "whatever its place", and from
- *   2024/25 it "would automatically take up one of the relegation spots";
- * - the relegation shield: 2020/21 Club NXT was "not eligible for promotion or relegation", and no club went down
- *   at all, as National Division 1 was cancelled (the game keeps its relegation and uses the way of 2024/25 below
- *   for a U23 side only; 2021/22 had no U23 side in the division); 2024/25 no U23 side went down by the
- *   table and no club went down in its place (Jong Genk 15th and Seraing 14th stayed up, only Deinze went down,
- *   the third tier sent its two clubs up, so the division grew from 16 to 17); 2025/26 the Belgian Competition
- *   Authority abolished the shield in May 2026 (Club NXT stayed up only as RWDM lost its licence), so no shield
- *   from 2025/26 (Max, 4 November 2026: "copy real life");
- * - 2001/02 to 2019/20: no source has a U23 side in a national division, so those seasons keep the game.
- * Open item 124 (lead decision, 3 November 2026, "as in real life"): from 2015/16 no second-tier club played the
- * third tier's promotion play-off (sources: run-logs/0.6.2-s113/research-belgian-third-playoff.tsv).
- *
- * The original. BelFirst::start_new_season 0x41ea90 calls the chain BelFirst::process_promotion_relegation_chain
- * 0x41ee80 (vtable +0xb0 of BelFirst 0x967940). It records the last places of the four tables (vtable +0xa4,
- * 0x68aa30, which writes club +0x5b and +0x5f only) and calls league_promote_and_relegate 0x689c80 three times, in
- * pairs: First and Second (0x41ef03), Second and Third group A (0x41ef2b), Second and Third group B (0x41ef58). It
- * moves the rows of status 3 of the upper table down and the rows of status 0 or 5 of the lower table up. Then
- * bel_first_move_third_division_clubs 0x41ec90 sends the rows of status 3 of the two Third groups to Fourth A and B
- * (0x41ed1a..0x41ed76) and brings up the play-off winners and the four clubs that BelThird::create_relegation_
- * playoff_stage 0x423ba0 stored at +0xee..+0xfa. League::update_positions_and_status 0x684cd0 gives no title,
- * promotion or play-off to a row of status 0xfc (the original's mark for a German B side, 0x5dd942), so the next
- * row takes the place; in the zone of relegation such a row gets 3 (see season_nor_second.c). BelSecond::
- * update_positions_and_status 0x420680 (vtable +0x94 of 0x9679f4) calls 0x684cd0 and then gives status 1 to the
- * winner of each period only when its row has 0xff (0x42070e). BelSecond::create_playoff_group 0x420230 tops the
- * play-off group up to four with the rows of 0xff from the top (0x42028e..0x4202a6). BelThird::update_positions_
- * and_status 0x422f70 (vtable +0x94 of 0x967b48) does the same for groups A (this) and B (stage 0, this +0xc). The
- * original links no Belgian U23 side to its club (club_get_linked_b_team 0x540a50 holds Spain, Germany and
- * Portugal only).
- *
- * The fix (season games only, season_game_changes, from the season 2020/21):
- * - The link: a Belgian club whose name is a reserve name (season_clubs_reserve_name: a last word B, II, 2,
- *   Reserve(s), a word U21 or U23, Jong at the start) or ends in " 16 FC" (Standard de Liège 16 FC), less the
- *   first teams "Jong Westel". Its first team is the Belgian club of the name without that word, or the name of a
- *   small exception table (RSC Charleroi B, Zulte-Waregem B, Beerschot V.A U23, Standard de Liège 16 FC).
- * - In the season: before 0x420680 every U23 side of the Second Division gets 0xfc; before 0x422f70 each U23 side
- *   of the Third Division whose first team plays in the Second Division or lower next season (its level now, moved
- *   by its status once its table sets one) gets 0xfc, and gets 0xff back when that no longer holds. So the next
- *   clubs take the title, the promotion places, the periods and the play-offs. A row that already holds such a
- *   place (a save of an older build made after the table was complete) hands it to the best placed row of 0xff
- *   (hand_on); the play-off builders 0x420230 and 0x423880 do the same first.
- * - The Fourth Division list: for the call of 0x423ba0 a U23 side of the four Fourth Divisions whose first team
- *   plays in the Third Division or lower next season reads as no division, so it is no part of the four that go up
- *   or of the relegation play-off (the original's own way for Spain, 0x8504c9..0x8504ec; see season_nor_second.c).
- * - At the season change, before 0x41ee80, in this order: (1) a U23 side in the First Division (an old save) gets
- *   3 and the best placed club of 3 there stays up (0xff), as the moves go in pairs; (2) a U23 side of the Third
- *   Division that goes up (0 or 5) to the division of its first team next season hands the place to the best
- *   placed row of 0xff of its group; (3) the shield (2020/21 and 2024/25): a U23 side of the Second Division with 3
- *   by the table gets 0xff and no club goes down in its place; the division holds 18 in the game (0x41fd82) and
- *   0x689c80 moves in pairs, so one promotion of the Third Division drops (the promotion play-off's winner, else
- *   the group winner with the fewest points, gets 0xfe); a U23 side whose first team goes down is no part of the
- *   shield, it goes down by step 4; (4) a U23 side of the Second Division whose first team plays there or lower next
- *   season (its first team relegated from the First Division, or an old save) gets 3 and the best placed club of 3
- *   stays up; (5) a U23 side of the Third Division whose first team plays in the Third Division or lower next season
- *   gets 3 and the best placed club of 3 of its group stays up. A U23 side with more such sides than clubs of 3
- *   stays one more season (logged). A U23 side sent down from the First Division whose first team plays in the
- *   Second Division shares its division for one season, until step 4 of the next change.
- * - Open item 124, from 2015/16: for the call of BelThird::create_promotion_playoff_stage 0x423880 the row 15 that
- *   it reads (+0x375, 0x423a80) holds the next club of the Third Division (the best placed row of 0xff that the
- *   original does not put in, the more points of the two groups, group A on a tie), and the Second Division's 16th
- *   gets 3. Its place is that of the relegation play-off: status 2, or 0xfc for a U23 side (another status is a
- *   fault: logged, and the original plays). The results go through BelThird::update_staff_records_for_status
- *   0x4230d0, which gives a club of this division 0 when it wins (0x4231b2) and 0xfe when it loses (0x423204).
- * Accepted effects: a club that stays up or takes a place keeps the news of its earlier status, and the 16th gets
- * no news of its direct relegation (0x684cd0 and 0x4230d0 send them through vtable +0x40 when they set a status).
- * The Third Division club whose promotion the shield drops keeps the news of its promotion; a group winner (5)
- * drops only when no play-off winner (0) is left, and stays champion in the table.
- * Not built (no rule text or no way in the game): the quota of four U23 sides (2025/26) and the 2026/27
- * replacement rule and the real sizes of the Second Division (16, 17 in 2025/26, 15 in 2026/27: the game holds 18).
- *
- * Test switches: RECOMP_BEL_SECOND=off plays as the original (the log still works). RECOMP_BEL_SECOND_LOG=1 logs
- * the marks, the moves, the play-off and a census of the U23 sides at each season change. Tests only:
- * RECOMP_TEST_BEL_POINTS=<name>=<+|->;... moves the named clubs to the top (+) or the bottom (-) of their table by
- * points (+0x19) before each update of the Second and Third Divisions; RECOMP_TEST_BEL_DOWN=<name>;... gives the
- * named clubs of the First Division 3 before the chain (and the best placed club of 3 0xff), as a relegated first
- * team; RECOMP_TEST_BEL_SECOND_OLD=<n> plays as the original until n Belgian season changes are done. */
+/* Belgium. */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -329,9 +246,7 @@ static int next_level(uint32_t club)
     return level;
 }
 
-/* 1 when a row of this level may not go up: in the Second Division every U23 side (never into the top tier), in
- * the Third Division a U23 side whose first team plays in the Second Division or lower next season (next_level:
- * its level now, moved by a status of promotion or relegation once its table sets one). */
+/* 1 when a row of this level may not go up. */
 static int barred_up(uint32_t club, int level)
 {
     if (!u23(club)) return 0;
@@ -352,8 +267,8 @@ static int next_free(uint32_t table, int n, int level)
     return -1;
 }
 
-/* A barred row that holds the title, promotion or the play-off (a save of an older build): it gets 0xfc, and the
- * best placed row of 0xff takes the title or promotion. A play-off place is filled by the builder's own top-up. */
+/* A barred row that holds the title, promotion or the play-off (a save of an older build): it gets 0xfc, and the best
+ * placed row of 0xff takes the title or promotion. */
 static void hand_on(uint32_t league, int level, const char *when)
 {
     int n;
@@ -371,8 +286,7 @@ static void hand_on(uint32_t league, int level, const char *when)
     }
 }
 
-/* Each barred row gets 0xfc (one with 3 keeps it), so 0x684cd0 gives its places to the next rows. A U23 side that
- * is no longer barred (its first team now goes up) gets 0xff back. No other Belgian row gets 0xfc. */
+/* Each barred row gets 0xfc (one with 3 keeps it), so 0x684cd0 gives its places to the next rows. */
 static void mark(uint32_t league, int level)
 {
     hand_on(league, level, "in the season");
@@ -428,11 +342,7 @@ RT_WRAP(00420680, bel_second_status)
     o_00420680();
 }
 
-/* The row index of each zone at the bottom of a table, as League::update_positions_and_status 0x684cd0 lays them out
- * (0x684e7d..0x684ef5): from the last row up, +0xc1 rows of the direct relegation, then +0xc0 rows of the relegation
- * play-off, and a row of status 0, 1 or 5 (title, promotion, a period winner) holds no zone and is skipped
- * (0x684ec2..0x684ece). 0x685225 then gives each row the zone at its place +0x39 (zone[place - 1]), so rows that
- * tie at one place (all of them at the start of a season) share its zone. zone[i] is 3, 2 or 0. */
+/* The row index of each zone at the bottom of a table, as League. */
 static void bottom_zones(uint32_t table, int n, int down, int playoff, uint8_t *zone)
 {
     memset(zone, 0, (size_t)n);
@@ -447,14 +357,7 @@ static void bottom_zones(uint32_t table, int n, int down, int playoff, uint8_t *
     }
 }
 
-/* A barred U23 side (0xfc) in the zone of the relegation play-off: 0x684cd0 gives 2 only to a row of 0xff or 0xfe
- * (0x685274..0x68527f), so the group would have no row of 2 and BelThird::create_relegation_playoff_stage 0x423ba0
- * stops with an error box (bel_third.cpp 1642, 0x423d68..0x423da5: it needs a row of 2 in each group). The side
- * plays the relegation play-off: it gets 2. The zone is the original's (bottom_zones): a period winner (1) in the
- * place of the play-off moves the zone one row up (open item 223: pass 6, a2026s2, May 2070, SK Beveren won a
- * period of group A and ended 14th, and Union Saint-Gilloise U23 (0xfc) 13th held the zone; item 115 looked at the
- * place only and the box came). It runs with the rule off too (a save made with it on); a row of 0xfc exists only
- * in a season game. A side that holds the zone above its place logs one line always (item 223). */
+/* A barred U23 side. */
 static void playoff_place(uint32_t league)
 {
     int n;
@@ -475,23 +378,7 @@ static void playoff_place(uint32_t league)
     }
 }
 
-/* Open item 223, the real rule: a Third Division period winner that ends in a place of relegation. BelThird::
- * update_positions_and_status 0x422f70 gives 1 to the winner of each period when its row has 0xff (0x423036..
- * 0x42303c), and the row keeps 1: 0x684cd0 skips it when it lays out the zones of relegation (bottom_zones), so the
- * next row up takes its place in the relegation play-off or the direct relegation, and the period winner plays the
- * promotion play-off. Real life (fr.wikipedia "Championnat de Belgique de football de troisieme division", section
- * on the periods, read 12 November 2026): a club that ends in a place of direct relegation or as "barragiste" may
- * not play the Tour final, and the next club of the final table takes its place. In a season game, at the call of
- * BelThird::create_promotion_playoff_stage 0x423880 (the tables are final: the stage chain 0x423640 calls it at
- * 0x4236f1, before 0x423ba0 at 0x4236f8), when a row of 1 holds a place of relegation, the bottom of the group goes
- * by place: the places of direct relegation (+0xc1) get 3, the places of the play-off (+0xc0) get 2, and a row above
- * them that the move gave 2 or 3 gets back 0xff (0xfc for a barred U23 side, as mark gives it). The original's top-up
- * of 0x423880 (group A 0x4238bd..0x42393c, group B 0x42395a..0x4239d9: the rows of 1 count, then rows of 0xff from
- * the top) gives the free promotion
- * play-off place to the next club. A game with the rules off (or RECOMP_BEL_SECOND=off) keeps the original. Each
- * change logs one line. Ties: BelThird gives tied rows their own places (2067 and 2070 dumps: equal points at
- * places 13, 14 and 15), so each place holds one row. The
- * Second Division has the same way (0x420680 gives 1 at 0x42070e) and no source for its rule: not changed. */
+/* Open item 223, the real rule: a Third Division period winner that ends in a place of relegation. */
 static void period_winner_down(uint32_t league, const char *division)
 {
     int n;
@@ -554,8 +441,8 @@ RT_WRAP(00420230, bel_second_playoff)
     season_bel_po_entrants_out();               /* also on an unwind: the rows get their own clubs back */
 }
 
-/* The row index that the original's top-up of 0x423880 leaves as the best placed row of 0xff (0x4238c9..0x42393c:
- * the rows of 1 count, then rows of 0xff from the top until 3). -1 when none. */
+/* The row index that the original's top-up of 0x423880 leaves as the best placed row of 0xff (0x4238c9..0x42393c: the
+ * rows of 1 count, then rows of 0xff from the top until 3). -1 when none. */
 static int next_after_topup(uint32_t table, int n)
 {
     int have = 0;
@@ -617,14 +504,7 @@ RT_WRAP(00423880, bel_third_playoff)
     }
     uint32_t club = rd32(g_mem, next);
     /* The place of the relegation play-off: 2, or 0xfc for a U23 side, which that zone never gives 2 (0x685274..
-     * 0x68527f: only a row of 0xff or 0xfe). With the size engine (0.7.2 slice 10) the row of the season may give
-     * that place no relegation play-off (+0xc0 0: 0xff) or a direct relegation (3): the club keeps its status and the
-     * third-tier club still takes its place in the play-off. A title, promotion or period row is a fault. This is
-     * real life in every season from 2015/16 (gap 36 of the 0.7.2 sizes, checked 15 November 2026): no second-tier
-     * club played the third tier's promotion play-off (2015/16 none was played; 2016/17 to 2018/19 the bottom four
-     * of First Division B played a relegation play-off among themselves; 2019/20 none, COVID; from 2020/21 the last
-     * one or two went down directly; the Division 1 play-offs list third-tier clubs only: en.wikipedia.org pages
-     * 2015-16_Belgian_Second_Division, Challenger_Pro_League and Belgian_Division_1). */
+     * 0x68527f: only a row of 0xff or 0xfe). */
     int s15 = g_mem[slot + ROW_STATUS];
     int sized = season_sizes_on() && (s15 == ST_NONE || s15 == ST_DOWN || s15 == ST_STAYS ||
                                       season_bel_second_holds(second));     /* 0.7.4 slice 13: its own play-offs */
@@ -645,7 +525,7 @@ RT_WRAP(00423880, bel_third_playoff)
 }
 
 /* BelThird::create_relegation_playoff_stage 0x423ba0, thiscall, no arguments: lists the clubs of the four Fourth
- * Divisions. A U23 side whose first team plays in the Third Division or lower next season is no part of the list. */
+ * Divisions. */
 void o_00423ba0(void);
 RT_WRAP(00423ba0, bel_fourth_list)
 {
@@ -706,8 +586,8 @@ static int stay_up(uint32_t league, int k, const char *what)
     return done;
 }
 
-/* Each U23 side of the league that must go down (too_high) gets 3 in exchange for the best placed club of 3,
- * which stays up; with no such club left it stays one more season. */
+/* Each U23 side of the league that must go down (too_high) gets 3 in exchange for the best placed club of 3, which
+ * stays up; with no such club left it stays one more season. */
 static void send_down(uint32_t league, int level, const char *what)
 {
     int n;
@@ -731,10 +611,7 @@ static void send_down(uint32_t league, int level, const char *what)
 }
 
 /* The shield of 2020/21 and 2024/25: each U23 side of the Second Division with 3 gets 0xff and no club goes down in
- * its place (2024/25: Jong Genk 15th stayed up, Seraing 14th too, only Deinze went down). The game holds the
- * Second Division at 18 (0x41fd82) and 0x689c80 moves in pairs, so one promotion of the Third Division drops in
- * exchange: a row of 0 (the winner of the promotion play-off, 0x4231b2), else the row of 5 with the fewest points,
- * gets 0xfe (stays). With no such row the U23 side goes down (logged). */
+ * its place (2024/25. */
 static void shield(uint32_t league, int season)
 {
     int n;
@@ -798,8 +675,8 @@ static void third_up(uint32_t league)
     }
 }
 
-/* RECOMP_TEST_BEL_DOWN (tests only): the named clubs of the First Division get 3, as a relegated first team, and
- * as many clubs of 3 (not named) stay up first, so the moves stay in pairs. */
+/* RECOMP_TEST_BEL_DOWN (tests only): the named clubs of the First Division get 3, as a relegated first team, and as
+ * many clubs of 3 (not named) stay up first, so the moves stay in pairs. */
 static int test_named(const char *spec, const char *name)
 {
     size_t len = strlen(name);

@@ -1,14 +1,4 @@
-/* The lobby client (lobby.h). The lobby thread starts at the first wish and runs until the program ends.
- *
- * Host entry (server/README.md, Endpoints):
- * - register: POST /v1/games with every field. The answer gives the code, the host token and the heartbeat
- *   time. After full_today or unavailable the thread tries again after RETRY_MS. Any other refusal (a name that
- *   the word filter refuses, two games from this address, a game that is open already) ends the try.
- * - heartbeat: POST /v1/games/<code>/heartbeat every heartbeatSeconds, with the latest fields. unknown_game:
- *   register again with code and hostToken. If that gives not_host, the game expired: register as a new game.
- * - close: DELETE /v1/games/<code>.
- * List: GET /v1/games.
- * One game (the invite link, slice 8): GET /v1/games/<code>. */
+/* The lobby client (lobby.h). */
 #include "lobby.h"
 #include "turkish_text.h"
 #include "lobby_http.h"

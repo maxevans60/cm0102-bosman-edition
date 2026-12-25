@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Issue 240 (0.8.3): the growth table of src/recomp_rt/win/inflation_table.c against the real money of football.
-The reference indices (2001/02 = 1.00) and their sources are in docs/research/2026-12-08-inflation-start-level.md:
+The reference indices (2001/02 = 1.00) and their sources are in the research notes:
 - wages: Premier League wage bill (Deloitte) to 2015/16; from 2016/17 the level at which the English top division of
   the season database gets the real Premier League pay (Spotrac): the geometric mean of the top 10 and the median
   ratio of game to real is 1;

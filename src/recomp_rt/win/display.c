@@ -1,15 +1,4 @@
-/* Widescreen mode and classic mode (docs/research/2026-10-14-widescreen-inventory.md).
- *
- * The original draws at 800x600. In widescreen mode the screen is 1280x800. The mode uses this rule:
- * - tools/recomp/widescreen.py turns the size constants of the display code into rt_screen_w and
- *   rt_screen_h;
- * - the area and widget create functions get coordinates for 800x600 from about 600 places, so these
- *   wrappers scale them to the screen before the original stores them;
- * - a picture of exactly 800x600 (a background) is scaled to fill the screen when it is loaded.
- *
- * The settings file settings.txt in the user folder chooses the mode with the line
- * "display = classic" or "display = widescreen". options.c reads it and writes it when it is missing. The HD mode of
- * 0.4.0 to 0.5.0 (1920x1080) is gone (Max, 2026-10-16): an old "display = hd" line gives widescreen. */
+/* Widescreen mode and classic mode. */
 #include "win.h"
 #include "holiday_rules.h"
 #include "turkish.h"
@@ -45,9 +34,7 @@ void win_read_settings(void)
     text_size_init();
 }
 
-/* A coordinate for 800x600 on the screen. A left or top edge maps to the first pixel of its part of
- * the screen and a right or bottom edge to the last, so that areas that touch still touch. Zero and
- * negative values keep their meaning ("none" or "from the owner"). */
+/* A coordinate for 800x600 on the screen. */
 static uint32_t scale(uint32_t v, uint32_t screen, uint32_t classic, int far_edge)
 {
     return ds_screen(v, screen, classic, far_edge);      /* display_scale.c, with its inverse (item 212) */
@@ -100,13 +87,7 @@ RT_WRAP(0055fba0, area_create)
     if (!rt_unwinding) tactics_pick_area_after(site, (int16_t)cpu.eax);   /* the Tactics menu (tactics_pick.c) */
 }
 
-/* The text with links 0x4aeaf0 (comp_text.cpp), thiscall: (y, x1, x2, first row, font, colour, flags, ...).
- * It makes a label for each line of its text and a button over each linked name (the clickable names of
- * the news). It wraps the text at x2 - x1 + 1 and, with flag 1, centres each line in x1..x2 (0x4af17d),
- * by the widths of the text in screen pixels (widescreen.py TRUE_WIDTH). So in widescreen mode the
- * wrapper gives it x1 and x2 in screen pixels, and the widget create scales only the y of the widgets
- * that it makes. Before, the lines wrapped and centred in the classic box, and then moved right by the
- * scale: the confirm "The file ... already exists" (0x591b70 by 0x5ed070) was off centre. */
+/* The text with links 0x4aeaf0 (comp_text.cpp), thiscall: (y, x1, x2, first row, font, colour, flags, ...). */
 void o_004aeaf0(void);
 
 RT_WRAP(004aeaf0, comp_text)
@@ -158,10 +139,7 @@ RT_WRAP(0055f990, widget_create)
     if (jobs) open_jobs_after();
 }
 
-/* Widget rect setter 0x800890, thiscall on the screen stack: (widget, x1, y1, x2, y2), each a 16-bit
- * value. The match screens move widgets with it, for example the possession bar of Match Overview
- * (0x71d9e0: x from 277 to 713 by the share of the ball). The values are classic coordinates, as for
- * the widget create, so they get the same scale. */
+/* Widget rect setter 0x800890, thiscall on the screen stack: (widget, x1, y1, x2, y2), each a 16-bit value. */
 RT_WRAP(00800890, widget_set_rect)
 {
     for (int i = 1; i <= 4; i++) {
@@ -172,20 +150,14 @@ RT_WRAP(00800890, widget_set_rect)
     o_00800890();
 }
 
-/* Text width 0x5e5ad0, cdecl: (font, text); returns the width in pixels. Screen code lays out widgets
- * in classic coordinates and often places a widget at "x + width of a text", or sizes it to a text.
- * The runtime scales those coordinates, so in widescreen mode such a call gets the width in classic
- * pixels (rounded up): the widget then lands on the text, and its click area covers what is drawn.
- * The calls of tools/recomp/widescreen.py TRUE_WIDTH compare with rects on the screen or draw, and
- * get screen pixels, as do calls from the runtime (rt_callback). */
+/* Text width 0x5e5ad0, cdecl: (font, text); returns the width in pixels. */
 extern const uint32_t rt_true_width_returns[];
 extern const uint32_t rt_true_width_count;
 
 RT_WRAP(005e5ad0, text_width)
 {
     uint32_t ret = rd32(g_mem, cpu.esp);
-    /* A Turkish game measures the Turkish text of a screen text. The commentary decides on the English line: at its
-     * two width tests the call measures the English part (turkish_events.c). */
+    /* A Turkish game measures the Turkish text of a screen text. */
     uint32_t original = rt_arg(1), at = cpu.esp + 8;
     uint32_t turkish = turkish_event_width_text(ret);
     if (!turkish) turkish = turkish_screen_arg(original, 1);
@@ -216,9 +188,8 @@ static uint16_t mix565(const uint8_t *px, uint32_t w, uint32_t h, uint32_t x, ui
     return (uint16_t)(((r + 32768) >> 16) << 11 | ((g + 32768) >> 16) << 5 | ((b + 32768) >> 16));
 }
 
-/* Gives the picture at pic new pixels of w x h, made from its old ones. step_x and step_y are 256ths
- * of an old pixel per new pixel, off_x and off_y the 256ths of the old picture left out at the left and
- * the top. Returns 0 when there is no memory; then the picture keeps its old pixels. */
+/* Gives the picture at pic new pixels of w x h, made from its old ones. step_x and step_y are 256ths of an old pixel
+ * per new pixel, off_x and off_y the 256ths of the old picture left out at the left and the top. */
 static int resize_picture(uint32_t pic, uint32_t w, uint32_t h, uint32_t step_x, uint32_t step_y,
                           uint32_t off_x, uint32_t off_y)
 {
@@ -245,12 +216,7 @@ static int resize_picture(uint32_t pic, uint32_t w, uint32_t h, uint32_t step_x,
     return 1;
 }
 
-/* Picture load 0x5e40d0, cdecl: (path, picture to reuse). The picture struct holds the width +0, the
- * height +4, the size of the pixels +8 and their address +0xc. In widescreen mode:
- * - a picture of 800x600 (a background) is scaled by the same factor in both directions until it
- *   covers the screen, and centred, so that the parts outside the screen are cut off;
- * - a picture 600 high and narrower (the bar at the left, game.mbr and match.mbr) is scaled to the
- *   screen height and by the factor of the screen width, as the area that holds it. */
+/* Picture load 0x5e40d0, cdecl: (path, picture to reuse). */
 RT_WRAP(005e40d0, picture_load)
 {
     o_005e40d0();
@@ -271,9 +237,8 @@ RT_WRAP(005e40d0, picture_load)
     cpu.eax = pic;
 }
 
-/* plain_background (issue 246): the screen draw 0x55f2f0 blits the background picture with 0x5e3fd0(0, 0,
- * picture) at 0x55f436. For that call the pixels are black, and then they come back: a picture's memory that the
- * game frees and uses again must hold the same bytes as with the option off. */
+/* plain_background (issue 246): the screen draw 0x55f2f0 blits the background picture with 0x5e3fd0(0, 0, picture) at
+ * 0x55f436. */
 void o_005e3fd0(void);
 
 RT_WRAP(005e3fd0, picture_blit)
@@ -306,14 +271,9 @@ static uint32_t sye(uint32_t v) { return scale(v, rt_screen_h, CLASSIC_H, 1); }
 /* Calls a cdecl function of the original with up to 9 arguments. */
 #define CALL(addr, ...) do { uint32_t a_[] = {__VA_ARGS__}; rt_callback(addr, (int)(sizeof a_ / 4), a_); } while (0)
 
-/* The progress box 0x5e76f0, cdecl: (text, step, total); returns 1, or 0 when it draws nothing. It draws
- * straight onto the screen over the bottom bar, so the runtime draws it with the original's functions
- * at the scaled places: the panel (100, 555)-(790, 590), the text (120, 565)-(250, 580) and the bar
- * (270, 565)-(770, 580) filled from x 272 over 496 pixels, or the text alone over (120, 565)-(770, 580).
- * Step 0 first darkens the screen once (0x55f2c0 on the screen manager of the record). */
-/* RECOMP_PROGRESS_LOG: a line on stderr at each new progress text, with the time since the program
- * started, the calls of the box for the text before, and the time spent inside the box for them. Only
- * the log changes (docs/research/2026-10-29-new-game-speed.md). */
+/* The progress box 0x5e76f0, cdecl: (text, step, total); returns 1, or 0 when it draws nothing. */
+/* RECOMP_PROGRESS_LOG: a line on stderr at each new progress text, with the time since the program started, the calls
+ * of the box for the text before, and the time spent inside the box for them. */
 static int progress_log = -1;
 static char progress_text[64];
 static uint64_t progress_calls, progress_in_box, progress_since;

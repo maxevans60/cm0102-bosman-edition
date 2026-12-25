@@ -1,6 +1,5 @@
 /* Online games in the game list (0.7.0 slice 4): the lobby's HTTP rules (lobby_http.c), the JSON of the lobby
- * (lobby.c), the rows of the game list (lobby_rows.c) and the join check of net_core.c. A child process plays
- * a fake lobby or a host. The real lobby's own tests are in server/test. */
+ * (lobby.c), the rows of the game list (lobby_rows.c) and the join check of net_core.c. */
 #include "lobby.h"
 #include "turkish_text.h"
 #include "lobby_http.h"
@@ -91,8 +90,8 @@ static void test_http(uint16_t port)
     char base[64];
     snprintf(base, sizeof base, "http://127.0.0.1:%u", port);
     LhAnswer *a = malloc(sizeof *a);
-    /* The fake lobby holds the connection open 20 s, longer than the 10 s timeout: an answer read to the close
-     * would time out and give unavailable. */
+    /* The fake lobby holds the connection open 20 s, longer than the 10 s timeout: an answer read to the close would
+     * time out and give unavailable. */
     CHECK(lobby_http(base, "GET", "/ok", NULL, NULL, 10000, a) == LH_OK && a->api && a->status == 200 &&
           !strcmp(a->body, "{\"ok\":true}"),
           "a lobby answer, read to its Content-Length while the connection stays open: %s", a->body);
@@ -430,8 +429,8 @@ static void test_join(uint16_t port)
     CHECK(join(port, "0.7.0", "secret", got, sizeof got) == 0, "the right password: joined");
     waitpid(h, &status, 0);
 
-    /* The host's game calls no accept until this side says so, after the join: so the OK came while the host's
-     * game did not accept. An order of events, not a time (a time bound failed once under load). */
+    /* The host's game calls no accept until this side says so, after the join: so the OK came while the host's game
+     * did not accept. */
     int go[2];
     CHECK(pipe(go) == 0, "pipe");
     fcntl(go[0], F_SETFL, O_NONBLOCK);

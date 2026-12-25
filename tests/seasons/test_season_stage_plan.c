@@ -1,12 +1,4 @@
-/* The plan of a qualifying stage's match days (items 203 and 204, season_stage_plan.c). Every plan keeps the rounds
- * in order, at least SEASON_STAGE_GAP days apart (more than CLASH_DAYS 2), each in its own year, on a FIFA day in
- * reach, its own day or a day within the stage's bounds.
- *   The AFC third round of the 2034 cycle (replay of run set a2021s1, 2031 to 2033): 10 weekly rounds on days 230 to
- *   293 of 2033, made on day 150, FIFA days 159 to 164 and 271 to 281: six rounds on FIFA days, in order.
- *   A UEFA group stage of 10 matchdays over two years, each a day after a FIFA day: all ten on FIFA days.
- *   The CONMEBOL section of the 2026 cycle on its real days (season_conmebol_days.c): no round moves.
- *   A stage with fewer FIFA days than rounds: those days are used, the rest keep their days, in order.
- *   Rounds too close for the gap in the days they can take: no plan. */
+/* The plan of a qualifying stage's match days (items 203 and 204, season_stage_plan.c). */
 #include "season_stage_plan.h"
 #include "season_uefa_days.h"
 #include "season_conmebol_days.h"
@@ -84,8 +76,8 @@ static void afc_third(void)
               r + 1, out[r] - y0, r, out[r - 1] - y0);
     }
     CHECK(june == 2 && sept == 4, "AFC third round: %d in June, %d in September", june, sept);
-    /* Rounds 1 and 2 in June, 3 to 5 keep their days, 6 to 9 in the window of days 271 to 281, 10 keeps its day:
-     * the September rounds move 6 + 2 + 1 + 5 = 14 days (7 to 10 on 272, 275, 278 and 281 would move 24). */
+    /* Rounds 1 and 2 in June, 3 to 5 keep their days, 6 to 9 in the window of days 271 to 281, 10 keeps its day: the
+     * September rounds move 6 + 2 + 1 + 5 = 14 days (7 to 10 on 272, 275, 278 and 281 would move 24). */
     long want[10] = {161, 164, 244, 251, 258, 271, 274, 278, 281, 293};
     for (int r = 0; r < 10; r++)
         CHECK(out[r] == y0 + want[r], "AFC third round: matchday %d on day %ld, want %ld", r + 1, out[r] - y0,
@@ -96,8 +88,8 @@ static void afc_third(void)
     CHECK(lo == y0 + 277 && hi == y0 + 278, "AFC third round: matchday 8 window %ld to %ld", lo - y0, hi - y0);
     season_stage_window(out, 10, 0, first, last, &lo, &hi);
     CHECK(lo == first && hi == y0 + 161, "AFC third round: matchday 1 window %ld to %ld", lo - y0, hi - y0);
-    /* Matchdays 2 (164) and 3 (244): the 80 days between are split, 2 up to 202 and 3 from 205, so a fallback of
-     * one never passes the other's (review of items 203 and 204). */
+    /* Matchdays 2 (164) and 3 (244): the 80 days between are split, 2 up to 202 and 3 from 205, so a fallback of one
+     * never passes the other's (review of items 203 and 204). */
     long hi2, lo3;
     season_stage_window(out, 10, 1, first, last, &lo, &hi2);
     season_stage_window(out, 10, 2, first, last, &lo3, &hi);
@@ -113,7 +105,7 @@ static void afc_third(void)
 }
 
 /* UEFA qualifying groups: matchdays two a window, September 2030 to November 2031, each one day after a FIFA day of
- * the table (as the original's template days moved to a cycle fall near, not on, the window). Made on 1 August 2030. */
+ * the table (as the original's template days moved to a cycle fall near, not on, the window). */
 static void uefa_groups(void)
 {
     long own[10], out[10];

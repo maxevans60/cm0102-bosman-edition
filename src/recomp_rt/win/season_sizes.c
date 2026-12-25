@@ -92,8 +92,7 @@
 
 static int readable(uint32_t p) { return p >= 0x10000u && p < 0xfff00000u; }
 
-/* A season game with the sizes on. Test switch RECOMP_LEAGUE_SIZES=off: the original's counts and places (the
- * club moves of slice 15 still run). */
+/* A season game with the sizes on. */
 static int sizes_on(void)
 {
     static int off = -1;
@@ -127,18 +126,14 @@ static int cap_of(const char *file)
     return i >= 0 ? season_size_caps[i] : 0;
 }
 
-/* The smallest count of a file's class (0: any count from MIN_CLUBS). League One plays the count of its row in every
- * season (slice 8): the floor of 23 in a 2019 start (Q282) went with the rows of the check, which give 24 (Bury was
- * expelled after the season began, Q278). */
+/* The smallest count of a file's class (0: any count from MIN_CLUBS). */
 static int floor_of(const char *file)
 {
     int i = size_index(file);
     return i < 0 ? 0 : season_size_floors[i];
 }
 
-/* The smallest count of a file's exchange: its floor, or the count of FIXED_EXCHANGE (league_sizes.py) whose places
- * and exchange stay the class's until the league's own slice (0.7.2 slice 4: the floors of the cups of Britain and
- * Ireland went, their exchanges stay). sizes_rules and the wrap of 0x689c80 read it, the club moves do not. */
+/* The smallest count of a file's exchange. */
 static int exchange_floor(const char *file)
 {
     int i = size_index(file), low = floor_of(file);
@@ -155,7 +150,8 @@ static int within(const char *file, int n)
 }
 
 /* The season of the row of the edition of a year (season_sizes.h; season_league_edition_row gives the rule: row Y,
- * else a row of Y - 1 whose real season begins with Y, a calendar-year league's or the second Irish row of 2002/03). */
+ * else a row of Y - 1 whose real season begins with Y, a calendar-year league's or the second Irish row of 2002/03).
+ * */
 int season_sizes_edition(const char *file, int year) { return season_league_edition(file, year); }
 
 static const SeasonRule *row_of_edition(const char *file, int year) { return season_league_edition_row(file, year); }
@@ -224,16 +220,11 @@ int season_sizes_clubs(const char *file, int season)
     return within(file, r->clubs);
 }
 
-/* The count of a season for a grown class that counts the clubs of its data (league_sizes.py DATA_COUNT, held 0:
- * IreFirst::create_table 0x635910 counts division [0x9cf810] and allocates count x 0x3b): its row's count, so that
- * the club moves of a new game give the division that many clubs. -1 for any other class or with the sizes off. */
+/* The count of a season for a grown class that counts the clubs of its data (league_sizes.py DATA_COUNT, held 0. */
 int season_sizes_data_clubs(const char *file, int season)
 {
     const SeasonGrown *g = grown_of(file);
-    /* Item 260: IrePrm counts the clubs of its data too (IrePrm::create_table 0x63a740 counts the clubs of division
-     * [0x9cf80c] at 0x63a779..0x63a783, and takes 10 or 12 at 0x63a79f..0x63a7a9), but it is not grown: its row's
-     * count when the class takes it. Without it the moves kept the database's count, so a 2003 or 2004 start held 12
-     * where the row gives 10. */
+    /* Item 260. */
     int prm = file && !strcmp(file, "ire_prm");
     if (!sizes_on() || (!prm && (!g || g->held))) return -1;
     const SeasonRule *r = row_of_edition(file, season);
@@ -359,8 +350,8 @@ uint32_t rt_league_clubs(uint32_t obj, uint32_t original)
                                               ? season_start_year() : (int16_t)rd16(g_mem, obj + COMP_YEAR)))
         return 0;
     if (!n) return original;
-    /* A grown league whose template had no room keeps the class's count, or fewer: create_table fills only the
-     * clubs of the division and fails with more rows than clubs (NorPrm 0x7926a0..0x7926ce, box at 0x792845). */
+    /* A grown league whose template had no room keeps the class's count, or fewer: create_table fills only the clubs
+     * of the division and fails with more rows than clubs (NorPrm 0x7926a0..0x7926ce, box at 0x792845). */
     if (grown_of(file) && kept_at(obj) && (uint32_t)n > original) return original;
     const SeasonRule *r = row_now(obj, file);
     int want = r && r->clubs >= MIN_CLUBS && r->clubs <= MAX_CLUBS ? r->clubs : (int)original;
@@ -368,24 +359,16 @@ uint32_t rt_league_clubs(uint32_t obj, uint32_t original)
         fprintf(stderr, "recomp: league sizes: %s (%.50s) %d: %d clubs in the division, %d in the table%s, class %u "
                         "(holds %d)\n", file, record_name(obj), (int16_t)rd16(g_mem, obj + COMP_YEAR), have, want,
                 r ? "" : " (no row)", original, cap);
-    /* Matches per club go back to -1 only for a new count, so check_complete counts them again. A class that sets
-     * its own value keeps it: ScoPrm::set_up_rules writes 38 (33 and the split) at 0x7f29d5 before create_table
-     * runs (0x7f2b68, then 0x7f2ba6), and with -1 check_complete would count (12 - 1) x 3 = 33. */
-    /* A league that goes back to the class count after a season at another count also counts again, when its value
-     * is the one check_complete made for the old count ((old - 1) x meetings +0x3c): else it kept the old season's
-     * matches and was never complete (C2 of 20 back to 18 in 2012/13, slice 20b). ScoPrm's 38 is not that value.
-     * In a season start the old count is gone: start_new_season frees the table first (League::free_table 0x687970,
-     * for example at 0x64b830), which sets +0x3e to 0 (0x687a0c) before create_table reaches this store. So the old
-     * count is the one that the value itself gives: a value of (k - 1) x meetings for another count k is the last
-     * season's. The Serie C groups of 20 back to 18 in 2015/16 kept 38, check_complete never found them complete,
-     * and Italy never started 2016/17 (O278). */
+    /* Matches per club go back to -1 only for a new count, so check_complete counts them again. */
+    /* A league that goes back to the class count after a season at another count also counts again, when its value is
+     * the one check_complete made for the old count. */
     int old = (int16_t)rd16(g_mem, obj + 0x3e), m = (int16_t)rd16(g_mem, obj + COMP_MATCHES);
     int meet = (int)g_mem[obj + 0x3c];
     if (old == 0 && meet > 0 && m > 0 && m % meet == 0) old = m / meet + 1;
     if ((uint32_t)n != original || (old != n && old >= MIN_CLUBS && m == (old - 1) * meet))
         wr16(g_mem, obj + COMP_MATCHES, 0xffffu);
-    /* A grown class: the matches of the count and the row's meetings (slice 2), as check_complete counts them
-     * ((+0x3e - 1) x +0x3c, 0x689b27..0x689b36; an odd count plays the same, with a rest round). */
+    /* A grown class: the matches of the count and the row's meetings (slice 2), as check_complete counts them ((+0x3e
+     * - 1) x +0x3c, 0x689b27..0x689b36; an odd count plays the same, with a rest round). */
     if (grown_of(file) && grown_of(file)->mode == SEASON_TEMPLATE_HALVES)
         wr16(g_mem, obj + COMP_MATCHES, (uint16_t)season_arg_matches(obj, n));   /* slice 15: zones, derby round */
     else if (grown_of(file) && meet > 0)
@@ -448,8 +431,8 @@ static void game_free(uint32_t p)
     if (p) call_cdecl(F_FREE, 1, a);
 }
 
-/* The meetings of a grown league in the row of its season (season_league_meetings, slice 1), written to +0x3c;
- * 0 leaves the class's meetings (set_up_rules: NorPrm 2 at 0x792713, PorSecond 0x7d16b1, SwePrm 0x890563). */
+/* The meetings of a grown league in the row of its season (season_league_meetings, slice 1), written to +0x3c; 0
+ * leaves the class's meetings (set_up_rules. */
 static int grown_meetings(uint32_t obj, const char *file)
 {
     const SeasonRule *r = row_now(obj, file);
@@ -537,9 +520,7 @@ uint32_t season_sizes_build_template(uint32_t self, const char *file, uint32_t o
             season_template_weekday(base, plan[k].day) != season_template_weekday(base, days[plan[k].from]))
         {
             g_mem[to + 4] = TIME_MIDWEEK;
-            /* Slot 0 as the original's midweek rounds: no weekday, kind or option (NorPrm 0x79191d writes
-             * (round, 0, -1, -1, -1, 0) through 0x68a1c0, which stores +5 the value, +9 the weekday, +0xa the kind,
-             * +0xb the option at 0x68a3b9..0x68a3c9). A Sunday record holds weekday 6 there (PorSecond 0x7d0d21). */
+            /* Slot 0 as the original's midweek rounds. */
             wr32(g_mem, to + 5, 0);
             g_mem[to + 9] = g_mem[to + 0xa] = g_mem[to + 0xb] = 0xff;
         }
@@ -615,8 +596,7 @@ void season_sizes_schedule(uint32_t self, int stage, uint32_t count_at)
         rounds = (ra > rb ? ra : rb) + (derbies == 2 ? 2 : 0);      /* 0.7.4 slice 20: the derby rounds */
     }
     /* A split (slice 7, D7): the template plans the rounds before the split and the most rounds of a section after
-     * it. The table plays the first; the sections take the rest when the split comes (season_split.c), through
-     * this wrap again (probe). */
+     * it. */
     SeasonSplit sp;
     int split = season_split_of(self, file, n, meetings, &sp), total = rounds + (split ? sp.rounds_max : 0);
     if (probe && !split) return;
@@ -635,8 +615,9 @@ void season_sizes_schedule(uint32_t self, int stage, uint32_t count_at)
         uint32_t r = old + (uint32_t)i * DATE_SIZE;
         days[i] = season_template_day(base, (int16_t)rd16(g_mem, r + 2), (int16_t)rd16(g_mem, r));
     }
-    /* The Irish calendar move (season_calendar.h, gap row 2): a calendar season moves the class's dates by whole weeks
-     * (their records keep their weekday), the short season plans only from the class's dates before its cut. */
+    /* The Irish calendar move (season_calendar.h, gap row 2): a calendar season moves the class's dates by whole
+     * weeks (their records keep their weekday), the short season plans only from the class's dates before its
+     * cut. */
     int cal_cut = 0, cal = probe ? 0 : season_calendar_template(self, file, base, days, have, &cal_cut);
     /* 0.7.4 slice 14: the groups of the Greek second tier end early when their second stage needs time. */
     if (!probe && !cal) {
@@ -644,8 +625,7 @@ void season_sizes_schedule(uint32_t self, int stage, uint32_t count_at)
         cal = cal_cut > 0;
     }
     /* A calendar move of the rules table (0.7.4 slice 6, season_calendar_move.h): the new calendar gives the plan the
-     * class's days moved into its season (1), the long season gives the whole plan (2; -1: no room). It runs for the
-     * probe of the split too, so the split's dates are the long season's. */
+     * class's days moved into its season (1), the long season gives the whole plan (2; -1: no room). */
     int mv_days[SEASON_TEMPLATE_MAX], mv_from[SEASON_TEMPLATE_MAX], mv_count = 0;
     SeasonTemplateDate plan[SEASON_TEMPLATE_MAX];
     int mv = season_move_template(self, file, base, days, have, rounds, split ? sp.rounds_max : 0, mode, earlier_of(file),
@@ -655,15 +635,14 @@ void season_sizes_schedule(uint32_t self, int stage, uint32_t count_at)
         log_days(base, days, NULL, have);
         fprintf(stderr, "\n");
     }
-    /* The matches of the count (rt_league_clubs writes the same when create_table runs after this), and those of
-     * the largest section of a split. */
+    /* The matches of the count (rt_league_clubs writes the same when create_table runs after this), and those of the
+     * largest section of a split. */
     if (!probe) wr16(g_mem, self + COMP_MATCHES, (uint16_t)(zoned ? 2 * ((zone_a < zone_b ? zone_a : zone_b) - 1 + (derbies != 0))
                                                                   : (n - 1) * meetings + (split ? sp.matches_max : 0)));
     if (den_rounds && !probe) wr16(g_mem, self + COMP_MATCHES, (uint16_t)den_bytes);
     if (total == have && !split && !extra && !cal && mv <= 0) return;
     /* A class date on the day of an earlier one (NirPrm 2010/11: 15 January 2011 twice, a date that snaps to its
-     * Saturday) is left out of the plan, which never puts two rounds on one day (season_template.c). Not for a
-     * mirrored class: its halves are the halves of the class's dates. */
+     * Saturday) is left out of the plan, which never puts two rounds on one day (season_template.c). */
     int uniq[SEASON_TEMPLATE_MAX], from_of[SEASON_TEMPLATE_MAX], count_u = 0;
     for (int i = 0; i < (mv == 1 ? mv_count : have); i++) {
         if (mv == 1) {          /* the days of the new calendar, in the class's order, each with its class record */
@@ -725,9 +704,7 @@ void season_sizes_schedule(uint32_t self, int stage, uint32_t count_at)
             season_template_weekday(base, plan[k].day) != season_template_weekday(base, days[plan[k].from]))
         {
             g_mem[to + 4] = TIME_MIDWEEK;
-            /* Slot 0 as the original's midweek rounds: no weekday, kind or option (NorPrm 0x79191d writes
-             * (round, 0, -1, -1, -1, 0) through 0x68a1c0, which stores +5 the value, +9 the weekday, +0xa the kind,
-             * +0xb the option at 0x68a3b9..0x68a3c9). A Sunday record holds weekday 6 there (PorSecond 0x7d0d21). */
+            /* Slot 0 as the original's midweek rounds. */
             wr32(g_mem, to + 5, 0);
             g_mem[to + 9] = g_mem[to + 0xa] = g_mem[to + 0xb] = 0xff;
         }
@@ -794,11 +771,7 @@ uint32_t season_sizes_game_malloc(uint32_t size) { return game_malloc(size); }
 void season_sizes_game_free(uint32_t p) { game_free(p); }
 
 /* The K League is the only division of its nation, so no promotion pair notes it for the size step (slice 14, lead
- * decision LD6). KorLeague::start_new_season 0x66bd60 calls free_table (0x66bd7a, return 0x66bd7f) before it adds 1
- * to the edition (0x66bda8) and calls set_up_rules (0x66bdae): here the last table still holds its places, so the
- * free_table call of that site notes the league alone and runs the step at once. A division alone takes clubs of its
- * nation with no division, or sends its worst-placed clubs to no division (season_size_step.c). The destructor's call
- * (0x66b0ce) has another return address. */
+ * decision LD6). */
 #define KOR_START_FREE_TABLE 0x0066bd7fu
 
 static void note_alone(uint32_t self, uint32_t from)
@@ -812,8 +785,7 @@ static void note_alone(uint32_t self, uint32_t from)
 }
 
 /* League::free_table 0x687970 (thiscall: table, 0 for its own; ret 4): at the start of a new edition it frees the
- * table of the last one (start_new_season, for example 0x64b830). For the test log: the matches that each club of a
- * grown league played (row +0x11, the count that check_complete compares with +0xa7 at 0x689b47..0x689b58). */
+ * table of the last one (start_new_season, for example 0x64b830). */
 void o_00687970(void);
 RT_WRAP(00687970, league_free_table)
 {
@@ -881,12 +853,7 @@ uint32_t rt_cup_room(uint32_t original, uint32_t entrants, uint32_t key_a, uint3
     return (uint32_t)room * 6u;
 }
 
-/* FraLgeCup::collect_entrants 0x5bd160: the first loop takes National clubs ([0x9cf5d4]) whose last division (+0x5b)
- * is set and is not the CFA ([0x9cf5d8]) up to 16 - 2 after 2001 (edx is 0 or -2 before `add edx, 0x10` at
- * 0x5bd244), the second loop National clubs from the CFA up to the room (0x5bd2ac). When the National holds fewer
- * clubs from the CFA than the room leaves them, the first loop takes those places too, so the cup gets its 54
- * (a 2025/26 start with the December 2025 database stopped at fra_lge_cup.cpp 73, 0x5bcb21). With enough clubs
- * from the CFA the limit is the original's. Returns the value to add to edx. */
+/* FraLgeCup. */
 uint32_t rt_fra_lge_first(uint32_t original, uint32_t edx)
 {
     if (!sizes_on()) return original;
@@ -906,15 +873,7 @@ uint32_t rt_fra_lge_first(uint32_t original, uint32_t edx)
 
 void o_005bd160(void);
 
-/* FraLgeCup::collect_entrants 0x5bd160, thiscall (cup). Its two National loops (0x5bd20f and 0x5bd2b1, see
- * rt_fra_lge_first) take only clubs whose last division (+0x5b) is set (0x5bd222 and 0x5bd2c4 skip a 0). A start after the last season of the club moves
- * table (2026 on, a date jump, 0.6.2 slice 10) keeps the database's National: 20 clubs with the December 2025
- * database, 3 of them with no last division, so the cup found 53 of its 54 and stopped at fra_lge_cup.cpp 73
- * (0x5bca3a, box at 0x5bcb21). When the National clubs that the loops can take are fewer than the room, a club with
- * no last division counts as a club from outside the CFA for this call: +0x5b holds its own division (the National)
- * while the original collects, and 0 again after. With enough clubs nothing changes. Only the constructor's call
- * (FraLgeCup::FraLgeCup 0x5bc980, return 0x5bca0f) stops at line 73 when short; the call of a season change (return
- * 0x5bd4d5) plays a short cup, so it stays the original's. */
+/* FraLgeCup::collect_entrants 0x5bd160, thiscall (cup). */
 RT_WRAP(005bd160, fra_lge_entrants)
 {
     uint32_t cup = cpu.ecx;
@@ -947,17 +906,7 @@ RT_WRAP(005bd160, fra_lge_entrants)
     if (!cpu.eax && !rt_unwinding) cpu.eax = (uint32_t)season_cup_sizes_fra_lge(cup);   /* 0.7.2 slice 5 */
 }
 
-/* EngFaCup::collect_entrants 0x56fab0 (O294) puts the National League clubs ([0x9cf69c]) in a stack array at
- * [esp + 0x3c] (store at 0x56fd98, count [esp + 0x18]) and the English clubs below it in a stack array at
- * [esp + 0x94] (store at 0x56fd7b, count [esp + 0x14], at most 300). It then copies byte [esp + 0x12] places from
- * the first (22 at 0x56fade, one less for each FA Trophy finalist in it, copy at 0x570046..0x57008b) and byte
- * [esp + 0x13] places from the second (38 at 0x56fae3, copy at 0x56fffc..0x57003e). Neither copy tests the
- * array's count, and the frame is never cleared. With fewer National League clubs than places (a 2025/26 start
- * with the December 2025 database, changing rules on) the cup took stack values: a NULL left an empty place, any
- * other value a club at a garbage address with no players (record 351, round 10, match_eng..cpp 652 and 612).
- * Here, at `movsx di, byte ptr [esp + 0x1b]` (0x56ffe4, two pushes after 0x56ffa6, so the counts are 8 bytes
- * higher), the places the National League cannot fill go to the clubs below it, and no copy takes more than its
- * array holds. Returns the count of the second copy. With enough clubs the counts are the original's. */
+/* EngFaCup. */
 uint32_t rt_fa_cup_takes(uint32_t esp)
 {
     int league_take = (int8_t)rd8(g_mem, esp + 0x1au), lower_take = (int8_t)rd8(g_mem, esp + 0x1bu);
@@ -973,25 +922,14 @@ uint32_t rt_fa_cup_takes(uint32_t esp)
     return (uint32_t)lower;
 }
 
-/* ItaCup::select_entrants 0x63faf0 fills a list of 32 Italian clubs (0x20 at 0x63fc21). Its first loop takes the
- * Serie A clubs, the clubs relegated from Serie A, and the clubs whose last division (+0x5b) is a Serie C1 group
- * ([0x9cf578], [0x9cf57c]) with last position (+0x5f) 3, 4 or 5 (0x63fc69..0x63fc9b). While the list is short, its
- * second loop takes C1 clubs (not in Serie A) whose last position is p, for p = 5, 6, ... (0x63fb16, 0x63fcf9..
- * 0x63fd30). A C1 club of last position 5 is then taken twice. The cup draws it twice, plays a tie with the other
- * club, and stops at Cup.cpp 1187 (Cup::process_fixture 0x51a150: Cup::find_tie 0x519c90 returns -1 at 0x51a336,
- * box at 0x51a396). The base game never showed it (inference: its data fills the list in the first loop). In a
- * season game the club moves change the Italian divisions (a 2010/11 start with the September 2010 database took
- * Foggia twice and stopped on day 330), so there the second loop starts at 6. */
+/* ItaCup::select_entrants 0x63faf0 fills a list of 32 Italian clubs (0x20 at 0x63fc21). */
 uint32_t rt_ita_cup_first_position(uint32_t original)
 {
     return season_game_changes() ? 6u : original;
 }
 
-/* Open item 259: the pairs whose play-off is a stage of the lower class between the two divisions (NorFirst
- * 0x790b00 with NorPrm 0x792700, SweFirst 0x88f090 with SwePrm 0x890550; PLAYOFF_PAIRS below). No club surely moves
- * through such a play-off, so their rows count the direct places only: nor_prm 2005 "13th-14th (2)" with the 12th in
- * the play-off, nor_prm 2007 "14th (1)" with the 13th, nor_first 2007 "1st-3rd (3)" with the 4th. Northern Ireland
- * is a fixed exchange. The places of Ireland are an open item of their own (0.6.2 open items), so neither is here. */
+/* Open item 259: the pairs whose play-off is a stage of the lower class between the two divisions (NorFirst 0x790b00
+ * with NorPrm 0x792700, SweFirst 0x88f090 with SwePrm 0x890550; PLAYOFF_PAIRS below). */
 static int cross_playoff(const char *file)
 {
     static const char *const files[] = {"nor_prm", "nor_first", "swe_prm", "swe_first"};
@@ -1000,19 +938,16 @@ static int cross_playoff(const char *file)
     return 0;
 }
 
-/* Sets a count of places so that the row's count is the direct places, or the direct places and the winners
- * of the class's own play-off (the reading of tests/seasons/rules_report_check.py). A play-off between two
- * divisions counts no winner (cross_playoff). */
+/* Sets a count of places so that the row's count is the direct places, or the direct places and the winners of the
+ * class's own play-off (the reading of tests/seasons/rules_report_check.py). */
 static int set_places(uint32_t obj, uint32_t at, uint32_t playoff_at, int want, const char *what)
 {
     if (want < 0 || want > 30) return 0;
     int now = (int8_t)g_mem[obj + at], playoff = (int8_t)g_mem[obj + playoff_at];
-    /* A class with no places in this direction has its own way or none (Argentina relegates by the average of
-     * three seasons, ArgPrm::set_up_rules 0x4056d1 writes 0): it stays. */
+    /* A class with no places in this direction has its own way or none (Argentina relegates by the average of three
+     * seasons, ArgPrm::set_up_rules 0x4056d1 writes 0): it stays. */
     if (now == 0 && playoff == 0) return 0;
-    /* Open item 259: NorPrm::set_up_rules writes 2 down and 1 relegation play-off place (0x79275e, 0x792758). The
-     * row of 2007 (the real 2008) says 1 down: read as 0 down and the play-off, the Tippeligaen sent nobody down
-     * and, in pairs, the First Division nobody up. */
+    /* Open item 259. */
     int cross = cross_playoff(season_change_file(obj));
     if (want == now || (!cross && (want == now + (playoff ? 1 : 0) || want == now + playoff))) return 0;
     int direct = cross ? want : want - (playoff ? 1 : 0);
@@ -1025,9 +960,7 @@ static int set_places(uint32_t obj, uint32_t at, uint32_t playoff_at, int want, 
 }
 
 /* The object of the division above or below (league +0x1c, +0x20: the record ids, -1 for none, EngFirst::
- * set_up_rules stores them at 0x572dea and 0x572df6), or 0. The object of a record is g_comp_object_table
- * [0xadadfc] at the record id, below its slot count [0xadadf8] (League::process_promotion_relegation_chain
- * 0x689c42). open_neighbour: 1 when that division is a league of the size table with no floor. */
+ * set_up_rules stores them at 0x572dea and 0x572df6), or 0. */
 static uint32_t neighbour(uint32_t obj, uint32_t at)
 {
     int32_t id = (int32_t)rd32(g_mem, obj + at), slots = (int32_t)rd32(g_mem, COMP_SLOTS);
@@ -1037,9 +970,9 @@ static uint32_t neighbour(uint32_t obj, uint32_t at)
     return readable(other) ? other : 0;
 }
 
-/* A class that counts the clubs of its data (IreFirst, IrePrm, PolFirst: cap 0) counts too: its moves stay in
- * pairs whenever the places of two divisions differ (the pair wrap below), so its places can change and its count
- * does not. */
+/* A class that counts the clubs of its data (IreFirst, IrePrm, PolFirst: cap 0) counts too: its moves stay in pairs
+ * whenever the places of two divisions differ (the pair wrap below), so its places can change and its count does not.
+ * */
 static int open_neighbour(uint32_t obj, uint32_t at)
 {
     uint32_t other = neighbour(obj, at);
@@ -1083,7 +1016,7 @@ static int is_outside(uint32_t obj)
 /* 1 when the division below is a league outside the size table and the row's count changes after this edition. */
 static int outside_change(uint32_t obj, const char *file, const SeasonRule *r)
 {
-    /* With changing rules off the start season's places stay (Q232; review 1 of the D23 fix). */
+    /* With changing rules off the start season's places stay. */
     if (!season_changing_rules() || season_change_is_creating()) return 0;
     uint32_t below = neighbour(obj, BELOW);
     if (!below || size_file(season_change_file(below))) return 0;
@@ -1104,10 +1037,7 @@ static int outside_now(uint32_t obj)
     return r && outside_change(obj, file, r);
 }
 
-/* Gap row 29, with changing rules off only: Ligue 2's 16th counts as a relegation place in a season whose Ligue 3 row has
- * the play-off of the 3rd to 6th, so that play-off plays and its winner goes up, as in 0.7.2 (spec L2). With changing
- * rules on the 16th meets the winner (season_playoffs.c, the play-off over a play-off of four, issue 160). 1 for that
- * place, else 0. */
+/* Gap row 29, with changing rules off only. */
 static int below_playoff_place(const char *file, int season, int down)
 {
     if (!file || strcmp(file, "fra_second") || season_changing_rules()) return 0;
@@ -1133,28 +1063,18 @@ static void sizes_rules(uint32_t obj)
         return;
     }
     /* An Irish edition that plays a row of another real season keeps the class's places: editions 2003 and 2004 both
-     * play row 2003 (the real 2004, 3 up and no play-off), and the real 2003 (row 2002) had 1 up and the play-off.
-     * The row's places belong to edition 2004 (item 251b review; season_sizes_irl.c does the same for the play-off
-     * and the direct places up). */
+     * play row 2003 (the real 2004, 3 up and no play-off), and the real 2003 (row 2002) had 1 up and the
+     * play-off. */
     int year = !season_changing_rules() || season_change_is_creating() ? season_start_year()
                                                                      : (int16_t)rd16(g_mem, obj + COMP_YEAR);
     if (!strncmp(file, "ire_", 4) && !real_starts(r, year)) {
         note_outside(obj, 0);
         return;
     }
-    /* Only towards a division of the size table with no floor: elsewhere the exchange is the class's own code
-     * with fixed counts (the German Regionalliga split needs exactly 36 clubs, cmp bl, 0x24 at 0x5dbc3b, box
-     * ger_first.cpp 1049 at 0x5dbcd9: the 2. Bundesliga with 2 relegation places against the Regionalliga's 4
-     * promotions left it short in June 2017). */
+    /* Only towards a division of the size table with no floor. */
     if (open_neighbour(obj, ABOVE))
         set_places(obj, UP, UP_PLAYOFF, r->up + season_playoffs_winners_up(file, r->season), "promotion");
-    /* League Two: towards the Conference, played or not (season_sizes_eng.c, slice 8, D15). The Conference:
-     * towards the leagues below it, whose exchange takes as many clubs (gap row 25). D23 (slice 3, open items 248 and
-     * 249): towards a division outside the size table only in the season before the row's count changes. The
-     * Segunda Liga and the Serie B relegate 3 and 4 by their class, their rows 0 to 6. The chain to such a division
-     * moves in pairs (PorPrm's chain 0x7cfcbf..0x7cfd1a and BraNatFirst's 0x42afe3..0x42b124 push pairwise 1; the
-     * wrap of 0x689c80 below keeps the original's call for a pair with a class outside the table), so the division
-     * below keeps its count, and the size step (D13) moves the clubs of the relegation places that did not move. */
+    /* League Two: towards the Conference, played or not (season_sizes_eng.c, slice 8, D15). */
     int outside = !open_neighbour(obj, BELOW) && !season_sizes_eng_below(file) && outside_change(obj, file, r);
     int changed = 0;
     if (open_neighbour(obj, BELOW) || season_sizes_eng_below(file) || outside)
@@ -1162,8 +1082,7 @@ static void sizes_rules(uint32_t obj)
                              "relegation");
     /* Each edition: the set holds a division only in the edition whose places this slice set (review 1). */
     note_outside(obj, outside && changed);
-    /* A division with no chain (open item 250, below): the row's places go to no division at the season change. The
-     * class writes none (WelFirst::set_up_rules 0x925c50), so set_places would keep its 0. */
+    /* A division with no chain (open item 250, below): the row's places go to no division at the season change. */
     /* Only with changing rules on: only then do the clubs go down (lone_exchange; review of 15 November). */
     /* Lead decision of 15 November: only the places that the exchange will use (lone_shown, the guard of gap 47). */
     if (lone_file(file) && season_changing_rules() && r->down >= 0 && r->down <= 30) {
@@ -1175,36 +1094,21 @@ static void sizes_rules(uint32_t obj)
                     (int8_t)g_mem[obj + DOWN], r->down);
         if ((int8_t)g_mem[obj + DOWN] != shown) g_mem[obj + DOWN] = (uint8_t)shown;
     }
-    /* Open item 283: J2 has no division below it (JapJ2::set_up_rules 0x665140 writes +0x20 -1 at 0x6651c6 and 0 down
-     * at 0x6651a2). In the edition before its count changes the row's places go to no division (j2_exchange). */
+    /* Open item 283. */
     if (!strcmp(file, "jap_j2") && season_changing_rules()) {
         int places = season_places_jap_j2_down(year), pool = places ? lone_pool(rd32(g_mem, obj + COMP_RECORD)) : 0;
         g_mem[obj + DOWN] = (uint8_t)(places < pool ? places : pool);
     }
 }
 
-/* Gap row 9 (lead-notes/sizes-gaps.md): a row whose play-off cell says "none" plays no play-off. Here the pairs whose
- * lower class owns a promotion play-off against the upper division's row of status 2 (research in run-logs/0.7.2-
- * sz03/row9-research.md):
- *   IreFirst 0x635aa0 / IrePrm 0x63a900 (+0xc0 = 1 at 0x63a957), NirFirst 0x78bd70 / NirPrm 0x78ed80 (0x78edda),
- *   NorFirst 0x790b00 / NorPrm 0x792700 (0x792758), SweFirst 0x88f090 / SwePrm 0x890550 (0x8905a8).
- * The play-off plays only because of the stage count +0x2c = 1 that the lower constructor sets (IreFirst 0x634cad,
- * NirFirst 0x78b07d, NorFirst 0x78fdad, SweFirst 0x88e64d); there is no year test. With +0x2c 0 advance_stage is
- * never called (League::update_for_date 0x6849d1..0x6849e3) and check_complete is true with no stage
- * (0x689bdf..0x689be8). The builder needs both rows (no status 1 row: IreFirst asserts at 0x635e52..0x635e7d; no
- * status 2 row: a stale slot 0 at 0x635f00..0x635f08), so both divisions take one decision: the upper division's row
- * of the edition. In that edition the lower class gets +0x2c 0 and its direct up places, the upper one no relegation
- * play-off place and its direct down places. The Irish and Northern Irish pairs are not here: season_sizes_irl.c
- * (item 251) and season_sizes_nir.c (slice 13) write their places and stage count from the rows. start_new_season keeps +0x2c, so the next edition
- * writes 1 back. A game saved with +0x2c 0 loads with no stage array (League load 0x688e3a..0x688e5b allocates
- * +0x2c * 4 bytes), so the array gets one slot then. Only while no stage was made (+0x30 -1). */
+/* Gap row 9: a row whose play-off cell says "none" plays no play-off. */
 static const char *const PLAYOFF_PAIRS[][2] = {
     {"nor_first", "nor_prm"}, {"swe_first", "swe_prm"},
 };
 
 static int pair_playoff_off(const char *upper_file, int year)
 {
-    /* As row_now: the start season's row with changing rules off and while the game is made (Q232). */
+    /* As row_now: the start season's row with changing rules off and while the game is made. */
     if (!season_changing_rules() || season_change_is_creating()) year = season_start_year();
     const SeasonRule *r = row_of_edition(upper_file, year);
     return r && r->playoffs && !strcmp(r->playoffs, "none");
@@ -1299,10 +1203,7 @@ static int rows_with(uint32_t league, int a, int b)
     return k;
 }
 
-/* The rows that the places of a league send up (up 1) or down at the season change. League::update_positions_and_
- * status 0x684cd0 gives the +0xbe rows from the top status 5 or 0 and the +0xc1 rows from the bottom status 3
- * (0x684e11..0x684ef5, 0x685149..0x68525e). A play-off of +0xbf (+0xc0) places sends its one winner up (its loser
- * down), the reading of set_places. -1 for no league. */
+/* The rows that the places of a league send up (up 1) or down at the season change. */
 static int place_moves(uint32_t league, int up)
 {
     if (!readable(league)) return -1;
@@ -1312,9 +1213,7 @@ static int place_moves(uint32_t league, int up)
 }
 
 /* The expected count of a call of league_promote_and_relegate 0x689c80: up 1 the clubs that the lower league sends
- * up, up 0 the clubs that the upper league sends down. ItaSerA's chain 0x642410 pushes 4 and 4 for Serie A and B
- * (0x642476, 0x642478), the places of the base game. In a season game the places change (2003/04 Serie A 3 down
- * and Serie B 4 up, 2016/17 3 and 3), so there the count comes from the places of the season. */
+ * up, up 0 the clubs that the upper league sends down. */
 uint32_t rt_promote_expected(uint32_t league, uint32_t up, uint32_t original)
 {
     if (!sizes_on()) return original;
@@ -1329,10 +1228,7 @@ uint32_t rt_promote_expected(uint32_t league, uint32_t up, uint32_t original)
 void o_00689c80(void);
 
 /* league_promote_and_relegate 0x689c80, stdcall (upper, lower, expire_contracts, pairwise, expected_up,
- * expected_down), ret 0x18. It moves the rows of status 3 of the upper league down (0x689d26, 0x689e52) and the
- * rows of status 0 or 5 of the lower league up (0x689d47..0x689d4e, 0x689efd..0x689f03). In pairs (pairwise,
- * 0x689cf9) a row moves only with a partner, so the sizes stay. The expected counts (0xff: none) are compared
- * with the moves at 0x689f47 and 0x689fbb (asserts league.cpp 5596 and 5602). */
+ * expected_down), ret 0x18. */
 RT_WRAP(00689c80, promote_relegate)
 {
     if (!sizes_on()) {
@@ -1353,9 +1249,7 @@ RT_WRAP(00689c80, promote_relegate)
              !step_alone(upper, lower))
         step_note_outside(upper, lower);
     /* D23 (slice 3): a division whose relegation places towards a division outside the size table this slice set
-     * sends its clubs in pairs, so the division below keeps its count. Most classes pass pairs already (0x7cfcbf,
-     * 0x42afe3); the Turkish chain 0x8fe2d4..0x8fe38b pushes 0 and the base chain 0x689c60 passes the class's flag.
-     * After a load the set is empty, so the row is read again. */
+     * sends its clubs in pairs, so the division below keeps its count. */
     if (!ours && !pairwise && season_changing_rules() && !season_change_is_creating() &&
         size_file(season_change_file(upper)) && !size_file(season_change_file(lower)) && outside_now(upper) &&
         !season_tur_groups_single(upper, lower)) {       /* 0.7.4 slice 17b: its exchange brings the tier to its count */
@@ -1366,21 +1260,12 @@ RT_WRAP(00689c80, promote_relegate)
                             "size table)\n", season_change_file(upper), season_change_file(lower));
     }
     /* Slice 10: a size division whose division below plays as now (D16: the Ykkonen, fin_first) takes part in the
-     * step alone, as a lowest division. Its count changes (the Veikkausliiga 14 to 13 for 2006, 14 to 12 for 2011)
-     * by the clubs that leave it for no division (2006: AC Allianssi) or join it from none. */
+     * step alone, as a lowest division. */
     if (!ours && season_changing_rules() && !season_change_is_creating() && step_alone(upper, lower))
         step_note_alone(upper, lower);
     int change = ours && down >= 0 && up >= 0 && down != up, single = 0;
     /* When the places of the two divisions differ, the clubs move on their own only with changing rules on and
-     * between two classes of the size table. Else the clubs move in pairs, so no size changes (with changing rules
-     * off the start season's sizes stay, Q232). The French chain passes no pairs (FraFirst::start_new_season pushes
-     * 0 at 0x5bc4f1, League::process_promotion_relegation_chain passes it at 0x689c59), so pairs are set here.
-     * D23 (slice 3): the real places of the season before a change move the clubs, so the count changes in its own
-     * season. A division may hold a count outside its floor and cap for a moment (Ligue 1 from 20 to 18 in 2023/24
-     * puts 22 in Ligue 2 until its exchange with the National): the size step (D13, noted above) runs after the whole
-     * chain and before any new table, and brings each division within its cap and floor to its row. Without the step
-     * (a chain while the game is made) the moves stay in pairs unless both counts fit. A class that counts the clubs
-     * of its data (cap 0) takes only some counts, so its moves stay in pairs. */
+     * between two classes of the size table. */
     if (change && season_changing_rules()) {
         const char *fu_name = season_change_file(upper), *fl_name = season_change_file(lower);
         int cu = cap_of(fu_name), cl = cap_of(fl_name);
@@ -1392,11 +1277,7 @@ RT_WRAP(00689c80, promote_relegate)
          * class of 18) would leave the step to send down clubs that finished safe (review 2). */
         int reach = row_reachable(upper, fu_name) && row_reachable(lower, fl_name);
         single = cu > 0 && cl > 0 && (fits || (reach && !season_change_is_creating()));
-        /* Items 251 and 251b: two classes that count the clubs of their data (cap 0) make their next tables of the
-         * clubs that the chain leaves them, so each club moves on its own when both new counts are counts that the
-         * classes take (League of Ireland 2004, 2008, 2017: 10 to 12, 12 to 10), in a game of any start. Only in an
-         * edition that plays its row's own real season: editions 2003 and 2004 both play row 2003 (real 2004), and
-         * its 1 down and 3 up belong to edition 2004 only. */
+        /* Items 251 and 251b. */
         int ed = (int16_t)rd16(g_mem, upper + COMP_YEAR);
         if (!single && cu == 0 && cl == 0 && !season_change_is_creating() &&
             real_starts(row_of_edition(fu_name, ed), ed) && real_starts(row_of_edition(fl_name, ed), ed))
@@ -1410,9 +1291,7 @@ RT_WRAP(00689c80, promote_relegate)
                 season_change_file(upper), record_name(upper), down, season_change_file(lower), record_name(lower), up,
                 pairwise, exp_up, exp_down, !change ? "" : single ? ": each club moves on its own" : ": in pairs");
     if (change) wr32(g_mem, cpu.esp + 4 + 4 * 3, single ? 0u : 1u);
-    /* The moves that the call makes: each row on its own, or pairs. The callers with counts pass the moves of the
-     * places (rt_promote_expected). In pairs only as many clubs move as the smaller count, so when this wrap sets
-     * pairs for places that differ, both counts become the smaller one. */
+    /* The moves that the call makes: each row on its own, or pairs. */
     int pairs = rd32(g_mem, cpu.esp + 4 + 4 * 3) != 0, n = down < up ? down : up;
     int moved_up = pairs ? n : up, moved_down = pairs ? n : down;
     if (change && pairs && exp_up != -1 && exp_down != -1) {
@@ -1421,8 +1300,7 @@ RT_WRAP(00689c80, promote_relegate)
         wr32(g_mem, cpu.esp + 4 + 4 * 5, (uint32_t)exp_down);
     }
     /* A count that still differs from the rows is a fault: the statuses of the table do not match its places (a
-     * play-off with no result, a status set twice). The log names it and the check is dropped, so the season goes
-     * on (asserts league.cpp 5596 and 5602). */
+     * play-off with no result, a status set twice). */
     if (down >= 0 && up >= 0 && ((exp_up != -1 && exp_up != moved_up) || (exp_down != -1 && exp_down != moved_down))) {
         fprintf(stderr, "recomp: league sizes: fault: %s (%.50s) and %s (%.50s) expect %d up and %d down by their "
                         "places, the rows move %d and %d; the check is dropped\n", season_change_file(upper),
@@ -1434,20 +1312,7 @@ RT_WRAP(00689c80, promote_relegate)
     o_00689c80();
 }
 
-/* ---- The size step (0.7.2 league sizes, slice 3, D13 and D18; season_size_step.h) ----
- *
- * The step needs the last tables of the divisions and the clubs that the chain moved, and must run before the first
- * division of the chain makes its new table and its date template. The chain runs in the start_new_season of its
- * top league before anything else of the new edition: EngPrm::start_new_season 0x574c10 calls the chain (vtable
- * +0xb0, 0x574c23), the Conference exchanges (0x574c3e, 0x574c45), League::free_table 0x687970 (0x574c4d), adds 1 to
- * the edition (0x574c7b), then set_up_rules (vtable +0x8c, 0x574c81: create_schedule) and create_table (0x574cbf).
- * The chain takes its pairs from the top down (League::process_promotion_relegation_chain 0x689c20 at 0x689c42..
- * 0x689c6c; ItaSerA 0x642410 and EngPrm 0x5752f0 call 0x689c80 for each pair in the order of the tiers). So the
- * wrap of 0x689c80 notes each pair with the tables of both divisions (the clubs in the order of their places, row
- * +0x39), and the first of free_table, set_up_rules, create_schedule and create_table that follows runs the step on
- * every noted division. A division whose edition moved on since the chain made its new table, so the step leaves it
- * (the division that runs the step is the one that is making its table now). A loaded game of 0.7.1 holds its old
- * counts, and reaches the rows at its next season change in the same way (D18). */
+/* ---- The size step. */
 #define STEP_DIVS 48
 static struct {
     uint32_t obj, rec;
@@ -1525,10 +1390,7 @@ static void step_note_alone(uint32_t upper, uint32_t lower)
 }
 
 /* Gap 37: the clubs that lost their licence after an edition (file, the edition that ends): they leave the division
- * first when it has too many clubs. The Veikkausliiga 2006 lost AC Allianssi (fi.wikipedia.org/wiki/
- * Veikkausliiga_2006); 2011 lost Tampere United (removed) (fi.wikipedia.org/wiki/Veikkausliiga_2011). The Ykkonen
- * winner AC Oulu was also refused a licence, but club.dat has no AC Oulu (only FC Oulu), so it has no row. A club not
- * in the division leaves no one in its place: the worst placed clubs go. */
+ * first when it has too many clubs. */
 static const struct { const char *file; int edition; const char *club; } licence_lost[] = {
     {"fin_prm", 2005, "AC Vantaan Allianssi"},
     {"fin_prm", 2010, "Tampere United"},
@@ -1544,17 +1406,8 @@ static int lost_licence(const char *file, int edition, uint32_t club)
 }
 void season_sizes_step_note(uint32_t upper, uint32_t lower) { step_note_pair(upper, lower); }
 
-/* Gap row 8 (lead-notes/sizes-gaps.md): a lowest division of the size table trades its surplus and its lack with the
- * real tier below it, a division outside the table, as the chain does. That division keeps its count: the plan sends
- * its worst clubs that stayed to no division for each club that comes down, and fills it from its nation's clubs with
- * no division for each club that goes up, so a class of groups with fixed arrays (PorSecondB 0x7d2870, the
- * Regionalliga of exactly 36, cmp 0x24 at 0x5dbc3b) holds the clubs that it held after the chain.
- * Item 287: one record, one kept division. The 2002 chain calls 0x689c80 for the Segunda Liga with por_second_b and
- * again with each of its zone stages (league_stage objects of the same record), and Spain's with its four groups. Each
- * extra entry wanted the clubs of the whole record and held none (club[k].div takes one index), so the plan filled it
- * from the spare divisions: 120 Portuguese clubs got the Segunda B record, and the 2003 start stopped at
- * por_second_b.cpp 419 (PorSecondB 0x7d252f..0x7d258b counts the clubs of [0x9cf7c0] against the stage's +0x3e,
- * box at 0x7d25e4). The first object noted for the record stays. */
+/* Gap row 8: a lowest division of the size table trades its surplus and its lack with the
+ * real tier below it, a division outside the table, as the chain does. */
 static void step_note_outside(uint32_t upper, uint32_t lower)
 {
     if (step_running) return;
@@ -1576,19 +1429,15 @@ static void step_note_pair(uint32_t upper, uint32_t lower)
     if (step_seen[u].nlower < STEP_MAX_LOWER) step_seen[u].lower[step_seen[u].nlower++] = l;
 }
 
-/* The count of a division's row in an edition (within the class's cap and floor), or -1: no part in the step (a
- * class with no cap, or a row that its class cannot hold). The Irish classes, which count the clubs of their data,
- * take the row's count when the class takes it (item 260, below). */
+/* The count of a division's row in an edition (within the class's cap and floor), or -1: no part in the step (a class
+ * with no cap, or a row that its class cannot hold). */
 static int step_want(uint32_t obj, const char *file, int year)
 {
     const SeasonRule *r = row_of_edition(file, year);
     /* 0.7.3 slice 7: the table of the closed league names the clubs of the A-League (season_closed_step.c). */
     if (!strcmp(file, "aus_nsl") && season_closed_active(file, year)) return -1;
     /* Item 260: the two Irish classes count the clubs of their data (cap 0) and take some counts only (IrePrm 10 or
-     * 12, IreFirst 2 to 12: season_sizes_irl_takes). With no part in the step, a 2001 game kept the Premier
-     * Division at 12 and the First Division at 9 in 2002, where the rows give 10 and 12: the First Division never
-     * took a club of its nation with no division (D12). They take part with their row's count when the class takes
-     * it. The Premier Division takes its clubs from the First Division, so it always reaches a count it takes. */
+     * 12, IreFirst 2 to 12: season_sizes_irl_takes). */
     if (!strcmp(file, "ire_prm") || !strcmp(file, "ire_first"))
         return r && season_sizes_irl_takes(file, r->clubs) ? r->clubs : -1;
     int cap = season_ita_cap(obj, cap_of(file));     /* slice 20b: Serie C */
@@ -1609,10 +1458,7 @@ static int row_reachable(uint32_t obj, const char *file)
 }
 
 /* 1 when n is a count that the create_table of a class that counts the clubs of its data takes
- * (season_sizes_irl_takes). Item 251 also needed the count of the next edition's row, so a game whose counts
- * differed from the rows moved in pairs (a game started before 2011 in 2017). The real places now move the clubs
- * whenever the new counts are ones the classes take, and the size step then brings both divisions to their rows
- * (step_want, item 260). */
+ * (season_sizes_irl_takes). */
 static int data_takes_count(const char *file, int n)
 {
     return season_sizes_irl_takes(file, n);
@@ -1627,15 +1473,12 @@ static uint32_t current_division(uint32_t club) { return rd32(g_mem, club + CLUB
 
 /* 1 for the record of a class that groups its clubs by their zone (+0x60): the Segunda Divisao B ([0x9cf7c0],
  * PorSecond::set_up_rules 0x7d1714) and the Second League Category B ([0x9cf8e0], TurSecond::set_up_rules 0x8ff2f1).
- * The division and its stages carry the record (its id at +0, as PorSecondB::create_zone_stage compares at
- * 0x7d2959..0x7d2961). Elsewhere +0x60 is no zone of the division: a Brazilian club holds its state championship there
- * (a copy in Serie C gave too few clubs of MT for the Campeonato Mato-Grossense, bra_reg_central.cpp 466). */
+ * */
 static int zone_class_record(uint32_t rec)
 {
     if (!readable(rec)) return 0;
     uint32_t id = rd32(g_mem, rec);
-    /* Item 279: the Belgian third division too ([0x9cf7c4]). Its split 0x41ef70 writes +0x60 (0x41f011, 0x41f016) before
-     * the step runs, and its group stage reads +0x60 against [0x9cf5a8] (0x422a25..0x422a32). */
+    /* Item 279: the Belgian third division too ([0x9cf7c4]). */
     return id == rd32(g_mem, 0x9cf7c0u) || id == rd32(g_mem, 0x9cf8e0u) || id == rd32(g_mem, 0x9cf7c4u);
 }
 
@@ -1648,10 +1491,10 @@ static int is_human(uint32_t club)
 
 int season_sizes_is_human(uint32_t club) { return is_human(club); }
 
-/* 1 when a club may go up into the division of record rec by the step: no reserve or B side (D12), and no club
- * that a second-team rule bars from it (the rules of the club moves, season_clubs.c fill_takes). */
-/* 0.7.4 slice 19b (X20, L28): the K League takes only clubs that played in it (season_places_kor_club): a spare division
- * of the databases from 2008 also holds an academy and a football centre. */
+/* 1 when a club may go up into the division of record rec by the step: no reserve or B side (D12), and no club that a
+ * second-team rule bars from it (the rules of the club moves, season_clubs.c fill_takes). */
+/* 0.7.4 slice 19b (X20, L28): the K League takes only clubs that played in it (season_places_kor_club): a spare
+ * division of the databases from 2008 also holds an academy and a football centre. */
 #define KOR_LEAGUE_RECORD "Korean League"
 #define KOR_AMATEUR_RECORD "Korean Amateur League"
 
@@ -1666,24 +1509,13 @@ static int up_ok(uint32_t club, uint32_t rec)
     return !season_esp_barred(club, rec, current_division);
 }
 
-/* ---- A division with no chain (open item 250) ----
- *
- * WelFirst::set_up_rules 0x925c50 names no division above or below (+0x1c and +0x20 hold -1), and
- * WelFirst::start_new_season 0x925cf0 calls no promotion chain: League::record_final_positions 0x68aa30 (vtable +0xa4,
- * 0x925d01), League::free_table 0x687970 (0x925d0a), the edition + 1 (0x925d38), set_up_rules (vtable +0x8c, 0x925d3e)
- * and create_table. So the Welsh Premier sent no club down, and the step (D13, D23), which notes the pairs of a chain,
- * never brought it to its row. With changing rules on, at that free_table the row's relegation places of the season
- * that ends go to no division, the worst place first, as a relegation of 0x689c80 (0x689e58..0x689e70; the last
- * division is the one record_final_positions stored). Then the division is noted for the step as the lowest of its
- * chain: the step brings it to the row of its next edition from the Welsh clubs with no division, the best reputation
- * first (season_size_step.h), and never takes back a club that went down this season change. */
+/* ---- A division with no chain (open item 250) ---- WelFirst::set_up_rules 0x925c50 names no division above or below
+ * (+0x1c and +0x20 hold -1), and WelFirst::start_new_season 0x925cf0 calls no promotion chain. */
 #define WEL_FREE_TABLE_RET 0x00925d0fu  /* the return address of the free_table call of WelFirst::start_new_season */
 static uint32_t lone_down[STEP_MAX_ROWS];
 static int nlone_down;
 
-/* The K League (gap 47, lead decision of 15 November) is alone too: KorLeague::start_new_season 0x66bd60 calls no
- * chain either (free_table at 0x66bd7a, KOR_START_FREE_TABLE), and the game has no K League 2, so the row's places go
- * to no division and the step fills the division from the Korean clubs with no division. */
+/* The K League (gap 47, lead decision of 15 November) is alone too. */
 static uint32_t lone_return(const char *file)
 {
     if (!file) return 0;
@@ -1699,13 +1531,7 @@ void season_sizes_step_bar(uint32_t club)
     if (nlone_down < STEP_MAX_ROWS) lone_down[nlone_down++] = club;
 }
 
-/* 1 when the step counts the division now of club c as no division: a spare division (A Lower Division, A Premier
- * Division), the Argentine third division, or the lower division of a nation (season_sizes_nir.c: the Northern Irish
- * lower division, where the original keeps the clubs below the First Division). The Greek Lower Division (item 282) is
- * not in that table: GrePrm's exchange 0x5eb120 sends the relegated rows there itself, so lone_send must not. The six
- * zones of the Russian Second Division (0.7.4 slice 17b): no object plays them, and the zone exchange 0x7ebe20 moves only
- * three clubs each way, so the First Division could not reach its row (18 of 20 in the long season from a 2001 start,
- * where the data holds 108 clubs in the zones). */
+/* 1 when the step counts the division now of club c as no division. */
 static int pool_division(uint32_t c, uint32_t now)
 {
     return season_clubs_in_spare(c) || season_arg_third(now) || season_sizes_in_nation_lower(now) ||
@@ -1714,8 +1540,8 @@ static int pool_division(uint32_t c, uint32_t now)
            (!strcmp(season_english_field(now, CLUB_NAME), KOR_AMATEUR_RECORD) && season_places_kor_club(season_english_field(c, CLUB_NAME)));
 }
 
-/* The clubs with no division (or in a spare division) of the nation of record rec that the step may take into it:
- * the same clubs as the pool of size_step_run. */
+/* The clubs with no division (or in a spare division) of the nation of record rec that the step may take into it: the
+ * same clubs as the pool of size_step_run. */
 static int lone_pool(uint32_t rec)
 {
     uint32_t table = rd32(g_mem, CLUBS), nation = rd32(g_mem, rec + REC_NATION);
@@ -1729,8 +1555,8 @@ static int lone_pool(uint32_t rec)
     return n;
 }
 
-/* Test switch RECOMP_TEST_LONE_HUMAN=1 (tests/seasons/league_size_run.py): the worst club of a lone exchange counts as
- * a club with a human manager. A test switch only. */
+/* Test switch RECOMP_TEST_LONE_HUMAN=1 (tests/seasons/league_size_run.py): the worst club of a lone exchange counts
+ * as a club with a human manager. */
 static int lone_test_human(void)
 {
     static int on = -1;
@@ -1773,10 +1599,7 @@ static void lone_stay_news(uint32_t comp)
     nstays = k;
 }
 
-/* Open item 283: J2's relegation places of the edition before its count changes (the real 2023: 22 clubs to 20, 2 down
- * to the J3 League, which the game does not hold). The chain of J1 runs first (0x6636e3) and the step follows at
- * J1's free_table (0x6636ec), before J2's own start_new_season, so the clubs go here: the plan then fills J2 to its row from the
- * Japanese clubs with no division, and never takes back a club that went down (lone_down, step_up_ok). */
+/* Open item 283. */
 static void j2_exchange(void)
 {
     for (int i = 0; i < nstep_seen && !rt_unwinding; i++) {
@@ -1821,8 +1644,7 @@ static void lone_exchange(uint32_t self)
 static void lone_send(uint32_t self, const char *file, int i, int down, uint32_t to)
 {
     uint32_t rec = step_seen[i].rec;
-    /* Lead decision of 15 November: a club with a human manager keeps its league. It stays, and the next worst club
-     * with no human manager goes in its place (season_size_lone_pick). */
+    /* Lead decision of 15 November: a club with a human manager keeps its league. */
     uint32_t club[STEP_MAX_ROWS];
     int human[STEP_MAX_ROWS], out[STEP_MAX_ROWS], kept[STEP_MAX_ROWS], n = 0, nkept = 0;
     for (int k = 0; k < step_seen[i].nrows && !rt_unwinding; k++) {
@@ -1859,8 +1681,8 @@ static void lone_send(uint32_t self, const char *file, int i, int down, uint32_t
     }
 }
 
-/* The places that the exchange of a lone division will use at the end of the edition that starts: the row's places
- * as far as the clubs with no division can replace them (season_size_lone_down, as lone_exchange works it out). */
+/* The places that the exchange of a lone division will use at the end of the edition that starts: the row's places as
+ * far as the clubs with no division can replace them (season_size_lone_down, as lone_exchange works it out). */
 static int lone_shown(uint32_t obj, const char *file, const SeasonRule *r)
 {
     int places = r->down > 0 ? r->down : 0;
@@ -1879,9 +1701,7 @@ int season_sizes_lower_shown(uint32_t obj, const char *file)
     return r && r->down >= 0 && r->down <= 30 ? lone_shown(obj, file, r) : -1;
 }
 
-/* up_ok depends on the division that the club would join: the plan takes a club only into a division of its own
- * chain, the one above its own or, for a club with no division, the lowest of its nation that takes part. 0 when the
- * game unwinds. */
+/* up_ok depends on the division that the club would join. */
 static int step_up_ok(const StepDivision *div, int ndiv, StepClub *club, int nclub, const uint32_t *at)
 {
     /* Issue 154: a Segunda Liga club that lost the tie with the Primeira Liga takes no extra place of a size change. */
@@ -1962,11 +1782,7 @@ static void size_step_run(uint32_t trigger)
         memcpy(div[d].feed, step_seen[d].feed, sizeof div[d].feed);
         memcpy(div[d].lower, step_seen[d].lower, sizeof div[d].lower);
     }
-    /* Item 271: a lowest division whose nation has a lower division in the database (season_sizes_nir.c: the Irish
-     * League First Division, which NirFirst::set_up_rules 0x78bd70 gives no division below, +0x20 -1 at 0x78bdec)
-     * sends the row's relegation places of the season that ends there, the worst first, as many as its table showed
-     * (+0xc1, written by season_sizes_nir_rules). The step then fills it from that division, never with a club that
-     * went down now (lone_down). */
+    /* Item 271. */
     for (int d = 0; d < ndiv && !rt_unwinding; d++) {
         if (div[d].nlower || div[d].started) continue;
         uint32_t obj = step_seen[d].obj;
@@ -1991,12 +1807,7 @@ static void size_step_run(uint32_t trigger)
             if (step_seen[d].went_down[r]) relegated[k] = 1;
         }
     int from_tables = nclub;
-    /* Every other club of a noted division (a club that joined it outside the noted pairs, such as the Conference
-     * club that EngPrm::exchange_conference_feeder_clubs 0x5750a0 moves up through 0x6830b0 at 0x575268, so the plan
-     * counts what the division holds), and the clubs with no division of the nation of a lowest division (no club
-     * of a national side, no club with no nation: season_clubs.c, the shells). A club of a spare division (A Lower
-     * Division, A Premier Division: the small clubs of every nation) counts as a club with no division, as the fill
-     * of a new game takes it (season_clubs.c group 2): the Portuguese clubs below the Segunda Liga sit there. */
+    /* Every other club of a noted division. */
     for (int i = 0; readable(table) && i < count && i < national_from; i++) {
         uint32_t c = table + (uint32_t)i * CLUB_SIZE, nation = rd32(g_mem, c + CLUB_NATION), now = current_division(c);
         if (now && pool_division(c, now)) now = 0;
@@ -2015,11 +1826,10 @@ static void size_step_run(uint32_t trigger)
     for (int k = 0; k < nclub; k++) {
         uint32_t c = at[k], now = current_division(c);
         /* Item 282: a club that a relegation place (status 3) has just sent to the Greek Lower Division (GrePrm's
-         * exchange 0x5eb25d..0x5eb28a) does not come back in the same change. The safe clubs of a second group that
-         * ends also go there (gre_swap, season_divisions.c), and they can take a free place. */
+         * exchange 0x5eb25d..0x5eb28a) does not come back in the same change. */
         int just_down = (relegated[k] && (season_sizes_gre_lower(now) || season_den2_just_down(c, now))) ||
-                        /* 0.7.4 slice 17b: a club of the last table that the zone exchange 0x7ebe20 (0x7ec100) has just
-                         * sent to a zone, whatever its row's status */
+                        /* 0.7.4 slice 17b: a club of the last table that the zone exchange 0x7ebe20 (0x7ec100) has
+                         * just sent to a zone, whatever its row's status. */
                         (k < from_tables && season_sizes_rus_zone(now));
         if (now && pool_division(c, now)) now = 0;
         club[k].div = now || just_down ? -3 : STEP_NONE;     /* -3: a division outside the step */
@@ -2042,9 +1852,7 @@ static void size_step_run(uint32_t trigger)
                                            !season_bel_third_stays(at[div[d].rows[r]]);   /* 0.7.4 slice 13b */
             if (rt_unwinding) goto done;
         }
-    /* A division outside the table that cannot keep its count (no row of its last table to send out, no club of its
-     * nation to take in) takes no part, and the plan runs again: the lowest division of the table then trades with
-     * no division as before. */
+    /* A division outside the table that cannot keep its count. */
     /* An outside division that made its new table already gives and takes nothing (review 1): it leaves the lists of
      * the divisions above, which then trade with no division as before. */
     for (int d = 0; d < ndiv; d++)
@@ -2087,13 +1895,7 @@ static void size_step_run(uint32_t trigger)
         }
     }
     free(start);
-    /* A division outside the table keeps the count of each zone. PorSecondB::create_zone_stage takes the clubs of
-     * its division whose zone (+0x60) is the zone's record (0x7d293b..0x7d2969) and stops at por_second_b.cpp 612
-     * (0x7d2a2c) with fewer than 20. TurSecondB::create_group_stage does the same for 10 clubs (0x900876..0x900892)
-     * and stops at tur_second_b.cpp 695 (0x900961). A club that the step moves in keeps the zone of its data, so a
-     * 2015 game with Portugal's extra divisions stopped at the 2016 start, and a 2001 game at the Turkish 2002
-     * start. Each club that the step moves into such a division takes the zone of a club that the step moves out of
-     * it. Only these two classes (zone_class_record). */
+    /* A division outside the table keeps the count of each zone. */
     for (int d = 0; d < ndiv; d++) {
         if (!step_seen[d].keep || !zone_class_record(step_seen[d].rec)) continue;
         int out = 0;
@@ -2115,11 +1917,7 @@ static void size_step_run(uint32_t trigger)
         for (int j = 0; moves[i].to >= 0 && j < div[moves[i].to].nfeed; j++)
             up |= div[moves[i].to].feed[j] == moves[i].from;
         if (moves[i].replaces >= 0) {
-            /* Gap 37: a club with no division takes the place of a feeder's club that went up. The feeder (a
-             * Ykkonen group, a class of fixed count: FinFirst::create_table stores 10 at 0x593a82) takes the clubs of
-             * its record when it makes its new table. It counts only the clubs of its group (+0x60, 0x593b1b):
-             * FinPrm::start_new_season 0x595d40 puts the First Division clubs in the groups (0x596050, called at
-             * 0x595d61) before the step runs, so the new club takes the group of the club whose place it takes. */
+            /* Gap 37: a club with no division takes the place of a feeder's club that went up. */
             wr32(g_mem, c + CLUB_DIVISION, to);
             wr32(g_mem, c + CLUB_GROUP, rd32(g_mem, at[moves[i].replaces] + CLUB_GROUP));
         } else if (up) {
@@ -2127,8 +1925,7 @@ static void size_step_run(uint32_t trigger)
             uint32_t a[3] = {c, to, 0};
             call_this(F_MOVE_CLUB, step_seen[moves[i].to].obj, 3, a);
         } else {
-            /* Down: as a relegation of 0x689c80 (0x689e58..0x689e70). The Argentine second division sends its
-             * surplus to the third division, not out of the league system (slice 15). */
+            /* Down: as a relegation of 0x689c80 (0x689e58..0x689e70). */
             if (!to && moves[i].from >= 0 && !strcmp(season_change_file(step_seen[moves[i].from].obj), "arg_second"))
                 to = season_arg_third_record();
             /* Item 282: the Greek second tier sends its surplus to the Greek Lower Division, as its exchange does. */
@@ -2175,9 +1972,7 @@ void season_sizes_step_now(uint32_t trigger) { size_step_run(trigger); }
 
 /* ---- News (rule kind "sizes") ---- */
 
-/* The count and places that each league held last season, so the news names only what the game applies. A new
- * game and a loaded game note the counts of their own objects (sizes_new_game, sizes_loaded), so a game loaded
- * after another game never compares with the objects of the other game. */
+/* The count and places that each league held last season, so the news names only what the game applies. */
 #define MAX_SEEN 512
 static struct { uint32_t obj; int clubs, up, down; } seen[MAX_SEEN];
 static int nseen;
@@ -2192,8 +1987,7 @@ static int seen_at(uint32_t obj, int add)
     return nseen++;
 }
 
-/* The places of the news. The second division of Argentina moves its clubs outside the place bytes (ties, zones,
- * averages): the news names the clubs that move, as the rules report does. */
+/* The places of the news. */
 static void news_places(uint32_t obj, int *up, int *down)
 {
     int po_up = 0, po_down = 0;
@@ -2232,9 +2026,7 @@ static void sizes_after(const SeasonChange *c)
     note(c->comp);
 }
 
-/* At a new game the constructors' set_up_rules run before g_comp_object_table is filled (build_comp_object_table
- * 0x8386f0, called at 0x829640 in create_game), so no neighbour is known there: the places of the start season
- * are set again once the game is made. */
+/* At a new game the constructors' set_up_rules run before g_comp_object_table is filled. */
 static void sizes_new_game(int start_year)
 {
     (void)start_year;
@@ -2247,20 +2039,15 @@ static void sizes_new_game(int start_year)
     int n = season_change_comps(comps, 512);
     nseen = 0;
     for (int i = 0; i < n && !rt_unwinding; i++) {
-        /* Only the classes whose set_up_rules season_size_wraps.c wraps: those are the leagues that these rules
-         * meet in every later season. Another class keeps its own stages: GerRegional's constructor sets the
-         * stage count +0x2c to 1 (0x5dcc3d) for its South group, and the play-off rules dropped that stage
-         * (+0x30 -1) while its fixtures stayed, so a German start with the regional divisions stopped at
-         * league.cpp 3214 (League::add_result 0x685d30, stage test 0x685ddb..0x685de7) on its first match day
-         * (slice 20, found in 2007 and 2008 starts). */
+        /* Only the classes whose set_up_rules season_size_wraps.c wraps: those are the leagues that these rules meet
+         * in every later season. */
         if (!size_file(season_change_file(comps[i]))) continue;
         season_sizes_rules(comps[i]);
         note(comps[i]);
     }
 }
 
-/* After a load: the counts of the loaded game. It reads the objects, and gives the empty Druga HNL South its table back
- * (season_sizes_cro_loaded). */
+/* After a load: the counts of the loaded game. */
 static void sizes_loaded(int start_year)
 {
     (void)start_year;

@@ -62,7 +62,7 @@ CLUB_STAFF = [(0x9b, 6), (0xbf, 1), (0xc3, 3), (0xcf, 1), (0xd3, 1), (0xd7, 50),
 PREF_STAFF, NP_STAFF = (0x1c, 6), (0x23, 8)
 FAV_STAFF_1 = (0x79, 6)         # format 1: the favourite people in the staff row (convert_staff, database.c)
 # Award history (staff_comp_history, 58 bytes): three places of 16 bytes from +0x0a, each the first name id, the
-# second name id, the staff id and the club id (docs/research/2026-10-17-season-date-shifts.md): staff ids at these.
+# second name id, the staff id and the club id: staff ids at these.
 AWARD_STAFF_IDS = (0x0a + 8, 0x0a + 24, 0x0a + 40)
 PLACEMENT = (0x39, 0x5f)        # club, job, joined, contract end and the contract fields after it
 

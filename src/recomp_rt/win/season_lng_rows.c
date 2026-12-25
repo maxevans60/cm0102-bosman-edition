@@ -1,16 +1,5 @@
-/* Do the rows of a .lng file still name the records of the database? (season_lng.c)
- *
- * The game reads a translated name by row: record i gets the names of .lng row i (database_load_language_names
- * 0x5339a0). The counts of the header say nothing of the rows themselves: an editor can delete a club and create
- * one in the same database, and every count stays the same while each later row now holds another club. The
- * records hold the English names of the data at the fit (season_lng.c), so the test is the English name of each
- * row: record i against eng.lng row i, byte for byte.
- *
- * One pattern does not count: the two clubs Fenix of the 3.9.68 data (rows 3980 and 3981, "F\xe9nix" and "F\xeanix"),
- * which the data holds in the other order than eng.lng. The original reads them so, and the base game must take the
- * same path as before (no file written). Two neighbouring rows count as that pattern only when they hold these two
- * names. Any other row that differs counts, also two neighbours that hold each other's name: a club deleted and
- * created again under its own name with one club row after it moves both rows, and the refit must run for it. */
+/* Do the rows of a .lng file still name the records of the database? (season_lng.c) The game reads a translated name
+ * by row: record i gets the names of .lng row i (database_load_language_names 0x5339a0). */
 #include "season_lng_rows.h"
 
 #include <stddef.h>

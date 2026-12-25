@@ -1,9 +1,5 @@
-/* The host system under the runtime of the recompiled game: memory, files, folders, time and the
- * folders of the program and the user. host/posix.c serves macOS, host/win32.c serves 64-bit Windows.
- *
- * Host paths are UTF-8 with '/' between the parts. On macOS a path starts at the root ("/Users/max").
- * On Windows it starts with a drive ("C:/Users/max"). The functions that can fail set errno as the C
- * library does. */
+/* The host system under the runtime of the recompiled game: memory, files, folders, time and the folders of the
+ * program and the user. host/posix.c serves macOS, host/win32.c serves 64-bit Windows. */
 #ifndef RECOMP_HOST_H
 #define RECOMP_HOST_H
 
@@ -24,9 +20,8 @@
  * on first use. NULL on failure. */
 void *host_reserve(size_t size);
 
-/* Restart Game. host_restart_args keeps the arguments of this start; host_restart starts the program again with
- * them and returns 1 when the new copy started. For test runs, the new copy gets RECOMP_RESTART_SCRIPT as its
- * RECOMP_SCRIPT, or none, so that a script does not restart for ever. */
+/* Restart Game. host_restart_args keeps the arguments of this start; host_restart starts the program again with them
+ * and returns 1 when the new copy started. */
 void host_restart_args(int argc, char **argv);
 int host_restart(void);
 
@@ -79,8 +74,8 @@ int host_realpath(const char *path, char *out, size_t room);
 int host_program_path(char *out, size_t room);
 /* The current folder. 0 on failure. */
 int host_current_dir(char *out, size_t room);
-/* The folder for every write of the game, not yet created: ~/Library/Application Support/cm0102 or
- * %APPDATA%\cm0102. 0 with a message on stderr when the system gives no base folder. */
+/* The folder for every write of the game, not yet created: ~/Library/Application Support/cm0102 or %APPDATA%\cm0102.
+ * 0 with a message on stderr when the system gives no base folder. */
 int host_user_dir(char *out, size_t room);
 /* The player's Documents folder, as the system names it now (a OneDrive redirect on Windows, XDG_DOCUMENTS_DIR
  * on Linux). 0 when there is none. */
@@ -94,43 +89,26 @@ char host_cd_drive(void);
 /* 1 when the host has this drive (Windows only; macOS has none). */
 int host_has_drive(char letter);
 
-/* The display report (display_report.c). host_system_name writes one line: the system, its version and the
- * processor. host_display_notes writes lines of facts that SDL does not give: on Windows the screen scale and
- * whether Windows stretches the window of the game, on Linux the desktop session and its scale settings. Each
- * line ends with a newline. Both write an empty text when they have nothing. */
+/* The display report. */
 void host_system_name(char *out, size_t room);
 void host_display_notes(char *out, size_t room);
 
-/* The computer's own folder picker (Q419, the Save folder row of the options box): 1 with the chosen folder in
- * out ("/" between parts, no "/" at the end), 0 when the player cancels, -1 when this computer has no picker
- * (Linux without zenity or kdialog). It blocks until the player answers. */
+/* The computer's own folder picker. */
 int host_pick_folder(const char *title, char *out, size_t room);
-/* Opens a folder in the computer's file manager (0.6.1 item 5, the Open folder buttons of the options box and
- * Load Game): Finder on a Mac (open), Explorer on Windows (ShellExecute), the desktop's file manager on Linux
- * (xdg-open). 1 when the file manager was started, 0 when the folder does not exist or nothing could open it. It
- * does not wait for the file manager. The test variable RECOMP_OPEN_FOLDER_PROGRAM names another program to start
- * with the folder as its one argument (Mac and Linux). */
+/* Opens a folder in the computer's file manager (0.6.1 item 5, the Open folder buttons of the options box and Load
+ * Game). */
 int host_open_folder(const char *path);
 
-/* The cm0102:// link handler (0.7.0 slice 8, host/link.c): the computer starts this program with a link
- * cm0102://join/<code> from an invite link page. on 1 writes it for this program, for the current user only,
- * and writes nothing when it is there already. on 0 removes it when it starts this program (on Linux: this AppImage). Windows: the key
- * HKEY_CURRENT_USER\Software\Classes\cm0102. Linux, only in an AppImage: the file
- * cm0102-bosman-edition.desktop in ~/.local/share/applications. macOS: nothing, because the app's Info.plist
- * names the link and the system reads it. 1 when the handler is this program's now, 0 when there is none, -1
- * on a failure (with a message on stderr). */
+/* The cm0102. */
 int host_link_handler(int on);
 
-/* One copy of the game takes the invite links of a user (0.7.0 slice 8, Q41, host/link_pass.c). host_link_pass
- * gives the link to the copy that listens on the channel of this user folder: 1 when that copy kept it, and the
- * caller then ends. host_link_listen makes this copy the one that listens, when no other copy does: 0 when it
- * listens. host_link_take gives a link that arrived, once: 1 with the link in out. */
+/* One copy of the game takes the invite links of a user. */
 int host_link_pass(const char *user_dir, const char *link);
 int host_link_listen(const char *user_dir);
 int host_link_take(char *out, size_t room);
 
-/* 1 when nothing reads the error output of this run (a start from the desktop): the game then writes it to
- * game.log. 0 for a terminal or a pipe. */
+/* 1 when nothing reads the error output of this run (a start from the desktop): the game then writes it to game.log.
+ * 0 for a terminal or a pipe. */
 int host_stderr_unread(void);
 
 /* Time. */

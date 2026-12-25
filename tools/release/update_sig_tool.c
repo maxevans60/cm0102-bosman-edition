@@ -1,14 +1,5 @@
-/* Checks the signatures of the update files with the game's own code (src/recomp_rt/win/update_sig.c) and the
- * key built into the game (src/recomp_rt/win/update_key.h). tools/release/update_files.py calls it.
- *
- * Usage:
- *   update_sig_tool key                                       prints the built-in public key (exit 4 while empty)
- *   update_sig_tool verify-file <file> <sig-file> [--key <base64>]
- *   update_sig_tool verify-feed <appcast.xml> [--key <base64>]
- *
- * --key checks against another public key, for tests. Exit 0 when the signature is good, 1 when it is not,
- * 2 on a usage or read error, 4 when there is no key. It never signs: signing is Sparkle's sign_update with the
- * key in the keychain. */
+/* Checks the signatures of the update files with the game's own code (src/recomp_rt/win/update_sig.c) and the key
+ * built into the game (src/recomp_rt/win/update_key.h). tools/release/update_files.py calls it. */
 #include "update_key.h"
 #include "update_sig.h"
 
@@ -17,9 +8,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
-/* The largest file the tool reads: well above the downloads (0.8.4: 446 to 521 MB). The buffer is sized from the
- * file, so a download of the real size is read whole (Ed25519 signs the whole file). Before 0.8.4 the cap was 4 MB
- * for every file, and the release dry run failed on the .dmg. */
+/* The largest file the tool reads: well above the downloads (0.8.4: 446 to 521 MB). */
 #define MAX_FILE ((unsigned long long)8 << 30)
 
 static const char *const NAMES[] = {"good", "no signature", "signature or key in the wrong form",

@@ -240,9 +240,7 @@ static void place_tie(const ItaCPlan *p, int r, const ItaCSide *s, const int *se
     through[t] = pair[t][0] == high ? 0 : 1;
 }
 
-/* The 2016/17 second round (it.wikipedia "Lega Pro 2016-2017"): the winners of the first round's ties by group (A
- * ties 0 to 3, B 4 to 7, C 8 to 11; in a group tie 0 is 3rd v 10th, 1 4th v 9th, 2 5th v 8th, 3 6th v 7th), the 2nd of
- * A, B and C and the cup's club. -1 - k names the new club k (0 to 2 the 2nd, 3 the cup's club). */
+/* The 2016/17 second round. */
 static const int FIXED16[8][2] = {{-1, 10}, {-2, 3}, {-3, 7}, {-4, 11}, {0, 9}, {4, 2}, {8, 6}, {1, 5}};
 
 int ita_c_pairs(const ItaCPlan *p, int r, const ItaCSide *s, int n, int (*rnd)(int, void *), void *ctx, int pair[][2],

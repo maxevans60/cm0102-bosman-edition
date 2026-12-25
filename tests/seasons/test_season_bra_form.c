@@ -1,5 +1,4 @@
-/* The calls of the forms of the Brazilian state championships (0.7.4 slice 21d, S17), on forms made here. The rules:
- * season_bra_form.h and docs/research/2026-12-02-brazil-states-rows.md. */
+/* The calls of the forms of the Brazilian state championships (0.7.4 slice 21d, S17), on forms made here. */
 #include "season_bra_form.h"
 
 #include <stdio.h>
@@ -13,8 +12,7 @@ static int failures, checks;
 static int ceil_div(int a, int b) { return (a + b - 1) / b; }
 static int distance(int a, int b) { return a < b ? b - a : a - b; }
 
-/* The faults of a plan against the rules of the header, or 0. The least number of rounds is worked out here from the
- * sizes: one position plays once a round, and a round holds n / 2 matches. */
+/* The faults of a plan against the rules of the header, or 0. */
 static int plan_faults(const BraStage *g, int n) {
     static BraPlan p, again;
     int group[BRA_CLUBS_MAX], k = 0, big = 0, small = 99, inside = 0, across = 0, bad = 0;
@@ -603,10 +601,7 @@ static void test_tie_days(void) {
     }
 }
 
-/* F122: the Campeonato Carioca 2021 (row bra-479). P (@.12 to @.17), A (@.1 to @.11 and P.1), the semi-finals S of A.1
- * to A.4 and their final F, the Taça Rio T of A.5 to A.8 and its final TF. The real Taça Rio ran alongside the
- * semi-finals and the two finals on the same weekends (final 15 and 22 May 2021); one stage after the other put the final
- * in June, after the season end report. */
+/* F122: the Campeonato Carioca 2021 (row bra-479). */
 static BraForm carioca_2021(void) {
     BraForm f = form_of(17, 6);
     f.stage[0] = all_table();
@@ -663,7 +658,7 @@ static void test_waves(void) {
     CHECK(season_bra_form_wave(&f, &l, &s, 0, w) == 0 && season_bra_form_champion(&f, &s) == 2);
 
     /* Stages that can share a club keep the order of the row: a second turn B of every club after the ties of A, and
-     * '*' (all matches so far) needs every stage before it */
+     * '*' (all matches so far) needs every stage before it. */
     f = form_of(8, 4);
     f.stage[0] = f.stage[2] = all_table();
     BraRef g[] = {R(0, BRA_PLACE, 1, 0), R(0, BRA_PLACE, 2, 0)}, h[] = {R(1, BRA_WIN, 1, 0), R(2, BRA_PLACE, 1, 0)};

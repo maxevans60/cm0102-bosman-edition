@@ -1,11 +1,4 @@
-/* Routine news of a human manager's internationals (issue 306; option hide_international_news, off).
- *
- * News::send_to_club_manager 0x7861e0 (news, club) delivers three items about the club's players on international
- * duty, by the type at item +0: 0x1d, the players a national squad picked (national_teams_post_call_up_news
- * 0x76e0b0); 0x21, one player called up (0x76fd10); and 0x24, how the players did in a match
- * (send_club_international_report_news 0x7706c0). With the option on the first two are not delivered. A report is
- * delivered only when a player of the club in that squad got his first cap, scored or was the man of the match.
- * The items are still made as in the original, so the random numbers are the same; only the delivery stops. */
+/* Routine news of a human manager's internationals (issue 306; option hide_international_news, off). */
 #include "win.h"
 #include "options.h"
 #include "intl_news.h"
@@ -50,8 +43,8 @@ int intl_news_hidden(uint32_t item, uint32_t club)
     return 1;
 }
 
-/* send_club_international_report_news, thiscall (national team, fixture, result, star player, squad, count), ret 0x18.
- * The original clears the squad entries as it goes, so the clubs are noted before it. */
+/* send_club_international_report_news, thiscall (national team, fixture, result, star player, squad, count), ret
+ * 0x18. */
 void o_007706c0(void);
 RT_WRAP(007706c0, intl_news_report)
 {

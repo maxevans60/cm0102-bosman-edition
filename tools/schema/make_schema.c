@@ -1,38 +1,4 @@
-/*
- * Writes the schema file, schema.json (spec lead-notes Bosman Editor, slice 1;
- * GLOSSARY.md "Schema file"). Bosman Editor reads saves and databases only
- * through this file, so each release ships it in its game folder.
- *
- * The record layouts come from the record tables of src/cm3/database.c
- * (database_schema_fields), so the file names each field as the struct
- * member of include/database.h does. The table, part and container lists
- * below are the rest of the file. packaging/schema.json is the shipped copy.
- *
- * Usage:
- *   make_schema --out <file>     write the file
- *   make_schema --check <file>   exit 1 when <file> differs from the tables
- *   make_schema --self-test      exit 1 when a layout does not cover its
- *                                record once, in order, or the staff file
- *                                form differs from the loader's conversion
- *   make_schema --dump-database <data folder> <out folder>
- *                                load the database files with the hand
- *                                port's loader (database_read, before the id
- *                                pass) and write each table's rows in the
- *                                original's layout, for tests/schema/
- *                                database_check.py
- *
- * Versions: an app of schema version n reads every file of version n. So a
- * change to anything that a released file of the same version holds (a
- * field's name, offset, size, type, count or target, a table, a part, a rule)
- * needs SCHEMA_VERSION + 1, and naming unknown bytes is such a change: it
- * removes an unknown_* field (so new names go into a named record, see
- * named_records below). New keys, records, tables, table ids, parts at
- * the end of a table and save parts keep the version, and so do notes. So a
- * table or part whose layout is not known leaves its key out (never null):
- * a later layout is then a new key (VERSION_RULE below, in the file's about
- * text). tests/schema/version_check.py enforces this against the released
- * files in tests/schema/released/.
- */
+/* Writes the schema file, schema.json. */
 #include "database.h"
 #include "exe_image.h"
 #include "key_index.h"
@@ -185,18 +151,7 @@ static const struct {
      "staff record. flags: bit 0 removed, bit 1 own squad. note_rating 255: no note"},
 };
 
-/*
- * Slice 3: the save parts that are not one record after the other. A part is
- * a row of sections. A section holds:
- *   value     one value of that type, or
- *   record    records of that layout: count of that type comes first, or
- *             rows is a fixed number, or count_field names a field of an
- *             earlier section of the same group ("section.field").
- *   group     the sections of a group repeat count times.
- *   if_field  the section is there only when that field ("section.field")
- *             is at least if_at_least.
- *   optional  the part may end before this section.
- */
+/* Slice 3: the save parts that are not one record after the other. */
 typedef struct section {
     const char *name;
     const char *value;
@@ -269,14 +224,7 @@ static const struct {
 
 #define NELEM(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 
-/*
- * Editor slice GE4: the walked parts. Like a sectioned part, a walked part is
- * a row of sections, but some counts are not in the part: rows_of (one record
- * per row of a table), rows_where (one record per record of an earlier
- * section whose field is not 0) and repeat_of (a group once per ruling body
- * that the save has, from the part's list). docs/research/
- * 2026-12-23-injuries-bans-transfers.md cites each section.
- */
+/* Editor slice GE4: the walked parts. */
 static const section_t injury_sections[] = {
     {"fitness", .record = "fitness", .rows_of = "staff", .note = "[[0xb63d28] + 0]"},
     {"injuries", .record = "injury", .count = "s32", .note = "[g + 4], count [g + 8]; free slots stay"},
@@ -366,9 +314,8 @@ static const section_t transfer_sections[] = {
     {"loan_contracts", .record = "contract", .count = "s16", .note = "loans agreed in talks"},
 };
 
-/* The ruling bodies of discipline.dat (Discipline::create_rule_sets
-   0x55d420): built always, when a nation is selected (nation +0x11c not 0,
-   0x55d574), or when a key nation on a continent is selected (0x6699d0). */
+/* The ruling bodies of discipline.dat (Discipline::create_rule_sets 0x55d420): built always, when a nation is
+ * selected (nation +0x11c not 0, 0x55d574), or when a key nation on a continent is selected (0x6699d0). */
 static const struct {
     s32 slot;
     const char *body, *built, *place;
@@ -414,12 +361,7 @@ static const struct {
      "list and free release layouts"},
 };
 
-/*
- * The tables: what a link points into. A table is one array of the game.
- * Its rows are the rows of its database tables (index.dat table ids) or of
- * its save parts, in this order, one after the other. tests/schema/
- * save_check.py checks the save parts against the game's memory.
- */
+/* The tables: what a link points into. */
 #define NONE -1
 static const struct {
     const char *name;
@@ -537,20 +479,7 @@ static void put_record(s32 r, bool last)
     put("      ]\n    }%s\n", last ? "" : ",");
 }
 
-/*
- * Named records (Bosman Editor full spec, slice G1, 15 December 2026). A
- * name for bytes that a record calls unknown_* is a change of that record,
- * so it would need SCHEMA_VERSION + 1. Instead the names go into a new
- * record, <record>_names_<n>, of the same size: the fields of the record,
- * with each unknown_* field split into the named fields inside it and the
- * bytes still not known (unknown_<offset>). Every other field stays as it
- * is. The top-level key named_records lists, for each record, its named
- * records, the last the most complete; a later release adds a record at
- * the end of the list. An app that knows named_records reads a table's
- * rows with the last record of the list, the same bytes. The names come
- * from the readers of the original (cm0102.exe 3.9.68), and the research
- * of slice G1 cites them (docs/research/2026-12-15-named-bytes.md).
- */
+/* Named records (Bosman Editor full spec, slice G1, 15 December 2026). */
 typedef struct {
     const char *name;
     s32 offset, size;
@@ -653,11 +582,7 @@ static const named_field_t official_names[] = {
     NFN("running_line", 0x29, 1, S8, 1, "1 to 20 (0x6ea7e4)"),
 };
 
-/*
- * Club (Bosman Editor slice GE3, docs/research/2026-12-23-club-finances.md).
- * The data's values feed a new game; the save keeps them, and the game
- * changes some of them as it plays.
- */
+/* Club (Bosman Editor slice GE3, docs/research/2026-12-23-club-finances.md). */
 static const named_field_t club_names[] = {
     NFN("professional_status", 0x064, 1, U8, 1, "1 Professional, 2 Semi-Professional, 3 Amateur on the club's "
         "Finances & Info screen (0x460ec6); the new game makes 3 into 2 for a club in a league that is played "
@@ -692,10 +617,7 @@ static const named_field_t club_names[] = {
         "makes a club a PLC (0x59e3de) and a crisis ends it (0x59eee3)"),
 };
 
-/* Bosman Editor slice GE1 (docs/research/2026-12-23-non-player-attributes.md). The staff profile 0x87a510 shows
- * these; database_non_player_to_attribute_vector 0x53a8b0 lists the 13 plain bytes first and the 8 relative bytes
- * after them. +0x15 is in the plain list; its one known reader, the job candidate score 0x69d1b0 (0x69d867), has no
- * proof run, so it stays unknown_15. */
+/* Bosman Editor slice GE1 (docs/research/2026-12-23-non-player-attributes.md). */
 #define NP_REL "relative: in a database a rating 1 to 20 (0 for none), in a save relative to current_ability " \
     "(see the record note)"
 static const named_field_t non_player_names[] = {
@@ -745,8 +667,7 @@ static const named_field_t non_player_names[] = {
         "sweeper, 2 5-3-2, 3 4-4-2, 4 4-3-3, 5 4-2-4, 6 3-5-2, 7 4-1-2-1-2, 8 4-5-1, 9 3-4-3, other values -"),
 };
 
-/* Editor slice GE4: a player's morale. The game keeps no club morale: each day it moves every player's morale by
-   the leadership weighted happiness of his squad (0x5ce0b0), and stores nothing for the club. */
+/* Editor slice GE4: a player's morale. */
 static const named_field_t player_names[] = {
     NFN("morale", 0x45, 1, S8, 1, "1 to 20; the player's Morale is Very Low below 4, Low below 8, Ok below 12, "
         "Good below 15, Very Good below 18, else Superb (contract_manager_write_morale_text 0x4cc2e0). staff_adjust_morale 0x544710 keeps it in 1 to "
@@ -788,13 +709,8 @@ static const struct {
 
 #define MAX_NAMED_FIELDS (MAX_FIELDS * 2)
 
-/*
- * The fields of a named record: the fields of the record, with each
- * unknown_* field that holds named fields split into them and the bytes
- * left (unknown_<offset in hex>, u8). Returns the count, or -1 when a named
- * field is not inside one unknown_* field or two named fields overlap.
- * The names of the bytes left are kept in `names` (16 bytes each).
- */
+/* The fields of a named record: the fields of the record, with each unknown_* field that holds named fields split
+ * into them and the bytes left (unknown_<offset in hex>, u8). */
 static s32 named_fields(s32 k, db_schema_field_t *out, char (*names)[16], s32 *record_size)
 {
     db_schema_field_t f[MAX_FIELDS];
@@ -846,9 +762,9 @@ static s32 named_fields(s32 k, db_schema_field_t *out, char (*names)[16], s32 *r
                 at += x->size;
                 used++;
             } else {
-                /* The bytes left keep the unknown_<offset> name only when no field of the record has that name
-                   with another size: unknown_11d of 4 bytes, where the record has unknown_11d of 5, is
-                   unknown_11d_4. */
+                /* The bytes left keep the unknown_<offset> name only when no field of the record has that name with
+                 * another size: unknown_11d of 4 bytes, where the record has unknown_11d of 5, is
+                 * unknown_11d_4. */
                 snprintf(names[m], 16, *record_size > 0xff ? "unknown_%03x" : "unknown_%02x", at);
                 if (at == f[i].offset && next - at != f[i].size) {
                     snprintf(names[m], 16, *record_size > 0xff ? "unknown_%03x_%d" : "unknown_%02x_%d", at,
@@ -916,24 +832,7 @@ static void put_formats(u32 mask)
     put("]");
 }
 
-/*
- * Editor slice G7 (2026-12-15-bosman-editor-full-spec.md, Q684): the Update
- * Team databases. Their index.dat lists staff (table id 6) in format 2 and a
- * table id 22 entry in format 1. The original reads both with a plain fread
- * and no conversion: 0x54e630 (called at 0x52c2b0) reads 110-byte staff
- * records and stops at a box for any format but 2 (0x54e641); 0x54fc10
- * (called at 0x52c370) reads 52-byte preferences records and stops at a box
- * for any format but 1 (0x54fc21). The sizing loop gives table id 22 its
- * rows (0x529b9a, count plus the manager rows). The staff_file conversion
- * runs only when the format 1 block 0xae2404 exists (0x52caa1), so a format 2
- * staff row keeps its bytes, and the id pass makes its links rows
- * (0x532718: prefs is a row of the preferences table). The hand port of
- * src/cm3/database.c does not read these two forms, so the formats are
- * listed here; tests/schema/database_formats_check.py proves them against the
- * original's load in the emulator. The staff form is the 110-byte record
- * "staff". database.table_ids keeps one entry per table id (version 1), so a
- * second form of a table id goes in the top-level list database_formats.
- */
+/* Editor slice G7: the Update Team databases. */
 static u32 g7_formats(s32 id)
 {
     return id == DB_PREFERENCES ? 1u << 1 : 0;                /* 0x54fc10 */
@@ -966,24 +865,7 @@ static void put_database_formats(void)
     put("  ],\n");
 }
 
-/*
- * The player attributes that a save holds relative to the current ability.
- * When a game starts, 0x538bc0 turns cells 14 to 31 of the attribute vector
- * (0x53a610) into this form, and the save keeps it. The profile getter
- * 0x543540 shows such a byte as a rating 1 to 20. Each read is movsx (s8).
- * The ability is the current ability (+0x05), or a tenth of it
- * (0x967880) for some attributes of a goalkeeper: rating 20 at +0x0f
- * (cmp 0x14 at 0x5436db and the cases after it, 0x5442f0 for finishing),
- * or for handling and reflexes a goalkeeper rating below 15 (0x5437ca,
- * 0x543923). The formula is the one of 0x544380 and of each case:
- * x = 10 + 0.05 (2 raw + ability), rating = trunc(clamp((x + 0.1 x^2) / 3
- * + 0.5, 1, 20)), constants 0x9688b0, 0x967888, 0x967880, 0x968a80,
- * 0x968968, 0x967890 and 0x968ea8; 0x945640 truncates. 0x543540 shows 15
- * of the 18. One on ones, penalties and throw ins are cells of the same
- * shift that the original never shows. The Bosman Edition's hidden page
- * shows one on ones through 0x544380 (groups.c). For penalties and throw
- * ins the rule is an inference: no code of the original converts them.
- */
+/* The player attributes that a save holds relative to the current ability. */
 static const struct {
     const char *name;
     const char *scaled_when; /* NULL, or the condition on the goalkeeper rating */
@@ -1264,9 +1146,7 @@ static void write_schema(void)
     put("}\n");
 }
 
-/* The save parts of Bosman Editor (slice 2 of the spec, 0.8.4): the schema mark and the edited part. Their
-   layouts come from src/recomp_rt/win/editor_parts.h, the header that the game writes them with. Each key ends with
-   a comma: the call stands before the last key of "save". */
+/* The save parts of Bosman Editor (slice 2 of the spec, 0.8.4): the schema mark and the edited part. */
 #include "../../src/recomp_rt/win/editor_parts.h"
 
 _Static_assert(EDITOR_SCHEMA_VERSION == SCHEMA_VERSION,
@@ -1320,9 +1200,7 @@ static void put_editor_parts(void)
     put("    },\n");
 }
 
-/* The row counts of a save and its name rows (editor research GE2, docs/research/2026-12-23-names-in-a-save.md).
-   Two keys of "save", each with a comma: the call stands before put_editor_parts. The reserve values come from the
-   header of the game's own reserve code. */
+/* The row counts of a save and its name rows (editor research GE2, docs/research/2026-12-23-names-in-a-save.md). */
 #include "../../src/recomp_rt/win/name_rows_rule.h"
 
 static void put_save_names(void)
@@ -1402,8 +1280,8 @@ static s32 check_layouts(void)
             printf("FAIL  %s: the fields cover %d of %d bytes\n", records[r].name, end, size);
             bad++;
         }
-        /* The ratings of the player table name 1-byte fields of the player record, and the
-           ability and goalkeeper fields that their formula reads. */
+        /* The ratings of the player table name 1-byte fields of the player record, and the ability and goalkeeper
+         * fields that their formula reads. */
         if (strcmp(records[r].name, "player") != 0) continue;
         for (s32 j = -2; j < COUNT(rating_fields); j++) {
             const char *want = j == -2 ? "current_ability" : j == -1 ? "goalkeeper" : rating_fields[j].name;
@@ -1464,9 +1342,8 @@ static s32 check_layouts(void)
     return bad;
 }
 
-/* Slice 3: each section of a sectioned part names a record of the list, or
-   a value type, and its count_field and if_field name an s32 field of an
-   earlier section of the same group. */
+/* Slice 3: each section of a sectioned part names a record of the list, or a value type, and its count_field and
+ * if_field name an s32 field of an earlier section of the same group. */
 static s32 record_form(const char *name)
 {
     for (s32 r = 0; r < COUNT(records); r++) {
@@ -1555,9 +1432,8 @@ static s32 check_sections(void)
     return bad;
 }
 
-/* The staff file form against the loader's conversion: a record with a
-   different value in each byte goes through database_staff_from_file, and
-   each field must land in the member of its name. */
+/* The staff file form against the loader's conversion: a record with a different value in each byte goes through
+ * database_staff_from_file, and each field must land in the member of its name. */
 static s32 check_staff_file(void)
 {
     db_schema_field_t f[MAX_FIELDS], mem[MAX_FIELDS], pref[MAX_FIELDS];
@@ -1643,9 +1519,8 @@ static char *read_file(const char *path, size_t *len)
     return buf;
 }
 
-/* The tables as the hand port's loader reads them, before the id pass: each
-   link holds the value of the file. tables.tsv: table id, rows, record size;
-   <table id>.bin: the rows in the original's layout. */
+/* The tables as the hand port's loader reads them, before the id pass: each link holds the value of the file.
+ * tables.tsv: table id, rows, record size; <table id>.bin: the rows in the original's layout. */
 static int dump_database(const char *data, const char *dir)
 {
     char path[1200];
@@ -1683,23 +1558,8 @@ static int dump_database(const char *data, const char *dir)
     return 0;
 }
 
-/* Editor slice G8 (2026-12-15-bosman-editor-full-spec.md, Q687): the names that the game finds records by.
-   set_key_ids 0x601a40 (index.cpp, ported in src/cm3/key_index.c) runs at each load of a database or a save. It
-   sets its key ids to -1, then matches the name at +4 of each colour, nation, club comp (the club comps and nation
-   comps, without the 127 reserve rows: the loop at 0x604241), continent, staff comp and club row against fixed
-   chains of names (_stricmp 0x951c50, ASCII case only). In each chain the first equal name stores the row in its
-   key id. Then it checks 1,263 of the key ids (0x6043ac..0x60ba80, "cmp [id], edi" with edi -1) and for each one
-   still at -1 calls 0x60d780, which shows the box index.cpp 5809 (push 0x16b1 at 0x60d7c3). Southampton is the key
-   id 0x9d0260, checked at 0x60aa1b. 17 more key ids have names but no check: the game's own code reads them, for
-   example the Argentine second division at 0x4093f0 stores the row of Godoy Cruz. They are listed too, with the
-   reason "code" (docs/research/2026-12-16-needed-names.md).
-   The chains are src/cm3/key_ids_table.c, the table that the game's port uses, and the names are read from the
-   player's own cm0102.exe (exe_image.h), as the game does: the repo holds no data of the exe. So the schema lists
-   each name as a hash, not as text: the editor folds a record's name the same way and compares hashes.
-   The lists come from the code of one exe, in the order of the key ids' addresses. A later release that finds more
-   records by name adds its entries at the end of a list.
-   The season code of the Bosman Edition also finds clubs, nations and competitions by name, but every one of those
-   lookups skips a name that it does not find, so none is listed. */
+/* Editor slice G8: the names that the game finds records by.
+ * set_key_ids 0x601a40 (index.cpp, ported in src/cm3/key_index.c) runs at each load of a database or a save. */
 #include <mbedtls/sha256.h>
 
 #define NEEDED_HASH_HEX 16
@@ -1745,8 +1605,7 @@ static const struct {
     {"colour", g_key_colour_chain, &g_key_colour_chain_length, false},
 };
 
-/* The table of a key id's names, or -1 when no name sets it. Stops when two tables set one key id, or when a name
-   comes after an equal name of its chain: the first one wins, so the later one never sets its key id. */
+/* The table of a key id's names, or -1 when no name sets it. */
 static s32 needed_chain_of(s32 slot)
 {
     s32 found = -1;
@@ -1862,11 +1721,7 @@ static void put_needed_names(void)
 }
 
 /* Editor slice G2 (2026-12-15-bosman-editor-full-spec.md): player_setup.cfg, where a database keeps injuries at the
-   start, international retirement, loans and agreed future transfers. No .dat table holds them. The game reads the
-   file at a new game: player_setup_cfg_load 0x7a30c0 calls player_setup_apply_line 0x7a3a10 for each line. The
-   keywords come from player_setup_type_from_name 0x7a3140, the injury names from 0x7a32e0 (listed by
-   tools/research/player_setup_injuries.py). Research and proof: docs/research/2026-12-15-player-setup-cfg.md.
-   tests/schema/version_check.py lets text_files, each file, its line_types and its injuries grow within a version. */
+ * start, international retirement, loans and agreed future transfers. */
 typedef struct {
     const char *name;
     s32 compared;            /* the length of the strncmp of 0x7a32e0 */
@@ -2110,8 +1965,7 @@ int main(int argc, char **argv)
         printf("%s: %d layouts, %d failures\n", bad ? "FAIL" : "PASS", COUNT(records), bad);
         return bad ? 1 : 0;
     }
-    /* needed_names (slice G8) reads its names from the player's cm0102.exe, as the game does. Without --exe the
-       file has no needed_names: --check then compares the rest and says so, and --out refuses. */
+    /* needed_names (slice G8) reads its names from the player's cm0102.exe, as the game does. */
     const char *exe = NULL;
     if (argc == 5 && strcmp(argv[1], "--exe") == 0) {
         char error[512];
@@ -2142,8 +1996,8 @@ int main(int argc, char **argv)
             return 1;
         }
         if (!g_needed_names) {
-            /* No exe: leave the shipped needed_names out of the compare (from its note to the close of its object,
-               as put_needed_names writes them). */
+            /* No exe: leave the shipped needed_names out of the compare (from its note to the close of its object, as
+             * put_needed_names writes them). */
             char *from = strstr(shipped, "\n  \"needed_names_note\": ");
             char *key = from ? strstr(from, "\n  \"needed_names\": {\n") : NULL;
             char *end = key ? strstr(key, "\n  },\n") : NULL;

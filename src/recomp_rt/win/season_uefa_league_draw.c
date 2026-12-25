@@ -1,20 +1,4 @@
-/* The league phase draw (season_uefa_league.h), 0.6.0 slice 25. No game memory: the game passes the nations of
- * the clubs and its random number function. Evidence and the method: docs/research/2026-10-19-uefa-league-phase.md.
- *
- * The opponents. Each block of two pots (p, q) gives every club of p its opponents in q:
- *   8 matches, p == q: a permutation of the 9 clubs with no fixed point and no 2-cycle; club a hosts pi(a), so
- *   it plays one club of its pot at home and another away.
- *   8 matches, p != q: two bijections, s (p to q) and t (q to p), with t(s(a)) != a; a hosts s(a), b hosts t(b).
- *   6 matches, p == q: a perfect matching of the 6 clubs; p != q: a bijection. The home side comes after: the
- *   matches between two pot pairs (1 and 2, 3 and 4, 5 and 6) give each club two of them, so they form cycles,
- *   and each cycle is turned one way, so each club plays one of the two at home.
- * Each block is drawn with the nation rules against the opponents of the blocks before it; a block that finds no
- * draw starts the whole draw again. After TRIES draws the "at most two of one nation" rule is dropped, after
- * twice as many the "not of one nation" rule too.
- *
- * The match days. The matches of each club fill the days one by one: each day is a perfect matching of the
- * matches not yet placed, found by a search from the lowest club with no match that day. A day with no matching
- * starts the days again; after DAY_TRIES the opponents are drawn again. */
+/* The league phase draw (season_uefa_league.h), 0.6.0 slice 25. */
 #include "season_uefa_league.h"
 
 #include <string.h>
@@ -93,9 +77,8 @@ static void drop(Draw *d, int a, int b)
     d->n_opp[b]--;
 }
 
-/* A bijection from the clubs from[0..n-1] to to[0..n-1] (each from-club hosts its partner when host is 1, or is
- * the away side when 0; -1: no side yet). Backtracking in random order. The partner must not have
- * met the club already (allowed() tests it: the second bijection of an 8-match block). */
+/* A bijection from the clubs from[0..n-1] to to[0..n-1] (each from-club hosts its partner when host is 1, or is the
+ * away side when 0; -1: no side yet). */
 static int bijection(Draw *d, const int *from, const int *to, int n, int i, int *used, int host, int *steps)
 {
     if (i == n) return 1;
@@ -115,8 +98,8 @@ static int bijection(Draw *d, const int *from, const int *to, int n, int i, int 
     return 0;
 }
 
-/* 8 matches, p == q: each club hosts one club of the pot and visits another (a permutation with no fixed point
- * and no 2-cycle: the "met" test of allowed stops a 2-cycle). */
+/* 8 matches, p == q: each club hosts one club of the pot and visits another (a permutation with no fixed point and no
+ * 2-cycle: the "met" test of allowed stops a 2-cycle). */
 static int own_pot(Draw *d, const int *pot, int n, int *steps)
 {
     int used[9] = {0};
@@ -151,8 +134,7 @@ static int matching(Draw *d, const int *pot, int n, int *done, int *steps)
 /* The pot of club c with pots of size s. */
 static int pot_of(int c, int s) { return c / s; }
 
-/* 6 matches: the home sides. For each two pot pairs (A, B), each club has two matches against the clubs of the
- * other pair (or of its own), so these matches form cycles; each cycle is turned one way at random. */
+/* 6 matches: the home sides. */
 static void orient(Draw *d)
 {
     for (int a = 0; a < N; a++)
@@ -292,9 +274,7 @@ static int pot_count(const int *nation, const int *order, int s, int p, int x)
     return k;
 }
 
-/* The most clubs of nation x that one pot can hold under the nation rules. Own pot: 4 of 9, or 3 of 6. Other pots:
- * each of the k clubs of x meets 2 clubs of each pot (8 matches), and a club meets at most 2 clubs of x, so a pot
- * needs k clubs of other nations: k <= 9 - in_pot. With 6 matches each meets 1, so k <= 2 * (6 - in_pot). */
+/* The most clubs of nation x that one pot can hold under the nation rules. */
 static int pot_limit(const int *nation, int s, int x)
 {
     int k = 0;
@@ -357,9 +337,8 @@ int season_league_draw(int days, const int *nation, SeasonLeagueRandom rnd_fn, v
 int season_league_knockout(SeasonLeagueRandom rnd_fn, void *ctx, int po[16], int r16[8])
 {
     Rng g = {rnd_fn, ctx, 0};
-    /* Tie groups j = 0..3 of the bracket (see the header): seeded pair 15/16, 9/10, 13/14, 11/12 with the
-     * unseeded pair 17/18, 23/24, 19/20, 21/22, and the round of 16 seeds 1/2, 7/8, 3/4, 5/6. Tie k and tie
-     * k + 4 are the two ties of group k. */
+    /* Tie groups j = 0..3 of the bracket (see the header): seeded pair 15/16, 9/10, 13/14, 11/12 with the unseeded
+     * pair 17/18, 23/24, 19/20, 21/22, and the round of 16 seeds 1/2, 7/8, 3/4, 5/6. */
     static const int seeded[4] = {15, 9, 13, 11}, unseeded[4] = {17, 23, 19, 21}, top[4] = {1, 7, 3, 5};
     for (int j = 0; j < 4; j++) {
         int a = rng(&g, 2), b = rng(&g, 2), c = rng(&g, 2);

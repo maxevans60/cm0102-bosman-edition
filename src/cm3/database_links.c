@@ -4,11 +4,8 @@
 #include "key_index.h"
 #include <string.h>
 
-/*
- * The id pass FUN_005315a0, the staff pass (0x52d20a..0x52d81c) and the
- * national clubs (0x52d82c..0x52d8f8) of the loader FUN_00528540, with the
- * club functions that they call. See database.h.
- */
+/* The id pass FUN_005315a0, the staff pass (0x52d20a..0x52d81c) and the national clubs (0x52d82c..0x52d8f8) of the
+ * loader FUN_00528540, with the club functions that they call. */
 
 s32 g_db_empty_common_name = -1;
 
@@ -35,13 +32,7 @@ static bool too_high(s32 id, s32 count, enum bound bound)
     for (size_t k_ = 0; k_ < sizeof(array) / sizeof((array)[0]); k_++)           \
         LINK((array)[k_], rows, count, bound)
 
-/*
- * 0x5315c5: the club loop, over the clubs and the national clubs. The
- * squad, the scouts, the coaches, the physios, the directors, the manager,
- * the chairman, the assistant and the 20 selected players drop an id at or
- * above the staff count. The original logs these, and a squad id more than
- * 1,325 above the count.
- */
+/* 0x5315c5: the club loop, over the clubs and the national clubs. */
 static void resolve_club(club_t *c)
 {
     s32 id;
@@ -101,11 +92,7 @@ static void resolve_stadium(stadium_t *s)
     }
 }
 
-/*
- * 0x532718: the staff loop. A player, preferences or non-player id at or
- * above its count gives NULL after an error box (Database.cpp lines 0x18f6,
- * 0x1907, 0x1918), which the port leaves out.
- */
+/* 0x532718: the staff loop. */
 static void resolve_staff(staff_t *s)
 {
     LINK(s->first_name, g_first_names, g_first_name_count, ANY);
@@ -207,13 +194,8 @@ static bool clear_in(staff_t **list, s32 count, const staff_t *s)
     return false;
 }
 
-/*
- * FUN_0053c190(club, staff, date, unlink, as_player): takes a staff row out
- * of the list of the club that its job names (jump table 0x53c54c). Returns
- * false when the row is not in that list, and leaves its link. With a date
- * the end of the job gets it. With `unlink` the link of the staff row to
- * the club becomes NULL.
- */
+/* FUN_0053c190(club, staff, date, unlink, as_player): takes a staff row out of the list of the club that its job
+ * names (jump table 0x53c54c). */
 bool database_leave_club(club_t *c, staff_t *s, const cm_date_t *date, bool unlink, bool as_player)
 {
     bool national;
@@ -240,9 +222,7 @@ bool database_leave_club(club_t *c, staff_t *s, const cm_date_t *date, bool unli
     case 5:
         if (c->manager != s) return false;
         c->manager = NULL;
-        /* 0x53c306: a senior national team also clears the manager of its
-           second team. The original reads through NULL for a club without
-           a nation. */
+        /* 0x53c306: a senior national team also clears the manager of its second team. */
         if (national && c->id < g_club_count - g_nation_count && c->nation) {
             club_t *b = national_team_b(c->nation);
             if (b->manager == s) b->manager = NULL;
@@ -288,13 +268,7 @@ bool database_leave_club(club_t *c, staff_t *s, const cm_date_t *date, bool unli
     return true;
 }
 
-/*
- * FUN_00540a50(club, unused, need_league) as far as the load reaches it.
- * The load calls it with need_league 1, and a club read from the files has
- * +0x244 = 0, so it returns at 0x540aed. Left out: 0x540b1b..0x541e5f,
- * where a club of Spain, Germany or Portugal is looked up in about 500 key
- * club ids. The port returns 0 there.
- */
+/* FUN_00540a50(club, unused, need_league) as far as the load reaches it. */
 static bool club_check_540a50(const club_t *c, bool need_league)
 {
     const nation_t *n;
@@ -311,11 +285,8 @@ static bool club_check_540a50(const club_t *c, bool need_league)
     return false;
 }
 
-/*
- * FUN_00542740: false for a national team, for a club that
- * FUN_00540a50(club, 0, 1) accepts, and for a club of some key nations and
- * continents. Inference: whether the club can have a youth team.
- */
+/* FUN_00542740: false for a national team, for a club that FUN_00540a50(club, 0, 1) accepts, and for a club of some
+ * key nations and continents. */
 static bool club_check_542740(const club_t *c)
 {
     const nation_t *n;
@@ -340,11 +311,8 @@ static bool club_check_542740(const club_t *c)
 
 /* The staff pass */
 
-/*
- * The common name that a staff row with no name gets (0x52d533): the first
- * empty common name, cached in g_db_empty_common_name. With no empty common
- * name, a random row, which is not cached.
- */
+/* The common name that a staff row with no name gets (0x52d533): the first empty common name, cached in
+ * g_db_empty_common_name. */
 static db_name_t *empty_common_name(void)
 {
     s32 row = g_db_empty_common_name;
@@ -375,9 +343,7 @@ static void clear_all(staff_t **list, s32 count, const staff_t *s)
     }
 }
 
-/* The checks of a job against the data of the row (jump tables 0x52da90 and
-   0x52dab0). A player job without player data takes the row out of the
-   squad of its club, for both jobs. */
+/* The checks of a job against the data of the row (jump tables 0x52da90 and 0x52dab0). */
 static void check_job(staff_t *s, s8 *job)
 {
     switch (job_kind(*job)) {
@@ -414,11 +380,7 @@ static bool date_before(cm_date_t a, cm_date_t b)
     return a.year < b.year || (a.year == b.year && a.day < b.day);
 }
 
-/*
- * 0x52d20a: the staff pass. It skips the last 16 rows by id and the
- * reserve rows. The log lines and FUN_0053dba0, which only builds names for
- * them, are left out.
- */
+/* 0x52d20a: the staff pass. */
 void database_staff_pass(void)
 {
     for (s32 i = 0; i < g_staff_count; i++) {
@@ -468,11 +430,8 @@ void database_staff_pass(void)
     }
 }
 
-/*
- * 0x52d82c: the second group of national clubs gets half the reputation of
- * the national team of its nation, and a club whose division is the
- * "Reserve" competition gets none.
- */
+/* 0x52d82c: the second group of national clubs gets half the reputation of the national team of its nation, and a
+ * club whose division is the "Reserve" competition gets none. */
 void database_national_clubs(void)
 {
     for (s32 i = g_club_count - g_nation_count; i < g_club_count; i++) {

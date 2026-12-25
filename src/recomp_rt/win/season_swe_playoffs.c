@@ -1,46 +1,4 @@
-/* The play-offs of Superettan and the Swedish third tier (0.7.4 slice 16, issue 183; items P39, P40 and P74).
- *
- * Real life, read on 2 December 2026:
- * - P39 (rows den-swe-189 to -322, seasons 2005/06 and from 2007/08): the 13th and the 14th of Superettan play the two
- *   Division 1 (Ettan) runners-up over two legs, the Division 1 club at home first (en.wikipedia "2016 Superettan" to
- *   "2022 Superettan", section play-offs: "with the teams from Superettan finishing at home"; the matches of 2012, 2016
- *   and 2018 to 2025 were read). The pairs are by season: season_swe_po_group13
- *   (season_swe_groups_plan.c).
- * - P74 (2015/16 and from 2017/18): the 11th (the 13th from the groups of 16) of each group plays a club of Division 2
- *   over two legs, the Division 1 club at home second (en.wikipedia "2016 Division 1 (Swedish football)", "2018 ...",
- *   "2019 ...", "2025 Ettan"; sv.wikipedia "Ettan i fotboll for herrar 2022" to "2024"; the matches were read). In 2020 the
- *   13ths of the two groups met, Sodra's at home first (Lund v Karlslund), and two Division 2 runners-up met outside the
- *   game (en.wikipedia "2020 Ettan"; sv.wikipedia "Division 2 i fotboll for herrar 2020", Ettan 2021). In 2021 the
- *   federation cancelled it and the 13ths stayed (svenskfotboll.se, "Hostens kvalspel samt upp- och nedflyttning",
- *   October 2021). No such play-off in 2017 (sv.wikipedia
- *   "Division 1 i fotboll for herrar 2017": the tier grew to 2 x 16). The two opponents come from a first round of the
- *   six Division 2 runners-up in two groups of 3 (sv.wikipedia "Division 1 i fotboll for herrar 2016", Kvalomgang 1).
- *   The game has no Division 2 table, so it has no runners-up (L5 for that first round): the opponents are Lower
- *   Division clubs picked by strength with the class's own shuffle (0x4afbd0), as the class picks the clubs of its
- *   relegation play-off (create_relegation_play_off_stage 0x892bb0 at 0x892d11).
- * - P40 (rows den-swe-308 to -321, from the real 2026): the 3rd and the 4th of Superettan play over two legs, the 4th
- *   at home first, and the winner meets the Allsvenskan 14th over two legs (the rules rows; en.wikipedia "2026
- *   Superettan": "the third and fourth-placed teams entered a play-off"). The Superettan club is at home first in the
- *   tie with the 14th (en.wikipedia "2021 Allsvenskan" to "2025 Allsvenskan", the play-off matches).
- * - Level ties: away goals ("2018 Superettan", "2019 Superettan"), none in 2025 ("2025 Superettan": Orebro v Hammarby
- *   0-1 and 2-1, on penalties); extra time and penalties. The seasons are rows of tools/seasons/tie_rules.tsv.
- *
- * The original. SweFirst has one stage (+0x2c 1, 0x88e64d): SweFirst::advance_stage 0x88f310
- * waits for the Premier Division (0x88f3a3..0x88f3a8), brings its statuses up to date (vtable +0x94, 0x88f3ba) and
- * calls create_play_off_stage 0x88f3e0 at stage 0: the first row of status 1 (0x88f482..0x88f4a5) and the Premier
- * row of status 2. update_staff_records_for_status 0x88f600 gives the results of stage 0 their statuses (0x88f6b3..).
- * SweSecond: season_swe_groups.c has the two groups; advance_stage 0x8925d0 (vtable +0x28) makes the class's play-offs
- * only when +0x30 reaches 5 (0x892650); update_staff_records_for_status 0x892ee0 (vtable +0x44) handles stages 5 and 6.
- *
- * Here, in a season game with changing rules on:
- * - An edition of two groups has, after the stage of Sodra, one Cup_Stage for each tie (season_po_shapes.h: two clubs,
- *   two legs, the first club of the list at home first). +0x2c is 1 + the ties, so it is never the class's 7.
- *   Superettan's places (+0xc0 2, +0xc1 2) are set with the groups' table, which is made after Superettan's rules and
- *   only when the extra division plays. The ties are built once both tables are complete. Which tie a stage is follows
- *   from its clubs: a tie with a Superettan club decides a place of Superettan, another a place of the group.
- * - From the real 2026 Superettan has 2 play-off places and 2 stages: the 3rd and 4th, then the class's tie. The results
- *   of stage 1 go to the class's code as stage 0.
- * The base game, and a save of 0.7.3 until its next season change, have the class's stage counts, so nothing here acts. */
+/* The play-offs of Superettan and the Swedish third tier (0.7.4 slice 16, issue 183; items P39, P40 and P74). */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -111,8 +69,8 @@ static int done(uint32_t league)
     return st_readable(league) && (virt(league, 0x10, 2, a) & 0xff) && !rt_unwinding;
 }
 
-/* Days to the season change with a week to spare for a match that the game moves (fixture_season_end.c keeps the moves
- * before the update day). The days count to the next year's change once the update day is past: no room then. */
+/* Days to the season change with a week to spare for a match that the game moves (fixture_season_end.c keeps the
+ * moves before the update day). */
 static int has_room(uint32_t league, int days)
 {
     int left = season_po_days_to_change(league);
@@ -305,8 +263,8 @@ RT_WRAP(008925d0, swe_po_second_advance)
     if (!rt_unwinding) rt_ret_stdcall(0, 0);
 }
 
-/* The class's stage (5 the promotion play-off, 6 the relegation play-off) whose news fits a club of a tie: 5 for a group
- * club of a tie with Superettan; 6 for the club that defends its place; 0 for a Lower Division club. */
+/* The class's stage (5 the promotion play-off, 6 the relegation play-off) whose news fits a club of a tie: 5 for a
+ * group club of a tie with Superettan; 6 for the club that defends its place; 0 for a Lower Division club. */
 static int news_stage(uint32_t self, int stage, uint32_t club)
 {
     uint32_t pair[2], first = st_league_of(KEY_FIRST);
@@ -329,8 +287,8 @@ RT_WRAP(00893160, swe_po_second_news)
     o_00893160();
 }
 
-/* SweSecond::set_club_progress (club, stage, three codes; ret 0x14): a tie changes no club's progress in this division
- * (the class reads a stage below 5 as a group, 0x8935f5). */
+/* SweSecond::set_club_progress (club, stage, three codes; ret 0x14): a tie changes no club's progress in this
+ * division (the class reads a stage below 5 as a group, 0x8935f5). */
 void o_008935e0(void);
 RT_WRAP(008935e0, swe_po_second_progress)
 {

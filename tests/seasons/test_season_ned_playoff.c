@@ -1,5 +1,4 @@
-/* The plan of the Dutch nacompetitie (issue 150). The ties below are the real ties of the RSSSF season pages
- * (tablesn/ned06.html, ned2012.html, ned2019.html, ned2021.html to ned2026.html). */
+/* The plan of the Dutch nacompetitie (issue 150). */
 #include "season_ned_playoff_plan.h"
 
 #include <stdio.h>
@@ -99,8 +98,7 @@ int main(void)
     check_shape(NED_PO_SEVEN);
     check_shape(NED_PO_LADDER);
 
-    /* 2011/12, seeds 0 to 7 are places 2 to 9. Bracket 0: 9th v 6th, the winner v the Eredivisie 17th, 5th v 2nd.
-     * Bracket 1: 8th v 7th, the winner v the Eredivisie 16th, 4th v 3rd. */
+    /* 2011/12, seeds 0 to 7 are places 2 to 9. */
     check_tie(NED_PO_TEN, 0, 0, 0, 7, 4);
     check_tie(NED_PO_TEN, 0, 1, 0, -1, NED_PO_UPPER + 1);
     check_tie(NED_PO_TEN, 0, 1, 1, 3, 0);
@@ -133,8 +131,7 @@ int main(void)
     CHECK(!ned_po_round(NED_PO_TEN, 3, &last));
     CHECK(!ned_po_round(NED_PO_GROUPS, 0, &last));
 
-    /* Item 307: the stage slots of the league that hold a bracket. HolFirst's stage count +0x2c is the period count with
-     * six periods (6), and the brackets are in slots 6 and 7. */
+    /* Item 307: the stage slots of the league that hold a bracket. */
     CHECK(ned_po_slots(NED_PO_TEN, 6) == 8 && ned_po_slots(NED_PO_TEN, 4) == 6);
     CHECK(ned_po_slots(NED_PO_SEVEN, 6) == 7 && ned_po_slots(NED_PO_LADDER, 4) == 5);
     CHECK(ned_po_slots(NED_PO_GROUPS, 4) == 0 && ned_po_slots(NED_PO_NONE, 4) == 0);

@@ -48,8 +48,7 @@ static size_t field_length(const char *p)
 /* A letter or a figure; a byte of 0x80 or more is a letter of 1252. */
 static int in_word(unsigned char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c >= 0x80; }
 
-/* The parts from i on, the first of them at from or at most PART_GAP bytes after it. With ends_word the last
- * part must not stop in the middle of a word ("kupa" is not in "kupas\x90"). */
+/* The parts from i on, the first of them at from or at most PART_GAP bytes after it. */
 static int follows(char *const *parts, int count, int i, const char *from, int ends_word)
 {
     if (i == count) return !ends_word || !in_word((unsigned char)*from);

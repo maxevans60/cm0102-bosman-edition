@@ -9,7 +9,7 @@ the list in the start's database as season_clubs.c does it (but for the initials
 its text), and asserts:
     - a list for each of the three divisions, with the club count of the rules row;
     - the clubs that the database lacks are exactly those of MISSING (the Série C table of
-      docs/research/2026-12-02-brazil-serie-c.md); every other club is found;
+      the research notes); every other club is found;
     - no record stands for two clubs, and the records of OTHERS (a club of the same name) are in no list.
 Without the databases the check prints SKIP and ends with code 77 (ctest skip).
 """

@@ -35,10 +35,8 @@ static int at(int base, int year, int month, int day)
 void season_calendar_dates(int state, int y, SeasonCalDate *start, SeasonCalDate *end, SeasonCalDate *part_start,
                            SeasonCalDate *part_end)
 {
-    /* The calendar season: from 1 March (the first rounds come from mid-March, real 10 April 2003 and 19 March
-     * 2004) to 30 November. The parts of the short season are those of a calendar season of the same year, so the
-     * step of the February change (game_season_update_pass 0x5d5bfc..0x5d5c56: + the step +0x1d to +0x35 and +0x44)
-     * gives the calendar season of the next year. */
+    /* The calendar season: from 1 March (the first rounds come from mid-March, real 10 April 2003 and 19 March 2004)
+     * to 30 November. */
     *part_start = (SeasonCalDate){1, 3, y};
     *part_end = (SeasonCalDate){30, 11, y};
     if (state == SEASON_CAL_MOVE) {

@@ -1,8 +1,5 @@
-/*
- * Commands of the port driver for text entry (tests/diff/cases_entry.py):
- * the key globals, the caller's text buffer of a widget and one step of
- * scrman_text_entry, on the screen manager of the test scene.
- */
+/* Commands of the port driver for text entry (tests/diff/cases_entry.py): the key globals, the caller's text buffer
+ * of a widget and one step of scrman_text_entry, on the screen manager of the test scene. */
 #include "port_entry.h"
 #include "port_scene.h"
 #include "screen_stack.h"

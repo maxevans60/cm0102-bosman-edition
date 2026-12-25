@@ -1,18 +1,4 @@
-/* The Dutch nacompetitie by season (issue 150). Host code with no game state: tests/seasons/test_season_ned_playoff.c.
- *
- * Real life, read on 18 November 2026 on the RSSSF season pages https://rsssf.org/tablesn/ned05.html, ned06.html,
- * ned2012.html, ned2018.html, ned2019.html and ned2021.html to ned2026.html, and the KNVB play-off rules of 2026/27
- * (https://www.knvb.nl/downloads/bestand/30197/doc, rows hol-bel-315 and hol-bel-328 of the rules table):
- * - To 2004/05: two groups of four. The class plays them.
- * - 2005/06 to 2018/19: eight Eerste Divisie clubs and the Eredivisie 16th and 17th for two places, all two legs. Four
- *   clubs play round 1, the winners, four more clubs and the two Eredivisie clubs play round 2, and the four winners
- *   play two ties of round 3. The rounds form two brackets of five, each for one place.
- * - 2019/20: abandoned, no play-off.
- * - 2020/21: six Eerste Divisie clubs, three ties, then semi-finals with the Eredivisie 16th, then a final. Single
- *   matches. 2021/22 to 2024/25 and from 2026/27 the same rounds in two legs.
- * - 2025/26: four clubs play round 1, the winners meet the two best clubs in round 2, a semi-final, then the final
- *   with the Eredivisie 16th. All two legs.
- * Seeds count the Eerste Divisie entrants in table order from 0. */
+/* The Dutch nacompetitie by season (issue 150). */
 #include "season_ned_playoff_plan.h"
 
 NedPoForm ned_po_form(int season)

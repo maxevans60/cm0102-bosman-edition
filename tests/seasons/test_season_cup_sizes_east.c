@@ -1,15 +1,5 @@
 /* The cups of eastern Europe and Asia follow the divisions (0.7.2 league sizes, slice 6, D14):
- * season_cup_sizes_east.h, the counts that src/recomp_rt/win/season_cup_sizes_east.c gives each cup.
- *
- * With the original's counts each value is the constant of the original, so a season game with the class counts
- * plays the cup as before:
- *   GreCup::collect_entrants 0x5e9a80     16 lower picks (push 0x10 at 0x5e9b60) = 44 - 14 - 14
- *   RusCup::select_entrants 0x7e99a0      14 lower picks (push 0xe at 0x7e9b74) = 32 - 18
- *   TurCup::collect_entrants 0x8fcb90     26 lower picks (mov edx, 0x1a at 0x8fcd34) = 64 - 18 - 20
- *   JapEmpCup::collect_entrants 0x6624f0  47 lower picks (push 0x2f at 0x6626b9) = 80 - 5 - 12 - 16
- *   JapJCup::collect_entrants 0x665a00    J2 up to the count 28 (0x665aba), here 28 - J1 16 = 12
- *   PolLgeCup::collect_entrants 0x7cad30  second tier up to the count 34 (0x7cae01), here 34 - 16 = 18
- *   KorLeagueCup::select_teams 0x66cf20   10 places (0x66cf30), no club left out of 10 */
+ * season_cup_sizes_east.h, the counts that src/recomp_rt/win/season_cup_sizes_east.c gives each cup. */
 #include "season_cup_sizes_east.h"
 
 #include <stdio.h>
@@ -59,8 +49,8 @@ static void shrunk(void)
     CHECK(east_lower_picks(44, 24, 0, 1) == 0, "an empty pool gives no pick: %d", east_lower_picks(44, 24, 0, 1));
 }
 
-/* A short list moves its clubs to the last places (CroCup's First Division clubs stay last, the empty places
- * that season_cup_entrants.c fills come first). */
+/* A short list moves its clubs to the last places (CroCup's First Division clubs stay last, the empty places that
+ * season_cup_entrants.c fills come first). */
 static void tail(void)
 {
     CHECK(east_tail_place(48, 48, 0) == 0 && east_tail_place(48, 48, 47) == 47, "a full list stays");

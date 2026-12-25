@@ -1,11 +1,5 @@
-/* The game part of the club cup chains (season_club_chain_game.h, 0.7.4 slice 27): the stages of a Cup object play the
- * steps of its chain. The stages are the ones that the cup group engine of 0.6.0 makes (season_cup_groups.c has the
- * evidence of the Cup's stage loop): a group is a League_Stage (0x68b100), a knockout step a Cup_Stage (0x522e00) of
- * one round, whose clubs pair as its list gives them and whose first club is at home in the first match
- * (Cup_Stage::map_fixture_tree 0x5241e0, as season_bel_playoffs.c make_tie). The cup's own round table (+0xa3) is not
- * played: +0xb1 is set, so Cup::update_for_date 0x51f890 calls slot 10 each day while the stages up to +0x30 are
- * complete and +0x30 < +0x2c - 1 (0x51f8da..0x51f8f5). A league stage takes its matches from the fixed list at +0xea
- * (season_uefa_league.c). A save keeps +0x2c, +0x30 and the stages (Cup::save_cup_to_disk 0x5210f0). */
+/* The game part of the club cup chains (season_club_chain_game.h, 0.7.4 slice 27): the stages of a Cup object play
+ * the steps of its chain. */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -295,8 +289,7 @@ double season_chain_row_score(uint32_t stage, uint32_t row)
 
 /* The nations of select_qualified_clubs: the first list (0x40b96e..0x40ba56, 23 nations, entrant slots 0 to 15 at
  * 0x40be27) and the second (0x40ba44..0x40bb68, 19 nations, slots 16 to 31 at 0x40be83), by the address of their key.
- * Australia joined the AFC in 2006, in the East. Entries of the first list in SOUTH are of the West from the edition
- * of 2017 (row year 2016), as the qualifying pages of 2016 (India in the East) and 2017 (in the West) show. */
+ * */
 static const uint32_t zone_east[] = {0x9cf238, 0x9cf264, 0x9cf298, 0x9cf340, 0x9cf34c, 0x9cf350, 0x9cf36c, 0x9cf374,
                                      0x9cf388, 0x9cf3ac, 0x9cf3b8, 0x9cf3bc, 0x9cf3e0, 0x9cf3ec, 0x9cf404, 0x9cf46c,
                                      0x9cf484, 0x9cf48c, 0x9cf4b8, 0x9cf4c4, 0x9cf42c, 0x9cf508, 0x9cf410, 0x9cf224};
@@ -332,7 +325,7 @@ char season_chain_zone(uint32_t club, int y)
 
 uint32_t season_chain_nation(const char *code)
 {
-    /* The nation keys (docs/research/data-map/index.cpp.md, g_key_nation_*). */
+    /* The nation keys (the research notes, g_key_nation_*). */
     static const struct { const char *code; uint32_t key; } keys[] = {
         {"ARG", 0x9cf218}, {"BOL", 0x9cf254}, {"BRA", 0x9cf260}, {"CHI", 0x9cf294}, {"COL", 0x9cf29c},
         {"ECU", 0x9cf2d4}, {"PAR", 0x9cf420}, {"PER", 0x9cf428}, {"URU", 0x9cf4f4}, {"VEN", 0x9cf504},
@@ -385,8 +378,7 @@ static int in_zone(const ChainStep *s, uint32_t club, int y)
     return (s->zone != 'W' && s->zone != 'E') || season_chain_zone(club, y) == s->zone;
 }
 
-/* Slice i1: the AFC Champions League and ACL Two too (L28). A step with no tie left there, and a group of one club,
- * is a table of one club (a League_Stage with no match), so that the stages of the cup stay in order. */
+/* Slice i1: the AFC Champions League and ACL Two too (L28). */
 static int afc_holes(const SeasonChain *c) { return season_chain_empty_places(c->file); }     /* and the CONMEBOL cups (S11) */
 
 static int collect(uint32_t cup, const SeasonChain *c, int ph, int k, Entrant *e);
@@ -488,9 +480,7 @@ static int club_list(uint32_t cup, const SeasonChain *c, int ph, uint32_t *out)
     return n;
 }
 
-/* Slice 28b (L28): a place of the CONCACAF Champions Cup with no club of its nation in the database stays empty. Its
- * entrant is the club 0 (a hole), in the place of its source. A tie with a hole has no match: its stage does not hold
- * it and the other club is through (step_club). In a group the place is missing. */
+/* Slice 28b (L28): a place of the CONCACAF Champions Cup with no club of its nation in the database stays empty. */
 static int holes_on(uint32_t cup, const SeasonChain *c)
 {
     return season_con_champ_is(cup) || season_nat_qual_is(cup) || afc_holes(c);
@@ -505,8 +495,7 @@ static int add_hole(Entrant *e, int n)
 
 static int rank(uint32_t club);
 
-/* 1 for a rule whose pairs are the order of the sources: a tie with a hole keeps its number. With every other rule
- * the ties with a hole come last (put_byes_last). */
+/* 1 for a rule whose pairs are the order of the sources: a tie with a hole keeps its number. */
 static int fixed_pairs(char rule) { return rule == 'b' || rule == 'B' || rule == 'h' || rule == 'c'; }
 
 /* The winner (won 1) or the loser of tie t of a knockout step, with its ties with a hole. 0 when there is none. */
@@ -736,8 +725,7 @@ static GameDay game_day(long abs, int y)
     return (GameDay){d, m - 1, yy - y};
 }
 
-/* The days of a step as days since 1970. A step that starts too late (a game that starts inside the edition, a tie
- * of the phase before that ended late) moves its first days: the day after today, the next ones 3 days apart. */
+/* The days of a step as days since 1970. */
 static int step_days(uint32_t cup, const ChainStep *s, int east, long *out)
 {
     int y = object_year(cup), n = east && s->days_e ? s->days_e : s->days;
@@ -765,9 +753,7 @@ static void failed(uint32_t cup, const SeasonChain *c, const char *why)
     season_shape_fail();
 }
 
-/* The third place match of a chain: the code of a fourth round, with its name in docs/research/round-names.tsv. Not
- * the Cup's own code 0x8c: a Cup ends its count of rounds before a round of that code (0x51c6a9, 0x51caea), so a stage
- * of one such round never ends. */
+/* The third place match of a chain: the code of a fourth round, with its name in docs/research/round-names.tsv. */
 #define THIRD_PLACE_CODE 40
 
 /* The round's name (season_new_cup_round_code): final 150, semi-final 130, quarter-final 120, else by number. */
@@ -848,8 +834,7 @@ static ChainRecord record_of(uint32_t cup, const SeasonChain *c, int from, int p
     return r;
 }
 
-/* Rule h: the club with the better record is at home in the second leg, or in the one match. Equal records (and a
- * club that had no opponent): the first of the pair in the order of the sources (inference). */
+/* Rule h: the club with the better record is at home in the second leg, or in the one match. */
 static void home_by_record(uint32_t cup, const SeasonChain *c, int ph, const ChainStep *s, const Entrant *e, int *pair, int n)
 {
     for (int i = 0; i + 1 < n; i += 2) {
@@ -865,10 +850,7 @@ static void home_by_record(uint32_t cup, const SeasonChain *c, int ph, const Cha
     }
 }
 
-/* Slice i1: the seed of a club in the bracket of the Copa Sudamericana (the lower number is the higher seed). Phase p is
- * the round of 16: with rule t, V, v or e tie i holds the seeds i + 1 (at home in the second leg) and 16 - i; else the
- * clubs of its sources in order (the groups by their results), and a club that came through the phase before it has the
- * place that it had there (seeds 9 to 24 from 2023). */
+/* Slice i1: the seed of a club in the bracket of the Copa Sudamericana (the lower number is the higher seed). */
 static int seed_of(uint32_t cup, const SeasonChain *c, int p, uint32_t club)
 {
     const ChainStep *s = &c->step[p][0];
@@ -905,9 +887,7 @@ static void home_by_seed(uint32_t cup, const SeasonChain *c, const ChainStep *s,
     }
 }
 
-/* Semi-finals with own: two clubs of one nation meet (2007, 2008, 2010 to 2015). The pairs of the rule: with b the clubs
- * 1 and 2, 3 and 4 (0.8.3, F421: 2007 and 2008); else the winners of ties 1 and 4, 2 and 3. ownc (2008): two clubs of
- * CONCACAF count as one nation. */
+/* Semi-finals with own: two clubs of one nation meet (2007, 2008, 2010 to 2015). */
 static uint32_t own_key(const ChainStep *s, uint32_t club)
 {
     static const char *const concacaf[] = {"MEX", "USA", "CRC", "HON", "CAN", "GUA", "SLV", "PAN", "NCA", "BLZ", "PUR",
@@ -1328,10 +1308,8 @@ void season_chain_advance(uint32_t cup, const SeasonChain *c)
 
 /* ---- The history of a cup with empty places ---- */
 
-/* The knockouts of a Cup or Cup_Stage: the tie slots (+0xad, 0x35 bytes a tie, words +0 and +2: an index of the list +0xa7,
- * -1 none) whose place of the list holds no club. A place stays empty when its nation has no club (L28), and the cup's own
- * round of a chain is never played, so nothing takes it out of the tie there (Cup::map_fixture_tree 0x518790 deals every
- * place). */
+/* The knockouts of a Cup or Cup_Stage: the tie slots (+0xad, 0x35 bytes a tie, words +0 and +2: an index of the list
+ * +0xa7, -1 none) whose place of the list holds no club. */
 static int drop_empty(uint32_t cup)
 {
     uint32_t ties = rd32(g_mem, cup + 0xadu), list = rd32(g_mem, cup + CUP_TEAM_LIST), table = rd32(g_mem, cup + 0xa3u);
@@ -1351,9 +1329,7 @@ static int drop_empty(uint32_t cup)
     return n;
 }
 
-/* Club_History::record_comp_season 0x442e80 (thiscall, the competition; ret 4): for a Cup it writes a row for each club of
- * the ties of the stages from the last to -1, the cup itself, and reads the club's id with no test (0x443243, 0x4432b4): a
- * place with no club gave the row of a club by the word at address 0. The season of the cup is over here. */
+/* Club_History. */
 void o_00442e80(void);
 RT_WRAP(00442e80, chain_record_comp_season)
 {

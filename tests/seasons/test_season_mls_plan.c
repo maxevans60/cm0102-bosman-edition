@@ -1,5 +1,5 @@
-/* Unit test of the MLS plan (0.7.2 gap row 7, season_mls_plan.c): the season table, the conferences by name, and
- * the regular season of every real season and of other club counts. */
+/* Unit test of the MLS plan (0.7.2 gap row 7, season_mls_plan.c): the season table, the conferences by name, and the
+ * regular season of every real season and of other club counts. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -34,8 +34,8 @@ static void test_table(void)
     p = season_mls_playoff(2023);
     CHECK(p && p->east == 9 && p->west == 9 && p->legs[0] == 1 && p->legs[1] == MLS_SERIES && !p->final_neutral,
           "2023: 9 a conference, wild card match, round one a best-of-three series, final at the better club");
-    /* 0.7.4 slice 19 (P72): the series. 2023, 15 and 14 clubs: rounds to 8 (wild card), 4 (series), 2, 1, so 2 tables,
-     * 1 + 3 + 1 + 1 rounds and the final. */
+    /* 0.7.4 slice 19 (P72): the series. 2023, 15 and 14 clubs: rounds to 8 (wild card), 4 (series), 2, 1, so 2
+     * tables, 1 + 3 + 1 + 1 rounds and the final. */
     CHECK(season_mls_round_legs(p, 4) == MLS_SERIES && season_mls_round_legs(p, 8) == 1, "2023: round one a series");
     CHECK(season_mls_stage_count(p, 15, 14) == 2 + 6 + 1, "2023: 9 stages at most");
     CHECK(season_mls_series_winner(2, 0) == 0 && season_mls_series_winner(1, 2) == 1 &&
@@ -112,8 +112,8 @@ static void test_names(void)
     CHECK(season_mls_conference("Unknown Town", 2010) == -1, "an unknown club");
 }
 
-/* Checks one plan: every club plays `games` (or one fewer when n * games is odd), no club twice in a round, the
- * base meetings kept, the home games balanced. */
+/* Checks one plan: every club plays `games` (or one fewer when n * games is odd), no club twice in a round, the base
+ * meetings kept, the home games balanced. */
 static void check_plan(const MlsSchedule *s, int n, const int *conf, int season, int exact)
 {
     static MlsPlan p;
@@ -227,8 +227,8 @@ static void test_playoff_shape(void)
     CHECK(m == 0, "4 to 8: no match");
 }
 
-/* 2027-28 (mlssoccer.com, 3 December 2026): five divisions of six, 34 matches, the Division Series rounds, a
- * play-off of 16 with two-leg first round and quarter-finals. */
+/* 2027-28 (mlssoccer.com, 3 December 2026): five divisions of six, 34 matches, the Division Series rounds, a play-off
+ * of 16 with two-leg first round and quarter-finals. */
 static void test_2027_28(void)
 {
     const MlsSchedule *s = season_mls_schedule(2028);

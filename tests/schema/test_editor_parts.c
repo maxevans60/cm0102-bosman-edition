@@ -1,6 +1,5 @@
 /* The save parts of Bosman Editor (src/recomp_rt/win/editor_parts.c, spec slice 2): the schema mark that every save
- * gets, and the edited part that the game reads, shows and carries into each later save.
- * Usage: editor_parts_test <work folder>. It writes small save containers there. */
+ * gets, and the edited part that the game reads, shows and carries into each later save. */
 #include "editor_parts.h"
 #include "save_part.h"
 
@@ -149,8 +148,7 @@ static void test_texts(void)
     CHECK(!strcmp(out, "Edited save: changed by Bosman Editor (its edited part is damaged)\n"), "damaged: \"%s\"", out);
 }
 
-/* A load of an edited save, then a save: the new save holds the same bytes of the edited part, and the mark. A new
- * game (reset) writes no edited part. */
+/* A load of an edited save, then a save: the new save holds the same bytes of the edited part, and the mark. */
 static void test_carry(const char *dir, uint32_t version)
 {
     char a[1024], b[1024], c[1024];

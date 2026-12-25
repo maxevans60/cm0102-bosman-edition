@@ -1,53 +1,4 @@
-/* Native leaves of the AI transfer search (native.h, docs/research/2026-12-06-native-leaves.md): the small functions
- * of the Database, contract, transfer, finance, injury, human manager and Date files that the search calls millions
- * of times a day.
- *
- * The rare paths. A path that the native code does not cover (an assert with its error box, a call that can
- * write: the linked club 0x540a50, the offer lists, the permit search, a negative day count) runs the recompiled
- * body o_XXXXXXXX with the same esp, return address, arguments and registers (orig_call). The native code decides
- * this before it writes anything outside the stack, so the body starts from the same state.
- *
- * Reads and writes of g_mem outside the stack on the native paths, per function (callees not counted):
- * 0x4cf5a0 CONTRACT_MANAGER::get_contract: reads [staff], [0xae2364], [0xae2d0c] + id * 0x4f, [this]. No writes.
- * 0x4cf5f0 get_contract_for_club: the same, [club], the loan link at contract-link record + 4, and [rec + 4] of the
- *   contract records. When club_get_linked_b_team 0x540a50 (club, &out, 1) can give a club (linked_none), the
- *   recompiled body runs. No writes.
- * 0x53ca90 database_get_club_manager: [club + 0xcf]. A club with no manager runs the recompiled body. No writes.
- * 0x53b900 database_is_national_team, 0x5409b0 club_is_national_team: [club], [0xae235c], [0xae2350]. No writes.
- * 0x5a0590 FinanceTable::get_club_finance: [club], [this]; a club that 0x540a50 can link runs the recompiled body.
- * 0x5986b0 Finance::get_wealth_band (the inner function; inflation.c wraps it): [fin], [fin + 4], [fin + 8],
- *   [0xae23b4], the reputation word [club + 0x80]; calls 0x53b900. No writes.
- * 0x8cca10 TRANSFER_MANAGER::get_future_transfer: the flag byte [[this + 0x86e] + id * 8], fs:[0] (written and
- *   put back). The case with the flag 0x10 (offers, a future transfer) runs the recompiled body.
- * 0x8c5cf0 get_offers_for_player: [this], [this + 4], the offers (+0xc player). When the player has an offer, the
- *   recompiled body runs (it writes the offer list's cursor and appends to the out list).
- * 0x8c5e40 get_exchange_offers_for_player: [player], [0xae2364], the byte [[this + 0x86e] + id * 8 + 2]. Past these
- *   exits the recompiled body runs (it writes [0xae1080], list cursors and the out list).
- * 0x8c7560 TRANSFER_MANAGER::player_needs_work_permit (the inner function; season_kind_nation.c wraps it): [club +
- *   0x53], [nation + 0x76], the contract byte + 0x35, [this + 0x86e]; calls 0x53d740 and 0x4cf5a0. The permit list
- *   search (bsearch 0x946464) runs in the recompiled body. No writes.
- * 0x62ed70 Injury::get_player_injury: [player], [0xae2364], [this], [this + 4]; calls the injury update 0x62c680
- *   (writes, random).
- * 0x54c8e0 Date::sub_days, 0x54c5b0 Date::add_days: [this], [this + 2]; write the static date 0xae24c0 (word, word,
- *   dword) or 0xae2420, and [out], [out + 4]. The first call (the guard bits 0xae249e, 0xae2469) and a negative
- *   count run the recompiled body.
- * 0x417c10 Date::operator=: [src], [src + 2], [src + 4]; writes [this], [this + 2], [this + 4], [result],
- *   [result + 4].
- * 0x600e90 human_manager_get_stand_in_manager: [club + 0xd3], [club + 0x19f + 4 * i], [staff + 0x69], word + 0xa.
- * 0x5fd210 HUMAN_MANAGER::is_on_holiday (the inner function; quick_result.c wraps it), 0x5fea50 get_holiday_option:
- *   [manager], [0xae2364], [this], [this + 4], [0xb77c7a], [0xb74c26 + 0x300 * i], the record dword + 0x9a01 or byte
- *   + 0x9b23 + option. No writes.
- * 0x53d740 database_is_staff_eu_national: the nations of the staff (+0x1a, +0x1e), bytes + 0x7f, + 0x71, the nation
- *   ids at 0x9cf2c0 .. 0x9cfa10, [0xae23a4]. No writes.
- * 0x53d980 database_is_staff_foreign (the inner function; foreign_limits.c wraps it): the nations of the staff, the
- *   nation ids at 0x9cf224 .. 0x9cf510; writes the argument word [esp + 8] (0x53d9a5), above the esp after the
- *   return. The nation [0x9cf434] path (calls of 0x53d740, 0x4cf5a0 and 0x549f70) runs the recompiled body.
- * 0x5408c0 database_get_reputation_scope: [viewer + 0x39], [person + 0x1a], [person + 0x39], [club + 0x53],
- *   [0xae2364], [viewer + 0x61] word + 9, [club + 0x80]; calls 0x53d980 at 0x540910 and 0x54092f. No writes.
- * 0x5407e0 database_get_staff_reputation_for_viewer: calls 0x5408c0; reads the reputation words of [staff + 0x69]
- *   (+8, +0xa, +0xc) or [staff + 0x61] (+9, +0xb, +0xd). No writes.
- * 0x600a50 human_manager_is_human_club: the common path of hot_loops.c (a club of the computer that is not a
- *   national side); every other case runs o_00600a50. No writes. */
+/* Native leaves of the AI transfer search. */
 #include "native.h"
 
 void f_0062c680(void);
@@ -83,13 +34,7 @@ NATIVE_IMPL(00600a50);
 #define CLUB_COUNT 0xae235cu
 #define NATION_COUNT 0xae2350u
 
-/* The stack image. A native function writes the stack words that the original writes on the path it takes: the
- * pushes of the kept registers (their values are cpu.ebx, cpu.ebp, cpu.esi and cpu.edi at the entry, as the caller
- * has them), locals that the original sets, and the arguments and return address of each call. Later code of the
- * game reads some of these words below esp (a saved esi of 0x53b900 changes the game in 10 days when it is left
- * out). Before a call, the native code sets cpu.ebx .. cpu.edi to the original's values at that call, so that the
- * callee pushes the same words, and puts the entry values back after it. Native callers of these functions must do
- * the same. */
+/* The stack image. */
 typedef struct {
     uint32_t ebx, ebp, esi, edi;
 } KeptRegs;
@@ -112,9 +57,7 @@ static inline uint32_t orig_call(RtFn o, uint32_t sp, uint32_t ra, uint32_t ecx,
     return nx_call(o, sp, ra, ecx, k, args);
 }
 
-/* 1 when club_get_linked_b_team 0x540a50 (club, out, 1), club not 0, gives 0 before it writes anything: no nation
- * (0x540aca..0x540ad7), the byte [club + 0x244] 0 (0x540ad8..0x540af5, the third argument is 1 at every call here),
- * or a nation other than the three with B teams (0x540af6..0x540b1a). The other cases call the function. */
+/* 1 when club_get_linked_b_team 0x540a50. */
 static inline int linked_none(uint32_t club)
 {
     uint32_t nat = NR32(club + 0x53);
@@ -161,8 +104,7 @@ uint32_t n_004cf5f0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
         other = (uint32_t)loan * 0x50u + base;                    /* 0x4cf68e..0x4cf694 */
         if (other && NR32(other + 4) == cid) return other;        /* 0x4cf696..0x4cf6a3 */
     }
-    /* 0x4cf65d: 0x540a50 (club, &out, 1), out the argument word sp + 4. When it can give a club, the recompiled body
-     * runs (nothing is written outside the stack yet). Else its arguments and return address stay on the stack. */
+    /* 0x4cf65d: 0x540a50 (club, &out, 1), out the argument word sp + 4. */
     if (!linked_none(club)) {
         const uint32_t a[2] = {staff, club};
         return orig_call(o_004cf5f0, sp, ra, ecx, 2, a);
@@ -178,8 +120,7 @@ uint32_t n_004cf5f0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
 
 /* ---- Database.cpp ---- */
 
-/* 0x53ca90 database_get_club_manager, cdecl (club). sub esp, 0x200; push esi. The club's own manager here; the
- * linked club and the national team (0x540a50, 0x53b3d0) in the recompiled body. */
+/* 0x53ca90 database_get_club_manager, cdecl (club). sub esp, 0x200; push esi. */
 uint32_t n_0053ca90(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club)
 {
     (void)ecx;
@@ -239,9 +180,8 @@ uint32_t n_0053d740(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
     return 0;
 }
 
-/* 0x53d980 database_is_staff_foreign, cdecl (person, nation, groups), the inner function, with the kept registers
- * of the caller in r. sub esp, 0x10; push ebx, ebp, esi, edi: esp sp - 0x20. The nation [0x9cf434] (0x53daae, with
- * calls of 0x53d740, 0x4cf5a0 and 0x549f70) runs the recompiled body. */
+/* 0x53d980 database_is_staff_foreign, cdecl (person, nation, groups), the inner function, with the kept registers of
+ * the caller in r. sub esp, 0x10; push ebx, ebp, esi, edi: esp sp - 0x20. */
 static inline uint32_t foreign(uint32_t sp, uint32_t ra, uint32_t person, uint32_t nation, uint32_t groups,
                                KeptRegs r)
 {
@@ -289,11 +229,7 @@ uint32_t n_0053d980(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t person, uin
     return foreign(sp, ra, person, nation, groups, regs_get());
 }
 
-
-/* 0x5408c0 database_get_reputation_scope, cdecl (staff, viewer), with the kept registers of the caller in r: al 0
- * same club or nation of clubs, 2 same nation, 3 or 4. eax bits 8..31 are those of the last eax; on the path with no
- * viewer (0x5408c8), the caller's eax (eax_in). Pushes esi, edi; the calls of 0x53d980 at sp - 0x18 with esi the
- * viewer and edi the staff (the wrapper of foreign_limits.c does nothing at 0x540915 and 0x540934). */
+/* 0x5408c0 database_get_reputation_scope, cdecl. */
 static inline uint32_t scope(uint32_t sp, uint32_t staff, uint32_t viewer, uint32_t eax_in, KeptRegs r)
 {
     NW32(sp - 4u, r.esi);                                         /* 0x5408c0, 0x5408c7 */
@@ -341,8 +277,7 @@ out:
     return (eax & 0xffffff00u) | al;
 }
 
-/* 0x5408c0, cdecl (staff, viewer). Column 5 is 2: hot_spots.c holds an exact host copy and adds nothing. cpu.eax is
- * the caller's eax (from recompiled code, the adapter); native callers read al only. */
+/* 0x5408c0, cdecl (staff, viewer). */
 uint32_t n_005408c0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32_t viewer)
 {
     (void)ra, (void)ecx;
@@ -361,9 +296,7 @@ static inline uint32_t rep_blend(int32_t a, int32_t b)
     return ((uint32_t)y & 0xffff0000u) | ((uint32_t)(x + y) & 0xffffu);
 }
 
-/* 0x5407e0 database_get_staff_reputation_for_viewer, cdecl (staff, viewer, non_player): by the scope, the current
- * (+0xc / +0xd), home (+8 / +9) or world (+0xa / +0xb) reputation word, or a blend. push esi; push the viewer and
- * the staff; 0x5408c0's esp is sp - 0x10, with esi the staff. */
+/* 0x5407e0 database_get_staff_reputation_for_viewer, cdecl. */
 uint32_t n_005407e0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32_t viewer, uint32_t non_player)
 {
     (void)ra, (void)ecx;
@@ -403,8 +336,8 @@ uint32_t n_005407e0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
 
 /* ---- fin_prm.cpp ---- */
 
-/* 0x5a0590 FinanceTable::get_club_finance, thiscall (club), ret 4: records of 0x167 bytes, by the senior side of a
- * B team. sub esp, 0x204; push esi, edi; the out word [esp + 8] = sp - 0x204. */
+/* 0x5a0590 FinanceTable::get_club_finance, thiscall (club), ret 4: records of 0x167 bytes, by the senior side of a B
+ * team. sub esp, 0x204; push esi, edi; the out word [esp + 8] = sp - 0x204. */
 uint32_t n_005a0590(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club)
 {
     if (!club || !linked_none(club)) {                            /* 0x5a05a3 (the assert), 0x5a060e (a linked club) */
@@ -420,11 +353,7 @@ uint32_t n_005a0590(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club)
     return NR32(club) * 0x167u + NR32(ecx);                       /* 0x5a062c..0x5a063c */
 }
 
-/* 0x5986b0 Finance::get_wealth_band, thiscall (), the inner function (inflation.c wraps it). The 64-bit balance
- * [fin], [fin + 4] against steps of the club reputation c: above 2500c + 5000000 gives 2, above 1000c + 3500000 1,
- * below -1500c - 2500000 -2, below -250c (c < 5000) or 1000 (3750 - c) -1, else 0. al only: eax bits 8..31 are those
- * of the last step. push ebx, esi, edi; push edi; the call of 0x53b900 at sp - 0x14 with esi the finance record and
- * edi the club. */
+/* 0x5986b0 Finance::get_wealth_band, thiscall (), the inner function (inflation.c wraps it). */
 uint32_t n_005986b0(uint32_t sp, uint32_t ra, uint32_t ecx)
 {
     (void)ra;
@@ -476,11 +405,8 @@ uint32_t n_005986b0(uint32_t sp, uint32_t ra, uint32_t ecx)
 
 /* ---- transfer_manager.cpp ---- */
 
-
-
 /* 0x8c5cf0 TRANSFER_MANAGER::get_offers_for_player, thiscall (player, out list or 0, all), ret 0xc. push ecx, ebx,
- * ebp, esi, edi; the player id at [esp + 0x10] = sp - 4. The search for the player's offer here; when there is one,
- * the recompiled body (it writes the offer list's cursor and appends to the out list). */
+ * ebp, esi, edi; the player id at [esp + 0x10] = sp - 4. */
 uint32_t n_008c5cf0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t player, uint32_t out, uint32_t all)
 {
     int32_t id = (int32_t)NR32(player);                           /* 0x8c5cf9, read before the test */
@@ -504,8 +430,7 @@ uint32_t n_008c5cf0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t player, uin
 }
 
 /* 0x8c5e40 TRANSFER_MANAGER::get_exchange_offers_for_player, thiscall (player, out list or 0), ret 8. push ecx, ebx,
- * ebp, edi; the count 0 at [esp + 0xc] = sp - 4. The two early exits here; the search (it writes [0xae1080], the
- * cursors of the offer lists and the out list) in the recompiled body. */
+ * ebp, edi; the count 0 at [esp + 0xc] = sp - 4. */
 uint32_t n_008c5e40(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t player, uint32_t out)
 {
     int early = (player && (int32_t)NR32(player) >= (int32_t)NR32(STAFF_COUNT)) ||   /* 0x8c5e4a..0x8c5e67 */
@@ -522,11 +447,7 @@ uint32_t n_008c5e40(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t player, uin
 }
 
 /* 0x8cca10 TRANSFER_MANAGER::get_future_transfer, thiscall (player, out entry or 0), ret 8: 1 and the entry of the
- * future transfers table when an offer of the player (state 0x13) points to one. The common exit, no flag 0x10 for
- * the player (0x8cca4c), here; the rest in the recompiled body. The frame of that exit: the SEH record at sp - 0xc
- * (state -1 at the end, the handler 0x963e98, the old fs:[0]; fs:[0] ends as it was), the empty list at sp - 0x1c
- * (LLIST::LLIST 0x68d020, return address at sp - 0x30), ebx, ebp, esi, edi at sp - 0x20 .. sp - 0x2c, and ~LLIST
- * 0x68d040 (return address 0x8ccb13 at sp - 0x30, its push esi = this at sp - 0x34; an empty list frees nothing). */
+ * future transfers table when an offer of the player (state 0x13) points to one. */
 uint32_t n_008cca10(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t player, uint32_t out)
 {
     if (NR8(NR32(ecx + 0x86e) + NR32(player) * 8u) & 0x10) {     /* 0x8cca49..0x8cca50 */
@@ -551,8 +472,7 @@ uint32_t n_008cca10(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t player, uin
 }
 
 /* 0x8c7560 TRANSFER_MANAGER::player_needs_work_permit, thiscall (player, club, ignore_granted), ret 0xc, the inner
- * function (season_kind_nation.c wraps it). sub esp, 0x210; push esi, edi: esp sp - 0x218. The permit list search
- * (bsearch 0x946464) in the recompiled body. */
+ * function (season_kind_nation.c wraps it). sub esp, 0x210; push esi, edi: esp sp - 0x218. */
 uint32_t n_008c7560(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t player, uint32_t club, uint32_t ignore)
 {
     const uint32_t a[3] = {player, club, ignore};
@@ -585,8 +505,8 @@ uint32_t n_008c7560(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t player, uin
 
 /* ---- injury.cpp ---- */
 
-/* 0x62ed70 Injury::get_player_injury, thiscall (player), ret 4. sub esp, 0x200; push esi, edi; the call of the
- * injury update 0x62c680 at sp - 0x210 with esi this and edi the player. */
+/* 0x62ed70 Injury::get_player_injury, thiscall (player), ret 4. sub esp, 0x200; push esi, edi; the call of the injury
+ * update 0x62c680 at sp - 0x210 with esi this and edi the player. */
 uint32_t n_0062ed70(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t player)
 {
     if (!player) {                                                /* 0x62ed83 */
@@ -638,8 +558,7 @@ uint32_t n_00417c10(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t result, uin
 #define ADD_GUARD 0xae2469u
 
 /* 0x54c8e0 Date::sub_days, thiscall (out, s16 days), ret 8, by the static date 0xae24c0. sub esp, 0x10; push esi,
- * edi; [esp + 8] = sp - 0x10 set to 0; push ebx, ebp on the path of a count of 0 or more. The first call (the guard
- * bit) and a negative count run the recompiled body. */
+ * edi; [esp + 8] = sp - 0x10 set to 0; push ebx, ebp on the path of a count of 0 or more. */
 uint32_t n_0054c8e0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t out, uint32_t days)
 {
     if (!(NR8(SUB_GUARD) & 1) || (int16_t)days < 0) {             /* 0x54c8fc, 0x54c933 */
@@ -669,8 +588,7 @@ uint32_t n_0054c8e0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t out, uint32
 }
 
 /* 0x54c5b0 Date::add_days, thiscall (out, s16 days), ret 8, by the static date 0xae2420. sub esp, 0x10; push ebx,
- * esi, edi; [esp + 0xc] = sp - 0x10 set to 0; push ebp on the path of a count of 0 or more. The first call and a
- * negative count run the recompiled body. */
+ * esi, edi; [esp + 0xc] = sp - 0x10 set to 0; push ebp on the path of a count of 0 or more. */
 uint32_t n_0054c5b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t out, uint32_t days)
 {
     if (!(NR8(ADD_GUARD) & 1) || (int16_t)days < 0) {             /* 0x54c5c2, 0x54c604 */
@@ -705,9 +623,8 @@ uint32_t n_0054c5b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t out, uint32
 
 /* ---- human_manager.cpp ---- */
 
-/* 0x600e90 human_manager_get_stand_in_manager, cdecl (club): the assistant [club + 0xd3], else of the five coaches
- * at [club + 0x19f] the one with the highest current reputation (word + 0xa of [staff + 0x69]; the first of equals).
- * Pushes ebx, esi, edi. */
+/* 0x600e90 human_manager_get_stand_in_manager, cdecl (club): the assistant [club + 0xd3], else of the five coaches at
+ * [club + 0x19f] the one with the highest current reputation (word + 0xa of [staff + 0x69]; the first of equals). */
 uint32_t n_00600e90(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club)
 {
     (void)ra, (void)ecx;
@@ -757,11 +674,7 @@ uint32_t n_005fea50(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t option, uin
     return ((uint32_t)o & 0xffffff00u) | b;
 }
 
-/* 0x600a50 human_manager_is_human_club, cdecl (club, ignore_holiday, quick, manager, any). Column 5 is 2: the
- * wrapper of hot_loops.c ticks the window pump and runs an exact host copy of the common path. This does the same:
- * a club, no human manager at [club + 0xcf] for the argument (0x600a83..0x600aa5), and not a national side
- * (0x5409b0 at 0x600be6) gives 0, with the stack words of hot_loops.c; every other case runs the recompiled body
- * before anything is written. */
+/* 0x600a50 human_manager_is_human_club, cdecl (club, ignore_holiday, quick, manager, any). */
 uint32_t n_00600a50(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club, uint32_t ignore, uint32_t quick,
                     uint32_t manager, uint32_t any)
 {

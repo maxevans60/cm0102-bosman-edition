@@ -1,14 +1,4 @@
-/* Qualifying campaigns in the original's shape (0.6.2 slice 4b, open item 58; season_intl.h). Reads only the
- * competition table [0xadadfc] and the objects' year +0x40, so ctest season_part links it with its own memory.
- *
- * A save of 0.6.0 or 0.6.1 after a table end holds qualifying campaigns that its build made in the original's shape:
- * it had no edition after the table, so every gate of the 48-team World Cup qualifying (season_wcq26) and of the Euro
- * qualifying of 24 (season_intl_euroq.c format_of, season_nl_euro.c moved) was off. 0.6.2 sees the continued
- * edition, so the same gates would switch shapes in the middle of the campaign. The load repair (repair_idle) marks
- * such a running campaign: its object and its campaign year (+0x40). While the object holds that year the gates keep
- * the original's shape; the object's next campaign has another year and takes the new shape. The marks go into the
- * season part of the save (version 5, season_change.c), as the record id of the object (its slot in the table
- * [0xadadfc]) and the year, so a save of 0.6.2 reloads with them. A save without the field has no mark. */
+/* Qualifying campaigns in the original's shape (0.6.2 slice 4b, open item 58; season_intl.h). */
 
 #include "win.h"
 #include "season_intl.h"

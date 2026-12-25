@@ -1,7 +1,5 @@
-/* KERNEL32: version, process start (command line, environment, module), the heap, time, code pages,
- * libraries and the few process calls. Files are in files.c, exceptions in seh.c.
- * The values follow docs/research/2026-10-14-import-inventory.md section 1.1: the runtime is Windows
- * NT 5.1, so the CRT heap uses only HeapAlloc, HeapFree, HeapReAlloc and HeapSize. */
+/* KERNEL32: version, process start (command line, environment, module), the heap, time, code pages, libraries and the
+ * few process calls. */
 #include "win.h"
 #include "host.h"
 
@@ -97,9 +95,8 @@ RT_IMPORT(GetCommandLineA)
     rt_ret_stdcall(line, 0);
 }
 
-/* WinExec, only at Restart Game (restart_game 0x68dbc0: it starts the program again with its command line and
- * exits). The host starts it again with the arguments of this start. Without it Restart Game ended the program,
- * so that a player could not get back to the start screen to load a save (issue 279). */
+/* WinExec, only at Restart Game (restart_game 0x68dbc0: it starts the program again with its command line and exits).
+ * */
 RT_IMPORT(WinExec)
 {
     rt_ret_stdcall(host_restart() ? 33 : 2, 2);
@@ -270,15 +267,7 @@ RT_IMPORT(TerminateProcess)
     exit((int)code);
 }
 
-/* Time. FILETIME counts 100 ns from 1601-01-01. The Unix epoch is 11644473600 s later.
- *
- * Test runs only: RECOMP_FIXED_CLOCK=1 makes the clocks repeatable, so that two runs with the same
- * -seed and the same script give the same saved game. The original reads the date and time of day
- * (GetLocalTime and GetSystemTime, through time()) to seed rand() at 0x696d51 and for timers. With
- * the variable, these give 2001-07-14 12:00:00 UTC in every call, with a time zone offset of 0. The
- * millisecond clock (GetSystemTimeAsFileTime, 0x947299) must still move, because the holiday hold
- * (0x76224c) waits for it. It starts at the same date and counts the real time since the program
- * started. Without the variable, every clock is the clock of the host. */
+/* Time. */
 #define FIXED_CLOCK_UNIX 995112000ull      /* 2001-07-14 12:00:00 UTC */
 static int fixed_clock = -1;
 static uint64_t fixed_clock_start_us;

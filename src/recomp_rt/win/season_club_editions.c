@@ -1,5 +1,4 @@
-/* The editions of the club cups of the rules table (0.6.2 slice 9a): season_club_editions.h. The date reader and the
- * edition of a row come from season_club_cups.c (0.6.0 part 26c), unchanged. */
+/* The editions of the club cups of the rules table (0.6.2 slice 9a): season_club_editions.h. */
 #include "season_club_editions.h"
 #include "season_uefa_days.h"
 
@@ -24,9 +23,8 @@ typedef struct { int day, month, year; } Day;
 
 static int day_key(Day d) { return d.year * 400 + d.month * 32 + d.day; }
 
-/* The dates of a text part: each "<day>" with its own month, or followed by "and", "-" or an en dash and another
- * day; a missing month or year comes from the next date that has one. Returns the first and last date, 0 when
- * none. Numbers of other meaning (club counts, "2007 J.League Cup") have no month after them and are not days. */
+/* The dates of a text part: each "<day>" with its own month, or followed by "and", "-" or an en dash and another day;
+ * a missing month or year comes from the next date that has one. */
 static int text_dates(const char *t, size_t len, int default_year, Day *first, Day *last, int *open_end)
 {
     *open_end = 0;
@@ -144,7 +142,7 @@ static int edition_of_part(const SeasonClubCup *k, const SeasonRule *r, int i, i
     Day a, b;
     int open_end;
     if (!text_dates(t, len, default_year, &a, &b, &open_end)) return 0;
-    /* A late edition (the Sudamericana of 2020, final 23 January 2021) plays at the normal time (Q277): its final on
+    /* A late edition (the Sudamericana of 2020, final 23 January 2021) plays at the normal time: its final on
      * 20 December, so the edition ends before the entry's update day of 10 January and its season start runs. */
     if (k->calendar && b.year > a.year) b = (Day){20, 12, a.year};
     e->year = a.year;
@@ -316,15 +314,12 @@ static int meets_fifa_day(int y, int doy)
 
 int season_club_meets_duty(int y, int doy) { return meets_fifa_day(y, doy) || meets_fifa_day(y, doy + 1); }
 
-
 int season_club_plan_rounds(const char *comp, const SeasonClubEdition *e, int n, SeasonClubRound *r)
 {
     int count = 0;
     int last = e->last + (e->last_year > e->year ? 365 + season_club_is_leap(e->year) : 0);
     if (!strcmp(comp, "fifa_intercontinental_cup") && n == 6) {
-        /* Club list: OFC, AFC, CAF, CONMEBOL, CONCACAF, UEFA (pick_intercontinental). The play-off of OFC and AFC,
-         * then the African-Asian-Pacific Cup and the Derby of the Americas with CAF, CONMEBOL and CONCACAF new
-         * (the play-off winner takes the empty slot), the Challenger Cup, the final with UEFA new. */
+        /* Club list. */
         int span = last - e->first;
         r[count++] = (SeasonClubRound){0x14, 2, 1, 2, 0, 1, e->first};
         r[count++] = (SeasonClubRound){0x78, 4, 2, 3, 2, 1, e->first + span / 3};
@@ -334,14 +329,7 @@ int season_club_plan_rounds(const char *comp, const SeasonClubEdition *e, int n,
         count = season_club_plan_knockout(e, n, r);
     }
     /* Open item 95: the players of a club are on duty from the day before their side's match to the day after
-     * (NationalTeams::get_international_duty_club 0x7757d0), so a match next to a FIFA day loses them. The original
-     * adds a linked Under 21 or 'B' match on the day before each senior national match that is not a tournament
-     * match, between nations of reputation above 2499 (ReserveComp::add_b_or_under21_fixture 0x7e6720, called from add_fixture 0x5aa680 at 0x5aab09), so the
-     * players of those sides are on duty from two days before the FIFA day (open item 163: the Copa Sudamericana
-     * of 8 August 2011, two days before the FIFA day of 10 August, lost 3 players of 12 de Octubre to Paraguay's
-     * Under 21 match with Cameroon on 9 August). season_club_meets_duty holds both. Each round
-     * (both legs) takes the nearest day that meets none, at most 21 days either way, the later one first, and never
-     * before the round before it and its draw, nor before the first day. With no such day it keeps its day. */
+     * (NationalTeams::get_international_duty_club 0x7757d0), so a match next to a FIFA day loses them. */
     int after = e->first;                       /* round 0 never before the edition's first day */
     for (int i = 0; i < count; i++) {
         int gap = season_club_second_leg(e, &r[i], count), want = r[i].match < after ? after : r[i].match, m = want;

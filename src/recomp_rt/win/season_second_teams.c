@@ -1,14 +1,4 @@
-/* Second teams: shared code of the nation rules (open items 111 and 114 to 122). See season_second_teams.h.
- *
- * How the original sets the places: League::update_positions_and_status 0x684cd0 (vtable +0x94) sorts the table
- * (0x6827d0 at 0x684d18), gives each position a zone from the places +0xbe..+0xc1 and sets a row's status (+0x37)
- * when the row can no longer leave its zone: 5 the title, 0 promotion, 1 the play-off, 3 relegation. A row of status
- * 0xfc is no part of the zones from the top (0x684dea..0x684df4, 0x684e46..0x684e53) and gets neither the title,
- * promotion nor the play-off (0x68512e..0x685137, 0x68517f..0x68518b), so the next row takes its place; in the zone
- * of relegation it gets 3 (0x68525e). This is the original's own mark for a B side whose senior side plays above
- * (set at 0x5dd942 for Germany, through club_get_linked_b_team 0x540a50). The chain 0x689c20 walks the leagues
- * below (+0x20) and calls league_promote_and_relegate 0x689c80 for each pair (0x689c60), which moves the rows of
- * status 0 or 5 of the lower table up and the rows of status 3 of the upper table down. */
+/* Second teams: shared code of the nation rules (open items 111 and 114 to 122). */
 #include "win.h"
 #include "season_second_teams.h"
 #include "season_level_ties.h"

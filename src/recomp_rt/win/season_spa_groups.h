@@ -7,8 +7,8 @@
 #define SPA_GROUPS 5                    /* the groups of the season */
 #define SPA_GROUPS_REAL 102             /* the clubs of the real season */
 
-/* A real club of the season (season_spa_groups_table.c): its group (0 to 4), its subgroup (0 A, 1 B) and the long names
- * that a database gives it, with "|" between them (Windows-1252, the text of the data files). */
+/* A real club of the season (season_spa_groups_table.c): its group (0 to 4), its subgroup (0 A, 1 B) and the long
+ * names that a database gives it, with "|" between them (Windows-1252, the text of the data files). */
 typedef struct {
     signed char group, sub;
     const char *names;

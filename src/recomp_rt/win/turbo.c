@@ -1,64 +1,4 @@
-/* The test turbo RECOMP_TURBO=<level> (test only, never a game option). Read once, off by default. Off, every hook
- * below runs the original at once, so the game is the same (Q152). On, the AI transfer market of the day loop does
- * less work, so a long test run reaches its years sooner. The game is not the same: the market keeps moving, but
- * each club looks for players on fewer days. A test aid like RECOMP_TIER_A (tier_a.c).
- *
- * Why the market. A profile of 60 game days from July 2002 with all nations (run-logs/speed-bench) gave
- * Shortlist_Manager::fill_shortlist_slot 0x83f3a0 72% of the main thread. The day loop's calls of
- * update_club_shortlist 0x83a730 (at 0x5cdd15) and make_club_bids 0x84a020 (at 0x5cdd6d) held 51% and 23%; they
- * reach 0x83f3a0 through allocate_transfer_budget 0x83b6e0 and update_staff_status 0x843e10.
- *
- * The club loop of the day loop, 0x5cdc4e..0x5cdd83 (only when the flag 0x9cd1f8 is set and 0xae2c88 is clear). For
- * each club in the random order of [0xae2d1c] with a nation (+0x53, 0x5cdcb4), with ebx the Shortlist_Manager
- * ([[0xde1f54] + 0x856], 0x5cdc70) and ebp the club's 9-byte row of [ebx + 0xdc] (index the club id +0, 0x5cdcc3):
- * - the counter byte row+8 goes up by one to at most 200 (0x5cdcce..0x5cdcd7);
- * - count_slots_with_bids 0x844540 (club, -1) at 0x5cdcdf. update_club_shortlist runs at once when it gives 0 and
- *   the state byte row+4 is 2 (0x5cdce4..0x5cdcec), else when the counter is above 30 + random(70) and random(5)
- *   is 0 (0x5cdcee..0x5cdd10);
- * - make_club_bids runs every day for a club of a nation with no loaded leagues (nation +0x11c clear, 0x5cdd1d)
- *   and a reputation (+0x80) above 0x186a (0x5cdd27), and for a club of a loaded nation whose division (+0x57) is
- *   not the one of [0x9cf764] (0x5cdd46..0x5cdd56). Every other club bids on one day in 7, when the day's
- *   random(2) [esp+0x34] (0x5cdc76) plus the club's index is a multiple of 7 (0x5cdd32..0x5cdd42).
- *
- * Level 1: each club runs its market work on one day in TURBO_EVERY, its own turbo day, when the club id plus the
- * game day is a multiple of TURBO_EVERY. The ids spread the clubs over the days, so the market moves every day.
- * - make_club_bids from 0x5cdd6d runs only on the club's turbo day for a club that bids every day. A club that
- *   bids on one day in 7 already keeps the original's days.
- * - update_club_shortlist from 0x5cdd15 on another day is skipped, and the club is marked. On its turbo day a
- *   marked club runs it once, from the hook of 0x844540 at 0x5cdcdf, before the original's count. So a club runs
- *   it at most once in TURBO_EVERY days, and only after a day on which the original would have run it.
- * The marks live in this program only: a load starts with none.
- *
- * Level 2: level 1 plus a cap of TURBO_CAP rows on each position list that fill_shortlist_slot reads for one slot
- * (see the cap below).
- *
- * Level 3: level 2 plus three steps on the next hot spots of a level 2 profile (three samples of 30 s in August 2002):
- * the offers of an available player go only to the clubs whose turbo day it is (0x842e10 from 0x842c00), the
- * background matches 0x84be20 run on one day in TURBO_EVERY, and a staff slot sees TURBO_CAP rows of its list
- * (0x669340 at 0x83f40a). Each step is cited where its code is. 60 days, each against a turbo-off game at the same
- * time (a loaded machine): level 2 0.48 of the time with 56% of the transfers, the offers step 0.43, with the
- * background matches 0.35, with the staff window 0.29 with 51% of the transfers. A season from July 2002: level 3
- * took 832 s against 3,344 s (0.25) with 5,494 transfers against 10,021 (55%), no box. Team selection (MATCH_MAN::pick_team
- * 0x6dbc50, 14% of a level 2 day) has no turbo step: its scoring 0x6e2f20 takes 14 arguments, and a reused selection
- * would need the checks of season_pick_rotation.c again.
- *
- * Level 4 (on claude/speed-all): level 3 plus no background matches, a cap of TURBO_CAP4 rows, and the Tier A
- * instant result for a simulated match. 60 days against level 3 at the same time: no background matches 0.95; the
- * instant result 0.94 of the run without it; all three 0.87 with 45% of the transfers of turbo-off (the cap of 256
- * took them to 38%, under the floor of 40%). Not kept: a sort of the position lists on one day in 7 (no gain); the favoured
- * team mate 0x548da0 of the daily staff pass 0x5ce2d0 on one day in 7 (no gain); and a skip of the rest of the staff
- * pass body (0x5ce4b6 to the next row at 0x5d5864) on six days in seven, which gained 13% but broke the game: an MLS
- * All-Star game with too few players (usa_mls_all_stars.cpp 476) and a ban (discipline.cpp 608) in the next season.
- * The body holds the AI contract offers (0x4cda70 at 0x5d19d7 and five more) and daily discipline work.
- * A season from July 2002: level 4 took 414 s against 484 s for level 3 (0.86), with 5,315 transfers (53% of
- * turbo-off), no box. A sort of the position lists on one day in 7 gained nothing and is not kept.
- *
- * Measured (run-logs/speed-turbo, 60 game days from the save of July 2002 with all nations, four games at once, the
- * same program with the turbo off as the reference): level 1 took 0.76 of the time with 77% of the transfers
- * (finalise_transfer 0x8c9390), level 2 0.62 with 55%. Variants not kept: level 1 with no marks (a skipped update is
- * lost) 0.60 with 54%; a cap that shows the 48 most valuable rows the budget pays for 0.55 with 38%, and 256 of them
- * 0.52 with 47%; a random window of 256 rows 0.59 with 45%. After level 2 with the cap of 48 the market was a quarter of
- * a day: matches (0x6b4360) 21%, background matches (0x84be20) 15% and the daily staff pass (0x5ce2d0) 15%. */
+/* The test turbo RECOMP_TURBO=<level> (test only, never a game option). */
 #include "shortlist_marks.h"
 #include "win.h"
 #include "native.h"
@@ -87,8 +27,7 @@ int turbo_level(void)
     return level;
 }
 
-/* The steps of levels 3 (bits below 0x10) and 4. Each step was measured on its own with a mask while it was built
- * (run-logs/speed-turbo and speed-turbo4). */
+/* The steps of levels 3 (bits below 0x10) and 4. */
 static int step_on(int bit) { return turbo_level() >= (bit < 0x10 ? 3 : bit < 0x400 ? 4 : bit < 0x800 ? 5 : 6); }
 
 static int in_play(void) { return turbo_level() && !tier_a() && rd32(g_mem, GAME_MADE) != 0; }
@@ -164,9 +103,7 @@ int turbo_skip_bids(uint32_t club)
     return 1;
 }
 
-/* count_slots_with_bids 0x844540, thiscall (club, slot kind), ret 8. From the club loop (0x5cdcdf) on the club's
- * turbo day, a marked club first runs update_club_shortlist (thiscall (club), ret 4, ecx the same Shortlist_Manager
- * as at 0x5cdd13). */
+/* count_slots_with_bids 0x844540, thiscall (club, slot kind), ret 8. */
 void o_00844540(void);
 
 RT_WRAP(00844540, turbo_count_slots_with_bids)
@@ -191,25 +128,7 @@ RT_WRAP(00844540, turbo_count_slots_with_bids)
     NATIVE_OR(00844540);
 }
 
-/* Level 2: the cap. fill_shortlist_slot 0x83f3a0 (thiscall (slot, club, excluded), ret 0xc) looks at every row of
- * the position lists of the slot's positions, from bl to [esp+0xe] (0x83f9da..0x840aad), and keeps the best
- * candidate; it never stops early. The lists of the Shortlist_Manager (this, ecx): 16 positions, list pointers
- * +0x18 (rows for a transfer) and +0x58 (rows for a loan), one row count for both at +0x98 (read at 0x83f9e4,
- * 0x83f9fc). The transfer or loan choice is [esp+0x33]: the slot's bit 0 of +0x24 for a player slot (type +0 0xb,
- * 0x83f8f7..0x83f90c). A row is 12 bytes: the staff index +0, +4, a key +8. sort_position_lists 0x83a780 sorts each
- * list by +8, then +4 (the compare 0x83b670, sorts at 0x83a994 and 0x83a9ad); in a transfer list +8 is the value of
- * the player (his asking price +0x52, 0x83a819, or 0 with no contract, 0x83a886). A transfer row whose value times
- * [0x968de8] is above the slot's budget +7 is passed over (0x83fb97..0x83fbad), so in a sorted list all rows past the
- * last one the club can pay for are passed over. In August 2002 a list held about 10,600 rows.
- * The cap shows fill_shortlist_slot a window of each list for one slot: for a transfer TURBO_CAP rows in a row,
- * from a random start, of the rows that the budget pays for (the rows past them it passes over in any case), for a
- * loan the first TURBO_CAP rows
- * (the lowest keys: -1000 for a player listed for loan, 0x83a920). The window is set when the slot's position index
- * is known, at the call of shortlist_position_mask_to_index 0x83bd00 at 0x83f8c2, which is made only for a player
- * slot. Every call of fill_shortlist_slot comes from allocate_transfer_budget 0x83b6e0 (the one call 0x83bab7) or
- * from itself (0x840d46, the retry for a loan), so the wrap of 0x83b6e0 keeps the 48 words at its start and puts them
- * back at its end. The lists are then the same as before for every other reader (the build 0x839e60, the sort
- * 0x83a780 and the save, 0x83ad83). */
+/* Level 2. */
 #define TURBO_CAP 1024
 #define TURBO_CAP4 512                      /* level 4 */
 #define LIST_WORDS 48                       /* +0x18..+0xd4: 16 transfer lists, 16 loan lists, 16 counts */
@@ -225,10 +144,8 @@ static uint64_t rng_next(void)
     return z ^ (z >> 31);
 }
 
-/* The window of one list of n rows (12 bytes each, the key +8 sorted from low to high): its first row, and in *hi
- * the row after its last. A transfer list: the rows whose key times k is not above the budget, the rows from 0 to
- * the first one above (0x83fb97..0x83fbad passes over the rest), and of these TURBO_CAP in a row from a random
- * start r. A loan list: its first TURBO_CAP rows. */
+/* The window of one list of n rows (12 bytes each, the key +8 sorted from low to high): its first row, and in *hi the
+ * row after its last. */
 uint32_t turbo_window(const uint8_t *rows, uint32_t n, int loan, double k, double budget, uint64_t r, uint32_t cap,
                       uint32_t *hi)
 {
@@ -252,13 +169,10 @@ uint32_t turbo_window(const uint8_t *rows, uint32_t n, int loan, double k, doubl
     return lo;
 }
 
-
 static uint32_t cap_now(void) { return step_on(0x80) ? TURBO_CAP4 : TURBO_CAP; }
 
 static int depth;                           /* the calls of 0x83b6e0 open now */
-static uint32_t whole[LIST_WORDS];          /* the 48 words at the start of the outermost one: the whole lists. A
-                                               window is cut from these, as an inner call (0x843e10 at 0x83f968,
-                                               the retry at 0x840d46) starts with the window of the outer slot */
+static uint32_t whole[LIST_WORDS];          /* the 48 words at the start of the outermost one: the whole lists. */
 
 void o_0083b6e0(void);
 
@@ -297,9 +211,7 @@ RT_WRAP(0083bd00, turbo_position_index)
     NATIVE_OR(0083bd00);
 }
 
-/* The self-test of turbo_window (RECOMP_QSORT_TEST, crt.c, the ctest qsort6): sorted lists of 0 to 3,000 rows with
- * equal, negative and zero keys and budgets equal to a key, against a count of the rows one by one; the staff
- * window with no cut by value; and the turbo days of the clubs over 70 days. Returns 1 when one differs. */
+/* The self-test of turbo_window. */
 int rt_turbo_skip_staff_block(uint32_t id);
 
 int turbo_self_test(void)
@@ -379,13 +291,7 @@ int turbo_self_test(void)
     return fails != 0;
 }
 
-/* Level 3, step 1: the offers of an available player to the clubs. add_player_to_club_shortlists 0x842c00
- * (thiscall (player, flag), ret 8) goes through every club in the random order of [0xae2d1c] (0x842d84..0x842df5)
- * and calls try_add_player_to_club_shortlist 0x842e10 (thiscall (player, club, position mask), ret 0xc, at 0x842dd4)
- * for each club that is not a national side (0x53b900) and is not his own (+0x39), until 5 clubs took him (the count
- * [esp+0x28] goes up when eax is not 0, 0x842ddd; it stops at 5, 0x842dae). In the profile of level 2 these calls
- * were about a fifth of a game day (the daily staff pass 0x5ce2d0 calls 0x842c00 at 0x5cfaf6 and 0x5d585f). At
- * level 3 only the clubs whose turbo day it is look at him: a skipped call gives 0, "not taken". */
+/* Level 3, step 1. */
 void o_00842e10(void);
 
 RT_WRAP(00842e10, turbo_try_add_to_shortlist)
@@ -401,23 +307,13 @@ RT_WRAP(00842e10, turbo_try_add_to_shortlist)
     NATIVE_OR(00842e10);
 }
 
-/* Level 3, step 2: background matches. SimulatedStats::play_daily_matches 0x84be20 (thiscall, no arguments, called
- * at 0x5cdac9) draws random pairs of its clubs (0x84be93..0x84bf31) and writes player stats of clubs with no loaded
- * league; it writes no fixture, table or history row (tier_a.c, which skips it in a Tier A run). It keeps no date of
- * its last run, so a skipped day is not played later. At level 3 it runs on one game day in TURBO_EVERY. The wrap is
- * in tier_a.c. */
+/* Level 3, step 2: background matches. */
 int turbo_skip_background(void)
 {
     return step_on(2) && in_play() && (step_on(0x40) || game_day() % TURBO_EVERY != 0);
 }
 
-/* Level 3, step 3: the cap for a staff slot (not a player, type +0 not 0xb). fill_shortlist_slot reads only list 15
- * for it ([esp+0xf] = 0xf at 0x83f8cf, the end the same at 0x83f9b6) with the transfer pointer (+0x18, [esp+0x33]
- * clear, 0x83f90c), and for each row it calls get_contract 0x4cf5a0 and days_to_end_date 0x85fa00 (0x83fbdf..
- * 0x83fc34); it has no cut by value. In the profile of level 2, days_to_end_date was 27% of fill_shortlist_slot.
- * The window: TURBO_CAP rows in a row from a random start. It is set at the slot's first call,
- * key_nation_index_of_nation 0x669340 at 0x83f40a (cdecl, every slot with a nation), with the this of 0x83f3a0
- * from its [esp+0x10] (0x83f3c4), as the level 2 window, and the wrap of 0x83b6e0 puts the lists back. */
+/* Level 3, step 3. */
 void o_00669340(void);
 
 RT_WRAP(00669340, turbo_staff_slot_window)
@@ -436,38 +332,13 @@ RT_WRAP(00669340, turbo_staff_slot_window)
     o_00669340();
 }
 
-/* Level 4, step 3: instant results. CM3_MATCH_ENGINE::quick_simulate_match 0x6beeb0 (thiscall, its one caller
- * run_match_steps 0x6b98c0 at 0x6b98d7) plays a match the game simulates: about a tenth of a level 4 day before this
- * step. At level 4 its wrap in tier_a.c writes the Tier A instant result instead (the score from the two sides'
- * reputations, with the original's rules for extra time, away goals and penalties, cited there). The result apply
- * 0x6b5f00 then updates the table and the cup tie as before, so every fixture gets a result. No scorers, cards,
- * injuries or ratings of the match. The team selection before it (init_match 0x6b7f20) is not changed. */
+/* Level 4, step 3: instant results. */
 int turbo_instant_result(void)
 {
     return step_on(0x200) && in_play();
 }
 
-/* Level 5 (level 4b): level 4 plus three blocks of the daily staff pass body on the staff member's turbo day only.
- * The body (0x5ce4b6..0x5d5864, per staff row) was split by the addresses that every path from its start to its end
- * passes (a script over its control flow, run-logs/speed-turbo4/analysis/sections.py), and timed with marks before
- * instructions (analysis/marks.py): over 20 days at level 4 the body took about 3 s of 35 s of play, in four parts:
- * 0x5ce4b6..0x5cf584 1.0 s (block A), the player part 0x5d377a..0x5d5864 0.8 s (blocks D and E), 0x5cfa64..0x5cfd65
- * 0.7 s (the offer of a player to the clubs, 0x842c00 at 0x5cfaf6, on a roll of 1 in 20 at 0x5cfac6: market work, not
- * skipped) and the rest of 0x5cf584..0x5d377a 0.5 s, which holds the AI contract offers (0x4cda70 at 0x5d19d7,
- * 0x5d1a1f, 0x5d1cc8, 0x5d1cfa, 0x5d1dc5, 0x5d1e03) and is not skipped. No call of the body is a discipline or ban
- * function. Each skip uses a branch of the original that skips the same block (turbo_steps.py), so the state after
- * it is one the original makes:
- * - A, 0x5ce4e7..0x5cf391, run when the byte +0xa of the staff's static row is below 50 (jae 0x5cf391 at 0x5ce4e1):
- *   rolls of utils_random 0x90cfc0 (95 calls) for form and morale moods, a training report (news_post_training_report),
- *   a disliked team mate (staff_add_disliked_staff). Random daily moods: on one day in seven they come less often.
- * - D, 0x5d379e..0x5d38f9, a player with a club (je 0x5d38f9 at 0x5d3798 when edi is 0): a roll (0x5d3816) for an
- *   injury in training (0x62c510, 0x62bd10) when he is fit and not on national duty (0x7757d0). Fewer such injuries.
- * - E, 0x5d578d..0x5d5864, the end of a player's row: a roll (0x5d5792, 0x5d581a, 0x5d5826) to offer him to the clubs
- *   (0x842c00 at 0x5d585f). The original ends the row at 0x5d5864 from 0x5d5838, 0x5d583f and 0x5d584d, with ebp the
- *   staff row from [esp+0x6c].
- * The player part's training (0x5d393e..0x5d578d) runs only on a player's three days of the year (0x5d38f9..0x5d3938)
- * and is not changed. Measured against level 4 at the same time: 60 days 0.98; a season from July 2002 308 s against
- * 314 s (0.98) with 5,398 transfers against 5,315, no box; the soak 2025 to 2026/27 passed. */
+/* Level 5 (level 4b): level 4 plus three blocks of the daily staff pass body on the staff member's turbo day only. */
 static long n_block_skip;
 
 int rt_turbo_skip_staff_block(uint32_t id)
@@ -477,21 +348,8 @@ int rt_turbo_skip_staff_block(uint32_t id)
     return 1;
 }
 
-/* Level 6 (on claude/speed-all): level 5 plus the two steps below. Profiles of level 5 (60 game days from the saves
- * of July 2002, November 2002 and March 2003, run-logs/speed-turbo6) put the contract pass 0x4c7ac0 at 10%, 18% and
- * 35% of a day, nine tenths of it in the offers of add_player_to_club_shortlists 0x842c00 in March, and the sort of
- * the position lists at 9%. Measured against level 5 at the same time: 60 days from March 0.79 with the offers loop
- * and the sort, 0.73 with the cap of OFFER_CLUBS too (transfers 276 against 284); from July 0.97. A season from July
- * 2002: 472 s against 654 s (0.72), 4,286 transfers against 5,315 (43% of turbo-off), no box; the soak 2025 to
- * 2026/27 passed. Not kept: the favoured team mate 0x548da0 on one day in 7 (no gain, twice). */
-/* Level 6, step 1: the offers loop. add_player_to_club_shortlists 0x842c00 (cited at level 3) goes through all the
- * clubs of the random order [0xae2d1c], [0xae235c] of them (0x842d84..0x842df5), and calls is_national_team 0x53b900
- * for each before the level 3 test of try_add_player_to_club_shortlist 0x842e10. At level 6 the loop sees only the
- * clubs whose turbo day it is, in the same order: the wrap of 0x842c00 (tier_a.c) points [0xae2d1c] at a list of them
- * and [0xae235c] at its length for the call, and puts both back after it. try_add_player_to_club_shortlist
- * (0x842e10..0x84312b) reads neither. Of those clubs the loop sees OFFER_CLUBS in a row of the list from a random
- * start (the list is in the random order of the day). In March the contract pass 0x4c7ac0 spends nine tenths of its
- * time in these offers (a level 5 profile from the save of March 2003: the contract pass 35% of a day). */
+/* Level 6 (on claude/speed-all): level 5 plus the two steps below. */
+/* Level 6, step 1. */
 #define OFFER_CLUBS 128u
 static uint32_t offer_list, offer_cap, offer_n, offer_part;
 static int offer_day = -1, offer_on;
@@ -547,9 +405,7 @@ void turbo_offers_restore(void)
     offer_on = 0;
 }
 
-/* Level 6, step 2: the sort of the position lists (sort_position_lists 0x83a780, called each day at 0x5cda56) on the
- * day of a build (0x839e60 at 0x5cda46) and on one game day in TURBO_EVERY. The keys +8 change only in the sort, so
- * the lists stay sorted for the window. The wraps are in tier_a.c. */
+/* Level 6, step 2. */
 static int built_day = -1;
 
 void turbo_note_build(void)

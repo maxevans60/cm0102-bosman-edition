@@ -1,7 +1,6 @@
 /* The plans of the Greek play-offs and play-outs (0.7.4 slice 14, items P27, P50 to P52; spec
- * docs/specs/2026-12-01-release-0.7.4-spec.md; the forms and sources in docs/research/2026-12-02-greece-croatia.md).
- * Pure functions: no game memory, so tests/seasons/test_season_gre_cro_po.c runs them alone. The runtime is
- * season_gre_po.c. */
+ * the research notes; the forms and sources in the research notes).
+ * */
 #ifndef RECOMP_SEASON_GRE_PO_PLAN_H
 #define RECOMP_SEASON_GRE_PO_PLAN_H
 
@@ -15,8 +14,7 @@ typedef enum {
 } GrePoForm;
 
 /* The form of a season (the start year of its rules row) of gre_prm or gre_second whose row has this playoffs text
- * (NULL counts as empty). A row whose text no longer holds the form's words has no form, so the format-row check
- * shows a changed row. */
+ * (NULL counts as empty). */
 GrePoForm season_gre_po_form(const char *file, int season, const char *playoffs_text);
 
 #define GRE_PO_GROUPS 2
@@ -65,8 +63,8 @@ void season_gre_po_relegation_start(const int *points, int n, int *start);
 /* The days from today to the last of the weekly rounds of a group of n clubs that meet twice, at most. */
 int season_gre_po_group_days(int n);
 
-/* The days that the second stage of a form takes after the last round of the groups (weekly rounds, the first at
- * most 8 days after today, then the tie): 0 when the class's dates leave room (only 2013/14 and 2014/15 need a cut). */
+/* The days that the second stage of a form takes after the last round of the groups (weekly rounds, the first at most
+ * 8 days after today, then the tie): 0 when the class's dates leave room (only 2013/14 and 2014/15 need a cut). */
 int season_gre_po_need_days(GrePoForm f);
 
 /* The tie of the two divisions in a season of one group of the second tier (season_playoffs.c): 1 with its legs (1 or

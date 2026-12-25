@@ -1,12 +1,4 @@
-/* Test of the tie rules table (0.7.4 slice 7, issues 223 and 224; src/recomp_rt/win/season_tie_rules.c).
- *
- * The checks: the golden goal of the Champions League by season (golden goal to 2001/02, silver goal in 2002/03 and
- * 2003/04, none from 2004/05), the IFAB end of 2004 for a competition with no row of its own and for one whose own
- * row says golden before it, no rule before 2004 for a competition with no row; the away goals rule of the Belgian
- * Cup (on to 2020/21, off from 2021/22) and of the Copa Libertadores (off, on from the 2005 edition, off from 2022, each held as the year before);
- * the bench and substitutes of the Belgian Cup in 2026/27 (5 and 12, before the clamp of the substitutes rule) and a
- * count that an unknown row carries; and the flag words of a round after the rules (golden goal bit 0x80, no away
- * goals bit 0x4, League Cup bit 0x4000, a single match that keeps its away goals bits). */
+/* Test of the tie rules table (0.7.4 slice 7, issues 223 and 224; src/recomp_rt/win/season_tie_rules.c). */
 #include "season_tie_rules.h"
 
 #include <stdio.h>

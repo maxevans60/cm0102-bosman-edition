@@ -1,72 +1,4 @@
-/* Sweden: no second team or combined team goes up into the Second Division (open item 244, 0.7.2).
- *
- * The real rule. SvFF Tävlingsbestämmelser, 2 kap. 16 §: "Endast representationslag får delta i förbundsserierna
- * eller i kval till förbundsserierna" (a representationslag is a club's senior A team), and 15 §: combined teams
- * ("kombinerade lag") take no part in the förbundstävlingar. The förbundsserier are Allsvenskan to Division 3 for
- * men, so they hold all three divisions that the game plays. Sources, read on 14 November 2026 (notes:
- * run-logs/0.7.2-nor-b/research-swe.md, outside the repo):
- * - TB 2026 (svenskfotboll.se, tb-2026-v2-202603242.pdf), TB 2024 (tb-2024-v1-231207.pdf), TB 2023 (Stockholm copy)
- *   and TB 2022 (lawinsider copy, in force from 26 November 2021): 2 kap. 15 § and 16 § as above;
- * - TB 2016 (Västerbotten copy, in force from 27 November 2015): 10.3, the same sentence;
- * - TB 2010 (club copy on laget.se, in force from 28 November 2009): 10.2 names the förbundsserier "förbundsserier för
- *   representationslag", 10.3 bars combined teams from them and from the district level that qualifies for them.
- * So the rule holds in the Swedish seasons 2010 and 2016 onwards (the text of 2026 is the latest; later seasons keep
- * it). For 2001 to 2009 and 2011 to 2015 no text was found: I don't know, and the game keeps the original's
- * behaviour in those seasons. The rules name no club that takes a barred place, so the next club of the original's
- * list takes it. Örebro Ungdom, Helsingborgs IF Akademi, Umeå FC Akademi and IF Karlstad Fotbollutveckling are
- * clubs of their own (Örebro SK Ungdom is "a separate legal entity", en.wikipedia; HIF Akademi was Ramlösa Södra FF),
- * so 16 § does not touch them and this file leaves them alone.
- *
- * The original. The Second Division (SweSecond, the extra division of Sweden) is played only with the extra
- * division flag. SwePrm's constructor 0x88fb10 puts every Swedish club outside the top two divisions and the six
- * group records (0x9cf5f4..0x9cf608) in the Lower Division [0x9cf6ac]. SweSecond::create_relegation_play_off_stage
- * 0x892bb0 (thiscall, this the Second Division league, the North group) lists the clubs of nation [0x9cf4a8]
- * (club +0x53, 0x892c59..0x892c63) whose division (club +0x57) is the Lower Division (0x892c4f..0x892c57; a club with
- * no division is not listed, 0x892c4b), sorts and shuffles 24 of them by reputation (0x4afbd0 at 0x892d11), keeps the
- * first 12 at league +0xee (0x892d19..0x892d39) and puts the next 12 in the relegation play-off, stage 6 (0x522e00 at
- * 0x892e23, [league +0xc] +0x18 at 0x892e3a), with a row of status 2 of each group (0x892d54..0x892dc0). At the
- * season start SwePrm 0x8905f0 calls 0x890b40 (at 0x89061d; 0x890980 when the Second Division is not played, which
- * takes no Lower Division club). 0x890b40 moves the winners of stage 6 that are not in the Second Division up
- * (0x6830b0 at 0x890b8c), the rows of status 3 of the six groups down to the Lower Division (0x6831a0 at 0x890bfb)
- * and the 12 clubs of +0xee up (0x6830b0 at 0x890c51). From the groups the play-off of stage 5 leads to Superettan.
- * The original's own 0xfc marks of the groups (0x8922d4 in 0x8921b0, 0x8929de in 0x892670) follow
- * club_get_linked_b_team 0x540a50 (0x8922a8, 0x8929be), which holds pairs of Spain, Germany and Portugal only, so
- * they never mark a Swedish club. Nothing tests a Swedish second team.
- *
- * The data. Over the 49 season databases the Swedish second and combined teams are Friska Viljor FC Lag 2 (23
- * databases, October 2003 to March 2013 and the 3.9.60, 3.9.65 and 3.9.68 originals), Friska Viljor FC 2/Arnäs IF
- * (30) and Gävle GIK/Sätra 2 (October 2017 to March 2019), all in the Lower Division. No Swedish first team has a
- * second-team name.
- *
- * The fix (season games, season_game_changes; the rule year through season_rule_year, so with changing rules off
- * the rule of the start year holds in every season):
- * - In the wrap of 0x892bb0, a barred club (below) of the Lower Division reads as having no division for the call, so
- *   it is no part of the list and the next club by reputation takes its place; then it gets its division back. The
- *   rule of the season played (league +0x40, read at 0x892e00) holds, as the play-off is played in it.
- * - Before League::update_positions_and_status 0x684cd0 of each group (the league and [league +0xc][0..4]), a barred
- *   row gets 0xfc (season_second_teams.c st_mark), so it takes no place of promotion or of the play-off to Superettan.
- * - Old saves (a game of an older build can hold a barred club in a group): in the wrap of 0x890b40, when the rule of
- *   the season that starts bars it, each barred row of a group gets status 3, so 0x890b40 sends it down to the Lower
- *   Division, and the best placed club of status 3 of the same group gets 0xff and stays up, so the group keeps its
- *   size. A group with no such club loses one club (swe_second_groups.c takes a group of fewer clubs; logged).
- *   Not handled: a barred club in Superettan or Allsvenskan (an older build had to take it through both the pick and
- *   the play-off of stage 5).
- * - The club moves of a new game (season_clubs.c) put no barred club in Allsvenskan [0x9cf5ec], Superettan
- *   [0x9cf5f0], the Second Division [0x9cf7c8] or its six group records (season_swe_barred, through
- *   season_second_barred), when the rule of the start year bars it.
- * A barred club: nation Sweden and a second-team name (season_clubs_reserve_name: a last word 2, II or B and the other
- * reserve forms), or a name of the COMBINED table. Its first team (for the log and the names check only, as the rule
- * bars every second team): a pair of the PAIRS table, else the Swedish club named as the second team less its last
- * word (case aside). Every case of the 49 databases finds one this way (run-logs/0.7.2-nor-b/swe/names_check.py).
- *
- * The 3.9.68 base game (start 2001, changing rules off) is unchanged: season_game_changes is 0. Switches:
- * RECOMP_SWE_SECOND=off (test switch) keeps the original. RECOMP_SWE_SECOND_LOG=1 logs the clubs held out, the picks,
- * the clubs that go up and down, and a count of the barred clubs of the Second Division at each season start.
- * RECOMP_TEST_SWE_SECOND_REP=1 (tests only) gives each barred club of the Lower Division the highest reputation before
- * 0x892bb0, so the original would pick it. RECOMP_TEST_SWE_SECOND_OLD=<n> (tests only) plays as the original until n
- * Swedish season starts (0x890b40) are done, as a game of an older build. RECOMP_TEST_SWE_SECOND_YEAR=<y> (tests only)
- * takes the rule of year y. RECOMP_TEST_SWE_SECOND_HOLD=1 (tests only): before each update each barred club of a group
- * gets the points of the middle club, so an old save's barred club is still in the Second Division at the next start. */
+/* Sweden: no second team or combined team goes up into the Second Division (open item 244, 0.7.2). */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -101,7 +33,7 @@
 #define CUP_ENTRIES 0xa7u               /* 6 bytes an entry, +0 the club (0x890b6d..0x890b7c) */
 
 /* Combined teams (TB 15 §) whose name is no second-team name, and the first team of each second or combined team
- * whose name less its last word names none. Windows-1252. */
+ * whose name less its last word names none. */
 static const char *const COMBINED[] = {"Friska Viljor FC 2/Arn\xe4s IF"};
 static const char *const PAIRS[][3] = {
     {"Friska Viljor FC Lag 2", "Friska Viljor FC", "Friska Viljor"},
@@ -329,8 +261,8 @@ static void season_down(uint32_t league, int season, int year)
         uint32_t table = st_table_of(st[s], &n);
         for (int i = n - 1; i >= 0; i--) {
             uint32_t row = table + (uint32_t)i * ST_ROW_SIZE, club = rd32(g_mem, row);
-            /* 0x890b40 sends every row of status 3 down with no division test (0x890bd8..0x890bfb): only a club
-             * that still plays the Second Division (not one the chain 0x890602 just moved up) gets 3. */
+            /* 0x890b40 sends every row of status 3 down with no division test (0x890bd8..0x890bfb): only a club that
+             * still plays the Second Division (not one the chain 0x890602 just moved up) gets 3. */
             if (g_mem[row + ST_ROW_STATUS] == ST_DOWN || !barred_club(club) ||
                 rd32(g_mem, club + CLUB_DIVISION) != second)
                 continue;

@@ -1,73 +1,4 @@
-/* Germany: a reserve side plays the third tier only while its first team plays the Bundesliga or the 2. Bundesliga,
- * and never goes up into the 2. Bundesliga (open item 239, 0.7.2).
- *
- * The real rule by season. Sources, read on 14 November 2026 (notes: run-logs/0.7.2-nor-b/research-ger.md):
- * - 2008/09 to 2026/27 (the 3. Liga). DFB-Spielordnung (edition of 1 June 2024, https://dfb.de/fileadmin/_dfbdam/
- *   304263-Heft_04_Spielordnung_Schiedsrichterordnung_20240601.pdf) § 55 Nr. 3.1: the right to go up into the 2.
- *   Bundesliga lapses for a club that already plays the Lizenzligen with a team; Nr. 4: "an seiner Stelle der
- *   nächste aufstiegsberechtigte Amateurverein der 3. Liga". § 55b: reserve sides are treated as amateur sides for
- *   the way up into the 3. Liga, and the second teams of 3. Liga clubs may not play the fourth tier. DFB.de, "Wo
- *   dürfen zweite Mannschaften spielen?" (13 April 2026): a reserve side of a Lizenzverein may play the 3. Liga; when
- *   its first team goes down from the Bundesliga it stays; when its first team comes down from the 2. Bundesliga
- *   into the 3. Liga it leaves the 3. Liga (two teams of one club may not play one league) and goes to the Oberliga.
- *   de.wikipedia "3. Fußball-Liga": a reserve side in a promotion place in 2020 and 2023, the places moved one down.
- * - 2001/02 to 2007/08 (the two Regionalligen as the third tier). en.wikipedia "Regionalliga Süd (1994–2012)": the
- *   first two go up "unless they are reserve teams"; 2003/04, 1. FC Saarbrücken (3rd) went up as FC Bayern Munich
- *   II was not eligible; Karlsruher SC II went down to the Oberliga in 2000 as its first team came down into the
- *   Regionalliga. en.wikipedia "German reserve football teams": reserve sides play every level except the top two.
- *   The DFB text of those seasons was not found (I don't know its wording); the cases show the same rule.
- * So in every season the game plays (2001/02 to 2026/27) the rule in the game's divisions is the same: a reserve side
- * may play German Regional (the Regionalliga, from 2008/09 the 3. Liga in the same object, season_divisions.c 20a)
- * only while its first team plays the Bundesliga or the 2. Bundesliga, it never takes a place that goes up, and the
- * next club of the table takes that place. A youth side (last word U17, U19) or a third team (III) plays none of the
- * game's divisions (§ 55b: no third team of a Lizenzverein in the fourth tier, so none in the third).
- *
- * The original already does this for the key pairs of 2001 (club_get_linked_b_team 0x540a50: a club of Spain,
- * Germany or Portugal, nation test 0x540af6..0x540b12, then fixed keys from 0x540b1b; a first team gets its B side
- * and *out = 1 at 0x54187c, a B side gets its first team and *out stays 0):
- * - GerRegional::create_table 0x5dd7f0 gives every linked B side of North the mark 0xfc (0x5dd916..0x5dd942; the
- *   South stage likewise near 0x5ddf85), so 0x684cd0 gives it no title, promotion or play-off (season_second_teams.c).
- * - ger_first_relegate_b_teams_of_relegated_clubs 0x5dbf50 (called at 0x5db4c1, before the chain at 0x5db4cc):
- *   for each row of status 3 of the 2. Bundesliga whose club has a B side in German Regional (0x5dbfba..0x5dbfec),
- *   the B side's row of North or South (0x68ab70 at 0x5dc019) gets status 3 (0x5dc095), so the exchange sends it down.
- * - ger_first_exchange_regional_lower_division_clubs 0x5db980 (at 0x5db4e6): the pool of new clubs is the German
- *   clubs with no division or in A Lower Division [0x9cf764] (0x5db9bc..0x5db9d8); a linked B side joins only when
- *   its first team plays neither German Regional nor A Lower Division (0x5db9e2..0x5dba11). season_divisions.c's wrap
- *   of 0x5db980 (3. Liga seasons) keeps that test (pool_club).
- * The newer II, U23, U21 and Amateure sides of the season databases are no key pairs, so none of that touches them:
- * they enter the pool by reputation, can win German Regional or the 3. Liga and go up into the 2. Bundesliga.
- *
- * The fix (season games only, season_game_changes; the base 3.9.68 game keeps the original). A side of this rule is a
- * German club (club +0x53, [0x9cf314]) whose last word is II, U23, U-23, U21, U-21, Amateure or Reserves (a reserve
- * side), U17 or U19 (a youth side) or III (a third team), and that 0x540a50 does not link to a first team (so the key
- * pairs keep the original's code alone, and the two never mark or move the same club). Its first team: a row of
- * GER_PAIRS, else the German club named as the side less its last word (case aside), not itself such a side.
- * - Before each 0x684cd0 of German Regional (North or the 3. Liga), its South stage and the 2. Bundesliga
- *   (season_second_teams.c hook before_status): each reserve side with a first team, each youth side and third team
- *   gets 0xfc (st_mark), the original's own mark, so the next club of the table takes the place.
- * - The wrap of 0x5dbf50 (before the chain): when a save comes from the days after a table was complete, the places
- *   are handed on (st_shift_up; it also counts the key pairs' B sides as barred, so it never gives them a place).
- *   Old saves: a side in the 2. Bundesliga or the Bundesliga gets status 3 and the best placed club of status 3 stays
- *   up in exchange (the chain 0x689c80 moves rows in pairs), so the side goes down one division at each change.
- * - The wrap of GerRegional::create_table 0x5dd7f0 at the next season start (GerRegional::start_new_season 0x5dda90
- *   at 0x5ddb3c, after GerFirst::start_new_season 0x5db4a0 made the chain, the exchange 0x5db980 and the split
- *   0x5dbbd0): each side in German Regional that may not play there (a youth side or third team; a reserve side
- *   whose first team does not play the Bundesliga or the 2. Bundesliga, so also one whose club just came down) goes
- *   to A Lower Division (League::relegate_club_to_division 0x6831a0, as 0x5dba9e, and +0x60 cleared as 0x5dbaad),
- *   and the club of the original's pool with the highest reputation that may play there takes its place and its
- *   group +0x60 (League::move_club_to_division 0x6830b0, as 0x5dbbae). The original sorts by reputation and shuffles
- *   the top band (0x4afbd0); this takes no random number. The count of the division stays.
- * - The club moves of a new game (season_clubs.c, through season_second_barred) put no such side in the Bundesliga or
- *   the 2. Bundesliga, and none in German Regional that may not play there.
- * A reserve side with no first team found keeps the original's behaviour (none in the season databases, see the
- * check run-logs/0.7.2-nor-b/ger/check_names.py).
- *
- * Switches. RECOMP_GER_SECOND=off (tests): the original. RECOMP_GER_SECOND_LOG=1: the marks, the moves and a census
- * before and after each German season change. RECOMP_TEST_GER_SECOND_REP=1 (tests): each side of this rule in the
- * pool gets the highest reputation before the change, so the original's pool would take them first.
- * RECOMP_TEST_GER_SECOND_UP=1 (tests): before the change the best placed side of German Regional's table takes a
- * promotion status from the lowest placed club that has one, as an old save. RECOMP_TEST_GER_SECOND_OLD=<n> (tests):
- * the original until n German season changes are done, as a game of an older build. */
+/* Germany: a reserve side plays the third tier only while its first team plays the Bundesliga or the 2. */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -100,8 +31,7 @@
 #define readable st_readable
 #define env_is st_env_is
 
-/* First teams that are not the side's name less its last word (the season databases, check_names.py). A side may
- * have more than one row: the first row whose club exists is taken. */
+/* First teams that are not the side's name less its last word (the season databases, check_names.py). */
 static const char *const GER_PAIRS[][2] = {
     {"1.FC Dynamo Dresden II", "SG Dynamo Dresden"},
     {"Dynamo Dresden U19", "1.FC Dynamo Dresden"},
@@ -312,8 +242,7 @@ static uint32_t south_stage(uint32_t reg)
     uint32_t stages = rd32(g_mem, reg + OBJ_STAGES);
     if (!readable(stages)) return 0;
     uint32_t st = rd32(g_mem, stages);
-    /* The 3. Liga's tie with the 2. Bundesliga (0.7.4 slice 8) is a Cup_Stage in the same slot (type 1 at +0x43,
-     * Cup_Stage::Cup_Stage 0x522e87), not a group of the division. */
+    /* The 3. */
     return readable(st) && g_mem[st + 0x43] != 1 ? st : 0;
 }
 
@@ -351,8 +280,8 @@ static void ger_before_status(uint32_t league)
         st_mark(league, no_way_up, "ger second", "the 2. Bundesliga", log_on());
 }
 
-/* RECOMP_TEST_GER_SECOND_UP=1 (tests): the best placed side of the table that has no promotion status takes status
- * 0 from the lowest placed club that has it, which takes the side's status (0xff for 0xfc). */
+/* RECOMP_TEST_GER_SECOND_UP=1 (tests): the best placed side of the table that has no promotion status takes status 0
+ * from the lowest placed club that has it, which takes the side's status (0xff for 0xfc). */
 static void test_up(uint32_t league)
 {
     static int on = -1;
@@ -474,8 +403,7 @@ static uint32_t best_of_pool(int y)
     return best;
 }
 
-/* GerRegional::create_table 0x5dd7f0 (thiscall). At the season start after a German season change: each side that
- * may not play German Regional goes to A Lower Division and the best club of the pool takes its place. */
+/* GerRegional::create_table 0x5dd7f0 (thiscall). */
 void o_005dd7f0(void);
 RT_WRAP(005dd7f0, ger_second_table)
 {

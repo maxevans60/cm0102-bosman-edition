@@ -1,24 +1,4 @@
-/* Test runs: a save at a fixed game date, for the same-save check (tests/smoke/smoke_run.py
- * --same-save). Only the environment switches it on. Play is unchanged without it.
- *
- * RECOMP_SAVE_AFTER_SPLIT=n (season_split.c, testrun_save_in): the same save n game days after the first split of a
- * league (0.7.2 slice 7).
- *
- * RECOMP_SAVE_AFTER_DAYS=n: at the first human turn n or more game days after the first human turn,
- * the runtime saves the game as samesave.sav in the game folder of the original (the write goes to the
- * user folder, files.c) and ends the program with code 0.
- *
- * The human turn is FUN_005cde40 (game.cpp). The day loop FUN_005cccd0 calls it once per slice, after
- * the day's processing (docs/research/2026-10-14-assistant-and-days-inventory.md, 2a). The save is
- * FUN_0082e430(path, 0x16), the call of the Auto Save at 0x7617d8. The folder is the save folder of
- * the game options, [0xae3138] + 0xf, as the Auto Save uses it at 0x7617bb.
- *
- * In such a run the save writes zeros in place of the 0x1cc bytes that the save 0x52dad0 copies from its
- * stack into index.dat without setting them (call site index_pad, 0x53142b). Those bytes are left over
- * from earlier code, so two runs that draw different screens could save different bytes with the same
- * game state. In the same way it writes zeros in the word at the end of each row of the save's table
- * (+0x108 of the row), after the name of each row and in the unused rows, which the open of a part 0x9326e0 leaves as they were in
- * the heap (docs/research/2026-10-15-attribute-groups.md). */
+/* Test runs: a save at a fixed game date, for the same-save check (tests/smoke/smoke_run.py --same-save). */
 #include "league_table_check.h"
 #include "win.h"
 #include "state_dump.h"
@@ -36,8 +16,7 @@ void history_trim_screen_check(void);
 
 #define GAME_DATE 0xae2c90u        /* s16 day of the year, s16 year */
 #define GAME_OPTIONS 0xae3138u     /* pointer to the game options; +0xf is the save folder */
-#define SAVE_GAME 0x0082e430u      /* cdecl (path, flags). The meaning of the result is unknown: the
-                                    * test compares the files, so the runtime only prints it. */
+#define SAVE_GAME 0x0082e430u      /* cdecl (path, flags). */
 
 static int save_after = -2;        /* -2: not read yet, -1: off */
 static int first_day = -1;
@@ -48,8 +27,8 @@ static int game_day(void)
     return year * 366 + day;       /* only differences of a few months are used */
 }
 
-/* A save at the first human turn `days` game days from today (RECOMP_SAVE_AFTER_SPLIT, season_split.c): the same
- * save and end as RECOMP_SAVE_AFTER_DAYS. Test runs only. */
+/* A save at the first human turn `days` game days from today (RECOMP_SAVE_AFTER_SPLIT, season_split.c): the same save
+ * and end as RECOMP_SAVE_AFTER_DAYS. Test runs only. */
 void testrun_save_in(int days)
 {
     save_after = days;
@@ -60,11 +39,7 @@ void o_005cde40(void);
 void progress_log_end(void);
 void fork_turn(void);              /* RECOMP_FORK, RECOMP_RESEED (fork.c) */
 
-/* RECOMP_SCREEN_LOG: a line with the game date at a human turn 7 or more game days after the last such line. The
- * screen log (waits.c) prints a line only when the screen changes, and the stall check of the test runs reads the
- * date from those lines (tests/seasons/full_play_run.py). A manager with no club on holiday sees one news screen a
- * week, the same text when no new headline came: in the 2025 gate (b) start (leg 1, December 2026) the days went
- * on but no line came for 20 minutes, and the run stopped as a stall. Only the log changes. */
+/* RECOMP_SCREEN_LOG: a line with the game date at a human turn 7 or more game days after the last such line. */
 static void date_log_turn(void)
 {
     static int on = -1, last = -1000000;
@@ -92,7 +67,7 @@ RT_WRAP(005cde40, human_turn)
     season_report_turn();
     screen_sweep_turn();           /* RECOMP_SCREEN_SWEEP (screen_sweep.c, slice 30a) */
     monkey_turn();                 /* RECOMP_MONKEY (monkey.c, speed track H5) */
-    nation_job_turn();             /* RECOMP_TEST_NATION_JOB (nation_job.c, Q15) */
+    nation_job_turn();             /* RECOMP_TEST_NATION_JOB */
     squad_numbers_test_turn();     /* RECOMP_TEST_SQUAD_NUMBERS (squad_numbers.c, issue 140) */
     release_test_turn();           /* RECOMP_TEST_RELEASE (original_faults.c, issue 132) */
     finding_group_test_turn();     /* RECOMP_TEST_SHORTLIST_GROUP (finding.c, issue 195) */
@@ -139,9 +114,7 @@ RT_WRAP(00932e10, save_write)
 
 void o_009326e0(void);
 
-/* The open of a part of a save, cdecl (folder, name, write, ...): the save object. It holds the count of
- * rows at +0x21 and the table of 1000 rows of 0x10c bytes at +0x25, which the close 0x932b00 writes to
- * the file whole. Unused rows are heap bytes too: they get zeros. */
+/* The open of a part of a save, cdecl (folder, name, write, ...): the save object. */
 RT_WRAP(009326e0, save_open)
 {
     uint32_t write = rt_arg(2);
@@ -162,11 +135,7 @@ RT_WRAP(009326e0, save_open)
 
 void o_00591f80(void);
 
-/* build_save_game_summary 0x591f80, cdecl (buffer): the save 0x82e430 writes 0xf74 bytes of this stack buffer to
- * general.dat (0x82e7ab..0x82e7cb), but the summary writes only its strings at +0 and +1000; the other bytes are left
- * over from earlier code. In a same-save run (RECOMP_SAVE_AFTER_DAYS) the buffer gets zeros first, as index_pad
- * above: two monkey runs with the same actions (tests/seasons/monkey_run.py --replay) gave saves that differed in one
- * such byte of general.dat. */
+/* build_save_game_summary 0x591f80, cdecl. */
 RT_WRAP(00591f80, save_summary)
 {
     if (save_after >= 0) memset(g_mem + rt_arg(0), 0, 0xf74);

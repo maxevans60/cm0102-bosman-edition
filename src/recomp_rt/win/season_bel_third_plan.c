@@ -1,31 +1,4 @@
-/* The Belgian third tier by season (0.7.4 slice 13b, issue 180, items P65, X01, X12 and the 2008/09 round). Sources, read on
- * 2 December 2026: en.wikipedia "2015-16 Belgian Third Division", "2016-17" to "2019-20 Belgian First Amateur Division",
- * "2020-21" to "2023-24 Belgian National Division 1", "2024-25" to "2026-27 Belgian Division 1", "2016-17" to "2018-19
- * Belgian Second Amateur Division", "2021-22" and "2022-23 Belgian Division 2"; nl.wikipedia "Derde klasse 2008-09" and
- * "Tweede klasse 2008-09"; RSSSF belg09 (2008/09).
- *
- * - 2008/09: the period clubs of the groups (three each) and the second division's 15th, 16th and 17th play for one
- *   place, all ties over two legs. The third clubs of the groups play a preliminary tie (B at home first). Then the 17th
- *   v its winner, the 16th v the first of A, the 15th v the first of B, the second of B v the second of A, semi-finals
- *   and a final. A second-division club that does not win goes down.
- * - 2015/16: groups of 18 and 19, no periods. The first two of each stay in the third tier, the 3rd to 6th play
- *   semi-finals and a final of two legs in their group (drawn), the two winners stay, and the losing finalists play
- *   two legs for the last place. Nobody goes up, every other club goes down.
- * - 2016/17 to 2018/19 and 2021/22: one division (16, 15 in 2021/22). The first four play a mini league of 6 rounds with
- *   half their points, rounded up (a club whose points were rounded stands below one with the same points), and one goes
- *   up. The 13th (the 14th in 2017/18 and 2021/22) plays semi-finals and a final of two legs with two VV clubs and one
- *   ACFF club of the fourth tier for one place. The clubs below it go down.
- * - 2019/20: stopped; no mini league and no round; one club went down (two others were spared for folded clubs). Four
- *   went up: the champion and three for the top flight's growth and for clubs that lost a licence. The game plays the
- *   season (L22) and sends two up, the places that its second division has.
- * - 2020/21: 15 clubs, one round robin, cancelled: nobody up, nobody down.
- * - 2022/23: 20 clubs, three up, the last three down, the 17th in a round of single matches, the final at a neutral
- *   ground. 2023/24: 18 clubs, two up; the lowest VV club goes down from place 16 or lower, the lowest ACFF club only
- *   from the last place.
- * - From 2024/25: VV of 16 (the champion up, the last three down in 2024/25, two from 2025/26) and ACFF of 12 (22
- *   rounds, then the first six and the last six 10 rounds each with half their points, rounded up; the winner goes up;
- *   the last two go down in 2024/25, three in 2025/26). From 2026/27 no source gives the ACFF relegation places: two, as
- *   in 2024/25, when no extra club came down. */
+/* The Belgian third tier by season (0.7.4 slice 13b, issue 180, items P65, X01, X12 and the 2008/09 round). */
 #include "season_bel_third_plan.h"
 
 #include <stddef.h>
@@ -143,9 +116,7 @@ int season_bel_third_best(const int *points, const int *half, const int *skip, i
 
 int season_bel_third_wing_of(double latitude) { return latitude < BORDER; }
 
-/* The clubs near the language border and in Brussels, where the latitude of the city alone does not tell. Words of the
- * database names, from the VV and ACFF clubs of the lists in docs/research/rules-0.6.0/hol-bel-clubs.tsv and of the
- * Division 2 pages of 2023/24 and 2024/25. */
+/* The clubs near the language border and in Brussels, where the latitude of the city alone does not tell. */
 static const struct { const char *word; int wing; } WINGS[] = {
     {"Schaerbeek", 1}, {"RWD", 1}, {"Saint-Gilloise", 1}, {"Union SG", 1}, {"Ganshoren", 1}, {"Jette", 1}, {"Bruxelles", 1},
     {"Brussels", 1}, {"White Star", 1}, {"Mouscron", 1}, {"Comines", 1}, {"Vis\xe9", 1}, {"Li\xe8ge", 1}, {"Tubize", 1},

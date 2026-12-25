@@ -1,32 +1,4 @@
-/* The Dutch nacompetitie as a knockout from 2005/06 (issue 150). The plan of each season is season_ned_playoff_plan.c.
- *
- * The original (3.9.68). HolFirst::advance_stage 0x5f6650 waits for the Eredivisie (check_complete at 0x5f66e3), moves
- * to the next stage and at stage 4 calls create_play_off_groups 0x5f6720. That function tops the rows of status 1 up to
- * six from the rows of 0xff in table order (0x5f677e..0x5f67cd, news through vtable +0x40 at 0x5f67b2 and +0x68 at
- * 0x5f67cd), adds the Eredivisie rows of status 2 (0x5f68a3..0x5f68ce) and makes two League_Stages of four, stages 4
- * and 5 (0x5f6962, 0x5f6a09). The result handler 0x5f6ee0 (vtable +0x44) settles them: an Eerste Divisie club of code 0
- * gets status 0 and goes up (0x5f707e), one of code 0xfe gets 0xfe (0x5f709d); an Eredivisie club of code 0 gets 0xfe
- * and stays (0x5f70b8), one of code 0xfe gets status 3 and goes down (0x5f70f6). Each group holds one club of each
- * outcome pair, so the chain 0x689c20 moves as many clubs up as down.
- *
- * Here, in a season game with changing rules on and a season of a knockout form:
- * - The wrap of 0x5f6720 (season_ned_second.c) calls season_ned_playoff_build in place of the original. It picks the
- *   clubs as the original does and makes one Cup_Stage (0x522e00) per bracket in the group slots, stage numbers as the
- *   groups have them (rt_hol_playoff_stage, Cup_Stage +0x44 from its eighth argument at 0x522e5b). Each bracket holds
- *   one Eredivisie club and plays for one place, so the chain stays balanced.
- * - A form of one bracket, or no play-off in 2019/20, ends the season at an earlier stage (season_ned_playoff_last_stage).
- * - Cup::draw_round 0x51c410 is told the ties of each round (season_ned_playoff_draw_round, as season_playoffs_draw_round).
- * - The wrap of 0x5f6ee0 settles a bracket at its final: code 1 is the winner (as EngFirst's handler 0x576d71).
- * - The season change waits for the brackets (season_playoffs.c, entry_playoffs).
- * - From 2020/21 the Eredivisie relegates two clubs directly and only the 16th plays off (season_ned_playoff_rules):
- *   HolPrm::set_up_rules 0x5f8560 gives one direct place and two play-off places, which the rules step keeps because
- *   it reads the row's 2 as one direct place and one play-off winner (season_sizes.c set_places).
- * - 2019/20 was abandoned and no club moved: before the chain 0x689c20 the rows lose the statuses that it moves (the
- *   title 5 of 0x684cd0 still goes up with no promotion place).
- * The stages save and load as the Cup_Stages of the other leagues (League::save 0x6891c0, load 0x687b10). A save made
- * during the groups of an older build keeps its League_Stages and the original's handler.
- *
- * Switch: RECOMP_NED_PLAYOFF=off (tests) keeps the groups in every season. */
+/* The Dutch nacompetitie as a knockout from 2005/06 (issue 150). */
 #include "win.h"
 #include "season.h"
 #include "season_names.h"
@@ -140,7 +112,7 @@ static int bracket_of(uint32_t self, uint32_t stage)
 /* ---- The clubs ---- */
 
 /* The Eerste Divisie entrants in table order: the rows of status 1, topped up from the rows of 0xff as 0x5f677e..
- * 0x5f67cd does. Returns the count. */
+ * 0x5f67cd does. */
 static int pick_lower(uint32_t self, int want, uint32_t out[8])
 {
     int n, have = 0, got = 0;
@@ -177,8 +149,7 @@ static int pick_upper(int want, uint32_t out[2])
 
 /* ---- The stages ---- */
 
-/* The round table of a bracket: EngFirst's semi-final (two legs, 4 days apart, 0x572af3..0x572b20) or final (one match
- * with extra time and penalties, 0x572b78) in each round. */
+/* The round table of a bracket. */
 static uint32_t round_table(uint32_t self, NedPoForm form, int legs)
 {
     uint32_t outs = game_malloc(8);
@@ -206,11 +177,7 @@ static uint32_t round_table(uint32_t self, NedPoForm form, int legs)
         wr16(g_mem, t + 0x0d, rd16(g_mem, t + 0x0d) | 0x200u);
         g_mem[t + 0x0b] &= (uint8_t)~0x09u;
         /* Two legs 3 days apart (EngFirst's semi-final has 4, +0x22 at 0x572b20), so that a day is free between the
-         * second leg and the next draw. A clash move of a second leg can go to that day (fixture_season_end.c, the
-         * bound of a tie with fixed pairs). With 4 days the second leg was on the day before the draw and a move had
-         * no day left: in sp2021 (2022/23) round 0 was drawn on day 133 of 2023, its first legs played on day 136
-         * and its second legs on day 140, round 1 was drawn on day 141, and add_fixture's clash move took FC
-         * Volendam v Sparta Rotterdam from day 140 to day 143. Round 1 was drawn without its winner. */
+         * second leg and the next draw. */
         if (g_mem[t + 0x21] == 2) g_mem[t + 0x22] = 3;
         if (ned_po_best_of_three(season_of(self), r)) {         /* season_best_of_three.h */
             wr16(g_mem, t + 0x0f, SEASON_BEST3_DECIDING);
@@ -300,8 +267,7 @@ int season_ned_playoff_build(uint32_t self)
 /* ---- The ties of a round ---- */
 
 /* The list index of the plan of a club of the bracket: the Eredivisie club by its code, an Eerste Divisie club by its
- * rank in table order among the bracket's clubs. The stage does not keep the list order (season_playoffs.c, item 273).
- * -1 when not found. */
+ * rank in table order among the bracket's clubs. */
 static int list_index(uint32_t self, NedPoForm form, int bracket, uint32_t cup, uint32_t club)
 {
     int codes[NED_PO_MAX_LIST], n = ned_po_entrants(form, bracket, codes), place = place_in(self, club);
@@ -338,14 +304,7 @@ static void side_set(uint32_t tie, int k, const Side *v)
     wr16(g_mem, tie + 0x0eu + 2u * (uint32_t)k, (uint16_t)v->round);
 }
 
-/* A round waits for the ties of the round before (item 307). Cup::draw_round 0x51c410 and Cup::set_up_round 0x51c800
- * wait a day for a side whose list slot holds no club yet (0x51c47c..0x51c4b1 and 0x51c8a5..0x51c8de, then 0x51c4e9 and
- * 0x51c9ab move the draw dates on). A side that waits for the winner of a tie has slot -1, which those tests skip
- * (0x51c47f, 0x51c8a8), so with fixed pairs the round was drawn and set up without the club. Here such a round waits
- * too. The original moves only the draw date and the later draws that it overtakes; here the match dates go on with the
- * draws, so that every round keeps its days between draw, legs and the next draw. The
- * round dates (round_table) and the bound of a moved leg (fixture_season_end.c) keep each leg before the next draw, so
- * this is the case that they cannot cover: a leg with no free day before the draw. */
+/* A round waits for the ties of the round before (item 307). */
 static void date_on(uint32_t at, int year)
 {
     int day = (int16_t)rd16(g_mem, at), off = (int8_t)g_mem[at + 2];
@@ -438,8 +397,7 @@ void season_ned_playoff_draw_round(uint32_t cup, int round)
         }
     }
     /* The better placed club plays the second leg at home, an Eredivisie club above every Eerste Divisie club (RSSSF
-     * 2011/12, 2018/19, 2022/23). A single match (2020/21) is at the better placed club's ground: side 0 is at home
-     * (season_playoffs.c, the play-off of six). */
+     * 2011/12, 2018/19, 2022/23). */
     int legs = ned_po_legs(season_of(self));
     for (int t = 0; t < o.ties; t++) {
         if (want[2 * t].slot >= 0 && want[2 * t + 1].slot >= 0) {
@@ -546,10 +504,7 @@ void season_ned_playoff_rules(uint32_t obj)
 {
     uint32_t first = st_league_of(KEY_FIRST);
     if (!st_readable(obj) || !first || obj != st_league_of(KEY_PREMIER)) return;
-    /* The form of the edition that the Eredivisie sets up, by its own row (0.7.4 slice 3, item P26). The Eerste Divisie's
-     * edition is a season behind here, as HolPrm::start_new_season 0x5f8610 sets up its rules (0x5f8660) before the division
-     * below moves on: in 2020/21 it read 2019/20 (no play-off) and kept the class's two play-off places (run-logs/0.7.4-s03/
-     * f4/2016/stderr.txt, "format 2020/21 hol_prm ... playout:2"). */
+    /* The form of the edition that the Eredivisie sets up, by its own row (0.7.4 slice 3, item P26). */
     int season = knockout_on() ? season_sizes_row_season(obj, "hol_prm") : -1;
     NedPoForm form = season < 0 ? NED_PO_GROUPS : ned_po_form(season);
     if (form == NED_PO_NONE) {      /* 2019/20 (item X10): no club plays off and none goes down */
@@ -587,8 +542,7 @@ int season_ned_playoff_pending(uint32_t obj)
     return st_readable(obj) && obj == st_league_of(KEY_FIRST) && ned_po_brackets(form_now(obj)) > 0;
 }
 
-/* The match news 0x5f7110 tells the groups by their stage numbers (0x5f7117, 0x5f711d). A bracket takes the base news
- * 0x48c6d0, as the Cup_Stages of the other leagues. */
+/* The match news 0x5f7110 tells the groups by their stage numbers (0x5f7117, 0x5f711d). */
 uint32_t rt_hol_match_news_stage(uint32_t obj, uint32_t original)
 {
     uint32_t stage = rt_hol_playoff_stage(obj, original), stages = rd32(g_mem, obj + COMP_STAGES);

@@ -1,7 +1,4 @@
-/* The kept folder names of the path lookup (src/recomp_rt/win/folder_names.c). Each lookup gives what a read of
- * the folder gives, after a file is created, renamed or deleted, with names matched as Windows does (case
- * ignored, an exact match first). The read counter shows that the kept names serve the lookups of a folder that
- * did not change. The recent window is first set so that every folder counts as old, then back to 2 seconds. */
+/* The kept folder names of the path lookup (src/recomp_rt/win/folder_names.c). */
 #include "../../src/recomp_rt/win/folder_names.h"
 
 #include <stdio.h>
@@ -15,9 +12,8 @@ static char dir[512];
 
 static void path(char *out, size_t room, const char *name) { snprintf(out, room, "%s/%s", dir, name); }
 
-/* folder_names_recent(-1000000) below turns off the window that covers a coarse clock, so each change must move
- * the folder's times. Linux keeps file times in steps of its clock tick (a few ms), and two changes inside one
- * step give equal times. A wait before each change keeps them apart. */
+/* folder_names_recent(-1000000) below turns off the window that covers a coarse clock, so each change must move the
+ * folder's times. */
 static void step(void) { usleep(30 * 1000); }
 
 static void touch(const char *name)

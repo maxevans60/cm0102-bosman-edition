@@ -1,8 +1,5 @@
-/* A WebSocket client (RFC 6455) for the relay (0.7.0 slice 5, #45, relay.c), over the secure connection
- * (secure.h): wss:// on port 443 for the deployed server, ws:// for the local copy in tests.
- *
- * One thread uses a connection at a time. ws_poll never waits; ws_wait waits for bytes. The client answers a
- * ping with a pong and a close with a close by itself. */
+/* A WebSocket client (RFC 6455) for the relay (0.7.0 slice 5, #45, relay.c), over the secure connection (secure.h):
+ * wss:// on port 443 for the deployed server, ws:// for the local copy in tests. */
 #ifndef WEBSOCKET_H
 #define WEBSOCKET_H
 
@@ -19,8 +16,7 @@ typedef struct {
     size_t len;
 } WsMessage;
 
-/* Opens url ("wss://host[:port]/path?query" or "ws://..."). NULL when the server refuses the upgrade or does
- * not answer: then *status is the HTTP status (0 when none came) and body holds the start of its answer. */
+/* Opens url ("wss://host[:port]/path?query" or "ws://..."). */
 WsConn *ws_open(const char *url, int timeout_ms, int *status, char *body, size_t room);
 /* Sends one message within timeout_ms. 0 on success, -1 when the connection is broken. */
 int ws_send(WsConn *w, int text, const void *p, size_t n, int timeout_ms);

@@ -37,11 +37,7 @@ const char *utils_path(const char *folder, const char *name)
     return path;
 }
 
-/*
- * The table at 0xaa2154: three bytes for each byte value. Column 0 is the
- * letter without its accent, in the same case. Column 2 is the lower case
- * of a letter.
- */
+/* The table at 0xaa2154: three bytes for each byte value. */
 static const u8 g_name_map[256][3] = {
     {0x20, 0x20, 0x20}, {0x20, 0x20, 0x20}, {0x20, 0x20, 0x20}, {0x20, 0x20, 0x20},
     {0x20, 0x20, 0x20}, {0x20, 0x20, 0x20}, {0x20, 0x20, 0x20}, {0x20, 0x20, 0x20},

@@ -1,5 +1,4 @@
-/* The day rule of the test switch RECOMP_TEST_MARKET_WEEKLY (open item 193, win/market_weekly.c). No game memory,
- * so ctest market_weekly tests it alone. */
+/* The day rule of the test switch RECOMP_TEST_MARKET_WEEKLY (open item 193, win/market_weekly.c). */
 #include "market_weekly_day.h"
 
 /* Days from 1 January 1970 to 1 January of the year (proleptic Gregorian, days_from_civil for month 1, day 1). */

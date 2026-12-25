@@ -106,8 +106,8 @@ int main(void)
         check(pair[3][0] * 10 + pair[3][1], 34, "2014 seed 4 v seed 5");
     }
 
-    /* The cup's semi-finals and final (real dates): the draw after the semi-finals, the final after the draw, all over by 8
-     * May, when the groups end. */
+    /* The cup's semi-finals and final (real dates): the draw after the semi-finals, the final after the draw, all
+     * over by 8 May, when the groups end. */
     for (int y = 2015; y < 2028; y++) {
         ItaCCupDates d = {0};
         int ok = ita_c_cup_dates(y, &d);
@@ -215,8 +215,8 @@ int main(void)
         check(p.round[5].legs * 10 + p.intergroup, 20, "2020 final two legs");
     }
 
-    /* The national phase, the cup's club (B 9th, a seed, at home second) v a better place: in 2018/19 the better place
-     * goes through on a level aggregate, in the other seasons the seed. */
+    /* The national phase, the cup's club (B 9th, a seed, at home second) v a better place: in 2018/19 the better
+     * place goes through on a level aggregate, in the other seasons the seed. */
     for (int y = 2017; y < 2024; y++) {
         if (y == 2019) continue;
         ItaCGroup g[3] = {table(20, 80, 18), table(20, 79, 18), table(20, 78, 18)};

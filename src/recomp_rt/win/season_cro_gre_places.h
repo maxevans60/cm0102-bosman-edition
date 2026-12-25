@@ -1,5 +1,4 @@
-/* The Croatian and Greek places of a rules row (0.7.3 slice 3, open items 281 and 282). Pure rules, no game memory:
- * season_sizes_cro.c and season_divisions.c write the results. A row value below 0 is n/a or unknown. */
+/* The Croatian and Greek places of a rules row (0.7.3 slice 3, open items 281 and 282). */
 #ifndef SEASON_CRO_GRE_PLACES_H
 #define SEASON_CRO_GRE_PLACES_H
 
@@ -16,7 +15,7 @@ int season_gre_prm_down(int group_ups, int row_down);
 int season_tie_played(int po_up, int po_down, int two_groups, int changing_rules);
 
 /* 1 when a season plays `ties` ties between two divisions at once: that many play-off places in each, one group,
- * changing rules on (0.7.4 slice 17: Russia, two ties). season_tie_played is ties 1. */
+ * changing rules on (0.7.4 slice 17. */
 int season_ties_played(int ties, int po_up, int po_down, int two_groups, int changing_rules);
 
 /* The clubs before the lower club of the tie: the places before the row's first play-off place, else the direct ones. */

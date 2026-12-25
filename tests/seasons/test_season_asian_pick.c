@@ -1,16 +1,4 @@
-/* The Asian Cup entrants by reputation (GitHub issue 136; src/recomp_rt/win/season_intl_cups.c). The entrants of
- * AsiaNations::select_and_draw_teams 0x40fdf0 take the hosts, then call 0x4afbd0 at 0x40ffc8 on the other Asian
- * national teams (list esp + 0x228, count ebp, places 0xf2 - hosts). 0x4afbd0 sorts the list by club reputation
- * (+0x80, compare 0x4b07d0, best first) and then swaps two random places of the top min(3 * places, count) as
- * often (0x4afc2f..0x4afc57), so the entrants were a random pick of the top three times the places. The fix keeps
- * the original's call (the same random numbers) and then gives the list its sorted order again, so the entrants
- * are the best sides after the hosts, as the ACN takes them (qsort 0x945333 at 0x402446). The checks:
- * - 12 teams, 1 host: the 11 best of 40 in order of reputation;
- * - 24 teams, 2 hosts: the 22 best of 45 (the whole list was the band of the original);
- * - the original runs once per pick, so the random numbers stay the same;
- * - changing rules off: the same pick (Max, 13 November 2026: the fix applies in the base game too);
- * - RECOMP_ASIAN_PICK=original: the original's pick, the test switch of the same-save run asian-pick-off.
- * ctest season_asian_pick. */
+/* The Asian Cup entrants by reputation (GitHub issue 136; src/recomp_rt/win/season_intl_cups.c). */
 #include "win.h"
 #include "season.h"
 #include "season_intl.h"

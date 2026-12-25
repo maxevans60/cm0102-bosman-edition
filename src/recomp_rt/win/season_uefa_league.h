@@ -1,13 +1,5 @@
 /* The league phase of the UEFA club competitions, 2024/25 on (0.6.0 slice 25; research
- * docs/research/2026-10-19-uefa-league-phase.md).
- *
- * The draw (season_uefa_league_draw.c, no game memory, ctest season_uefa_league): 36 clubs in pots by seed. With
- * 8 matches (Champions League, Europa League) the pots are 4 of 9, and each club meets two clubs of each pot, one
- * at home and one away. With 6 matches (Conference League) the pots are 6 of 6, and each club meets one club of
- * each pot; of the pots 1 and 2, 3 and 4, 5 and 6 it plays one at home and one away. Two clubs of one nation do
- * not meet, and a club meets at most two clubs of one nation (regulations of 2024/25, Art. 16.02). When no draw
- * is found with these rules in many tries, the second rule is dropped, then the first (as Art. 16.03 lets UEFA
- * change them). Then the matches go into match days, each club once a match day. */
+ * the research notes). */
 #ifndef RECOMP_SEASON_UEFA_LEAGUE_H
 #define RECOMP_SEASON_UEFA_LEAGUE_H
 
@@ -28,28 +20,17 @@ typedef struct {
     SeasonLeagueMatch match[SEASON_LEAGUE_MAX_DAYS][SEASON_LEAGUE_DAY_MATCHES];
 } SeasonLeagueDraw;
 
-/* The league phase order with changing rules on (decision L8 of the 0.7.3 spec): reputation, highest first. Clubs of
- * equal reputation keep the order they come in, which is the game's seed order (0x586f60). order[i] is the index of
- * the club at place i. */
+/* The league phase order with changing rules on (decision L8 of the 0.7.3 spec): reputation, highest first. */
 void season_league_by_reputation(const int *reputation, int order[SEASON_LEAGUE_CLUBS]);
 
-/* The pots of 36 clubs in seed order. A pot with too many clubs of one nation has no draw under the nation rules
- * (the limit of each nation: pot_limit in season_uefa_league_draw.c). Each surplus club changes places with the
- * nearest club of another nation in the nearest pot that can take it. order[i] is the seed index of the club at
- * place i; with no surplus, order[i] is i. */
+/* The pots of 36 clubs in seed order. */
 void season_league_pots(int days, const int *nation, int order[SEASON_LEAGUE_CLUBS]);
 
 /* Draws the league phase of 36 clubs in seed order. nation[i] is the nation of club i (any number, equal for one
- * nation). days 8 or 6. Returns 1 and fills out, or 0 when no draw is found (or rnd stops: it returns < 0). */
+ * nation). days 8 or 6. */
 int season_league_draw(int days, const int *nation, SeasonLeagueRandom rnd, void *ctx, SeasonLeagueDraw *out);
 
-/* The knockout phase play-offs and the round of 16 from the table places (regulations of 2024/25, Art. 19). The
- * play-off ties: places 9 or 10 against 23 or 24, 11 or 12 against 21 or 22, 13 or 14 against 19 or 20, 15 or 16
- * against 17 or 18, which of each pair by draw; the seeded club (9 to 16) plays the second leg at home. Then the
- * round of 16: 1 or 2 against the winner of the 15/16 tie, 3 or 4 the 13/14 tie, 5 or 6 the 11/12 tie, 7 or 8
- * the 9/10 tie. po[2k] (unseeded) and po[2k + 1] (seeded) are the places (1 to 36) of play-off tie k, r16[k]
- * the place (1 to 8) that the bracket gives the winner of tie k. The game plays the play-offs in these ties and
- * the round of 16 as a seeded draw (Q543), so r16 only orders the list. Returns 0 when rnd stops. */
+/* The knockout phase play-offs and the round of 16 from the table places (regulations of 2024/25, Art. 19). */
 int season_league_knockout(SeasonLeagueRandom rnd, void *ctx, int po[16], int r16[8]);
 
 /* ---- The game only (season_uefa_league.c) ---- */
@@ -59,8 +40,8 @@ typedef struct {
     int day, month, year_off;       /* month 0 to 11; year_off 1 for a match day in the second calendar year */
 } SeasonLeagueDay;
 
-/* The match days of comp ('c' Champions League, 'e' Europa League, 'k' Conference League) in the season that
- * starts in year season, and their weekday argument of league_round_set_date 0x68a160. */
+/* The match days of comp ('c' Champions League, 'e' Europa League, 'k' Conference League) in the season that starts
+ * in year season, and their weekday argument of league_round_set_date 0x68a160. */
 const SeasonLeagueDay *season_uefa_league_days(char comp, int season, int *weekday);
 
 /* The round table of a league phase (days match days of 0x41 bytes, game memory), or 0. */
@@ -69,8 +50,8 @@ uint32_t season_uefa_league_table(uint32_t year, int days, const SeasonLeagueDay
 /* Sorts clubs by the European seed (0x586f60: the entry code, then reputation). 0 on failure. */
 int season_uefa_league_sort(uint32_t *clubs, int n);
 
-/* Makes the League_Stage of the league phase of competition object parent: draws the 36 clubs (sorted here by
- * seed: pots in that order), makes its fixtures, and returns the stage object for stage slot stage, or 0. */
+/* Makes the League_Stage of the league phase of competition object parent: draws the 36 clubs (sorted here by seed:
+ * pots in that order), makes its fixtures, and returns the stage object for stage slot stage, or 0. */
 uint32_t season_uefa_league_make(uint32_t parent, uint32_t *clubs, int days, int stage, uint32_t name,
                                  const SeasonLeagueDay *dates, int weekday);
 
@@ -84,9 +65,8 @@ int season_uefa_league_fixed_taken(void);
 /* The club at table place (1 is the top) of a stage, or 0. */
 uint32_t season_uefa_league_club_at(uint32_t stage, int place);
 
-/* The list of 24 clubs (game memory, 4 bytes each) and tier bytes of the knockout stage after the league phase:
- * slots 0 to 15 the play-off ties of the bracket, slots 16 to 23 places 1 to 8. Places 25 to 36 are out (club
- * +0x1db -1). 0 on failure. */
+/* The list of 24 clubs (game memory, 4 bytes each) and tier bytes of the knockout stage after the league phase: slots
+ * 0 to 15 the play-off ties of the bracket, slots 16 to 23 places 1 to 8. */
 int season_uefa_league_knockout_list(uint32_t stage, uint32_t list, uint32_t tiers);
 
 #endif

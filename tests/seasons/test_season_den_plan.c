@@ -1,6 +1,5 @@
 /* The Superliga's play-offs after its split and Norway's play-off by season (0.7.4 slice 15): season_den_plan.c and
- * season_nor_plan.c. The results played are the real ones of the season pages, so the clubs that go down and up must be
- * the real clubs. */
+ * season_nor_plan.c. */
 #include "season_den_plan.h"
 #include "season_nor_plan.h"
 
@@ -183,10 +182,7 @@ static int one_step(const DenPlan *p, Model *m, DenState *st)
     return 1;
 }
 
-/* A save between ties (P28, P34, P35). A load keeps only the stages with their clubs and results (League save 0x6891c0),
- * and a later day can read the championship club, the 7th, the cup winner and the 1st Division's clubs anew. At each step
- * of the season the game is "saved": the places of the ties that are made read another club from then on. The ties, the
- * results and the clubs that go down must be those of the season without a save. */
+/* A save between ties (P28, P34, P35). */
 static void save_between(int season, int n, unsigned cup)
 {
     DenPlan p;

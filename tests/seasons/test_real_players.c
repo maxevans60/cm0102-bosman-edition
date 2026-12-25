@@ -1,12 +1,4 @@
-/* Real new players (0.8.0 slice 33, src/recomp_rt/win/real_players_rule.h).
- * Usage: real_players_test <docs/research/real-players-0.8.0>
- *
- * 1. The list as it ships: it parses, no two keys are equal, every player has a position, every byte is made in range.
- * 2. Who is due: his season and the two after it, and never when he enters in the start season or earlier. The order.
- * 3. A person whom the game holds: names and date, accents, a day more or less, an unknown day.
- * 4. The club: the long name before the other names, with the nation. The club of his nation when there is none.
- * 5. The conversion by attr_ca, the positions, sides and feet.
- * 6. The save part: round trip through a save, a later version with more bytes, damaged parts, no part. */
+/* Real new players (0.8.0 slice 33, src/recomp_rt/win/real_players_rule.h). */
 #include "real_players_rule.h"
 #include "save_part.h"
 #include "../../src/recomp_rt/host.h"

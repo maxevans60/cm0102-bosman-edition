@@ -1,28 +1,4 @@
-/* The parts of a save merged across seasons (0.6.2 slice 13, fault 29, Q26).
- *
- * A save is a container of at most 999 parts: `zopen` 0x9326e0 refuses a new part when the count is 999 (cmp edi,
- * 0x3e7 at 0x932a3e). The save writes each data file of the game as a part, and `zadd_matching_files` 0x933610
- * (called at 0x82f538 and 0x82f56d with "*.tmp") adds every temporary file of the game's temp folder as a part of its
- * own. The game keeps a temporary file for each season: fixtures_<year>.tmp, transfers_<year>.tmp, and a file for
- * each named edition of a competition ("2023 CONCACAF Gold Cup_437.tmp"). None is deleted, so a game gains about 3.8
- * parts a season (193 parts at the end of 2021/22) and the save fails at about 2232 with "save_game_data(): unable to
- * pack the temporary files" (0x82fea5).
- *
- * Here the temporary files of one type go into one part. The type of a file is its name with each run of digits as
- * '#' ("fixtures_#.tmp"); a type with two files or more is one part, named after the type with ".parts"
- * ("fixtures_#.tmp.parts"). The original's load leaves such a part alone: its name test 0x933a00 compares the pattern
- * after "*." with the text after the last dot of the name (0x933aa2..0x933ab9), here "parts". A type with one file
- * stays a part of its own, as in the original. The count of types stops growing when the season tables end, so the
- * part count stops growing.
- *
- * A merged part holds "BEPARTS1", the count of files (u32), and for each file in name order the length of its name
- * (u32), the name, its size (u32) and its bytes. The load (`zextract_matching_files` 0x933320, at 0x82acbc) writes
- * these files back into the temp folder, so the game finds every file it wrote, and the disk check of the load
- * (`zget_matching_size` 0x933860, at 0x82ac50) counts their sizes. A merged part holds less than 4 GB (the row keeps
- * a u32 size): the files of a type past that stay parts of their own. A save with no merged part (0.6.1 and before)
- * loads as before. A build before slice 13 does not know a merged part: such a save stops its load at the box
- * "Cup..cpp 5246", because the files of the competitions are missing.
- */
+/* The parts of a save merged across seasons. */
 #include "win.h"
 #include "../rt.h"
 #include "../host.h"

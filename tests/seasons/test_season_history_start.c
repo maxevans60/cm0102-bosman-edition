@@ -1,5 +1,4 @@
-/* The start-year clear of the history rows of the data (open items 176 and 189, season_history_start.c). Real life:
- * one champion and one runner-up for each edition of a state championship. ctest season_history_start. */
+/* The start-year clear of the history rows of the data (open items 176 and 189, season_history_start.c). */
 #include "season_history_start.h"
 
 #include <stdio.h>
@@ -22,12 +21,10 @@ static void check(int n, const int *state, const char *want, const char *text)
 
 int main(void)
 {
-    /* Autumn 2013, Cearense 2013: Botafogo-PB / Treze, CRB / ASA (other states) and Ceara / Guarany (Ceara). The
-     * game's Ceara row replaces only the Ceara row (item 176). */
+    /* Autumn 2013, Cearense 2013. */
     check(3, (const int[]){1, 1, 0}, "..x", "2013: the own state's row goes, the other states' rows stay");
-    /* 3.9.68, a 2001 start: the Paraense record holds one row a year, of Alagoas (ASA / CSA 2001), and the
-     * Cearense record one of Amazonas (Atletico Rio Negro / Nacional AM 2001). The data has no row of the state
-     * that the game plays: that row is the record's edition of 2001 and goes (item 189). */
+    /* 3.9.68, a 2001 start: the Paraense record holds one row a year, of Alagoas (ASA / CSA 2001), and the Cearense
+     * record one of Amazonas (Atletico Rio Negro / Nacional AM 2001). */
     check(1, (const int[]){1}, "x", "2001: the record's one row, of another state, goes");
     /* A record that is no state championship: the row of the label goes (the original rule). */
     check(1, (const int[]){-1}, "x", "one row of no state: it goes");

@@ -1,38 +1,4 @@
-/* Attribute colours (#19), match columns (#23) and condition and morale colours (#29).
- *
- * Attribute colours: the label create 0x804100 makes every attribute number. The runtime knows the two
- * call sites by their return address (tools/recomp/callsites.py): the value cells of the player profile
- * and the Attributes view of the squad list. For a text of 1 to 20 it changes the text colour argument to
- * the colour of the value band. All other labels, and every label with the option off, keep the colours
- * of the original.
- *
- * Condition and morale colours (#29): the runtime wraps the game's condition getters (0x62c590 outside a
- * match, 0x8aafd0 in a match) and its morale word function 0x4cc2e0, and keeps the last value of each.
- * When the next label is that condition as "N%" or that morale word, the label gets the colour of the
- * band: condition below 75% red, 75 to 89% amber, 90% or more green. The morale words have the same
- * three bands, two words each, in the game's order (0x4cc2e0, morale byte +0x45 of the player): Very Low
- * (below 4) and Low (below 8) red, Ok (below 12) and Good (below 15) amber, Very Good (below 18) and Superb
- * green. So every screen that draws these values with the game's own code gets the colours, with no list
- * of call sites. Option condition_colours, separate from attribute_colours.
- *
- * Tactics positions (#48), in every mode: the Condition view of the tactics screen 0x899ea0 (node slot 10 =
- * 2), in and out of a match, shows the player's positions between the status and the condition, with the
- * same labels as the Match Rating view below. Classic gets narrower column weights.
- *
- * Match columns, in widescreen mode only (the classic screen has no room; RECOMP_COLUMNS_CLASSIC=1 makes
- * a test run show them in classic mode too):
- * - The tactics screen 0x899ea0 in a match, view Match Rating (node slot 10 = 6), shows the player's
- *   positions and condition beside the match rating. Its player list area gets two more columns. The
- *   original cells keep their order: the runtime moves their column numbers, and after the screen code
- *   it adds a position label and a condition label to each row, with the game's own getters (0x8ab480
- *   and 0x53ee50 as in the Position(s) view, 0x8aafd0 as in the Condition view).
- * - The Player Ratings view 0x722ed0 of the match screen shows each player's condition beside the
- *   rating, for both teams. Its area gets one more column per team. The labels come after the screen
- *   code, so that the widget numbers that 0x723350 uses to update the view do not move. 0x723350 runs
- *   each time the view updates, and the runtime then updates the conditions too.
- *
- * Both features only read the game's data and add widgets on the screen, so they change no game state.
- * See docs/research/2026-10-14-columns-and-colours-inventory.md. */
+/* Attribute colours (#19), match columns (#23) and condition and morale colours (#29). */
 #include "win.h"
 #include "native.h"
 #include "options.h"
@@ -51,8 +17,7 @@ extern const uint32_t rt_site_tactics_area_heading;
 extern const uint32_t rt_site_tactics_status;
 extern const uint32_t rt_site_ratings_area;
 
-/* The colours of the bands, RGB565, light enough for the dark backgrounds of the game. The attribute bands
- * are in attr_scheme.h (Bosman and Classic); the condition and morale bands use these. */
+/* The colours of the bands, RGB565, light enough for the dark backgrounds of the game. */
 #define COLOUR_LOW 0xFA8Au       /* 1 to 5: red (255, 80, 80) */
 #define COLOUR_MID 0xFD84u       /* 6 to 10: amber (255, 176, 32) */
 #define COLOUR_GOOD 0xA70Cu      /* 11 to 15: light green (160, 224, 96) */
@@ -75,13 +40,11 @@ static uint32_t condition_colour(int percent)
 #define YELLOW 0xaebdecu         /* the colour globals of the original */
 #define GREY 0xae317eu
 #define PERSONS 0xae23bcu        /* pointer to the person records, 0x6e bytes each */
-#define MATCH 0xb67a64u          /* pointer to the match being played: the object at +4 of the tactics
-                                  * object (0x8aafd0). Inference: seen only in a run, with no static
-                                  * evidence yet (columns-and-colours inventory, match object note) */
+#define MATCH 0xb67a64u          /* pointer to the match being played: the object at +4 of the tactics object
+                                  * (0x8aafd0). */
 
-/* Scratch text and the column weights: the end of the game's text buffer 0xde1f64 (2000 bytes or more,
- * 0x53ee50 gets 2000 as its size). Screen code only writes short texts at its start. The runtime keeps
- * the bytes it uses and puts them back. */
+/* Scratch text and the column weights: the end of the game's text buffer 0xde1f64 (2000 bytes or more, 0x53ee50 gets
+ * 2000 as its size). */
 #define SCRATCH (0xde1f64u + 1600u)
 #define SCRATCH_SIZE 256u
 
@@ -96,8 +59,8 @@ static uint32_t attribute_colour(const char *s)
     return columns_attribute_colour(v);
 }
 
-/* The attribute colour of a value 1 to 20, or 0 for any other value, in the scheme of the option
- * attribute_colours (attr_scheme.h; 0 with Off). Bosman has the four bands above. */
+/* The attribute colour of a value 1 to 20, or 0 for any other value, in the scheme of the option attribute_colours
+ * (attr_scheme.h; 0 with Off). */
 uint32_t columns_attribute_colour(int v)
 {
     return attr_scheme_colour(options_enum(OPT_ATTRIBUTE_COLOURS), v);
@@ -159,21 +122,13 @@ static uint8_t scratch_saved[SCRATCH_SIZE];
 static void scratch_keep(void) { memcpy(scratch_saved, g_mem + SCRATCH, SCRATCH_SIZE); }
 static void scratch_restore(void) { memcpy(g_mem + SCRATCH, scratch_saved, SCRATCH_SIZE); }
 
-/* Tactics list, 9 columns: number, three boxes, name, the instruction or substitution column, status,
- * rating, goals. New: positions and condition after the status. */
+/* Tactics list, 9 columns: number, three boxes, name, the instruction or substitution column, status, rating, goals.
+ * */
 static const uint8_t tactics_move[9] = {0, 1, 2, 3, 4, 5, 6, 9, 10};
 static const uint8_t tactics_weights[11] = {14, 1, 5, 1, 52, 10, 14, 26, 13, 8, 7};
 enum { TACTICS_POSITIONS = 7, TACTICS_CONDITION = 8 };
 
-/* Tactics positions (#48): the Condition view (node slot 10 = 2), in and out of a match, in every mode. The
- * original's cells in this view: "capt" (text 0xa8bdd4, copied at 0x89cc34) is a widget in column 5 (widget
- * create, return 0x89cd50). The status of 0x8aadb0 (call 0x89e01a: "inj", "off", "sub" or "on" and the
- * minute in a match) is a label in column 6 (label create 0x89e043, push 6 at 0x89e03b, text_flags 1 at
- * 0x89e034). The condition is a label in column 7 (push 7 at 0x89e0b4 and 0x89e0cc). Column 8 (goals, view
- * 6 only) stays empty. New: the positions column after the status (TACTICS_POSITIONS, as in the Match
- * Rating view), so that no two cells share a column. The condition and column 8 move one place. The weights
- * are ours: classic has 330 px for the list, so its name column is narrower (about 118 px), and the status
- * column holds "sub 46". */
+/* Tactics positions (#48): the Condition view (node slot 10 = 2), in and out of a match, in every mode. */
 static const uint8_t condition_move[9] = {0, 1, 2, 3, 4, 5, 6, 8, 9};
 static const uint8_t condition_weights[10] = {14, 1, 5, 1, 52, 10, 14, 26, 13, 7};
 static const uint8_t condition_weights_classic[10] = {12, 1, 4, 0, 45, 11, 17, 22, 13, 1};
@@ -189,10 +144,7 @@ static int tactics_condition_view(void)
     return 1;
 }
 
-/* Player Ratings, 8 columns per team: number, box, card box, gap, name, event, rating, goals. New, by
- * option: the condition before the rating (match_columns, widescreen), an assist column after the name
- * (assist_icons) and narrower card boxes (card_icons). The layout is screen_ratings_layout (screen_text.c).
- * The new columns are built into these arrays when the view is built. */
+/* Player Ratings, 8 columns per team: number, box, card box, gap, name, event, rating, goals. */
 static uint8_t ratings_move[16];
 static uint8_t ratings_weights[20];
 static RatingsLayout ratings_layout;
@@ -212,9 +164,7 @@ void columns_area_before(void)
     cols.pending = 2;
 }
 
-/* Called by the area create wrap after the original, with the new area. The wrap always calls it. When
- * the original unwound, there is no new area: the scratch bytes go back and the pending state clears,
- * but the area stays as it was. */
+/* Called by the area create wrap after the original, with the new area. */
 void columns_area_after(int area, int unwound)
 {
     if (cols.pending != 2) return;
@@ -223,8 +173,8 @@ void columns_area_after(int area, int unwound)
     if (!unwound) cols.area = area;
 }
 
-/* Called by the widget create wrap (display.c) before the original: a widget of the moved area gets its
- * new column. Widget create: (flags, x1, y1, x2, y2, column, row, ..., area as argument 17). */
+/* Called by the widget create wrap (display.c) before the original: a widget of the moved area gets its new column.
+ * */
 void columns_widget_before(void)
 {
     if (cols.area < 0 || (int16_t)rt_arg(17) != cols.area) return;
@@ -242,8 +192,7 @@ static int tactics_count, tactics_building;
 
 void o_008aadb0(void);
 
-/* The status text of a player, thiscall on the tactics object (index, text, size, colour out, live). The
- * call site in the Condition and Match Rating views gives the row of each player: esi index, ebp row. */
+/* The status text of a player, thiscall on the tactics object (index, text, size, colour out, live). */
 RT_WRAP(008aadb0, tactics_status)
 {
     if (tactics_building && cols.area >= 0 && rd32(g_mem, cpu.esp) == rt_site_tactics_status &&
@@ -256,8 +205,7 @@ RT_WRAP(008aadb0, tactics_status)
     o_008aadb0();
 }
 
-/* The new labels already have their new columns: the column moves end before them. In the Condition view
- * the original draws the condition, so only the positions are new. */
+/* The new labels already have their new columns: the column moves end before them. */
 static void tactics_add_labels(int area, int with_condition)
 {
     scratch_keep();
@@ -320,19 +268,14 @@ static struct {
     RatingsLayout layout;
 } ratings = {-1, {{0}}, {{0}}, 0, {0}};
 
-/* The condition of the player in a row of the view, in per cent, or -1. The view reads its rows from the
- * match summary (0x722ed0: summary + 0x190 + team * 0x625 + row * 0x49, person number at +0, 0xfb at
- * +0x1d for an empty row). The match keeps the condition of each player at +0x4d (a float, times 0.01
- * for per cent, 0x8aafd0) of its records at match + 0x4796, 0x1be bytes each, 20 per team, with
- * the person at +0x69 and 0xfb at +0x19 for an empty record. The runtime finds the player's record by
- * the person, so the rows of both teams line up whatever the order. */
+/* The condition of the player in a row of the view, in per cent, or -1. */
 static int ratings_condition(int team, int row)
 {
     uint32_t rec = ratings.summary + 0x190u + (uint32_t)team * 0x625u + (uint32_t)row * 0x49u;
     if (rd8(g_mem, rec + 0x1d) == 0xfb) return -1;
     int32_t id = (int32_t)rd32(g_mem, rec);
-    if (id < 0) return -1;      /* players of clubs outside the chosen leagues have a number past the
-                                 * person count (0x7231bb), so there is no upper limit here */
+    if (id < 0) return -1;      /* players of clubs outside the chosen leagues have a number past the person count
+                                 * (0x7231bb), so there is no upper limit here. */
     uint32_t person = rd32(g_mem, PERSONS) + (uint32_t)id * 0x6eu;
     uint32_t match = rd32(g_mem, MATCH);
     if (!match) return -1;
@@ -398,12 +341,7 @@ static void set_text(int w, const char *text)
     call_this(SET_TEXT, SCREENS, 2, a);
 }
 
-/* Rating colours (issue 82): the rating widget of each row. 0x722ed0 makes seven widgets for each row, in
- * the order number, two card boxes, name, event, rating and goals, team 0 first, so the rating of a row is
- * widget base + (team * 20 + row) * 7 + 5, where the base is the number label that the build keeps in node
- * slot 0xd. 0x723350 sets each rating text to "%d" of the byte at record + 0x35, and leaves it empty for a
- * substitute (row 11 or more) whose record byte +0x32 is 0x80 or more (0x723636). The runtime sets the
- * colour and the same text again. */
+/* Rating colours. */
 static void ratings_colour(int team, int row, int colours, int decimals)
 {
     uint32_t rec = SUMMARY_ROW(team, row);
@@ -423,9 +361,7 @@ static void ratings_colour(int team, int row, int colours, int decimals)
     set_text(w, text);
 }
 
-/* Assist icons (issue 103): the assists of a player in the match are the byte at record + 0x27. The game
- * copies it into the ten-match ring of the player search at +0x17 (player_search_record_scouted_club_match
- * 0x7bd310). The contract bonus 0x4ca6d0 and PlayerStats::record_match 0x7c0d70 use it as assists. */
+/* Assist icons (issue 103): the assists of a player in the match are the byte at record + 0x27. */
 static int ratings_assists(int team, int row)
 {
     uint32_t rec = SUMMARY_ROW(team, row);
@@ -552,10 +488,7 @@ RT_WRAP(008aafd0, match_condition_get)
     if (!rt_unwinding) last.condition = (int8_t)cpu.eax;
 }
 
-/* The match rating of a player in the tactics screen, thiscall on the tactics object (index, live): al is
- * the byte at +0x1b of the match record (0x8ab150: movsx for the row, cmp 0xfb and 0xff for no player, then
- * mov al, [eax + 0x1b]). The Match Rating view prints it as "%d" in font 2 (columns inventory). The runtime
- * colours the next label when its text is that rating (rating_colours, issue 82). */
+/* The match rating of a player in the tactics screen, thiscall on the tactics object. */
 static int last_rating = -1;
 static int last_points = -1;   /* rating_decimals: the rating points of the same record, or -1 */
 
@@ -660,8 +593,8 @@ RT_WRAP(00804100, label_create)
     last_points = -1;
     last.condition = -1;   /* a value colours only the next label */
     last.morale_colour = 0;
-    /* RECOMP_COLOUR_LOG=1: the text and the colour of each value label of the profile, for the check that
-     * each attribute colour matches its value (tests/smoke/attribute_groups_run.py). */
+    /* RECOMP_COLOUR_LOG=1: the text and the colour of each value label of the profile, for the check that each
+     * attribute colour matches its value (tests/smoke/attribute_groups_run.py). */
     if (ret == rt_site_profile_value && getenv("RECOMP_COLOUR_LOG") && rt_arg(8))
         fprintf(stderr, "recomp: profile value \"%s\" colour %#x\n", win_str(rt_arg(8)), rt_arg(7) & 0xffff);
     o_00804100();

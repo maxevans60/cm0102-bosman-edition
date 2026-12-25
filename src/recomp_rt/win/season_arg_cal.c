@@ -67,15 +67,14 @@ int season_arg_cal_row(SeasonArgEdition e, int *n)
 
 SeasonArgMode season_arg_cal_made(int edition, int first_day, int clubs, int start_year, int changing_rules)
 {
-    /* The class's first date is 9 August (0x404604); no Argentine row needs an earlier start (the rows of one table have
-     * the dates of both halves). The calendar years begin by 16 July (2021). */
+    /* The class's first date is 9 August (0x404604); no Argentine row needs an earlier start (the rows of one table
+     * have the dates of both halves). */
     if (first_day < 203) return edition == 2016 && changing_rules ? SEASON_ARG_SHORT : SEASON_ARG_YEAR;
     return edition == 2014 && clubs == 20 && changing_rules && start_year < 2014 ? SEASON_ARG_TRANS : SEASON_ARG_WINTER;
 }
 
 /* The windows of the dates: first and last day {day, month, day, month} of the rounds of the Primera's one table or
- * Apertura, of its Clausura, and of the second division. Sources: docs/research/2026-12-02-argentina-calendar.md. An
- * edition after 2026 takes the window of 2025. */
+ * Apertura, of its Clausura, and of the second division. */
 typedef struct { int edition; int8_t prm[2][4], second[4]; } Window;
 static const Window windows[] = {
     {2014, {{8, 8, 8, 12}, {0}}, {9, 8, 8, 12}},

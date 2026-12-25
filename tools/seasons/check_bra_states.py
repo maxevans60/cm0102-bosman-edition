@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the rows of the Brazilian state championships (0.7.4 slice 21c, item S17).
 
-The format: docs/research/2026-12-02-brazil-states-rows.md. The files: docs/research/bra-states/<uf>-rows.tsv and
+The format: the research notes. The files: docs/research/bra-states/<uf>-rows.tsv and
 <uf>-stages.tsv, one pair a state.
 
 Usage:

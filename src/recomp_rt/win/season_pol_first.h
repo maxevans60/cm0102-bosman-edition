@@ -12,13 +12,11 @@ int season_pol_first_clubs(int season);
  * call's pairs flag). */
 int season_pol_first_moves_alone(uint32_t upper);
 
-/* Slot +0x30 0x595160 of PolFirst (the wrap in season_cup_groups.c): 1 when the object is the Ekstraklasa in one table,
- * after a jump to League::record_season_honours 0x684640 (the original jumps to slot +0x30 of stage 1, which in one
- * table is the object itself). */
+/* Slot +0x30 0x595160 of PolFirst. */
 int season_pol_first_honours(uint32_t obj);
 
-/* The round table of the I liga's play-off against the Ekstraklasa (the wrap of PolSecond::create_schedule 0x7cb4a0 in
- * season_pol_playoff.c): 2 teams and 1 tie when 1 pair plays. */
+/* The round table of the I liga's play-off against the Ekstraklasa (the wrap of PolSecond::create_schedule 0x7cb4a0
+ * in season_pol_playoff.c): 2 teams and 1 tie when 1 pair plays. */
 void season_pol_first_playoff_round(uint32_t obj, uint32_t t);
 
 /* 1 when the I liga object plays its own play-off (3rd to 6th, two rounds) in its season, with changing rules on. */

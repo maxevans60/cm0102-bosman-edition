@@ -15,7 +15,7 @@ Usage:
 The rows are the ones that the winners tab of each competition shows (0x4991f0 draws winner, runner-up, third
 and host): the club comp history and the nation comp history of the save (club_comp_history.dat and
 nation_comp_history.dat, 26 bytes a row: +0x00 id, +0x04 competition id, +0x08 u16 label year, +0x0a first,
-+0x0e second, +0x12 third, +0x16 host, -1 for none; docs/research/2026-10-17-competition-history-fill.md). A row
++0x0e second, +0x12 third, +0x16 host, -1 for none; the research notes). A row
 with a negative competition is a free row. Club and national side ids index club.dat and then nat_club.dat
 (581 bytes a record, +0x53 nation). A nation (nation.dat, 290 bytes) has its continent at +0x71. A competition
 (club_comp.dat and nation_comp.dat, 107 bytes, the record id is the competition id) has its continent at +0x59
@@ -25,7 +25,7 @@ The save date is the game date that the save writes into general.dat (GENERAL_DA
 uses the latest date of the news list (news.dat: 100 items of 223 bytes after an 8-byte head, the s16 day of the
 year from 0 and the s16 year at +0xc9 of each item). The news date can be days before the game date: in the 0.7.3
 release set (t2003, leg 1) the game saved on day 244 of 2004, and its last news was of day 240. The start
-year and changing rules are the words +8 and +0xc of bosman_season.dat (docs/research/2026-10-17-season-save-part.md,
+year and changing rules are the words +8 and +0xc of bosman_season.dat (the research notes,
 section 4); a save without that part is a 2001 game with changing rules off.
 
 The edition year of a finals class: its .tmp part holds the word after the bytes ff ff ff ff 07 03 xx xx, seven
@@ -520,7 +520,7 @@ def cycle_of(years, start):
     return max(s for s, n in best if n == best[0][1]) if len(steps) > 1 else steps[0]
 
 
-# Competitions with several rows of one label by their format (docs/research/2026-10-17-competition-history-fill.md,
+# Competitions with several rows of one label by their format (the research notes,
 # "Two rows per label year"): (name pattern, first label year, rows a year).
 # Guest clubs of another confederation that real rules let into a competition: {key: [(nation, first, last
 # label year)]} (open item 178). The Recopa Sudamericana of a year takes the winners of the Copa Libertadores and
@@ -546,7 +546,7 @@ SEVERAL_TITLES = ((re.compile(r"(UEFA )?Inter-?Toto Cup", re.I), 0, 3),         
 # New South Wales played two top-tier seasons that started in 2000 (open item 177): the winter season 2000 (Super
 # League, Blacktown City won the grand final) and the first summer season 2000/01 (Premier League, Bonnyrigg White
 # Eagles won the grand final); rsssf.org tablesa/aus00.html and aus01.html, read 7 November 2026. The base data of
-# 2001 holds both at label 2000, the start year of a season (docs/research/history-0.6.0/aus-rsa.md).
+# 2001 holds both at label 2000, the start year of a season.
 TITLES_OF_YEAR = {("Argentine Premier Division", 2025): 3,
                   ("New South Wales Super League", 2000): 2}
 # Open item 176 (Autumn 2013 rows, sources read 7 November 2026). The Belgian Third Division played in two groups:
@@ -558,7 +558,7 @@ TITLES_OF_YEAR.update({("Belgian Third Division", 2012): 2, ("Belgian National D
                        ("Belgian Division 1", 2012): 2, ("French CFA", 2013): 4})
 
 
-# The League of Ireland's calendar move (docs/research/2026-11-15-ireland-calendar-2003.md, decision 8): the 2001/02
+# The League of Ireland's calendar move (the research notes, decision 8): the 2001/02
 # season keeps the original's label, the year it ends (2002), and the short season 2002/03 (5 July 2002 to 8 February
 # 2003) takes the label 2002 too, in the game's rows (season_calendar_label, src/recomp_rt/win/season_calendar.c) and
 # in the researched rows (tools/seasons/make_history_table.py, label_of). Real seasons: docs/research/history-0.6.0/
@@ -885,7 +885,7 @@ def check_nations(game, changes):
 def fixtures(game):
     """{competition id: [(day, home, away)]} from the fixtures parts (fixtures_<year>.tmp: s32 count, then records
     of 0x4f bytes: +0 competition id, +0xc home, +0x10 away, +0x28 s16 year, +0x2a s16 day of the year from 0;
-    docs/research/2026-10-15-holiday-next-match-inventory.md). day: a day number (date.toordinal). A part whose
+    the research notes). day: a day number (date.toordinal). A part whose
     size is not 4 + count * 0x4f is not read and is named in game.unread."""
     if game.fixture_list is not None:
         return game.fixture_list

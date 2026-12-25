@@ -1,29 +1,12 @@
-/* The calendar of the Argentine leagues (0.7.4 slice 22b, the Argentine part of O31). Research and sources:
- * docs/research/2026-12-02-argentina-calendar.md.
- *
- * ArgPrm and ArgSecond start a season on the update day of league table entry 8, 1 August (key_nation_build_table
- * 0x6678f6..0x667919, create_argentine_comps 0x832100 at 0x832323..0x832348), and play from August to June. Real life:
- * a transition tournament from August to December 2014, the calendar year 2015, a short season from January to June
- * 2016, seasons over two years from August 2016 to 2019/20, no league in the rest of 2020, calendar years from 2021.
- *
- * The entry and its update day stay the original's: the cups of the entry keep their days. A change in January starts
- * the two leagues alone (season_change_late_start). An edition (+0x40) is the year that its season starts in. The short
- * season of 2016 and the season 2016/17 share edition 2016. After a season over two years from 2019 the next edition is
- * Y + 2 (2019/20, then the calendar year 2021).
- *
- * The mode of the edition being played comes from what the save holds (no save field, L10): its first date and, in 2014,
- * its clubs. So an edition that 0.7.3 made plays to its end and the next one joins the real calendar. With changing
- * rules off the calendar of the start season stays.
- *
- * Pure: season_arg_cal.c. The game: season_arg_cal_game.c. */
+/* The calendar of the Argentine leagues (0.7.4 slice 22b, the Argentine part of O31). */
 #ifndef RECOMP_SEASON_ARG_CAL_H
 #define RECOMP_SEASON_ARG_CAL_H
 
 #include <stdint.h>
 #include "season_rules.h"
 
-/* The value of season_sizes_row_season for the transition of 2014 (the second row of season 2013): no row of the table
- * has it, so no rule of another row applies. */
+/* The value of season_sizes_row_season for the transition of 2014 (the second row of season 2013): no row of the
+ * table has it, so no rule of another row applies. */
 #define SEASON_ARG_TRANSITION 1
 
 typedef enum {
@@ -35,8 +18,7 @@ typedef enum {
 
 typedef struct { int edition; SeasonArgMode mode; } SeasonArgEdition;
 
-/* The first edition of a game. A 2014 start plays the class's calendar until August 2016 (the research has no club list
- * of the transition). A 2020 start begins with edition 2021. */
+/* The first edition of a game. */
 SeasonArgEdition season_arg_cal_first(int start_year);
 /* The edition after one. */
 SeasonArgEdition season_arg_cal_next(SeasonArgEdition e, int changing_rules);
@@ -50,11 +32,7 @@ int season_arg_cal_row(SeasonArgEdition e, int *n);
 /* The mode that an edition's league holds: first_day its first date (from 1 January of the edition), clubs the count. */
 SeasonArgMode season_arg_cal_made(int edition, int first_day, int clubs, int start_year, int changing_rules);
 
-/* The weekly days (from 1 January of the edition) of a league in a mode that is not WINTER, on `weekday` (0 Monday).
- * window: the
- * edition whose real dates they follow (the edition, or with changing rules off the first of the game). second: the second
- * division. half: -1 one table or the Apertura, 0 the Clausura. halves: 1 for two halves. Returns the
- * count. */
+/* The weekly days. */
 int season_arg_cal_days(SeasonArgEdition e, int window, int second, int half, int halves, int weekday, int *out, int max);
 
 /* Days of the year (0 = 1 January) of the changes: 5 January, and the entry's update day. A change waits until both
@@ -66,7 +44,7 @@ int season_arg_cal_days(SeasonArgEdition e, int window, int second, int half, in
 #define SEASON_ARG_TRANS_UP 5
 #define SEASON_ARG_TRANS_STAGES 12
 /* The clubs level on points on the line of place `up` of n places: points[] best first, *from the first place of the
- * group (from 0). Returns their count, 0 when the line is clear. */
+ * group (from 0). */
 int season_arg_trans_level(const int *points, int n, int up, int *from);
 /* The order of m level clubs by the matches won among them, then by their order before. order[] gets indexes. */
 void season_arg_trans_order(const int *wins, int m, int *order);
@@ -97,8 +75,9 @@ int season_arg_cal_template(uint32_t prm, int half, int halves, uint32_t old, in
 int season_arg_cal_move_days(uint32_t obj, const char *file, int base, const int *days, int n, int *out_days,
                              int *out_from);
 
-/* Each day before game_season_update_pass: ends a change and holds the leagues back on the entry's update day when their
- * change is in January or one of them is not complete; after it: releases them, and makes a change that is due. */
+/* Each day before game_season_update_pass: ends a change and holds the leagues back on the entry's update day when
+ * their change is in January or one of them is not complete; after it: releases them, and makes a change that is due.
+ * */
 void season_arg_cal_daily(void);
 void season_arg_cal_january_day(void);
 /* The hooks of kind "calendar move", before and after the start_new_season of a league. */

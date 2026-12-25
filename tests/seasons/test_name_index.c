@@ -1,11 +1,5 @@
 /* The name index rule (0.7.4 slice 32, issue 202, src/recomp_rt/win/name_index_rule.c): each nation takes the longest
- * run of its rows in a name table, and a nation with all its rows in one run changes nothing.
- *
- * 1. A table sorted by nation: every nation has one run, the whole of its rows.
- * 2. The 2006/07 case of Poland: a long run, then single rows at the end of the table. The longest run wins.
- * 3. Rows with no nation (-2, -1 and a nation over the last one) between two rows of one nation do not end the run.
- * 4. Two runs of one length: the first.
- * 5. The weights of a run are the sums of its own rows, and a nation with no rows has no run. */
+ * run of its rows in a name table, and a nation with all its rows in one run changes nothing. 1. */
 #include "name_index_rule.h"
 
 #include <stdio.h>

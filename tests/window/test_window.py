@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The window: remember_window, the smallest window, the picture fill and the widescreen hint (0.6.0
-picture fill, docs/specs/2026-10-21-picture-fill-spec.md).
+picture fill, the research notes).
 
 Usage: python3 tests/window/test_window.py build/cm0102_recomp /Users/max/Projects/cm0102/clean-3968
 Each run uses a new temporary save folder. The runs do not go to full screen: the tests must not change

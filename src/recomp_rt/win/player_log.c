@@ -16,7 +16,7 @@ typedef struct { uint32_t player, club; uint16_t season, minutes; uint8_t count,
 
 static struct {
     uint16_t *now;                 /* PLAYER_LOG_CATEGORIES counts for each player id: the clean sheets, the counted
-                                      appearances * 256; 0 not counted */
+                                    * appearances * 256; 0 not counted. */
     uint32_t players;
     SheetRow *sheets;
     uint32_t sheet_n, sheet_room;

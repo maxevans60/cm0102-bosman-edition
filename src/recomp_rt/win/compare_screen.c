@@ -1,22 +1,4 @@
-/* The original's "Compare two chosen players" screen with the polygon (#22, spec
- * 2026-10-15-features-0.4.0, slice 6; Q116). Facts: docs/research/2026-10-16-comparison-screen-inventory.md.
- *
- * The player chooses the two players with the prompts "Set as 1st/2nd player in comparison?" of the
- * profile's Action drop-down. The game keeps them per human manager in the scout manager [0xb74448]
- * (getter 0x7f7920). The side bar item 0x434 and the profile item "Compare two chosen players" push the
- * screen with the build 0x876520 and the input 0x889c30.
- *
- * With squad_views on, this wrap builds the screen in place of the original: the player's picture, a
- * heading with the two names, the side bar, the comparison of compare.c (variant B) and the Back bar. The
- * original's input stays: the screen has no widget with one of its ids, so a click goes to the side bar,
- * Back or a name link (0x7615d0, 0x7643d0), as on the original screen.
- *
- * The original's table calls the training manager 0x8b1750(player 1, 0), which writes training data and
- * draws random numbers. The wrap makes the same call in the same cases, so the game goes on the same way.
- * Check of 2026-10-16 (a count of the calls of the random function 0x90cfc0 during the build): one call
- * with the original build and one with this build.
- * In the cases where the original shows no table ("Need two players to compare." or no player data), the
- * original builds the screen. */
+/* The original's "Compare two chosen players" screen with the polygon. */
 #include "win.h"
 #include "views.h"
 #include "options.h"
@@ -71,8 +53,8 @@ static uint32_t player(uint32_t n)
     return call_this(PLAYER_OF, rd32(g_mem, SCOUTS), 1, a);
 }
 
-/* 1 when the original shows its attribute table (0x8790b5..0x8790f4, 0x8799c8): two different players,
- * player 1 not a human manager and with player data. The wrap also wants player data for player 2. */
+/* 1 when the original shows its attribute table (0x8790b5..0x8790f4, 0x8799c8): two different players, player 1 not a
+ * human manager and with player data. */
 static int has_table(uint32_t p1, uint32_t p2)
 {
     if (!p1 || !p2 || p1 == p2) return 0;

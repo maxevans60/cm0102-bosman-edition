@@ -1,13 +1,5 @@
 /* The clubs of the AFC Champions League (A) and of ACL Two (B) by nation, and their names in the databases (0.7.4
- * slice i1, items C24 and C25; season_afc_clubs.h). Pure: no game memory. Sources: the section on the teams of each
- * edition's page on en.wikipedia.org, read on 2 December 2026 (docs/research/2026-12-02-afc-conmebol-cups.md, section 3;
- * 2002-03, 2009 to 2012, 2021 and 2022 with the qualifying pages). The year of a row is the object's (the start year of
- * the season). The clubs of a nation are in the order of their places: the group or league stage first, then the later
- * round of the qualifying before the earlier one, in the order of the page. A disqualified club of 2006 and 2007 has no
- * place (the page's form). 2021 and 2022: the entrants before the withdrawals (the form of the row). 0.8.3 (F420): the two
- * play-off clubs of Thailand of 2021, 2022 and 2023-24 in the order of the real ties (season_club_chain_rows.c pairs them
- * in the order of the places); Japan 2026-27: the first three of J1 2025, the special season's champion, then the ACL Two
- * holder (r7-afc.md item 8). */
+ * slice i1, items C24 and C25; season_afc_clubs.h). */
 #include "season_afc_clubs.h"
 
 #include <string.h>
@@ -165,8 +157,7 @@ static const struct { char cup; int year; const char *clubs; } rows[] = {
 };
 
 /* A club whose names in the databases are not its name above without the article: texts of the long or the short name
- * in letters and digits only ("=" the whole name). Renamed clubs keep their record, so the texts hold their old and new
- * names (read in the club.dat of the databases of the starts). */
+ * in letters and digits only ("=" the whole name). */
 static const struct { const char *code, *club, *texts; } names[] = {
     {"AUS", "Brisbane Roar", "brisbaneroar/queenslandroar"},
     {"AUS", "Melbourne City", "=melbournecity/=melbournecityfc/melbourneheart"},
@@ -474,8 +465,7 @@ int season_afc_clubs(char cup, int y)
 
 int season_afc_cup_place(char cup, const char *code, int y)
 {
-    /* Japan: the Emperor's Cup winner has the second place, from 2026/27 the place of ACL Two. South Korea: the FA Cup
-     * winner the second place, from 2025/26 the place of ACL Two (the qualifying methods on the pages). */
+    /* Japan: the Emperor's Cup winner has the second place, from 2026/27 the place of ACL Two. */
     int two = !strcmp(code, "JPN") ? 2026 : !strcmp(code, "KOR") ? 2025 : 0;
     if (!two) return -1;
     return cup == 'A' ? (y < two ? 1 : -1) : (y >= two ? 0 : -1);

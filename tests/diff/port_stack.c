@@ -1,8 +1,4 @@
-/*
- * Commands of the port driver for the screen stack. The test names screen
- * functions by number: fake functions here that record each call, and stubs
- * in the emulator of the original.
- */
+/* Commands of the port driver for the screen stack. */
 #include "port_stack.h"
 #include "screen_stack.h"
 #include <stdio.h>

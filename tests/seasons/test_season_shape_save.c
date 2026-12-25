@@ -1,7 +1,4 @@
-/* The shape notes across a save and its load (season_shape_save, season_shape_load; season_shape.h). A loaded game
- * makes new competition objects, so before the notes file the report of a loaded leg lost every piece that a set-up
- * noted before the save: the 2017 to 2020 sweep of 6 December 2026 failed 38 format rows that way (form, europe,
- * rounds, title). The notes go to <save>.shapes by slot and come back onto the objects of the same slots. */
+/* The shape notes across a save and its load (season_shape_save, season_shape_load; season_shape.h). */
 #include "season_shape.h"
 #include "season_rules.h"
 #include "season_split.h"
@@ -73,8 +70,8 @@ int main(void)
     expect("the old address has no note", key, "comp");
     if (season_shape_lost()) printf("FAIL  notes lost in a whole load: %d\n", season_shape_lost()), failures++;
 
-    /* F479: a later note of the same edition with no group step drops the groups of the first (the engine's row with a
-     * group stage, then a cup form of knockout steps). Another season keeps its groups. */
+    /* F479: a later note of the same edition with no group step drops the groups of the first (the engine's row with
+     * a group stage, then a cup form of knockout steps). */
     season_shape_cup(0x6000, 2002, 2, 1);
     season_shape_cup(0x6000, 2003, 3, 2);
     season_shape_cup(0x6000, 2002, 4, 0);

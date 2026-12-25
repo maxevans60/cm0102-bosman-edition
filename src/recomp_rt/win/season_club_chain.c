@@ -1,5 +1,5 @@
 /* The chains of the Asian and South American club cups: the parser, the league stage and the pairing
- * (season_club_chain.h). The rows are in season_club_chain_rows.c. */
+ * (season_club_chain.h). */
 #include "season_club_chain.h"
 #include "season_uefa_days.h"
 
@@ -441,7 +441,7 @@ int season_chain_league(int columns, ChainRandom rnd, void *ctx, int8_t home[8][
             continue;
         }
         /* Columns in pairs of clubs: pair i of A meets pair j of B, the other pair of A pair k of C, and the other
-         * pairs of B and C meet. The 8 days are the 8 choices of i, j and k. A hosts B, C hosts A, B hosts C. */
+         * pairs of B and C meet. */
         int i = x & 1, j = x >> 1 & 1, k = x >> 2 & 1;
         for (int q = 0; q < 2; q++) {
             home[d][at] = (int8_t)(2 * i + q), away[d][at++] = (int8_t)(4 + 2 * j + (q ^ k));

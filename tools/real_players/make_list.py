@@ -5,7 +5,7 @@ Usage: nice python3 -I tools/real_players/make_list.py <index folder> [--out <fo
 
 Writes real_players.tsv and real_player_clubs.tsv to docs/research/real-players-0.8.0 (or --out) and, to the
 index folder, hand_check.txt (CA 160 or more), evidence.tsv (the CA of each season), namesakes.txt and merged.txt.
-The same index and overrides give the same files. Format and rules: docs/research/2026-12-02-real-players-0.8.0.md.
+The same index and overrides give the same files. Format and rules: the research notes.
 """
 import argparse
 import collections

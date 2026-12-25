@@ -1,44 +1,5 @@
-/* Native shortlist_manager.cpp, the club part (slice N-club, docs/research/2026-12-06-native-club.md): the functions
- * that the club loop of the day loop (0x5cdc97..0x5cdd83) reaches through update_club_shortlist 0x83a730.
- *
- * The records. A club shortlist entry is 9 bytes at [mgr + 0xdc] + club id * 9: +0 the slots (40 slots of 0x25
- * bytes), +4 a state byte (1: the club shares out its budget, 2: it bids), +8 a byte. A slot: +0 the type (0xb a
- * player, 6..10 staff jobs), +3 a fee, +7 the money given to the slot, +0xb its weight, +0xf the target staff id,
- * +0x13 a second staff id, +0x17 the bid marker, +0x1b a Date, +0x24 flags (bit 0, bits 1..4 the priority).
- * Staff records: [0xae23bc] + id * 0x6e (+0x39 the club, +0x52 the value). Clubs: [0xae23b4] + id * 0x245.
- *
- * Reads and writes of g_mem, per function (callees not counted):
- * 0x844540 count_slots_with_bids: reads [mgr + 0xdc], the entry and its slots, [club + 0xcf] + 0x3e (a Date),
- *   [0xae23bc], [0xde1f54]; writes slot +0xf and +0x17 (-1 for a stale bid), the Date that sub_days writes at
- *   esp0 - 8 (through 0x54c8e0).
- * 0x849ce0 find_club_shortlist_entry: reads [mgr + 0xdc], the entry and its slots. No writes.
- * 0x844660 release_club_slot_targets: reads the slots, [0xae2364], [0xae23bc], [0xae1050], [0xae23b4], the contract
- *   +4 and +0x35, staff +0x39; writes slot +0xf (-1 for an id past the staff count) and [0xae1080].
- * 0x843e10 update_staff_status: reads [mgr], [mgr + 4], [mgr + 0x10], [mgr + 0x14], [mgr + 0xdc], the slots, staff
- *   +0x39, [0xae2d0c], [0xae1050], [0xae23b4], the jump table 0x844264; writes fs:[0] (g_mem 0, put back), its SEH
- *   frame and the LLIST at esp0 - 0x1c (the callees 0x68d020, 0x842180, 0x68d1b0, 0x68d040 use it), the bsearch key
- *   at esp0 - 0x64, the pair arrays [mgr] and [mgr + 4] and their counts +0x10 and +0x14, the byte [0xae2d0c] +
- *   id * 0x4f + 0xb, slot +7, +0xb, +0xf, +0x13, +0x17, +0x24, the Dates at esp0 - 0x5c, - 0x4c, - 0x3c, - 0x2c
- *   (through 0x54c5b0 and 0x54c8e0), contract +0x4f, entry +8.
- * 0x83b6e0 allocate_transfer_budget: reads [mgr + 0xdc], the entry and slots, club +0x64, [0xae23bc], [0xae1050],
- *   [0xae23b4], [0xae2a38], [0xde1f54], the constants 0x969540, 0x968968, 0x96f878, 0x968e58, the jump tables
- *   0x83bcd0 and 0x83bce0, contract +4, +0x25, +0x27, +0x4f; writes slot +7, +0xb, +0x24, [0xae1080], the Date at
- *   esp0 - 0x14 (through 0x54c8e0).
- * 0x83cb40 assess_club_squad: reads [0xdd6ec8], [0xdd6ecc], the entry and slots, the club (+0x53, +0x57, +0x64, +0x80,
- *   +0xcf, +0xd3, +0x19f, +0x1b3, +0x1cf, +0x1db), [0xadadfc], [0x9cf6f8], [0xae2d14], [0xae23d0], [0xae2364],
- *   [0xae23bc], [0xae1050], [0xb63c98], [0xb63d28], [0xb7434c], [0xb67a44], [0xde1f54], the pair array [mgr],
- *   staff +0x18, +0x39, +0x3d, +0x3e, +0x42, +0x52, +0x5a, +0x5b, +0x61 (and its +5, +7, +0xb, +0xd, +0xf, +0x44),
- *   contract +0xc, +0x2d, +0x2f, +0x35, +0x45, +0x49, the constants 0x968e18, 0x969040, 0x96d708, 0x96f890,
- *   0x968a98, 0x9689e0, 0x96afc8, 0x9688a8, 0x968960 (float), 0x968f18 (float), 0x96f888, 0x968928, 0x967890,
- *   0x96f880, 0x968968, 0x96d640, 0x9689b0, the jump tables 0x83f330..0x83f39c; writes entry +4, +7, +8, the slots
- *   (+0x3, +7, +0xb, +0xf, +0x13, +0x1b, +0x23, +0x24), contract +0x3d, +0x3e, +0x3f, +0x4e, +0x4f, and in its frame
- *   at esp0 - 0x8b4 + n: the lists 0x80, 0x274, 0x468 (positions), 0x2d8, 0x4cc, 0x594, 0x65c, 0x724, 0xe4, the
- *   counts 0x14, 0x40, 0x58, 0x6c, the flag 0x78, the score 0x38, the bsearch key 0x24, the list that 0x541f90 fills
- *   at 0x7ec and the Dates that the callees write (0x1c, 0x24, 0x48, 0x50, 0x6c, 0x78), the callees read them.
- * 0x83a730 update_club_shortlist: reads [mgr + 0xdc], [club]. No writes of its own.
- *
- * The kept registers: before each call into a recompiled subtree, ebx, esi, edi and ebp are set as the original
- * has them (kept_set), because callees push them and code below reads stack bytes it did not write. */
+/* Native shortlist_manager.cpp, the club part (slice N-club, the research notes): the functions
+ * that the club loop of the day loop (0x5cdc97..0x5cdd83) reaches through update_club_shortlist 0x83a730. */
 #include "native.h"
 
 #pragma STDC FP_CONTRACT OFF
@@ -55,10 +16,7 @@ static inline uint32_t club_at(uint32_t id) { return NR32(CLUB_TAB) + id * 0x245
 static inline uint32_t entry_of(uint32_t mgr, uint32_t club) { return NR32(mgr + 0xdcu) + NR32(club) * 9u; }
 static inline uint32_t ia(int32_t v) { return (uint32_t)v; }
 
-/* The kept registers as the original has them at a call. A recompiled callee pushes them in its prologue, and
- * code below it reads such stack bytes before it writes them (the reads below the entry esp of the S3 study,
- * under 0x840d80): the bytes must be the original's. Each native function puts the caller's values back at its
- * return (RESTORE), as the original's pops do. */
+/* The kept registers as the original has them at a call. */
 typedef struct { uint32_t ebx, esi, edi, ebp; } Kept;
 static inline Kept kept_now(void) { Kept k = {cpu.ebx, cpu.esi, cpu.edi, cpu.ebp}; return k; }
 static inline void kept_set(uint32_t b, uint32_t s, uint32_t d, uint32_t p)
@@ -111,9 +69,7 @@ NATIVE_IMPL(0083a730);
 NATIVE_IMPL(0083cb40);
 
 /* ---- 0x849ce0 Shortlist_Manager::find_club_shortlist_entry, thiscall (club, staff, want_non_player,
- * match_secondary), ret 0x10. The slot of the club whose target +0xf (or, with match_secondary, +0x13) is the
- * person; want_non_player picks a slot of another type than 0xb, else a player slot (0x849d07..0x849d35). The
- * slot's address, or 0. */
+ * match_secondary), ret 0x10. */
 uint32_t n_00849ce0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)
 {
     (void)sp;
@@ -129,9 +85,7 @@ uint32_t n_00849ce0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
     return 0;                                               /* 0x849d3a */
 }
 
-/* ---- 0x844540 Shortlist_Manager::count_slots_with_bids, thiscall (club, position byte or 0xff), ret 8. Counts
- * the slots with a target +0xf and a bid marker +0x17 (of the position, 0xff any). A club in state 2 that a human
- * does not run drops a marker older than 20 days with no offer for the target (0x844591..0x844633). */
+/* ---- 0x844540 Shortlist_Manager::count_slots_with_bids, thiscall (club, position byte or 0xff), ret 8. */
 static uint32_t body_00844540(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2);
 
 uint32_t n_00844540(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2)
@@ -175,9 +129,7 @@ static uint32_t body_00844540(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a
 }
 
 /* ---- 0x844660 shortlist_manager_release_club_slot_targets, (club, entry), ret 8, with ecx the Shortlist_Manager
- * (kept at 0x84466f for the call at 0x844716). A target past the staff count goes (0x84467d..0x844692). A target
- * whose contract is not with the club (or who is at no other club) and who is not at the club gets event 3 when the
- * slot has no bid marker (0x844698..0x844716). Gives 0 (the loop count). */
+ * (kept at 0x84466f for the call at 0x844716). */
 static uint32_t body_00844660(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2);
 
 uint32_t n_00844660(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2)
@@ -213,15 +165,8 @@ static uint32_t body_00844660(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a
     return 0;
 }
 
-/* ---- 0x843e10 Shortlist_Manager::update_staff_status, thiscall (staff, club, event 1..5, kind), ret 0x10, with
- * an SEH frame (0x962518) for the LLIST at esp0 - 0x1c. Event 4 for the person's own club (or no club) first runs
- * event 1 for every club of the list that 0x842180 gives (0x843e55..0x843eb4). Then, for a club: events other than
- * 4 and 5 for another club than the person's take the pair (person, club) out of the arrays [mgr] and [mgr + 4] by
- * bsearch, and lower the low nibble of the person's byte +0xb of [0xae2d0c] when both were there and a human does
- * not run the club (0x843eda..0x844037). Then each slot of the club of the kind (1: not players, 0: players,
- * else all) whose target is the person (event 4: also the second id) takes the event (the jump table 0x844264):
- * 1 clears and refills it, 2 and 5 mark it for 120 and 14 days, 3 and 4 clear it with a Date 120 days back. Gives
- * 1, or 0 when [mgr] or [mgr + 4] is not there; the upper bytes of eax are those of the LLIST destructor's eax. */
+/* ---- 0x843e10 Shortlist_Manager::update_staff_status, thiscall (staff, club, event 1..5, kind), ret 0x10, with an
+ * SEH frame (0x962518) for the LLIST at esp0 - 0x1c. */
 static uint32_t body_00843e10(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4);
 
 uint32_t n_00843e10(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)
@@ -369,11 +314,7 @@ out:
     return r;
 }
 
-/* ---- 0x83b6e0 Shortlist_Manager::allocate_transfer_budget, thiscall (club), ret 4. For a club of the AI with a
- * finance record and its entry in state 1: sorts the slots (qsort, compare 0x83b690), takes the first slots up to
- * the fourth open player slot (at most 8), gives each open slot a share of the budget by its priority or job
- * (the jump tables 0x83bcd0 and 0x83bce0), then for each open slot (not type 7) scales its money and fills it
- * (fill_shortlist_slot), and last looks from that slot on for a player of the club to sell (0x83bb21..0x83bcc2). */
+/* ---- 0x83b6e0 Shortlist_Manager::allocate_transfer_budget, thiscall (club), ret 4. */
 static inline int32_t max1(int32_t v) { return v >= 1 ? v : 1; }
 
 static uint32_t body_0083b6e0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1);
@@ -581,8 +522,8 @@ static uint32_t body_0083b6e0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a
 #define SL8(o, v) NW8(E + (o), (v))
 #define SL32(o, v) NW32(E + (o), (v))
 
-/* Takes the staff pointer p out of the list at E + 0x2d8 (n entries, n in *bl), as at 0x83d544..0x83d576: the
- * last entry moves to its place and the last place becomes 0; the entry that moved is not looked at again. */
+/* Takes the staff pointer p out of the list at E + 0x2d8 (n entries, n in *bl), as at 0x83d544..0x83d576: the last
+ * entry moves to its place and the last place becomes 0; the entry that moved is not looked at again. */
 static void drop_from_list(uint32_t E, int8_t *bl, uint32_t p, int store_v14)
 {
     for (int8_t dl = 0; dl < *bl; dl++) {
@@ -597,10 +538,7 @@ static void drop_from_list(uint32_t E, int8_t *bl, uint32_t p, int store_v14)
     }
 }
 
-/* 0x6e2000 for one of the three slot kinds (0x83d484, 0x83d5a0, 0x83d76e): the squad list E + 0x2d8, its count
- * (the dword at E + 0x14), the positions (words at E + pos), their count (the dword at E + n), the result list
- * E + res, the flags, the club, and the stand-in manager (a human club) or the club's +0xcf. Gives the count byte
- * at E + n after the call. */
+/* 0x6e2000 for one of the three slot kinds. */
 static void call_6e2000(uint32_t E, uint32_t club, uint32_t pos, uint32_t n, uint32_t res, uint32_t flags,
                         uint32_t who, uint32_t ra)
 {
@@ -794,9 +732,9 @@ go:
         const uint32_t a[4] = {NR32(entry), 0x28, 0x25, 0x83b6c0u};  /* 0x83cfe5 */
         nx_call(f_00945333, E - 0x14u, 0x83cff6u, 0, 4, a);
     }
-    /* 0x83cff9: free the slots whose target has gone or whose Date has passed; note the positions of the open
-     * player slots of priorities 2 to 5 (the tables 0x83f330 and 0x83f340: 2, 3 -> E + 0x80, 4 -> E + 0x468,
-     * 5 -> E + 0x274) */
+    /* 0x83cff9: free the slots whose target has gone or whose Date has passed; note the positions of the open player
+     * slots of priorities 2 to 5 (the tables 0x83f330 and 0x83f340: 2, 3 -> E + 0x80, 4 -> E + 0x468, 5 -> E +
+     * 0x274). */
     SL8(0x40, 0);
     SL8(0x6c, 0);
     SL8(0x58, 0);
@@ -1152,8 +1090,8 @@ go:
             NW8(ct + 0x4f, (uint8_t)(b | (j > (int32_t)(int16_t)want + 0x14 ? 0x50 : 0x60)));
         }
     }
-    /* 0x83de85: each player that 0x6e2000 picked for a priority 2 or 3 slot: how much better he is than the
-     * others for that position, into his squad status +0x3d and the sale byte +0x4f */
+    /* 0x83de85: each player that 0x6e2000 picked for a priority 2 or 3 slot: how much better he is than the others
+     * for that position, into his squad status +0x3d and the sale byte +0x4f. */
     v13 = 0;
     if ((int8_t)L8(0x40) > 0) {
         for (;;) {

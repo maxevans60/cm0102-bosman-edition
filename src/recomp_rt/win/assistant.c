@@ -1,22 +1,4 @@
-/* The Assistant drop-down of the squad screen (#12). Research:
- * docs/research/2026-10-15-squad-dropdown-inventory.md (the button and the drop-down) and
- * docs/research/2026-10-15-assistant-pick-inventory.md (the picker).
- *
- * On the squad tab of the player's own club (0x454900, node slot 4 = 1), the Clear Squad button
- * becomes an Assistant button with a drop-down in the style of Filter: Pick best team, Pick most
- * match-fit team, Pick under-21 team and Clear squad. The last item is the original button: same id
- * 0x25 and data, so the original handler clears the team and keeps the undo copy, and the item reads
- * "Undo clear" when the original button read "Undo Clear". The Penalty Takers view keeps its button.
- *
- * The three pick items call picker_pick (below) and then return -0xb, as the original handlers do, so
- * the screen loop builds the screen again with the new selection.
- *
- * With saved_teams = on (0.8.7, issue 67), the drop-down then has Save team... and a Load item for each saved team
- * of the club and team (saved_teams.c).
- *
- * With squad_views = on, the drop-down ends with Team views, which opens the Team views screen
- * (views.c). Another club's squad screen has no Clear Squad button (0x600c90 at 0x458a37), so it gets
- * an Assistant button with Team views only, in the same cell. */
+/* The Assistant drop-down of the squad screen (#12). */
 #include "win.h"
 #include "options.h"
 
@@ -45,7 +27,6 @@ extern const uint32_t rt_site_squad_clear, rt_site_squad_filter;
 #define BUTTON_COLOUR 0xae317eu  /* u16 colours of the Clear Squad button (0x458ad0) */
 #define BUTTON_TEXT 0xae3184u
 
-
 static uint32_t call_this(uint32_t fn, uint32_t self, int n, const uint32_t *args)
 {
     Cpu saved = cpu;
@@ -66,9 +47,7 @@ static uint32_t display(void)
     return rd32(g_mem, DISPLAYS + (uint32_t)(int32_t)(int16_t)rd16(g_mem, PLAYER_SLOT) * 0x300u);
 }
 
-/* The texts live on the game's heap: the widget create copies them (0x458a96, 0x458ad5). All of them
- * are made at the first use, whatever the options: the game's results depend on the layout of its heap
- * (a save differs after one more block of 11 bytes), so squad_views on and off must make the same blocks. */
+/* The texts live on the game's heap: the widget create copies them (0x458a96, 0x458ad5). */
 static uint32_t text(int i)
 {
     static const char *const texts[] = {"Assistant", "Pick best team", "Pick most match-fit team",
@@ -105,10 +84,8 @@ static uint32_t popup_of(uint32_t button)
 
 static int clear_made;  /* the squad list made its Clear Squad button in this build */
 
-/* The cell button create, thiscall on 0xb74450, 11 args: (area, column, row, style, colour, text_flags,
- * font, text_colour, text, id, data); ret 0x2c, the widget index in ax. Two calls change: Clear Squad
- * (0x458ad0) becomes the Assistant button, and before Filter (0x458b10) a squad screen without Clear
- * Squad (another club's) gets an Assistant button with Team views only. */
+/* The cell button create, thiscall on 0xb74450, 11 args: (area, column, row, style, colour, text_flags, font,
+ * text_colour, text, id, data); ret 0x2c, the widget index in ax. */
 RT_WRAP(008040a0, cell_button)
 {
     table_places_cell_before(11);   /* the position cell of a league table (table_places.c) */

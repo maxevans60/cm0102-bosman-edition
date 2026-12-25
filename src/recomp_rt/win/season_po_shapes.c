@@ -39,8 +39,9 @@
 #define ROW_SIZE 0x3bu
 #define ROW_POSITION 4u                 /* the place of the row in a stage's table */
 #define ROW_POINTS 0x19u                /* s16: points of the overall table (comparator 0x683466) */
-#define ROW_HOME_POINTS 0x27u           /* s16: points of the home table; League::add_result writes +0x19 = +0x35 + +0x27
-                                         * after each result (0x6864a9..0x6864b1) */
+#define ROW_HOME_POINTS 0x27u           /* s16: points of the home table; League::add_result writes +0x19 = +0x35 +
+                                         * +0x27 after each result
+                                         * (0x6864a9..0x6864b1). */
 #define MATCH_STAGE 0x42u               /* s8: the stage of a match, 0xff the league */
 #define CLUB_DIVISION 0x57u
 #define CLUB_LAST_PLACE 0x5fu           /* s8: stored by 0x68aa30 at 0x68aa6d */
@@ -135,8 +136,7 @@ int season_po_days_to_change(uint32_t league)
 /* ---- The play-off group ---- */
 
 /* The date template of a group: `rounds` copies of the league's last date record, weekly from the first day at least
- * GROUP_FIRST days away with that record's weekday. The records hold their day of the year (+0) and the year offset
- * from the stage's year (+2), as league_round_set_date 0x68a160 writes them. */
+ * GROUP_FIRST days away with that record's weekday. */
 static uint32_t group_dates(uint32_t league, int rounds, int venue, int *days)
 {
     uint32_t old = rd32(g_mem, league + COMP_TEMPLATE);
@@ -164,11 +164,7 @@ static uint32_t group_dates(uint32_t league, int rounds, int venue, int *days)
         season_template_split(base, first + WEEK * r, &y, &d);
         wr16(g_mem, t, (uint16_t)d);
         wr16(g_mem, t + 2, (uint16_t)y);
-        /* The venue flags of the round (+0x3d): League::create_fixtures 0x6835c0 passes them to
-         * Stadium::set_fixture_venue 0x85c260 for each fixture (0x6839e7..0x6839f3). A group at the clubs' grounds
-         * keeps the flags of the league's last date (copied above, as before 0.7.4 slice 12b); a neutral group gets 4
-         * (0x85c389: outside England to 0x85c5a7, then the nation's stadium at 0x85c727 or a free venue of the
-         * nation from Stadium::find_available_venue 0x85c800 at 0x85c76b). */
+        /* The venue flags of the round (+0x3d). */
         if (venue != SEASON_PO_VENUE_HOME) wr32(g_mem, t + 0x3d, (uint32_t)venue);
     }
     *days = first + WEEK * (rounds - 1) - now;
@@ -194,10 +190,7 @@ uint32_t season_po_group_make_at(uint32_t league, int index, const uint32_t *clu
     if (readable(stage)) {
         for (int k = 0; k < n; k++) wr32(g_mem, list + 4u * (uint32_t)k, club[k]);
         g_mem[places] = 1;          /* one place at the top of the group, as 0x420259 */
-        /* As BelSecond::create_playoff_group 0x4203d4..0x420414: the meetings (two there; one meeting: the rounds of a
-         * single round robin in order, league_next_schedule_round 0x68a030 with fewer than 2 meetings), the template
-         * and its rounds, the parent's points and tie-break codes (+0xc2..+0xc5), the play-off name, flags 0x22, the
-         * matches -1 (League::check_complete counts (n - 1) x meetings, 0x689b1d..0x689b36). */
+        /* As BelSecond. */
         uint32_t a[22] = {league, (uint32_t)n, list, (uint32_t)meetings, rd32(g_mem, league + COMP_RECORD), tmpl, (uint32_t)rounds,
                           g_mem[league + 0xc2u], g_mem[league + 0xc3u], g_mem[league + 0xc4u], league + 0xc5u, places,
                           (uint32_t)(int16_t)rd16(g_mem, league + COMP_YEAR), (uint32_t)index, SEASON_PO_NAME_PLAYOFF,
@@ -208,9 +201,7 @@ uint32_t season_po_group_make_at(uint32_t league, int index, const uint32_t *clu
     season_sizes_game_free(places);
     season_sizes_game_free(list);
     if (rt_unwinding || !readable(stage)) return 0;
-    /* The start points go into the home table's points too: League::add_result makes the overall points the sum of
-     * the home and away points after each result (0x6864a9..0x6864b1), so points in +0x19 alone are lost at the first
-     * match. */
+    /* The start points go into the home table's points too. */
     for (int k = 0; start && k < n; k++) {
         int at = season_po_row_of(stage, club[k]);
         if (at < 0 || !start[k]) continue;
@@ -259,9 +250,7 @@ uint32_t season_po_table_make(uint32_t league, int index, int name, int matches)
     uint32_t sz[1] = {0xee};
     uint32_t stage = call_cdecl(F_NEW, 1, sz);
     if (!rt_unwinding && readable(stage)) {
-        /* As JapJ1::create_half_season_stage 0x663d2e..0x663d77: no dates, the parent's points and tie-break codes,
-         * one place at the top ({1, 0, 0, 0}, 0x663c3f..0x663c56; its codes reach the parent's handler, where the
-         * caller drops them), flags 8 (no champion status: bit 0x1 of the rule flags, 0x684dc0). */
+        /* As JapJ1. */
         uint32_t a[22] = {league, (uint32_t)n, list, 1, rd32(g_mem, league + COMP_RECORD), 0, 0, g_mem[league + 0xc2u],
                           g_mem[league + 0xc3u], g_mem[league + 0xc4u], league + 0xc5u, places,
                           (uint32_t)(int16_t)rd16(g_mem, league + COMP_YEAR), (uint32_t)index, (uint32_t)name, 0, 1, 0,
@@ -349,9 +338,7 @@ uint32_t season_po_knockout_make_level(uint32_t league, int index, const uint32_
         wr16(g_mem, t + 7, (uint16_t)(last ? CODE_FINAL : CODE_SF));
         wr16(g_mem, t + 9, (uint16_t)r);
         wr16(g_mem, t + 0xb, 0);                    /* no home rule: the tree order (0x51e8b2) */
-        /* The fixed bracket (0x200). One match: extra time and penalties on the day (3). Two legs: both in the
-         * second leg (+0xf 3, OR'd in after the first leg, 0x51a6b3); SEASON_PO_LEVEL_AWAY_OFF adds the bit 0x4 there (no
-         * away goals, read at 0x51f751). */
+        /* The fixed bracket (0x200). */
         int home = legs != 2 && level == SEASON_PO_LEVEL_HOME, away = legs == 2 && level == SEASON_PO_LEVEL_AWAY_HOST;
         wr16(g_mem, t + 0xd, (uint16_t)(0x200 | (legs == 2 ? 0 : home ? FLAG_HOME_THROUGH : 3)));
         wr16(g_mem, t + 0xf, (uint16_t)(legs == 2 && !away ? (level == SEASON_PO_LEVEL_AWAY_OFF ? 7 : 3) : 0));
@@ -364,10 +351,7 @@ uint32_t season_po_knockout_make_level(uint32_t league, int index, const uint32_
         g_mem[t + 0x21] = (uint8_t)(legs == 2 ? 2 : 1);
         g_mem[t + 0x22] = legs == 2 ? LEG_GAP : 0;
         /* The draw tomorrow, the matches on day 4; the final drawn the day after the semi-finals' last match, its
-         * first match 3 days later (season_po_plan.c; second leg LEG_GAP days later). Before 0.7.4 slice 12b the final
-         * was drawn on day 5 and played on day 8 also after two-leg semi-finals, whose second leg is on day 8. The
-         * venue of the round (+0x13, passed to Stadium::set_fixture_venue 0x85c260 at 0x51ceb9..0x51cec9): the
-         * final's may be neutral (4, as EngFirst's final 0x572b49..0x572b5b). */
+         * first match 3 days later (season_po_plan.c; second leg LEG_GAP days later). */
         int draw, play;
         season_po_knockout_round_days(n, semi_legs, final_legs, r, &draw, &play);
         season_playoffs_round_dates(table, r, draw, play, 1, (uint32_t)(last ? final_venue : VENUE_HOME), year);

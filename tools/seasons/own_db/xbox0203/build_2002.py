@@ -248,7 +248,7 @@ def apply_names(F, X, changes, log):
 # ---- step 6: Turkish groups
 
 # The free 3.9.68 rows that take the three groups, in group order (A, B, C): the two free Turkish rows and the free
-# Korean All-Star Cup row (docs/research/2026-10-24-summer-2002-turkish-group-rows.md: no club and no history row
+# Korean All-Star Cup row (the research notes: no club and no history row
 # points at them, and their names are not key names of the game). Rows are reused, never added: the game keeps one
 # competition array, club comps then nation comps, and a nation comp's id is the club comp count plus its index,
 # so an added club comp row would move every nation comp id that the history files hold.

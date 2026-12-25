@@ -81,15 +81,7 @@ static int take(Queue *q, hn_sock s)
     return got;
 }
 
-/* ---- Ends (0.6.2 open item 130) ----
- * The game's end of a stream is a loopback TCP connection (hn_pair). The game can still write when the relay ends
- * the stream: the host's PING of net_core.c goes at the game's next call (control_tick), a joiner's PONG at its
- * next read. A write into a socket that is already closed gets a reset. The game then reads "connection reset"
- * (10054) in place of the end and loses the bytes that it has not read yet: a joiner saw "the connection was
- * lost" in place of the host's QUIT (test 4 of the online spec, 2026-10-29). So the relay ends
- * its send side only (the game reads the end after the last bytes), reads and drops what the game still writes,
- * and closes when the game has closed its end (a joiner's stream: or after LINGER_MS, as its game writes nothing
- * after it read the end, net_core.c's quit packet). */
+/* ---- Ends (0.6.2 open item 130) ---- The game's end of a stream is a loopback TCP connection (hn_pair). */
 
 /* 1 when s is done: the game closed its end, or s broke. */
 static int drained(hn_sock s)
@@ -103,10 +95,7 @@ static int drained(hn_sock s)
     return 0;
 }
 
-/* The host thread's ended streams that wait for the game. The host's game can go a long time without a read of
- * one human manager's stream (nc_hold_others in net_core.c, while it serves another one's screen), and its PINGs
- * go on, so these wait with no time limit until the game closes its end. Two slots for each channel; with no free
- * slot the oldest closes. */
+/* The host thread's ended streams that wait for the game. */
 #define LINGER_SLOTS (2 * RELAY_CHANNELS)
 static struct {
     hn_sock s;
@@ -297,8 +286,8 @@ static void host_thread(void *unused)
         hn_unlock();
         uint64_t now = hn_ms();
         if (w && (!active || want != gen)) {
-            /* The host stops (its game ends, relay_host_finish): the last bytes of each channel go first, for
-             * example the QUIT of net_core.c, which the game wrote just before. */
+            /* The host stops (its game ends, relay_host_finish): the last bytes of each channel go first, for example
+             * the QUIT of net_core.c, which the game wrote just before. */
             if (!active) {
                 for (int i = 0; i < RELAY_CHANNELS; i++)
                     if (ch[i].open && !ch[i].ended) take(&ch[i].batch, ch[i].mine);
@@ -351,8 +340,8 @@ static void host_thread(void *unused)
                 memcpy(t, m.data, n);
                 t[n] = 0;
                 int c = channel_of(t);
-                /* The relay names the channels still open when a host connects (relay.ts): after a reconnect
-                 * their streams broke with the old connection, so the game could not read them on. */
+                /* The relay names the channels still open when a host connects (relay.ts): after a reconnect their
+                 * streams broke with the old connection, so the game could not read them on. */
                 int stale = hn_ms() - connected_at < RELAY_FRESH_MS && gen_seen_before;
                 if (strstr(t, "\"open\"") && c >= 0 && (stale || open_channel(ch, c) < 0)) {
                     fprintf(stderr, "recomp: relay: channel %d is kicked: %s\n", c, stale ? "an old stream" : "no room");

@@ -1,42 +1,5 @@
 /* The Japanese transition season of 2026 (0.7.4 slice 22, item S05; rows aus-jap-kor-214 and -241, season 2025/26).
- *
- * Real life. "J1 100 Year Vision League" (Wikipedia, read 2 December 2026): two regions of ten, East and West, double
- * round robin from 6 February to 23 May 2026; a match level after 90 minutes goes to a shoot-out, 2 points for its winner
- * and 1 for its loser; then the clubs of the same place of both regions play home and away (30 May to 7 June, the East
- * hosts the second leg), extra time and penalties when level on aggregate: the firsts for the title, the seconds for 3rd
- * and 4th, and so on. No relegation. "J2/J3 100 Year Vision League" (Wikipedia, read 2 December 2026): the 20 J2 and the
- * 20 J3 clubs in four groups of ten, East A, East B, West A and West B, the same matches and points. Then single matches,
- * level after 90 minutes extra time and penalties: the clubs of one place, East A at home to East B and West A to West B,
- * then the winners (for the upper two of their four places) and the losers, the club with the better regional record at
- * home ("the team with the better regional round's records will host the match"). No promotion and no relegation.
- *
- * The J3 clubs (X22, slice j2). No class of the game plays J3, but its clubs are in the databases (all 40 clubs in the
- * databases from October 2021 to October 2026). They are rows of the J2 table for this edition only and keep their
- * division +0x57: JapJ2::create_table 0x665030 takes the clubs of J2 (the test of +0x57 at 0x6650d4..0x6650e4), then the
- * wrap below adds the others with League::init_table_row 0x687430, as 0x6650fc does, and +0x3e becomes 40 (0x687430
- * checks +0x3e against 0x32, 0x68746a; rt_league_table_bytes allocates the rows). So no division grows: free_table
- * 0x687970 drops the rows with the table (+0x3e rows, 0x6879bf), the next create_table finds the 20 clubs of J2, the
- * league's count of clubs (by +0x57) stays 20, and record_final_positions 0x68aa30 skips them (0x68aa58). The clubs: the
- * Japanese clubs outside J1 and J2 that are among the real 60 of 2026 (a club that the game sent down takes the place of
- * one that it sent up), by reputation. A
- * database that lacks some plays smaller groups (L28), and of a count that four groups do not share the one to three
- * clubs of least reputation stay out (item X34, open).
- *
- * How. The edition is the transition season of the calendar move (season_calendar_move.h, state LONG). The size engine
- * gives the template 18 dates (season_sizes_schedule: two zones). The fixtures are a fixed list as a subgroups season's
- * (season_subgroups.c; League::create_fixtures 0x6835c0 reads +0xea). The table keeps the East above the West with the
- * order +0xa3 (as the split engine; not in the save, set again at a load). The match flags +0xab 0x1: a league match level
- * after 90 minutes goes to penalties (0x1 without 0x2: CM3_MATCH_ENGINE::period_completed 0x6bd930, 0x6bdaab and
- * 0x6bdadb). JapJ1 and JapJ2 count such a match by League::apply_result_to_table 0x685f60 (0x6862af..0x6863e9): the
- * shoot-out's winner gets points_for_result (vtable +0x90, 0x66d770: +0xc3, 1 point), the loser none. Here both get one
- * point more after it: 2 and 1. The fixture: +0x43 and +0x44 the goals, +0x49 and +0x4a the penalties. A row: +0x27 and
- * +0x35 the points at home and away, +0x19 their sum (0x6864a9..0x6864b1).
- *
- * The ties are stages of the league: in J1 the tie of rank r is stage ties - 1 - r, in J2 the first ties come before the
- * second ties (jap_vision_first, jap_vision_second), so the final is the last one. The ties of a round are all made on
- * the day the table, or the round before, is complete (season_po_knockout_make). The rule flags +0xd9 lose 0x1, so the table gives no champion
- * (0x684dc0); the final's winner gets the champion status and the record (0x868c50), the loser the finalist's record
- * (0x86c000, as 0x664077..0x66408f). The final places (club +0x5f, 0x68aa30) come from the ties. */
+ * */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -140,16 +103,14 @@ static int edition_of_form(uint32_t obj)
            season_start_year() < edition(obj);
 }
 
-/* The ties stopped (stop_ties): the form's match flags with the champion row that the form's rules took away. Both are in
- * the save (0x6895bc, 0x68959a), and the match flags change with set_up_rules of the next edition (0x663644, 0x665162). */
+/* The ties stopped (stop_ties): the form's match flags with the champion row that the form's rules took away. */
 static int stopped(uint32_t obj)
 {
     return edition_of_form(obj) && rd16(g_mem, obj + COMP_MATCH_FLAGS) == MATCH_FLAGS &&
            (rd16(g_mem, obj + RULE_FLAGS) & FLAG_CHAMPION);
 }
 
-/* A league made as the transition season: the edition of the move, with the ties' stage count. The date does not count,
- * so a season that runs over its change day keeps its form. A season whose ties stopped too. */
+/* A league made as the transition season: the edition of the move, with the ties' stage count. */
 int season_jap_vision_live(uint32_t obj)
 {
     if (!edition_of_form(obj)) return 0;
@@ -230,9 +191,7 @@ RT_WRAP(00665030, j2_create_table)
         return;
     }
     uint32_t table = rd32(g_mem, self + COMP_TABLE);
-    /* 0x687430 gives a row (total - 1) head-to-head entries of 0xe bytes (0x6875f6), here those of the J2 count, and with
-     * the last row it writes the club of every other row into each row's list: longer lists for the new count, made before
-     * any change. */
+    /* 0x687430 gives a row. */
     uint32_t size = (uint32_t)(total - 1) * HEAD_TO_HEAD_SIZE, longer[JAP_VISION_CLUBS] = {0};
     int ok = n <= JAP_VISION_CLUBS;
     for (int i = 0; i < n && ok; i++) {
@@ -517,8 +476,7 @@ static int best_two(uint32_t obj, uint32_t *win, uint32_t *second)
     return *win && *second;
 }
 
-/* The champion's status and record. J1 only has the status: league_promote_and_relegate 0x689c80 moves a row of status 5
- * of a lower division up (0x689d1a..0x689e2c), and this season has no promotion. */
+/* The champion's status and record. */
 static void champion(uint32_t obj, uint32_t club)
 {
     int at = is_j1(obj) ? season_po_row_of(obj, club) : -1;
@@ -527,8 +485,7 @@ static void champion(uint32_t obj, uint32_t club)
     call_this(F_CHAMPIONS_RECORD, rd32(g_mem, STAFF_RECORDS), 2, a);
 }
 
-/* No further ties: the season closes on its table. The club with the best regional record is the champion (the table's
- * statuses came before the ties, once: check_complete 0x689ba4). */
+/* No further ties: the season closes on its table. */
 static void stop_ties(uint32_t obj)
 {
     if (stopped(obj)) return;

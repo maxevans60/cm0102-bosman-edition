@@ -1,5 +1,4 @@
-/* Update now (update_now.h). Windows: update_now_win.c (U4). The Mac: update_now_mac.m (U3). Linux: these stubs, so
- * the notice shows Download only (Q664). */
+/* Update now (update_now.h). */
 #include "update_now.h"
 
 #if !defined(_WIN32) && !defined(__APPLE__)   /* the Mac: update_now_mac.m (U3) */

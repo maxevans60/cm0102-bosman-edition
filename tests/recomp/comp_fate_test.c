@@ -1,8 +1,4 @@
-/* The wrap of Comp::build_fate_news_text (src/recomp_rt/win/comp_fate.c).
- *
- * Usage: comp_fate_test
- * A group status (6, 7, -2) with no fixture goes to the group text 0x4b4590 and never reaches the original,
- * which would write "ERROR: No league fate yet" (0x48ca7d). Every other call goes to the original unchanged. */
+/* The wrap of Comp::build_fate_news_text (src/recomp_rt/win/comp_fate.c). */
 #include "win.h"
 
 #include <stdio.h>

@@ -1,8 +1,4 @@
-/* The clubs of the Turkish third tier by season and group (0.7.4 slice 17b, item S11; season_tur_b_plan.h).
- * Sources: docs/research/rules-0.6.0/rus-tur-clubs.tsv (the season pages of tr.wikipedia and en.wikipedia named there),
- * 2004/05 docs/research/2026-10-25-turkish-b-groups-2003-2005.tsv, 2026/27 en.wikipedia "2026–27 TFF 2. Lig" (read 2
- * December 2026). Names: the long names that the season databases of that season and the next give the club's id,
- * with "|" between them (Windows-1252). A club that no database of the game holds has no row (the comment names it). */
+/* The clubs of the Turkish third tier by season and group (0.7.4 slice 17b, item S11; season_tur_b_plan.h). */
 #include "season_tur_b_plan.h"
 
 const TurBClub season_tur_b_clubs[] = {

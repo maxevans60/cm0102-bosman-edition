@@ -1,9 +1,4 @@
-/* CRT functions of the original that the runtime replaces by address. The rest of the CRT is
- * recompiled with the game.
- *
- * memcpy (0x94ab50) and memmove (0x94f0f0) are the same MSVC 6 code. It jumps through tables with
- * indexes that the code does not bound (and one table read at negative indexes), which the recompiler
- * cannot follow. Both copy as memmove does and return the target. */
+/* CRT functions of the original that the runtime replaces by address. */
 #include "win.h"
 #include "qsort6.h"
 
@@ -25,12 +20,7 @@ RT_REPLACE(0094f0f0, memmove)
     rt_ret_cdecl(dst);
 }
 
-/* qsort 0x945333, cdecl (base, count, width, compare). For the compare of the player history lists
- * (0x7c6d40) the runtime sorts in host code with the same steps, the same stack writes and the same eax
- * (qsort6.c), and so for the compares of the shortlists and the clubs that qsort6_host_cmp knows (0.8.0 slice 2);
- * every other compare keeps the recompiled qsort. RECOMP_QSORT=original turns the host sort
- * off; RECOMP_QSORT=check runs both on each call and stops the program at the first row, stack byte or
- * eax that differs. */
+/* qsort 0x945333, cdecl (base, count, width, compare). */
 #define QSORT 0x945333u
 #define HISTORY_CMP 0x7c6d40u
 
@@ -52,10 +42,7 @@ static void print_qsort_checked(void)
             qsort_checked, (unsigned long long)insert_sorts, sorted_sorts);
 }
 
-/* Item 151b: the rows of the last host sort, in their order after it, and whether that order is strict. When
- * the next sort has the same list with one more row (as 0x7c6a30 adds one and sorts again), the rows before
- * the new one equal this copy (memcmp), so only the new row needs a test. Any other call tests the whole list.
- * RECOMP_QSORT_SORTED=0 turns the sorted path off. */
+/* Item 151b: the rows of the last host sort, in their order after it, and whether that order is strict. */
 static struct { uint8_t *rows; size_t room; uint32_t base, num, width; int strict, valid; } last_sort;
 
 static int sorted_path_on(void)
@@ -68,8 +55,7 @@ static int sorted_path_on(void)
     return on;
 }
 
-/* 1 when the first num - 1 rows are in strict order (qsort6_strict). After the last host sort of the same list
- * with one row less, a memcmp with its kept rows answers. */
+/* 1 when the first num - 1 rows are in strict order (qsort6_strict). */
 static int head_in_order(const uint8_t *rows, uint32_t base, uint32_t num, uint32_t width)
 {
     if (last_sort.valid && last_sort.strict && base == last_sort.base && width == last_sort.width
@@ -78,8 +64,8 @@ static int head_in_order(const uint8_t *rows, uint32_t base, uint32_t num, uint3
     return qsort6_strict(rows, num - 1, width);
 }
 
-/* 1 when the last row has an id below 0x80000000 and compares strictly with its neighbours at its place among
- * the rows before it (which are in strict order). Then all the rows are in strict order once sorted. */
+/* 1 when the last row has an id below 0x80000000 and compares strictly with its neighbours at its place among the
+ * rows before it (which are in strict order). */
 static int last_row_fits(const uint8_t *rows, uint32_t num, uint32_t width)
 {
     const uint8_t *row = rows + (size_t)(num - 1) * width;
@@ -259,11 +245,8 @@ RT_WRAP(00946464, bsearch)
     rt_ret_cdecl(eax);
 }
 
-/* RECOMP_QSORT_TEST: before the game starts, sorts rows made from a fixed seed with both sorts (the
- * check above, from a call of 0x945333 through the runtime) and compares the rows, the stack and eax.
- * The rows have many equal ids and 0xff bytes, so the order of rows that compare equal is tested. Also
- * lists that grow by one row and are sorted again each time, as 0x7c6a30 does. Gives the exit code: 0
- * when all are equal. */
+/* RECOMP_QSORT_TEST: before the game starts, sorts rows made from a fixed seed with both sorts (the check above, from
+ * a call of 0x945333 through the runtime) and compares the rows, the stack and eax. */
 int hot_loops_self_test(void);
 int turbo_self_test(void);
 int hot_dates_self_test(void);
@@ -299,9 +282,7 @@ static void test_one(uint32_t mem, uint8_t *rows, uint32_t num)
 }
 
 /* The sorts and searches of the shortlists and the club sort (0.8.0 slice 2): rows with few values, the wildcard -1,
- * values near the wrap of the difference, and all rows equal. Each list is sorted twice, and searched for the keys of
- * its rows, for other keys and, with a compare that has a path for it, for a null key. Gives the count of sorts and
- * searches. */
+ * values near the wrap of the difference, and all rows equal. */
 static int shortlist_test(void)
 {
     enum { MAX = 2000, CLUBS = 64 };
@@ -391,9 +372,7 @@ int qsort6_self_test(void)
             sorts++;
         }
     }
-    /* Item 151b: rows already in strict order take the sorted path. Ids rise with gaps; some ids hold two to four
-     * rows with rising bytes, some a lone 0xff byte. Lists of 2 to 4000 rows, and lists that grow by a row above
-     * the last (the sorted path after the memcmp) or a row anywhere (the full sort). */
+    /* Item 151b: rows already in strict order take the sorted path. */
     unsigned long long sorted_before = sorted_sorts;
     insert_off = 1;
     for (int list = 0; list < 8; list++) {
@@ -423,12 +402,7 @@ int qsort6_self_test(void)
     if (sorted_sorts == sorted_before) test_fails++;     /* the sorted path must have run */
     fprintf(stderr, "qsort test: %llu sorts took the sorted path\n", sorted_sorts - sorted_before);
     insert_off = 0;
-    /* qsort6_insert (item 151b): lists that grow by a row at a random place, as with Max's data set: ids differ
-     * (one in sixteen a lone 0xff byte), so the rows are in strict order. Lists 0..3 grow to 1500 rows one row
-     * at a time; lists 4..7 start at 2000 to 3500 rows. Some rows repeat an id with another byte (0xff among
-     * them), and these may land on an equal row (the full sort). In list 2 every walk may visit 3 parts only,
-     * so qsort6_insert gives up and the full sort runs from the rows as they were; in list 3 one row in
-     * twenty has an id of 0x80000000 or more (the full sort). */
+    /* qsort6_insert (item 151b): ids differ (one in sixteen a lone 0xff byte), so the rows are in strict order. */
     uint64_t insert_before = insert_sorts;
     static uint8_t used[1u << 16];
     for (int list = 0; list < 8; list++) {
@@ -471,16 +445,7 @@ int qsort6_self_test(void)
     return test_fails || hot || ftol || calls || turbo ? 1 : 0;
 }
 
-/* _ftol 0x945640, the MSVC 6 float to integer call (0.6.2 item 110). It takes ST(0), pops it and gives the
- * value cut toward zero as a 64-bit integer in edx:eax. The code (0x945640..0x945666): push ebp; mov ebp, esp;
- * add esp, -0xc; wait; fnstcw [ebp-2]; wait; mov ax, [ebp-2]; or ah, 0xc; mov [ebp-4], ax; fldcw [ebp-4];
- * fistp qword [ebp-0xc]; fldcw [ebp-2]; mov eax, [ebp-0xc]; mov edx, [ebp-8]; leave; ret. The game calls it millions of times a
- * day (a profile of a game day: 5.7 % of the main thread, most of it the cost of the call itself). The host
- * version below does the same: the same bytes below esp (ebp, the control word, the changed control word,
- * the integer), the same eax, edx, ebp and esp, and the x87 state with ST(0) popped and the control word
- * as before. The game reads stack bytes that earlier calls left (open item 85), so the stack writes stay.
- * RECOMP_FTOL=original runs the recompiled code; RECOMP_FTOL=check runs both on each call and stops the
- * program at the first difference. The self-test (RECOMP_QSORT_TEST) checks a list of values. */
+/* _ftol 0x945640, the MSVC 6 float to integer call (0.6.2 item 110). */
 #define FTOL_BELOW 16u              /* the bytes it writes below esp at entry */
 
 void o_00945640(void);
@@ -550,8 +515,8 @@ RT_WRAP(00945640, ftol)
     if (ftol_mode == 1 && !ftol_checked++) atexit(print_ftol_checked);
 }
 
-/* The self-test: values around the integer steps, halves, the 64-bit limits, infinities and NaN, each with
- * the four rounding modes in the control word before the call. Gives the count of values that differ. */
+/* The self-test: values around the integer steps, halves, the 64-bit limits, infinities and NaN, each with the four
+ * rounding modes in the control word before the call. */
 int ftol_self_test(void)
 {
     static const double base[] = {0.0, -0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.5, 3.49999, 99.99, 1e9, 2147483647.5,

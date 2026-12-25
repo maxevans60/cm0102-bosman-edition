@@ -1,6 +1,4 @@
-/* Every form of season_bra_form_table.c played with the pure code (0.7.4 slice 21c): each stage gets its clubs, its ties or
- * fixtures, the season has a champion and its clubs down, all different, and the match days fit 14 January to 10 May.
- * The stages run in waves (F122), as the game makes them. */
+/* Every form of season_bra_form_table.c played with the pure code. */
 #include "season_bra_form.h"
 #include "season_cup_forms.h"
 
@@ -58,8 +56,7 @@ static int play_stage(const BraForm *f, BraSeason *s, int i, int *days)
     return 1;
 }
 
-/* The stages in waves, as the game makes them (season_bra_form_wave): a wave takes the days of its longest stage. Every
- * stage is played once, and the stages of a wave share no club. */
+/* The stages in waves, as the game makes them (season_bra_form_wave): a wave takes the days of its longest stage. */
 static void play(const BraForm *f)
 {
     BraSeason s;
@@ -127,10 +124,7 @@ static int bad_forms(void)
     return missed;
 }
 
-/* F391: a form whose first places of the field are the clubs of a cup (field_cup) names as many clubs as the cup's
- * edition of the same year takes from the state (its S sources, as season_cup_forms_state_clubs picks them first), and
- * its first stage leaves those places out (they enter later, as the real exemption did). The Cearense of 2021 (row
- * bra-668): two clubs, the Copa do Nordeste 2021 takes <SCE.2. Returns the faults. */
+/* F391. */
 static int field_cups(void)
 {
     int bad = 0, seen = 0;
@@ -163,7 +157,7 @@ static int field_cups(void)
 }
 
 /* F392: every Paulista and Cearense form has its real first match day (start-days.tsv), in January to March, except
- * the Cearense of 2027, which no source dates yet. Returns the faults. */
+ * the Cearense of 2027, which no source dates yet. */
 static int start_days(void)
 {
     int bad = 0, seen = 0;

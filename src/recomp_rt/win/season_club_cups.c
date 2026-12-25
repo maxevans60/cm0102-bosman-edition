@@ -1,38 +1,4 @@
-/* New club cups of slice 26 (0.6.0, part 26c): the Copa Sudamericana, the Recopa Sudamericana, the Suruga Bank
- * Championship, the FIFA Intercontinental Cup and the AFC Champions League Two, through the new competitions
- * module (season_comps.h). Research: docs/research/2026-10-19-club-cups.md.
- *
- * Each is an object of the World_Club_Cup class (constructor 0x92b4b0, thiscall (year, record), ret 8, size 0xb2,
- * vtable 0x971250, Cup base 0x518640), the class of the Intercontinental Cup: a plain Cup, which plays any club
- * count and lets clubs enter in a later round (map_fixture_tree 0x519265..0x519504). Its constructor and its
- * start_new_season 0x92bda0 call the club picker 0x92b8b0 (0x92b53e, 0x92be50) and the round table, vtable +0x3c
- * 0x92b770 (0x92b586, and slot 35 0x858e70 at a season start). The wraps of both test the object's record (+4):
- * for a def's record they give the def's clubs and rounds, for every other object the original's. So the
- * original's Intercontinental Cup (record "Intercontinental Cup") is unchanged.
- *
- * The rounds: a knockout of the table's club count, with byes into the second round when the count is not a power
- * of two, one or two legs as the table's format says, on the days of the table's format text. The Intercontinental
- * Cup is the table's stepladder of four single matches. The clubs:
- *   - Copa Sudamericana: on each CONMEBOL seeding (assign_libertadores_places 0x4c6430, 10 January and the new game),
- *     the best clubs of each South American nation below the Libertadores places get the record's id in club
- *     +0x1db, as the Libertadores places do (0x4c66bc..0x4c66fc). Argentina and Brazil take the places of the
- *     table's row, the other nations share the rest. The picker takes the marked clubs.
- *   - Recopa: the Libertadores and the Sudamericana winners of the year before; Suruga Bank: the J.League Cup and
- *     the Sudamericana winners of the year before; Intercontinental Cup: the winners of the year of the OFC, AFC,
- *     CAF, CONMEBOL, CONCACAF and UEFA club competitions. Read from the history rows by record and year.
- *   - AFC Champions League Two: Asian clubs of the top reputations.
- * A club that the history or the marks cannot give comes from WorldClubChamp::pick_entrant 0x92ae60 (a continent's
- * clubs of the top reputations, formats doc 5.2). The picker runs again on the day before the first draw (a vtable
- * copy with its own update_for_date, slot 5), when the winners and the marks of the year are known.
- *
- * Years: the Sudamericana, the Recopa and the Suruga Bank match play one edition a calendar year; the object's
- * +0x40 is that year. The edition takes the dates of the row part (separated by "||") whose first date lies in that
- * year, from the row of that season or the one before, so the two editions of 2016/17 come from the dates. The
- * Intercontinental Cup and ACL Two play one edition a season. A year with no edition: the before hook sets +0x40
- * to the year of the next edition - 1 (start_new_season adds 1, 0x92be3e), or skips for a cup that never returns
- * (season_comps.h, the shared rule). After the last edition of the table, a cup whose last row is not "not held"
- * plays every year in the format and on the days of that edition (0.6.2 slice 9a, season_club_editions.h). Never in
- * the base game (season_comps_on). */
+/* New club cups of slice 26. */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -129,8 +95,7 @@ const SeasonCompDef season_cup_intercontinental = {"fifa_intercontinental_cup", 
                                                    "FIFA Club World Championship", "FIFA Intercontinental Cup", 20};
 const SeasonCompDef season_cup_acl_two = {"acl_two", "new_acl_two", "AFC Champions League Two", 6, make_cup,
                                           "Asian Club Championship", "ACL Two", 10, 1};
-/* 0.7.4 slice 27 (C26): the qualifying of the Copa Libertadores. It has no rows of its own (comp NULL would end the
- * module's table look-ups): `held` gives its seasons. */
+/* 0.7.4 slice 27 (C26): the qualifying of the Copa Libertadores. */
 const SeasonCompDef season_cup_liber_qual = {"libertadores_qualifying", "new_liber_qual",
                                              "Copa Libertadores Qualifying", 5, make_cup,
                                              "South American CONMEBOL Cup", "Libertadores Qualifying", 10, 0,
@@ -219,7 +184,7 @@ static const SeasonRule *row_of(const char *comp, int s)
 
 static SeasonClubCup rule_of(const ClubCup *k) { return (SeasonClubCup){k->def->comp, k->calendar, k->skip_first_clause}; }
 
-/* The edition of year y in the game: with changing rules off the start season's edition, moved to year y (Q232). */
+/* The edition of year y in the game: with changing rules off the start season's edition, moved to year y. */
 static int edition(const ClubCup *k, int y, Edition *e)
 {
     SeasonClubCup r = rule_of(k);
@@ -250,8 +215,8 @@ static uint32_t original_table(uint32_t obj)
 
 typedef SeasonClubRound Round;
 
-/* The round table of the edition for an object with n clubs (the picker ran first), from the original's round as
- * the template. Returns it (the game's heap) and the round count, or 0. */
+/* The round table of the edition for an object with n clubs (the picker ran first), from the original's round as the
+ * template. */
 static uint32_t round_table(const ClubCup *k, uint32_t obj, int *rounds)
 {
     int year = (int16_t)rd16(g_mem, obj + YEAR_AT), n = (int16_t)rd16(g_mem, obj + CLUB_COUNT_AT);
@@ -261,8 +226,7 @@ static uint32_t round_table(const ClubCup *k, uint32_t obj, int *rounds)
     Round r[8];
     int count;
     if (c) {
-        /* 0.7.4 slice 27: the stages of the chain play (season_club_chain_game.c). The cup's own table is one round
-         * of the list on the first day of the chain, which it never plays. */
+        /* 0.7.4 slice 27: the stages of the chain play (season_club_chain_game.c). */
         int m, d;
         season_from_abs_day(season_chain_first_day(k->def->file, year), &e.year, &m, &d);
         r[0] = (Round){10, n & ~1, n / 2, n & ~1, 0, 1, day_of_year(d, m, e.year)};
@@ -319,8 +283,8 @@ static uint32_t round_table(const ClubCup *k, uint32_t obj, int *rounds)
 
 /* ---- Clubs ---- */
 
-/* The club at `place` (0 winner, 1 runner-up) of the latest history row of record rec with a year from lo to y, or
- * 0 (the last one when the year is held twice, open item 17). */
+/* The club at `place` (0 winner, 1 runner-up) of the latest history row of record rec with a year from lo to y, or 0
+ * (the last one when the year is held twice, open item 17). */
 static uint32_t history_club(uint32_t rec, int lo, int y, int place)
 {
     uint32_t rows = rd32(g_mem, HISTORY), best = 0;
@@ -343,12 +307,7 @@ static int listed(const uint32_t *out, int n, uint32_t club)
     return 0;
 }
 
-/* A club drawn as WorldClubChamp::pick_entrant 0x92ae60 draws one for a competition that does not run: the clubs of
- * the continent of reputation 5000 or more, the floor 1500 lower each pass until 6 or more (0x92afb1..0x92b033, at
- * most 2000), then comp_util_sort_and_shuffle_top_clubs 0x4afbd0 (list, count, min(count, 4)): sorted by
- * reputation (0x4b07d0), random swaps among the top three times that (utils_random 0x90cfc0). The first club not
- * yet picked (0x92b065..0x92b093). 0 when there is none. The original has no nation filter: `nation` (not 0) is
- * ours, so that a national cup's place goes to a club of its nation. */
+/* A club drawn as WorldClubChamp. */
 static uint32_t drawn_club(uint32_t continent_key, uint32_t nation, const uint32_t *out, int n)
 {
     uint32_t clubs = rd32(g_mem, CLUBS), want = rd32(g_mem, continent_key);
@@ -379,10 +338,7 @@ static uint32_t drawn_club(uint32_t continent_key, uint32_t nation, const uint32
     return club;
 }
 
-/* The winner (else the runner-up) of record rec in the latest year from lo to y; when rec has no row in those years
- * (the competition does not run: its nation or continent is not selected) a drawn club of the nation of rec, else
- * of the continent. Faults 5, 22 and 50: the latest row up to y, with no lower year, gave the data's last winners
- * (the Copa CONMEBOL of 1999, an old J.League Cup, the Libertadores of 2002) every year. */
+/* The winner. */
 static int add_winner_of_year(uint32_t *out, int n, uint32_t rec, int lo, int y, uint32_t continent, const char *cup,
                               int edition)
 {
@@ -403,7 +359,7 @@ static int add_winner_of_year(uint32_t *out, int n, uint32_t rec, int lo, int y,
 }
 
 /* The Libertadores and the Copa Sudamericana winners of the year before: the Recopa of February Y has the winners of
- * the finals of Y - 1 (2025: Botafogo and Racing Club, the finals of November 2024). */
+ * the finals of Y - 1 (2025. */
 static int pick_recopa(const ClubCup *k, uint32_t obj, int year, uint32_t *out, int n)
 {
     (void)k;
@@ -418,9 +374,8 @@ static int pick_recopa(const ClubCup *k, uint32_t obj, int year, uint32_t *out, 
     return m;
 }
 
-/* The J.League Cup and the Copa Sudamericana winners of the year before: the edition of August Y has the winners
- * of the finals of autumn Y - 1 (2008: Gamba Osaka, the J.League Cup of November 2007, and Arsenal de Sarandi, the
- * Sudamericana of December 2007). */
+/* The J.League Cup and the Copa Sudamericana winners of the year before: the edition of August Y has the winners of
+ * the finals of autumn Y - 1 (2008. */
 static int pick_suruga(const ClubCup *k, uint32_t obj, int year, uint32_t *out, int n)
 {
     (void)k;
@@ -433,10 +388,7 @@ static int pick_suruga(const ClubCup *k, uint32_t obj, int year, uint32_t *out, 
     return m;
 }
 
-/* OFC, AFC, CAF, CONMEBOL, CONCACAF, UEFA: the club list order of plan_rounds. The champions of the edition's season
- * Y: the winner of Y, or the reigning winner of Y - 1 when the edition of Y ends after the pick (the Libertadores
- * final of November, the CONCACAF Champions Cup of the original's weeks from 28 September). The original has no
- * African club competition: a club drawn from Africa's top reputations, as for a competition that does not run. */
+/* OFC, AFC, CAF, CONMEBOL, CONCACAF, UEFA: the club list order of plan_rounds. */
 static int pick_intercontinental(const ClubCup *k, uint32_t obj, int year, uint32_t *out, int n)
 {
     (void)k;
@@ -480,18 +432,8 @@ static int acl_clubs(uint32_t *out, int max)
     return n;
 }
 
-/* ---- 0.7.4 slice i1 (C24, C25): the clubs of the AFC club cups by nation and place (season_afc_clubs.h) ----
- *
- * The form of the edition (season_club_chain_rows.c) gives the places of each nation in each entry round. The clubs:
- *   - Japan, South Korea and Australia, when their league plays in the game and the game has played the season that
- *     gives the places: the clubs in the order of the league, the winner of the national cup in his place;
- *   - every other nation, and these three before that: the clubs of the real edition by name. After the table and for
- *     a place that its row does not have, the clubs of the nation's last rows;
- *   - a club that is in the edition already (the holder): the nation's next club by its league place;
- *   - a club that the database lacks (L28, logged): once every named club has its place, the nation's next club by its
- *     league place, else by reputation (F370); with no free club of the nation the place stays empty.
- * From 2023/24 the holder of the Champions League (from 2026/27 also that of ACL Two) has a place of its nation: the
- * pages of 2023-24 to 2027-28. */
+/* ---- 0.7.4 slice i1 (C24, C25): the clubs of the AFC club cups by nation and place (season_afc_clubs.h) ---- The
+ * form of the edition (season_club_chain_rows.c) gives the places of each nation in each entry round. */
 #define KEY_J_LEAGUE 0x9cf65cu
 #define KEY_EMPEROR_CUP 0x9cf660u
 #define KEY_K_LEAGUE 0x9cfa00u
@@ -508,8 +450,7 @@ static uint32_t afc_league(const char *code, uint32_t *cup)
          : !strcmp(code, "AUS") ? KEY_AUSTRALIAN_LEAGUE : 0;
 }
 
-/* 1 when the game has played the season of the nation's league that gives the places of the object's edition. Japan and
- * South Korea play a calendar year: the edition that is picked in the year after the start has a season of the game. */
+/* 1 when the game has played the season of the nation's league that gives the places of the object's edition. */
 static int afc_played(const char *code, int year)
 {
     uint32_t cup, key = afc_league(code, &cup), objects = rd32(g_mem, 0xadadfcu);
@@ -616,8 +557,8 @@ int season_chain_fill_afc(uint32_t obj, const SeasonChain *c, int y, uint32_t ho
                     const char *text;
                     int last = j == x->count - 1, qual = s->kind == 'K';
                     uint32_t club = 0;
-                    /* The last direct place (2023: the play-off place) of the holder's nation; of ACL Two's winner the last
-                     * place of the qualifying. */
+                    /* The last direct place (2023: the play-off place) of the holder's nation; of ACL Two's winner
+                     * the last place of the qualifying. */
                     if (champion && last && qual == (y == 2023) && !strcmp(x->nation, champion_code) && !listed(used, un, champion))
                         club = champion;
                     else if (second && last && qual && !strcmp(x->nation, second_code) && !listed(used, un, second))
@@ -635,8 +576,7 @@ int season_chain_fill_afc(uint32_t obj, const SeasonChain *c, int y, uint32_t ho
                 }
             }
         }
-    /* F370: an open place takes the nation's next club once every named club has its place. Before, it stayed empty,
-     * and a knockout stage of an older database lacked clubs (ACL Two 2026 in a game of the 2016 database: 9 of 31). */
+    /* F370: an open place takes the nation's next club once every named club has its place. */
     int at[2 * CHAIN_CLUBS], places;
     const char *code[2 * CHAIN_CLUBS];
     places = season_chain_nation_places(c, n, at, code, 2 * CHAIN_CLUBS);
@@ -668,8 +608,8 @@ static int pick_acl_two(const ClubCup *k, uint32_t obj, int year, uint32_t *out,
     return m;
 }
 
-/* A South American club of the highest reputation that is not in out[0..m) and plays in neither the Libertadores,
- * its qualifying nor the Sudamericana (club +0x1db), or 0. */
+/* A South American club of the highest reputation that is not in out[0..m) and plays in neither the Libertadores, its
+ * qualifying nor the Sudamericana (club +0x1db), or 0. */
 static uint32_t free_top_club(const uint32_t *out, int m)
 {
     uint32_t skip[4 * CHAIN_CLUBS];
@@ -698,8 +638,7 @@ static int league_before(uint32_t a, uint32_t b)
     return pa < pb;
 }
 
-/* The club of the highest reputation of a nation that is not in skip[0..n), or 0. In a nation whose leagues are in the game
- * (+0x11c) a club with a division (+0x57) comes first. */
+/* The club of the highest reputation of a nation that is not in skip[0..n), or 0. */
 static uint32_t nation_club(uint32_t nation, const uint32_t *skip, int n)
 {
     uint32_t clubs = rd32(g_mem, CLUBS), best = 0;
@@ -715,8 +654,8 @@ static uint32_t nation_club(uint32_t nation, const uint32_t *skip, int n)
     return best;
 }
 
-/* S11: the club may take a place of record id: it has no place in the Libertadores, its qualifying or the Sudamericana. A
- * mark of another value is not a place: the seeding resets only the clubs that 0x4c6333 to 0x4c6374 collect. */
+/* S11: the club may take a place of record id: it has no place in the Libertadores, its qualifying or the
+ * Sudamericana. */
 static int free_mark(uint32_t club, uint32_t id)
 {
     uint32_t rec = season_comps_record(cups[0].def->record), qrec = season_comps_record_of(LIBER_QUAL->def);
@@ -741,7 +680,7 @@ static uint32_t next_free_club(uint32_t nation, uint32_t id, const uint32_t *use
 }
 
 /* The club list of a chain by nations: the clubs with mark `id` (club +0x1db), for a nation with no marked club left
- * its next clubs of the league order. The last phase takes the best clubs of a nation. */
+ * its next clubs of the league order. */
 static int pick_nations(const SeasonChain *c, uint32_t id, uint32_t holder, uint32_t *out, int n)
 {
     uint32_t pool[2 * CHAIN_CLUBS], clubs = rd32(g_mem, CLUBS), used[2 * CHAIN_CLUBS];
@@ -796,9 +735,7 @@ static int liber_qual_held(const SeasonCompDef *d, int season)
 }
 
 /* The clubs with the Sudamericana's mark (club +0x1db = its record id), in club table order. */
-/* The holders of the first edition of a game, for the databases whose history has no row of the Sudamericana (the
- * winner of the year before, the pages of the editions of 2004 to 2015): the club of the nation with the highest
- * reputation whose long or short name starts with the text ("?" any letter). */
+/* The holders of the first edition of a game, for the databases whose history has no row of the Sudamericana. */
 static uint32_t holder_by_name(int year)
 {
     static const struct { int year; const char *nation, *name[2]; } holders[] = {
@@ -863,9 +800,8 @@ static int club_count(const ClubCup *k, int year)
     return n < 2 ? 2 : n > MAX_CLUBS ? MAX_CLUBS : n;
 }
 
-/* The places of the Copa Libertadores, its qualifying and the Sudamericana for tests/seasons/conmebol_places_check.py, only
- * with RECOMP_RULES_REPORT (season_shape_on): the place's nation ("any": a place of no nation, "none": a club that a net
- * took), the club and its nation. */
+/* The places of the Copa Libertadores, its qualifying and the Sudamericana for
+ * tests/seasons/conmebol_places_check.py, only with RECOMP_RULES_REPORT. */
 static void place_log(const char *cup, int year, uint32_t nation, const char *other, uint32_t club)
 {
     if (!season_shape_on()) return;
@@ -914,9 +850,7 @@ static int fill_clubs(const ClubCup *k, uint32_t obj, int again)
         if (!out[i])
             fprintf(stderr, "recomp: club cup %s %d: place %d stays empty (no club of its nation, L28)\n", k->def->file, year, i);
     /* Net (guard review row A27): the pickers give the edition's count from the clubs of the data, in every tested
-     * database (club_cups_check.py 2002-on, 2010-on, 2016-on, 2024-on: no short pick). Only a database with fewer
-     * clubs of a continent than the edition needs can reach the fill below, which takes the clubs of the highest
-     * reputation of South America, then Europe; the log names such a pick. */
+     * database (club_cups_check.py 2002-on, 2010-on, 2016-on, 2024-on: no short pick). */
     if (m < n)
         fprintf(stderr, "recomp: club cup %s %d: the pick gave %d of %d clubs, the net fills the rest\n",
                 k->def->file, year, m, n);
@@ -948,9 +882,7 @@ void o_0092b8b0(void);
 void o_0092b770(void);
 
 /* Item 219 (season_liber_guest.c): in the original's Intercontinental Cup ([0xadadfc] entry [0x9cf6e4]),
- * pick_qualifiers puts place 0 of the latest Libertadores row into place 1 of the club list (0x92bba4, 0x92bc8f).
- * When that club is a guest, place 1 of the row takes it if it is a CONMEBOL club and not the UEFA side, else the
- * South American club of the highest reputation. */
+ * pick_qualifiers puts place 0 of the latest Libertadores row into place 1 of the club list (0x92bba4, 0x92bc8f). */
 static void liber_guest_qualifier(uint32_t obj)
 {
     uint32_t objects = rd32(g_mem, 0xadadfcu);
@@ -983,8 +915,7 @@ RT_WRAP(0092b8b0, world_club_cup_pick)
     rt_ret_cdecl(ok ? 1u : 0xffffffffu);
 }
 
-/* The note of the format-row check, in the season of the rules row. The Libertadores qualifying has no rows: its note
- * is the Libertadores' of the edition. The row of 2016/17 holds two editions of the Sudamericana: both forms. */
+/* The note of the format-row check, in the season of the rules row. */
 static void chain_note(const ClubCup *k, uint32_t obj, const char *form)
 {
     int y = season_rule_year((int16_t)rd16(g_mem, obj + YEAR_AT));
@@ -994,8 +925,7 @@ static void chain_note(const ClubCup *k, uint32_t obj, const char *form)
         uint32_t lib = objects && id >= 0 ? rd32(g_mem, objects + 4u * (uint32_t)id) : 0;
         if (lib) season_shape_form(lib, y == 2002 ? 2002 : y - 1, form);
     } else {
-        /* The season of the row: ACL Two its own year; the Sudamericana of 2002 to 2016 (July to December) its year,
-         * from 2017 (February on) the year before. Rows with an unknown text (2027/28) too. */
+        /* The season of the row. */
         int season = k == &cups[0] && y >= 2017 ? y - 1 : y;
         char both[2 * CHAIN_FORM_MAX], old[CHAIN_FORM_MAX];
         const char *first = k == &cups[0] && y == 2017 ? season_shape_form_of(obj, 2016) : "";
@@ -1037,8 +967,8 @@ RT_WRAP(0092b770, world_club_cup_schedule)
     wr16(g_mem, rounds_at, (uint16_t)rounds);
     wr16(g_mem, code_at, 0);
     if (league_at) wr32(g_mem, league_at, 0);
-    /* 0.7.4 slice 27: a set-up of the season's rounds (stage -1 with the cup's own count, Cup::set_up_rounds 0x4c15f0)
-     * gives the stages of the chain; the format-row check notes its form. */
+    /* 0.7.4 slice 27: a set-up of the season's rounds (stage -1 with the cup's own count, Cup::set_up_rounds
+     * 0x4c15f0) gives the stages of the chain; the format-row check notes its form. */
     if ((rt_arg(0) & 0xffu) == 0xffu && rounds_at == obj + ROUND_COUNT_AT) {
         Cpu saved = cpu;
         const SeasonChain *c = season_chain_for(obj, k->def->file);
@@ -1110,12 +1040,7 @@ static void liber_qual_results(uint32_t obj)
     }
 }
 
-/* The third places of the Libertadores groups. Conmebol_Liber (League base, vtable 0x968bf4): group A is the object
- * itself, groups B to H are the League_Stage objects in stage slots 0 to 6 (+0xc), the knockout is slot 7
- * (create_group_stage 0x4c3b10, create_knockout_stage 0x4c3d10). Its groups are complete once +0x30 is 7
- * (advance_stage 0x4c3a80 calls 0x4c3d10 at 7, 0x4c3aff) and the knockout exists (slot 7, 0x4c3e9e).
- * League::get_table_row 0x6826d0 (thiscall (index), ret 4) gives row i of a table, the club at +0; the tables are in
- * order, as create_knockout_stage reads places 0 and 1 of each (0x4c3ddd..0x4c3e23). */
+/* The third places of the Libertadores groups. */
 static int liber_thirds(uint32_t cup, uint32_t *out, int max)
 {
     uint32_t objects = rd32(g_mem, 0xadadfcu);
@@ -1189,8 +1114,7 @@ uint32_t season_chain_spare(uint32_t cup, char zone, const uint32_t *skip, int n
     return 0;                                               /* slice i1: nor of the AFC and CONMEBOL cups (S11) */
 }
 
-/* Slots of the vtable copy: advance_stage (10), honours (12), staff records (17), fate text (18). The classes' own
- * read the cup's one round table; a cup that plays no chain keeps them. */
+/* Slots of the vtable copy: advance_stage (10), honours (12), staff records (17), fate text (18). */
 static void cup_advance(void)
 {
     const ClubCup *k = cup_of_object(cpu.ecx);
@@ -1223,8 +1147,7 @@ static void cup_honours(void)
 }
 
 /* The Cup's own (0x519890) does its work for a cup with no stages (0x5198a3): the records of the winner (fate 1,
- * 0x86a800) and the runner-up. Every step of a chain is a Cup_Stage of one round whose winners have fate 1, so only the
- * final counts (argument 3, the stage, as 0x40c5b0 reads it). */
+ * 0x86a800) and the runner-up. */
 int season_chain_staff_records(uint32_t self, const SeasonChain *c)
 {
     uint32_t count = rd32(g_mem, self + 0x2c), a[6];
@@ -1262,8 +1185,8 @@ static void cup_fate_text(void)
     rt_jump(rd32(g_mem, CUP_VTABLE + 0x48u));
 }
 
-/* update_for_date of the vtable copy (slot 5, Cup::update_for_date 0x51f890, thiscall (Date *today, int), ret 8):
- * on the day before the first draw the picker runs again, then the Cup's own update. */
+/* update_for_date of the vtable copy (slot 5, Cup::update_for_date 0x51f890, thiscall (Date *today, int), ret 8): on
+ * the day before the first draw the picker runs again, then the Cup's own update. */
 static void cup_update(void)
 {
     uint32_t obj = cpu.ecx, today = rt_arg(0);
@@ -1300,14 +1223,13 @@ static void cup_update(void)
 
 /* ---- The object ---- */
 
-
 static uint32_t make_cup(const SeasonCompDef *d, uint32_t rec, int year, int loading)
 {
     uint32_t size[1] = {CUP_SIZE};
     uint32_t obj = call_cdecl(0x944cf1u, 1, size);
     if (rt_unwinding || !obj) return 0;
     /* 0.7.4 slice 27: the first edition whose chain starts after the game does (an edition under way at the start is
-     * not played). The object is made on the run to the start date, so the day counts from 1 July. */
+     * not played). */
     if (!loading && season_chain_is_file(d->file)) {
         long today = season_chain_today(), start = season_abs_day(season_start_year(), 7, 1);
         if (season_change_is_creating() && today < start) today = start;
@@ -1338,16 +1260,12 @@ static uint32_t make_cup(const SeasonCompDef *d, uint32_t rec, int year, int loa
 
 void o_004c6430(void);
 
-/* Conmebol_Seeding::assign_libertadores_places (this, list, count), ret 8. After the original, while the sorted list
- * of the seeding lives (it is freed at 0x4c6267), the Sudamericana places: the first clubs of each nation that hold
- * no place (pick_club_by_position 0x4c6730 (list, count, nation id, 1, 1, 0), ret 0x18, as 0x4c66cc..0x4c66d7). The
- * seeding rows: 10 bytes at the object, +0 the nation id, count +0x6e (0x4c6154). */
-/* The places of a nation in the "places:" list of a row's text ("places: ARG 6+1, BRA 7+1": 6), or -1. The code
- * may stand earlier in the text with another meaning ("all but ARG and BRA"). */
+/* Conmebol_Seeding::assign_libertadores_places (this, list, count), ret 8. */
+/* The places of a nation in the "places:" list of a row's text ("places. */
 static int row_places(const char *t, const char *code)
 {
-    /* "ARG 5 (holder Boca Juniors included)" (the Libertadores of 2002, 2004 and 2006) is "4+1" in the words of the other
-     * rows: the nation's own places are one fewer. */
+    /* "ARG 5 (holder Boca Juniors included)" (the Libertadores of 2002, 2004 and 2006) is "4+1" in the words of the
+     * other rows: the nation's own places are one fewer. */
     const char *list = t ? strstr(t, "places:") : NULL;
     const char *p = list ? strstr(list, code) : NULL;
     size_t n = strlen(code);
@@ -1358,7 +1276,7 @@ static int row_places(const char *t, const char *code)
     return places - (in && in < p + strcspn(p, ")"));
 }
 
-/* ---- Step L1: the Libertadores places by nation (docs/research/2026-10-19-club-cups.md section 6) ---- */
+/* ---- Step L1: the Libertadores places by nation (the research notes section 6) ---- */
 
 #define SEEDING_ROWS 0x6eu              /* byte: the count of 10-byte rows (0x4c6154) */
 #define LIBERTADORES_PLACES 31          /* the original's sum: 4 + 4 + 1 + 1 + 7 x 3 (0x4c60f4..0x4c6176) */
@@ -1366,8 +1284,7 @@ static int row_places(const char *t, const char *code)
 
 static int is_key(uint32_t id, uint32_t key) { return id == rd32(g_mem, key); }
 
-/* The row of the Libertadores edition of calendar year y: it starts in January or February y, so in season y - 1
- * (the season of its first match, Q276); with changing rules off the start season's row (Q232). */
+/* The row of the Libertadores edition of calendar year y: it starts in January or February y, so in season y - 1; with changing rules off the start season's row. */
 static const SeasonRule *libertadores_row(int y)
 {
     /* The latest row with a "places:" text (every table row has one; after the table the last row's, slice 9a). */
@@ -1386,12 +1303,8 @@ static int liber_qual(int y, int *places)
     return season_chain_list(c);
 }
 
-/* Before the original: byte +8 of each seeding row (read at 0x4c66b7) from the row's places ("ARG 6+1, BRA 7+1":
- * the "+1" is the holder, which the original places first, 0x4c6458). With a qualifying, the bytes hold the clubs
- * that enter the groups: from 2005 to 2016 Argentina and Brazil have one club in it, every other nation (Mexico
- * too) one of three, and the holder's nation a second one (the holder takes a group place of its nation); from 2017 Argentina one, Brazil two and every other nation two of four (the pages of the
- * editions). Before: Mexico 1 place, the other nations share the rest of 31 in row order. Mexico left after 2015/16.
- * The edition of 2003: Mexico and Venezuela have the two places of the Pre-Libertadores only. */
+/* Before the original: byte +8 of each seeding row (read at 0x4c66b7) from the row's places ("ARG 6+1, BRA 7+1": the
+ * "+1" is the holder, which the original places first, 0x4c6458). */
 static int liber_pre(int y);
 
 /* The nation id of the holder of the Libertadores (the latest row of its history, as the original reads it), or
@@ -1452,8 +1365,8 @@ static int liber_pre(int y)
     return c && season_chain_last(q, c) ? 1 : 0;
 }
 
-/* S11: the next club of a nation (its id) that has no place, when the seeding's own list has none left: the clubs of the
- * nation in the database come before a club of another nation. */
+/* S11: the next club of a nation (its id) that has no place, when the seeding's own list has none left: the clubs of
+ * the nation in the database come before a club of another nation. */
 static uint32_t unmarked_club(uint32_t nation_id, uint32_t id)
 {
     uint32_t nation = nation_by_id(nation_id);
@@ -1499,8 +1412,8 @@ static int marked_of(uint32_t id, uint32_t nation_id, const uint32_t *holders, i
     return n;
 }
 
-/* The clubs whose place is no nation's: the holder, from 2017 the Sudamericana holder (*holders 2), in 2003 the clubs of
- * the Pre-Libertadores. out holds at most 4; 0 for a club that is not known. */
+/* The clubs whose place is no nation's: the holder, from 2017 the Sudamericana holder (*holders 2), in 2003 the clubs
+ * of the Pre-Libertadores. out holds at most 4; 0 for a club that is not known. */
 static int liber_special(int y, int qual, uint32_t *out, int *holders)
 {
     int n = 0;
@@ -1515,9 +1428,7 @@ static int liber_special(int y, int qual, uint32_t *out, int *holders)
     return n;
 }
 
-/* The log of the Libertadores places after the seeding: each nation's places (byte +8 of its row), with "empty" for one
- * that no club of the nation took, and a club beyond its nation's places as a place that a net filled ("none"). `spare` is
- * the count of places that have no nation (no holder in the history); they and the special clubs' go by "any". */
+/* The log of the Libertadores places after the seeding. */
 static void liber_log(uint32_t seeding, int y, uint32_t id, const int *places, const uint32_t *special, int sn, int spare)
 {
     uint32_t clubs = rd32(g_mem, CLUBS);
@@ -1540,10 +1451,7 @@ static void liber_log(uint32_t seeding, int y, uint32_t id, const int *places, c
             place_log("libertadores", y, nation_by_id(rd32(g_mem, seeding + 10u * (uint32_t)i)), "any", 0);
 }
 
-/* The last of the nation's marked clubs without the clubs of keep, or 0: in the order of the seeding's list (12-byte entries,
- * +0 the club, sorted with 0x905ce0; the original takes a nation's clubs from its first entry on, 0x4c6778..0x4c67c7). A
- * club that is not in the list took its place after those that are. The list and not the clubs' divisions: the seeding
- * clears those of a nation whose byte +0x11c is 0 (0x4c63ca..0x4c63db). */
+/* The last of the nation's marked clubs without the clubs of keep, or 0. */
 static uint32_t last_of(uint32_t list, uint32_t count, uint32_t id, uint32_t nation, const uint32_t *keep, int kn)
 {
     uint32_t clubs = rd32(g_mem, CLUBS), last = 0;
@@ -1575,11 +1483,7 @@ static void top_up(uint32_t seeding, uint32_t list, uint32_t count, uint32_t id,
 #define KEY_BRAZIL_PLACES_1 0x9cf9e8u
 #define KEY_BRAZIL_PLACES_2 0x9cf9ecu
 
-/* After the original: exactly 32 places less the places of the qualifying, then the clubs of the qualifying. Each nation's
- * places (byte +8 of its seeding row) are filled from its own clubs: the original leaves a place free when 0x4c6730 gives
- * no club or one with a mark (0x4c66de, 0x4c66e7), and a holder can have taken one of them. A place that has no nation (no
- * holder in the history, no club in a place of the Pre-Libertadores) goes by the seeding rows. With no rules table the bytes are the original's, and the free places go
- * by the rows, as in 0.7.3. */
+/* After the original: exactly 32 places less the places of the qualifying, then the clubs of the qualifying. */
 static void libertadores_top_up(uint32_t seeding, uint32_t list, uint32_t count, int y)
 {
     uint32_t id = rd32(g_mem, KEY_LIBERTADORES), special[6];
@@ -1610,8 +1514,8 @@ static void libertadores_top_up(uint32_t seeding, uint32_t list, uint32_t count,
         if (n < want) top_up(seeding, list, count, id, n + spare < want ? n + spare : want);
     }
     if (rt_unwinding) return;
-    /* Never more than 32 in all (collect_entrants takes the first 32 of the club table): a nation that is over its count
-     * gives its last place up. The special clubs and the winners of Brazil's own records keep their places. */
+    /* Never more than 32 in all (collect_entrants takes the first 32 of the club table): a nation that is over its
+     * count gives its last place up. */
     special[sn] = history_club(record_of_key(KEY_BRAZIL_PLACES_1), 0, 9999, 0);
     special[sn + 1] = history_club(record_of_key(KEY_BRAZIL_PLACES_2), 0, 9999, 0);
     for (int n = marked_count(id); qual && n > want; n--) {
@@ -1668,9 +1572,7 @@ static int chain_places(const SeasonChain *c, uint32_t id)
     return n;
 }
 
-/* The qualifying of this year that was made before the seeding (the first edition of a game: its list is picked again 12
- * days before its first match, on 10 January 2019 before the seeding of that day) takes the clubs that the seeding marked.
- * Not once it can have drawn its first phase (10 days before its first match, season_chain_advance). */
+/* The qualifying of this year that was made before the seeding. */
 static void liber_qual_again(int y)
 {
     uint32_t q = season_comps_object(LIBER_QUAL->def);
@@ -1735,19 +1637,7 @@ RT_WRAP(004c6430, assign_libertadores_places)
     fprintf(stderr, "recomp: club cup new_sudamericana %d: %d clubs marked (ARG %d, BRA %d)\n", y, marked, arg, bra);
 }
 
-/* ---- The CONCACAF Champions Cup's club count (part 26c; research: the shared notes, counts research section 3) ----
- *
- * Con_Champ (constructor 0x4c0c40, vtable 0x968aa0, Cup base) plays 8 clubs in 3 one-match rounds (round table
- * 0x4c0f00, stage -1 only: 0x4c0f0a; draw 1 August, matches 28 September, 1 and 4 October). The table gives 16
- * (2001/02, 2002/03, 2017/18 to 2022/23), 8 (2003/04 to 2007/08), 24 (2008/09 to 2016/17) and 27 (2023/24 on).
- * The count goes to the constructor's club list and +0x3e (seasons.py sites 0x4c0cc2, 0x4c0cc4), to the picker's
- * +0x3e (0x4c11af) and, for a later edition, to +0x3e before start_new_season, which makes the list of +0x3e clubs
- * (0x4c14de..0x4c14f5) and the round table and tree again (slot 35). The round table wrap gives a knockout with
- * the byes in the first round (plan_rounds). The picker wrap keeps the original's 8 clubs (Mexico, the MLS and US
- * Open Cup winners, Central America, the Caribbean, 0x4c1203..0x4c136b) at the end of the list, where the byes
- * enter, and fills the first places with the North American clubs of the highest reputation. Decisions (club-cups
- * doc): one match a round, 3 days apart, in the original's weeks; 15 clubs (2021/22) play as 16; the group
- * seasons play as a knockout of the same count. */
+/* ---- The CONCACAF Champions Cup's club count. */
 
 #define CON_CHAMP_VTABLE 0x968aa0u
 #define CON_CHAMP_ORIGINAL 8
@@ -1756,7 +1646,7 @@ static int concacaf_count(int year)
 {
     if (!season_comps_on()) return 0;
     int s = season_changing_rules() ? year : season_start_year();
-    for (int y = s; y >= SEASON_RULE_FIRST; y--) {               /* after the last known count it stays (Q248) */
+    for (int y = s; y >= SEASON_RULE_FIRST; y--) {               /* after the last known count it stays */
         const SeasonRule *r = row_of("concacaf_champions", y);
         if (!r) return 0;
         if (r->season != y) { y = r->season + 1; continue; }
@@ -1769,7 +1659,7 @@ static int concacaf_count(int year)
 }
 
 /* The clubs of North and South America in the game (the picker's sources): the count never asks for more, so the
- * picker never leaves an empty place (review 1, item 2). The walk of season_comps_top_club. */
+ * picker never leaves an empty place (review 1, item 2). */
 static int americas_clubs(void)
 {
     uint32_t clubs = rd32(g_mem, CLUBS), na = rd32(g_mem, CONT_NORTH_AMERICA), sa = rd32(g_mem, CONT_SOUTH_AMERICA);
@@ -1809,12 +1699,7 @@ RT_WRAP(004c11a0, con_champ_pick)
     if (season_con_champ_pick(obj)) return;
     int n = (int16_t)rd16(g_mem, obj + CLUB_COUNT_AT);
     uint32_t list = rd32(g_mem, obj + CLUB_LIST_AT);
-    /* An original place stays empty when its list of ConChamp::select_qualified_clubs is shorter than its share
-     * (Mexico 2, the regional groups of nation +0x75 = 7 and 6, 3 and 1, the MLS 1; 0x4c12be..0x4c1309) or the MLS
-     * record has no placed club (0x4afd80, 0x4c13a6). Place 1 is the newest winner of the US Open Cup (key 0x9cf728):
-     * four databases of 2010/11 and 2011/12 hold no US Open Cup row (a 2010 start in gate run 8), and the history
-     * fill gives them the researched rows (season_history.h, plan.tsv gap rows). The log names a place that still
-     * finds no club, and the fill below gives it one (guard review row A27). */
+    /* An original place stays empty when its list of ConChamp. */
     for (int i = 0; list && i < CON_CHAMP_ORIGINAL; i++)
         if (!rd32(g_mem, list + 6u * (uint32_t)i))
             fprintf(stderr, "recomp: concacaf champions %d: the original's place %d has no club, the net fills it\n",
@@ -1823,8 +1708,8 @@ RT_WRAP(004c11a0, con_champ_pick)
         return;
     uint32_t out[MAX_CLUBS] = {0};
     for (int i = 0; i < CON_CHAMP_ORIGINAL; i++) out[n - CON_CHAMP_ORIGINAL + i] = rd32(g_mem, list + 6u * (uint32_t)i);
-    /* Every empty place (the added ones, and an original place that found no club) gets the next club of North,
-     * then South America, then Europe: never a null club (review 1, item 2; the count is capped above). */
+    /* Every empty place (the added ones, and an original place that found no club) gets the next club of North, then
+     * South America, then Europe: never a null club (review 1, item 2; the count is capped above). */
     int filled = 0;
     for (int i = 0; i < n; i++) {
         if (out[i]) continue;
@@ -1889,17 +1774,7 @@ RT_WRAP(004c0f00, con_champ_rounds)
             count);
 }
 
-/* ---- Step A1: the AFC places of Japan, South Korea and Australia (part 26c) ----
- *
- * The Asian Club Championship's picker `select_qualified_clubs` 0x40b950 (thiscall, returns 1 at 0x40bea7) fills
- * 32 entrants at +0xb2 (West 0 to 15, East 16 to 31) with one club a nation: the holder (slot 0 or 16), the
- * champions of Japan (record [0x9cf65c]) and South Korea ([0x9cfa00]) when selected, then one club of each Asian
- * nation (0x40bc08..0x40be90). The table gives Japan, South Korea and, from 2006/07 (slice 27 moves Australia to
- * the AFC), Australia more places ("places: JPN 4, KOR 4, AUS 2"; the "+ 1 play-off" places are not counted).
- * After the original, the next clubs of these nations by league order (division level +0x69 of club +0x5b, high
- * first, then the league position club +0x5f, as the CONMEBOL seeding reads them, 0x4c63a9..0x4c63bd) take the
- * East places of other nations, from the last East place back. Slots 0 and 16 (the holder) stay. The format of the
- * competition stays the original's (Form A, the groups first, is not built: club-cups doc). */
+/* ---- Step A1. */
 
 #define AFC_ENTRANTS 0xb2u              /* Club *[32] */
 #define NATIONS_TABLE 0xae23a8u         /* nation records of 0x122 bytes, by id (0x40bc46..0x40bc54) */
@@ -1915,11 +1790,7 @@ static uint32_t nation_of_key(uint32_t key)
     return id >= 0 && base ? base + (uint32_t)id * NATION_SIZE : 0;
 }
 
-/* The final places of a league that is over and has not changed its season yet. League::record_season_honours 0x684640
- * clears the last division (+0x5b) of its clubs when the league ends (0x684670..0x6846ab), and record_final_positions
- * (+0xa4, 0x68aa30) writes it again only at the league's season change. A seeding between the two finds the clubs with no
- * last division, below every club that left the league system with one: Brazil's leagues end in December and change after
- * 10 January, the day of the CONMEBOL seeding, and the K League ends in autumn and changes after the AFC picker. */
+/* The final places of a league that is over and has not changed its season yet. */
 static void closed_places(const uint32_t *keys, int n)
 {
     if (!season_game_changes()) return;
@@ -1928,8 +1799,9 @@ static void closed_places(const uint32_t *keys, int n)
         int32_t id = (int32_t)rd32(g_mem, keys[i]);
         uint32_t obj = id >= 0 ? rd32(g_mem, objects + 4u * (uint32_t)id) : 0;
         int ends = obj ? (int16_t)rd16(g_mem, obj + YEAR_AT) : 0, year = (int16_t)rd16(g_mem, GAME_DAY + 2);
-        /* This year's season only in the autumn (an AFC edition that begins in January is picked in December): a season
-         * that has changed and not begun is never over, whatever check_complete says of a table with no match. */
+        /* This year's season only in the autumn (an AFC edition that begins in January is picked in December): a
+         * season that has changed and not begun is never over, whatever check_complete says of a table with
+         * no match. */
         if (!obj || ends > year || (ends == year && (int16_t)rd16(g_mem, GAME_DAY) < 270)) continue;
         uint32_t args[2] = {1, 1};                              /* check_complete, vtable +0x10 */
         uint32_t over = call_this(rd32(g_mem, rd32(g_mem, obj) + 0x10u), obj, 2, args);
@@ -2027,16 +1899,7 @@ RT_WRAP(0040b950, asia_club_champ_entrants)
             added[2]);
 }
 
-/* ---- The OFC Champions League without Australian clubs (open item 48, slice 9a) ----
- *
- * OceaniaClubChamp::select_qualified_clubs 0x798220 (thiscall, returns 1 at 0x79861b / 0x79863d) fills 8 entrants at
- * +0xee (count 8 at +0xf2, 0x798233): the newest champion of the Australian league (history key 0x9cf89c through
- * 0x4afd80 at 0x7982ea, no continent test) in slot 0 or 4 (0x798480..0x7984b2), and clubs of Oceania by the nation's
- * continent (0x798324..0x798338). The 2006 edition (row 2005/06) is picked on its start date in August 2005
- * (update_for_date 0x797b40 calls it at 0x797c11), before Australia moves to the AFC on 1 January 2006
- * (season_intl.c), and the champion's place stays after the move. The table gives "places: AUS 0" from 2005/06:
- * after the original, each Australian entrant gives its place to the Oceania club of another nation with the
- * highest reputation that is not an entrant. With changing rules off the start season's row (Q232). */
+/* ---- The OFC Champions League without Australian clubs. */
 
 #define OFC_ENTRANTS 0xeeu              /* Club *[8] */
 #define OFC_ENTRANT_COUNT 8
@@ -2130,11 +1993,7 @@ static void cups_before(const SeasonChange *c)
             fprintf(stderr, "recomp: club cup %s %d: winner %.50s\n", k->def->file, next - 1, win_str(club + 4));
     }
     /* The next edition from the year after: after the table every year for a cup that continues (Q2), none ever for
-     * one that ended (the Suruga Bank Championship, Q7). Up to 0.6.1 the search stopped at 2101 (fault 7). With
-     * changing rules off the start season's edition plays every year, or none ever (Q232). Never an edition of a
-     * year before the game year: the update day of each entry lies in the year of the edition that starts
-     * (10 January, 20 June, 28 August), so in a game this changes nothing; a save of 0.6.0 or 0.6.1 whose cup
-     * stopped after 2027 starts again with the edition of the game year. */
+     * one that ended (the Suruga Bank Championship, Q7). */
     Edition e;
     SeasonClubCup r = rule_of(k);
     int now = (int16_t)rd16(g_mem, GAME_DAY + 2), from = next < now ? now : next;
@@ -2157,14 +2016,7 @@ static void cups_before(const SeasonChange *c)
 
 const SeasonRuleKind season_kind_club_cups = {"club_cups", NULL, NULL, NULL, NULL, cups_before, NULL};
 
-/* ---- 0.7.4 slice 27 (C26): the days of the Copa Libertadores ----
- *
- * ConmebolLiber::create_schedule 0x4c31c0 (thiscall (char stage, short *rounds, short *code, int *is_league), ret 0x10,
- * vtable +0x3c): stages below 7 the six group days (0x68a160 calls, 0x4c3261..0x4c3334), stage 7 the knockout (4 rounds
- * of 0x68 bytes, 0x4c3407..0x4c366f). set_up_rules 0x4c3890 gives the day of the group draw +0xb6 (15 January,
- * 0x4c38e1..0x4c392a), on which the class takes its clubs (collect_entrants 0x4c3f40). From 2005 on the pages' days
- * (season_liber_rows): the groups come after the qualifying. The day of the draw: three days after the qualifying's
- * last leg, or four days before the first group day when it has none. */
+/* ---- 0.7.4 slice 27. */
 void o_004c31c0(void);
 void o_004c3890(void);
 void o_004c3f40(void);
@@ -2239,11 +2091,7 @@ RT_WRAP(004c3890, liber_rules)
     wr16(g_mem, lib + 0xb6u, (uint16_t)day_of_year(d, m, yy));
 }
 
-/* collect_entrants, thiscall () returns 1: exactly 32 clubs hold the mark (box at 0x4c3fe2). A qualifying that is not over
- * on this day leaves places, and so does one with empty ties (L28): its clubs that are still in take them, then its losers,
- * from the last round that gives none of them to the Sudamericana. A club that plays in no cup enters only when the
- * qualifying has no club left. The line of a club that takes a nation's direct place, and that of a club of no cup, is
- * "none": conmebol_places_check.py fails on it. */
+/* collect_entrants, thiscall () returns 1: exactly 32 clubs hold the mark (box at 0x4c3fe2). */
 RT_WRAP(004c3f40, liber_entrants)
 {
     uint32_t q = season_comps_on() ? season_comps_object(LIBER_QUAL->def) : 0;

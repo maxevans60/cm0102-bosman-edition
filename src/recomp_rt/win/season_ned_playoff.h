@@ -8,9 +8,8 @@
 int season_ned_playoff_build(uint32_t self);
 /* Before Cup::draw_round 0x51c410: the ties of a round of a bracket. */
 void season_ned_playoff_draw_round(uint32_t cup, int round);
-/* Before Cup::draw_round 0x51c410 and Cup::set_up_round 0x51c800: 1 when the round of a bracket has a side that waits for
- * the winner of an open tie. The dates of the round and of the later ones are then a day on, and the round is neither
- * drawn nor set up today (item 307). */
+/* Before Cup::draw_round 0x51c410 and Cup::set_up_round 0x51c800: 1 when the round of a bracket has a side that waits
+ * for the winner of an open tie. */
 int season_ned_playoff_round_waits(uint32_t cup, int round);
 /* The stage slots of a league that hold brackets of the knockout (0 for another league): its stage count +0x2c does not
  * count them (item 307). */

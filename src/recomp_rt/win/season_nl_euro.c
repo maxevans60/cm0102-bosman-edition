@@ -1,27 +1,4 @@
-/* European Championship qualifying with Nations League paths (0.6.0 slice 28, season_nl.h). Research and
- * evidence: docs/research/2026-10-18-nations-league.md, section "Euro qualifying".
- *
- * Euro 2020 and Euro 2024 qualifying played their groups from March to November of the year after the
- * campaign year (int-continental rows 189 and 233), because the Nations League took the autumn before. The
- * class euro_champ_qual plays its groups from September of the campaign year to October of the year after
- * (template 0x57d190, class doc section 4). In a season game the wrap of the template gives those two
- * campaigns the real matchdays (season_nl_qualifying). Slice 27 gives them their ten groups and the top two
- * of each group.
- *
- * The play-off paths. The class's play-off (create_playoff_stage 0x57ef50) pairs group runners-up in two-leg
- * ties in November. For the two campaigns the wrap builds instead the Nations League paths: four (Euro 2020) or
- * three (Euro 2024) paths of four nations that did not qualify from the groups, picked by the ranking of the
- * Nations League edition two years before the finals (season_nl_paths), as one Cup_Stage of two rounds:
- * semi-finals 1 v 4 and 2 v 3, then the path final, single matches in March of the Euro year. Link mode 1 pairs
- * the list two by two (0x524a20) and bit 0x200 of the final's rule flags sends ties 2k and 2k + 1 to final tie
- * k (0x5245c3, class doc 12.1). Only a final winner gets status 1 (0x51af95), so only it goes into the Euro
- * through the class's slot 17 (add_qualified_team, 0x57d6a0). The Euro's seeding and draw then move to after
- * the path finals (+0x13e and +0xb6 of the Euro object, saved at 0x57c5e9 and 0x689411, class doc 12.2).
- *
- * Euro 2028 (docs/research/2026-10-23-euro-2028-qualifying.md, O320). Its four hosts (England, Republic of
- * Ireland, Scotland, Wales) play the qualifying, and two places are kept for the two best-ranked hosts that do
- * not qualify from the groups. The play-off then has the places that are left: with both host places in use 2
- * paths of 4, with one 3 paths of 4 (single matches, as Euro 2024), with none 4 two-leg ties of 8. */
+/* European Championship qualifying with Nations League paths (0.6.0 slice 28, season_nl.h). */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -55,8 +32,8 @@
 #define CUP_START 0x0051c800u           /* Cup::set_up_round, thiscall (0) (0x57f5cf) */
 #define CUP_DRAW_DATE 0x00521e60u       /* cup_set_round_draw_date, cdecl (rec, round, day, month0, yoff, weekday,
                                            year) (0x57d4a3) */
-#define CUP_MATCH_DATE 0x00521eb0u      /* cup_set_round_match_date, cdecl (rec, round, day, month0, yoff,
-                                           weekday, time, year, venue) (0x57d4ba) */
+#define CUP_MATCH_DATE 0x00521eb0u      /* cup_set_round_match_date, cdecl (rec, round, day, month0, yoff, weekday,
+                                         * time, year, venue) (0x57d4ba). */
 #define COMP_TABLE 0xadadfcu            /* Comp **, by record id */
 #define KEY_EURO 0x9cf7a4u              /* the European Championship (sweep-international 3) */
 #define EURO_SLOTS 0x14u                /* team slots, 6 bytes each (season_intl.c) */
@@ -81,10 +58,8 @@ static int logging(void)
 
 static int readable(uint32_t p) { return p >= 0x10000u && p < 0xfff00000u; }
 
-/* The matchdays of the campaign that the object holds, or NULL: a season game, the original class (not the
- * Nations League copy), a campaign of the table. A campaign for a Euro after the table (0.6.2 decision A: the
- * Euro continues every 4 years) takes the last campaign of the table with its own year: its matchdays (year
- * offsets from the campaign) and its play-off by the host places (a Euro with no kept places plays 4 two-leg ties). */
+/* The matchdays of the campaign that the object holds, or NULL: a season game, the original class (not the Nations
+ * League copy), a campaign of the table. */
 static const SeasonNlQualifying *moved(uint32_t self)
 {
     if (!season_comps_on() || !readable(self) || rd32(g_mem, self) != QUAL_VTABLE) return NULL;
@@ -135,22 +110,19 @@ static void game_free(uint32_t p)
     if (p) call_cdecl(GAME_FREE, 1, a);
 }
 
-/* The play-off shape of a campaign with paths 0 in the table (Euro 2028): build_paths sets it from the host
- * places in use before it calls the template, so the template and the stage agree. Paths of four (2 or 3), or
- * 0 for the 4 two-leg ties of 8 nations. */
+/* The play-off shape of a campaign with paths 0 in the table (Euro 2028): build_paths sets it from the host places in
+ * use before it calls the template, so the template and the stage agree. */
 static int paths_by_hosts = 2;
 
 static int po_paths(const SeasonNlQualifying *q) { return q->paths > 0 ? q->paths : paths_by_hosts; }
 
 static int po_teams(const SeasonNlQualifying *q) { return po_paths(q) ? 4 * po_paths(q) : 8; }
 
-/* One round of the path play-off: its draw on the first day of the month of the matches, its match on the day
- * (weekday -1: no move, class doc 12.3), one leg with extra time and penalties (+0x0d 3, +0x21 1) and the fixed
- * bracket bit 0x200, the fields of the Euro's semi-final and final (0x57b0a2..0x57b194). */
+/* One round of the path play-off. */
 void season_nl_path_round(uint32_t rec, int round, SeasonNlDate d, int campaign, int teams)
 {
-    /* The record keeps a year offset from the stage's year (the campaign year, Cup_Stage argument 7), as the
-     * class's play-off (+0x40 and offset 1 at 0x57d494..0x57d4b6). */
+    /* The record keeps a year offset from the stage's year (the campaign year, Cup_Stage argument 7), as the class's
+     * play-off (+0x40 and offset 1 at 0x57d494..0x57d4b6). */
     uint32_t a[7] = {rec, (uint32_t)round, 1, (uint32_t)(d.month - 1), (uint32_t)d.year, 0xffffffffu, (uint32_t)campaign};
     call_cdecl(CUP_DRAW_DATE, 7, a);
     if (rt_unwinding) return;
@@ -161,9 +133,9 @@ void season_nl_path_round(uint32_t rec, int round, SeasonNlDate d, int campaign,
     uint32_t r = rec + (uint32_t)round * ROUND_SIZE;
     wr16(g_mem, r + 7u, round ? 0x96u : 0x82u);
     wr16(g_mem, r + 9u, (uint32_t)round);
-    /* Bit 0x200 on both rounds: on round 0 it keeps the list's pairs (the class's fixed pairs set it there,
-     * 0x57f437; without it the ties are drawn at random), on the final it links ties 2k and 2k + 1 into final
-     * tie k (0x5245c3). */
+    /* Bit 0x200 on both rounds: on round 0 it keeps the list's pairs (the class's fixed pairs set it there, 0x57f437;
+     * without it the ties are drawn at random), on the final it links ties 2k and 2k + 1 into final tie k
+     * (0x5245c3). */
     wr16(g_mem, r + 0xdu, 0x203u);
     wr16(g_mem, r + 0xfu, 0);
     wr8(g_mem, r + 0x17u, 0xa);
@@ -176,12 +148,8 @@ void season_nl_path_round(uint32_t rec, int round, SeasonNlDate d, int campaign,
     wr8(g_mem, r + 0x22u, 0);
 }
 
-/* The one round of 4 two-leg ties (Euro 2028 with no host place in use): the fields of the class's own
- * two-leg play-off (0x57d4bf..0x57d530: code 0xa0, +0x0f 3, +0x21 2, +0x22 4, 8 teams in 4 ties). Changes: the
- * first leg on the path semi-final day and the second leg 3 days later (+0x22, docs/research/
- * 2026-10-17-cup-round-record.md: the second leg comes +0x22 days after the first), so both legs fall in the
- * real windows of 23-25 and 26-28 March 2028; no away goals (+0x0f bit 0x4, the same doc), as UEFA from 2021-22;
- * bit 0x200 keeps the list's pairs (the class sets it at 0x57f437). */
+/* The one round of 4 two-leg ties (Euro 2028 with no host place in use): the fields of the class's own two-leg
+ * play-off (0x57d4bf..0x57d530: code 0xa0, +0x0f 3, +0x21 2, +0x22 4, 8 teams in 4 ties). */
 static void tie_round(uint32_t rec, SeasonNlDate d, int campaign, int teams)
 {
     uint32_t a[7] = {rec, 0, 1, (uint32_t)(d.month - 1), (uint32_t)d.year, 0xffffffffu, (uint32_t)campaign};
@@ -208,10 +176,8 @@ static void tie_round(uint32_t rec, SeasonNlDate d, int campaign, int teams)
 
 void o_0057d190(void);
 
-/* EuroChampQual::create_schedule, thiscall (stage as a byte, short *rounds, short *code, int *is_league), ret
- * 0x10 (class doc 4). A group stage (stage up to +0xff, 0x57d1a2) of a moved campaign: ten rounds as the
- * original (count 10 at 0x57d1de, code 0x3e9 + stage at 0x57d1d8, is_league 1 at 0x57d1bb) on the real days.
- * The play-off and every other object: the original. */
+/* EuroChampQual::create_schedule, thiscall (stage as a byte, short *rounds, short *code, int *is_league), ret 0x10
+ * (class doc 4). */
 RT_WRAP(0057d190, nl_euro_qual_template)
 {
     uint32_t self = cpu.ecx, sp = cpu.esp;
@@ -270,8 +236,7 @@ static uint32_t euro_object(void)
     return id >= 0 && readable(table) ? rd32(g_mem, table + 4u * (uint32_t)id) : 0;
 }
 
-/* The nations that have a place in the finals: the top two of each qualifying group (slice 27: Euro 2020 and
- * 2024 take the top two) and the teams already in the Euro's slots (the host of 2024). */
+/* The nations that have a place in the finals: the top two of each qualifying group (slice 27. */
 static int qualified(uint32_t self, uint32_t euro, char *mark, int nations)
 {
     int groups = (int8_t)rd8(g_mem, self + F_LAST_GROUP) + 2, count = 0;
@@ -299,9 +264,9 @@ static int qualified(uint32_t self, uint32_t euro, char *mark, int nations)
     return count;
 }
 
-/* Without the Nations League tables (a game that started after its edition): the nations of the qualifying
- * groups that did not qualify, ranked by group place and points, all as league A, so the paths take the best
- * of them in order. */
+/* Without the Nations League tables (a game that started after its edition): the nations of the qualifying groups
+ * that did not qualify, ranked by group place and points, all as league A, so the paths take the best of them in
+ * order. */
 static int group_rows(uint32_t self, const char *mark, int nations, SeasonNlRow *rows)
 {
     int groups = (int8_t)rd8(g_mem, self + F_LAST_GROUP) + 2, n = 0;
@@ -321,10 +286,7 @@ static int group_rows(uint32_t self, const char *mark, int nations, SeasonNlRow 
 }
 
 /* The hosts of a Euro that play its qualifying, and the places kept for them (docs/research/
- * 2026-10-23-euro-2028-qualifying.md, section 1). Euro 2028: the hosts appointed in 2023 are England, Northern
- * Ireland, Republic of Ireland, Scotland and Wales, but Northern Ireland hosts no match, and UEFA's qualifying
- * rule (May 2025) names the other four as the hosts that play the qualifying, in separate groups. Two places go
- * to "the two best-ranked host nations" that do not qualify from the groups. */
+ * 2026-10-23-euro-2028-qualifying.md, section 1). */
 static const struct {
     int euro, places;
     const char *hosts[4];
@@ -340,11 +302,7 @@ static int nation_named(const char *name, int nations)
     return -1;
 }
 
-/* The host places of the Euro of q: the hosts that did not qualify from the groups, ranked as the group rows
- * (group place, then points: group_rows), take the kept places in that order through add_qualified_team, the
- * call of a group qualifier (0x57d609). Inference: the ranking of the groups' places and points stands for
- * the overall qualifying ranking that one source names (W1). Marks each host that comes in. Returns the places
- * in use, or -1 when the Euro has no kept places. */
+/* The host places of the Euro of q. */
 static int host_places(uint32_t self, const SeasonNlQualifying *q, uint32_t euro, char *mark, int nations)
 {
     int k = -1;
@@ -382,8 +340,8 @@ static int host_places(uint32_t self, const SeasonNlQualifying *q, uint32_t euro
     return used;
 }
 
-/* The Euro's seeding and draw two and four days after the path finals (class doc 12.2: both tested by the
- * exact day in EuroChamp::update_for_date 0x57c620). */
+/* The Euro's seeding and draw two and four days after the path finals (class doc 12.2: both tested by the exact day
+ * in EuroChamp::update_for_date 0x57c620). */
 static void move_euro_draw(uint32_t euro, const SeasonNlQualifying *q, int campaign)
 {
     if (!readable(euro) || (int16_t)rd16(g_mem, euro + F_YEAR) != q->euro) return;
@@ -425,9 +383,8 @@ static void build_paths(uint32_t self, const SeasonNlQualifying *q)
     }
     free(mark);
     if (rt_unwinding) return;
-    /* The ties of 8 nations take the nations of two paths, and in each tie the better nation plays the second
-     * leg at home (one source, W1: the seeded teams host the second leg). Inference: the first team of a pair
-     * hosts the first leg, as the home side of a single match. */
+    /* The ties of 8 nations take the nations of two paths, and in each tie the better nation plays the second leg at
+     * home (one source, W1: the seeded teams host the second leg). */
     int picked[16];
     season_nl_paths(rows, n, groups, 4, picked);
     uint32_t list = game_malloc(4u * (uint32_t)teams), out = game_malloc(8);
@@ -505,10 +462,7 @@ RT_WRAP(0057ef50, nl_euro_paths)
     rt_ret_stdcall(0, 0);
 }
 
-/* Test log (RECOMP_SEASON_NL_LOG): the Euro's team slots (+0x14, 6 bytes a slot: team +0, flag +4; count +0x36,
- * room +0x38, season_intl.c) on the two days before its seeding day (+0x13e and the year offset +0x140,
- * class doc 12.2) and on that day, from the Nations League object's daily update (season_nl.c). Each team with
- * its record name and its nation (club +0x53). */
+/* Test log. */
 void season_nl_euro_log_slots(int day, int year)
 {
     if (!logging()) return;
@@ -530,16 +484,7 @@ void season_nl_euro_log_slots(int day, int year)
     }
 }
 
-/* The Euro's team slots after a load. The constructor of EuroChamp builds the slots (malloc 0x57a958,
- * build_team_slots 0x57bd80) only for a new edition: after a load it jumps past them (`jne 0x57aa87` at 0x57a943),
- * and load_extra_data 0x57c480 reads only the pots (+0xee) and the seeding day (+0x13e, +0x140). So in a loaded game
- * +0x14 is 0 while the count +0x36 and the room +0x38 come from the file, and add_qualified_team 0x57c120 writes
- * the qualifiers at address 0 with no test (0x57c1aa..0x57c1bc), where other writes can overwrite them before the
- * seeding reads them (box "Database..cpp 13126" at the Euro 2020 seeding in a loaded game). The World Cup builds
- * its slots before its load (0x92bffa..0x92c00a, load at 0x92c040), so it keeps them. In a season game slice 27's
- * Euro slot code (season_intl.c: add_qualified_team 0x57c120, the fill at the seeding 0x57c710 and at the draw
- * 0x57c1d0) calls this first: a Euro with no slot array gets one of its room, with the entries already written at
- * address 0 that hold a national team. The base game keeps the original's (Q152). */
+/* The Euro's team slots after a load. */
 void season_euro_slots_after_load(uint32_t euro)
 {
     if (!readable(euro) || rd32(g_mem, euro + EURO_SLOTS)) return;

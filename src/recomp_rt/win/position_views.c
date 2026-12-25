@@ -1,23 +1,5 @@
-/* Key attributes and position colours (0.8.0 slice 20, issues 75 and 108; docs/research/2026-12-02-assistant-positions-0.8.0.md).
- * Display only: the runtime changes the text colour argument of a label and nothing else.
- *
- * Key attributes (option key_attributes, issue 108): the profile build 0x87a510 makes the name of each attribute
- * with the label create 0x804100 at 0x87aa09 (site profile_name, text "  <name>"). When the name is one of the
- * key attributes of the player's main position (position_keys.h: the same lists as the Assistant's pick and the
- * Best XI cards, Q138 to Q140), the name gets the game's light cyan [0xaebde8] in place of the pale grey. The
- * profile screen is the screen node whose slot 0 is the staff record (0x87a510 reads it with 0x7ff010(0), the call at 0x87a636). The
- * main position is the position rating that is highest (pk_main_role). The names come from the game's own
- * 0x5428a0, so the language of the game does not matter. A hidden attribute is not shown any more than before:
- * the name was always shown, only its colour changes.
- *
- * Position colours (option position_colours, issue 75): the squad list 0x456900 makes the positions text of a
- * row with the label create at 0x45c00e (site squad_pos_a, the Position view) and at 0x45c3ed (site
- * squad_pos_b, the Positions column). For a player of the first eleven of the player's own club, selected in
- * the original's selection (0x8972c0, as the list's own Pos column asks it at 0x45af13), the text gets the
- * colour of his fit for the slot he plays (position_keys.h pk_fit_colour): green 15 or more, amber 10 to 14,
- * red below 10. A player who is not in the eleven, and every other club's squad, keeps the original colour. The
- * slot's mask is the mask of the manager's active tactic, as the picker reads it (tactics_list). The staff
- * record is the caller's edi at both calls (0x45bfd8 and 0x45c398 read the player data through it). */
+/* Key attributes and position colours (0.8.0 slice 20, issues 75 and 108;
+ * the research notes). */
 #include "win.h"
 #include "options.h"
 #include "views.h"

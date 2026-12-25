@@ -1,5 +1,5 @@
-/* The native switch for unit tests that link a runtime wrapper file without the game (native.h): native code off,
- * so every NATIVE_OR takes the recompiled path. The adapters exist only for the link. */
+/* The native switch for unit tests that link a runtime wrapper file without the game (native.h): native code off, so
+ * every NATIVE_OR takes the recompiled path. */
 #include "native.h"
 
 #include <stdlib.h>

@@ -58,8 +58,8 @@ void season_cup_third_place_before(uint32_t cup, ThirdPlaceTies *s)
     uint32_t ties = third_ties(cup, &s->round, &s->n);
     for (int k = 0; k < s->n; k++) {
         uint32_t e = ties + TIE_SIZE * (uint32_t)k;
-        /* Set up with a club still missing: create_tie_fixtures 0x51cb90 made no fixture for it
-         * (0x51cc8c..0x51cc9b, only the news of 0x522950). */
+        /* Set up with a club still missing: create_tie_fixtures 0x51cb90 made no fixture for it (0x51cc8c..0x51cc9b,
+         * only the news of 0x522950). */
         s->waiting[k] = g_mem[e + TIE_STATE] == STATE_SET_UP &&
                         ((int16_t)rd16(g_mem, e) == -1 || (int16_t)rd16(g_mem, e + 2) == -1);
     }
@@ -76,9 +76,7 @@ void season_cup_third_place_after(const ThirdPlaceTies *s)
             (int16_t)rd16(g_mem, e + 2) == -1)
             continue;
         /* As the winner's late tie (0x51b67b..0x51b6a8): the home side of the tie by the round's rule, set at the
-         * draw while a club was missing (0x51c5fb). Then the fixture that the round's set-up would have made: the
-         * leg on the round's match date, or tomorrow when that date has passed (0x51cb90), clashes moved by
-         * FIXTURE_MANAGER::add_fixture 0x5aa680. */
+         * draw while a club was missing (0x51c5fb). */
         Cpu saved = cpu;
         cpu.ecx = s->cup;
         uint32_t h[2] = {(uint32_t)round, (uint32_t)k};

@@ -1,25 +1,4 @@
-/* A cancelled national match takes its linked 'B' or Under 21 match with it (season games only).
- *
- * add_fixture 0x5aa680 adds, for a senior national match that is not a tournament match, a linked 'B' International
- * or Under 21 International between the same nations on the day before (ReserveComp::add_b_or_under21_fixture
- * 0x7e6720, called at 0x5aab09; the add at 0x7e6a48). The linked match takes its squad with the senior match's pick:
- * NationalTeams::select_squads_for_fixture 0x76bab0 skips a fixture with +0x40 = 0 and bit 1 of +0x4e
- * (0x76bad1..0x76badc), and the pick for the senior match picks the B or Under 21 squad too (from 0x76bc28).
- *
- * When a friendly is cancelled (Friendly::on_friendly_fixture_cancelled 0x5c6570, from add_fixture's clash code at
- * 0x5aa9d0), Friendly::remove_national_fixture 0x5cb9e0 removes the linked match: for flags +0x4d & 0x300 = 0x100
- * (B) the club of the senior side (+0x1c), for 0x200 (Under 21) the under-21 side of its nation (0x53b4f0), and only
- * the first fixture of that club on the day before (find_fixtures 0x5acbe0 at 0x5cba9b, remove at 0x5cbabc), then the
- * friendly itself (0x5cbacd). A move of the friendly breaks that: in gate (a) run 8 (2004 start, on 8e58c44a) the
- * friendly England v Germany was made for day 88 of 2008 with its 'B' International on day 87. The B match's own
- * add found the clash with the friendly the next day, and resolve_same_day_clash 0x5ae380 moved the friendly to day
- * 89 (0x5ae56f). On day 51 a new fixture cancelled the friendly (remove at 0x5cbacd). Day 88 held no England match,
- * so the B match stayed with no senior match. No pick came for it, and on day 87 England's side was the squad of
- * November 2007, every player on duty: the team pick 0x6db500 found fewer than 11 (box match_eng.cpp 612, 0x6b8973).
- *
- * So in a season game, when a cancelled friendly has a linked match and the day before holds none, the linked match
- * of the same two nations (the B or Under 21 record) within a week before or after is removed with it. The base game
- * keeps the original (Q152). */
+/* A cancelled national match takes its linked 'B' or Under 21 match with it. */
 #include "win.h"
 #include "season.h"
 #include "season_names.h"
@@ -28,7 +7,8 @@
 
 #define FIXTURES 0xae2a58u
 #define FIXTURE_SEARCH 0x5acbe0u        /* thiscall FIXTURES (start day, start year, end day, end year, club index,
-                                         * LLIST *out, comp -1, type -2, side), returns the count */
+                                         * LLIST *out, comp -1, type -2,
+                                         * side), returns the count. */
 #define LIST_FREE 0x68d040u             /* LLIST::~LLIST */
 #define REMOVE_FIXTURE 0x5abc30u        /* thiscall FIXTURES (fixture), ret 4 */
 #define U21_SIDE 0x53b4f0u              /* cdecl (nation) returns the nation's under-21 side */
@@ -59,8 +39,8 @@ static void step(int *y, int *d, int by)
 
 static uint32_t nation_of(uint32_t club) { return readable(club) ? rd32(g_mem, club + CLUB_NATION) : 0; }
 
-/* The fixture of club index idx on day d of year y in record key with the two nations of the friendly, or 0.
- * *any gets 1 when the club has any fixture that day (the original removes the first of them). */
+/* The fixture of club index idx on day d of year y in record key with the two nations of the friendly, or 0. *any
+ * gets 1 when the club has any fixture that day (the original removes the first of them). */
 static uint32_t linked_on(int idx, int y, int d, uint32_t key, uint32_t n1, uint32_t n2, int *any, uint32_t *list)
 {
     *any = 0;

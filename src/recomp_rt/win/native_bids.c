@@ -1,33 +1,4 @@
-/* Native shortlist_manager.cpp bid functions (native.h, slice N-score part 2): Shortlist_Manager::make_club_bids
- * 0x84a020, shortlist_manager_is_compensation_deal 0x84b6f0, shortlist_manager_predict_selling_club_response
- * 0x84af00 and shortlist_manager_passes_work_permit_check 0x84b180. Method and checks:
- * docs/research/2026-12-06-native-score.md.
- *
- * Every callee outside the set runs recompiled (nx_call) with the original's esp, ecx and arguments, among them
- * set_to_desired_contract 0x85fc50, Finance::get_max_wage 0x5968d0, the transfer offer object 0x8e5680, 0x8e5d60,
- * 0x8be300 and 0x8e5710, and the contract writers 0x4cc490 and 0x4cda70. update_staff_status 0x843e10 is called
- * through c_00843e10. The functions give the original's whole eax: where the original leaves the upper bytes of a
- * register under al, the code below follows that register (comments "eax:").
- *
- * 0x84b180 passes_work_permit_check, stdcall (player, -, club) ret 0xc. Reads player +0x1a, +0x1e, +0x22, +0x24,
- *   club +0x53, nation +0x76, [0xde1f54]. Writes nothing. The upper bytes of eax at 0x84b18e are those of the
- *   caller's eax (cpu.eax at the entry: the adapter or the wrapper leaves it).
- * 0x84b6f0 is_compensation_deal, stdcall (slot, contract, buyer, out_fee) ret 0x10. Reads contract +0x00 and +0x49,
- *   the staff record +0x52, slot +0x03 and +0x0b, [0xae23bc], [0xde1f54]. Writes [out_fee] (0 first, then the fee
- *   of 0x8d0780).
- * 0x84af00 predict_selling_club_response, stdcall (seller, player, offer lo, offer hi, buyer, asking lo, asking hi,
- *   loan) ret 0x20. Reads the contract of 0x4cf5f0 (+0x35, +0x3d, +0x49, +0x4f), seller +0xcf and +0x1db, player
- *   +0x52 and +0x61 (+0x0b, +0x0f), buyer +0x80, [0x9cf6e8], [0xb63c98], [0xae1050]. Writes nothing (the x87
- *   status word of its compares, as the original).
- * 0x84a020 make_club_bids, thiscall (club) ret 4. Reads this +0xdc (9-byte rows by club id: +0 the 40 slots of
- *   0x25 bytes, +4, +8), each slot (+0x00 position, +0x01, +0x07, +0x0b fee, +0x0f player, +0x13 player, +0x17
- *   bid, +0x24 flags), club +0x00, +0x53, +0x57, +0x64, +0x80, +0xd3, +0x19f.., +0x1b3.., +0x1cf.., the staff,
- *   club, link and contract tables, [0xae2378], [0xadadfc], [0x9cf300], [0xae2a38], [0xb63c98], [0xb63d28],
- *   [0xde1f54]. Writes [0xae1080] (the contract of 0x4cf5a0 at 0x84a1be, 0x84a402, 0x84a567, 0x84a5aa, 0x84a76f,
- *   0x84aa46, 0x84aa75), slot +0x24 bit 5 cleared (0x84a6db) and slot +0x17 (0x84a9c2, 0x84ab69). On the stack
- *   (read by callees): the date at esp + 0x3c, the objects at esp + 0x44, + 0x88 and + 0xd8, the word at esp + 0x2e
- *   and the pointer at esp + 0x34 of its frame. The SEH frame at fs:[0] and the state at esp + 0x130 are left out:
- *   the original puts fs:[0] back and an unwinding stops native code (nx_call). */
+/* Native shortlist_manager.cpp bid functions (native.h, slice N-score part 2). */
 #include "native.h"
 
 #pragma clang fp contract(off)
@@ -79,8 +50,8 @@ void f_00842740(void);
 static inline int32_t ft(double v) { return (int32_t)n_ftol(v); }
 static inline uint32_t staff_rec(uint32_t id) { return NR32(STAFF_TABLE) + id * 0x6eu; }
 static inline uint32_t club_of(uint32_t contract) { return NR32(CLUB_TABLE) + NR32(contract + 4) * 0x245u; }
-/* The eax after fnstsw ax of the original: the upper half of the register and the status word with the x87 top as
- * the original has it there (the same as at the entry: every compare below pops what it loads). */
+/* The eax after fnstsw ax of the original: the upper half of the register and the status word with the x87 top as the
+ * original has it there (the same as at the entry: every compare below pops what it loads). */
 /* The kept registers ebx, esi, edi and ebp as the original has them at a call (see make_club_bids below). */
 static inline void kept(uint32_t b, uint32_t s, uint32_t d, uint32_t p)
 {
@@ -219,8 +190,8 @@ static uint32_t predict_response(uint32_t sp, uint32_t seller, uint32_t player, 
         CALL_WORDS(sp - 0x28u, 0x84af72u, seller, 0, 1, 0, 0);
         eax = c_00600a50(sp - 0x28u, 0x84af72u, 0, seller, 0, 1, 0, 0);
         if (eax) return eax & ~0xffu;
-        /* 0x84af77: the holiday loan test of the recompiled code (tools/recomp/original_faults.py,
-         * rt_holiday_loan): 1 the answer 2 at 0x84b162 (the loan byte is 1), 2 the answer 0 at 0x84b174 (eax 0). */
+        /* 0x84af77: the holiday loan test of the recompiled code (tools/recomp/original_faults.py, rt_holiday_loan):
+         * 1 the answer 2 at 0x84b162 (the loan byte is 1), 2 the answer 0 at 0x84b174 (eax 0). */
         const uint32_t esp0 = cpu.esp;
         cpu.esp = sp - 0x10u;                                                /* the esp at 0x84af77 */
         const uint32_t hl = rt_holiday_loan(seller, con);
@@ -294,8 +265,8 @@ static uint32_t predict_response(uint32_t sp, uint32_t seller, uint32_t player, 
             }
         }
     } else {
-        /* 0x84b02f: the holiday test of the recompiled code (tools/recomp/original_faults.py, rt_holiday_predict):
-         * 1 the answer 2 at 0x84b01c (eax 0), 2 the asking price (staff +0x52) as the price at 0x84b0e7. */
+        /* 0x84b02f: the holiday test of the recompiled code (tools/recomp/original_faults.py, rt_holiday_predict): 1
+         * the answer 2 at 0x84b01c (eax 0), 2 the asking price (staff +0x52) as the price at 0x84b0e7. */
         const uint32_t esp0 = cpu.esp;
         cpu.esp = sp - 0x10u;                                                /* the esp at 0x84b02f */
         const uint32_t hp = rt_holiday_predict(seller, con, player);
@@ -358,9 +329,7 @@ uint32_t n_0084af00(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t seller, uin
 
 /* ---- 0x84a020 ---- */
 
-/* The kept registers at each call, as the original has them there (rb ebx, rs esi, rd edi, ebp the frame at
- * sp - 4): a recompiled callee pushes them, and later code of the game reads such leftover stack bytes (open
- * item 85), so the callees see the original's values. */
+/* The kept registers at each call, as the original has them there. */
 #define SYNC() (cpu.ebx = rb, cpu.esi = rs, cpu.edi = rd, cpu.ebp = sp - 4u)
 
 static uint32_t make_club_bids(uint32_t sp, uint32_t ecx, uint32_t club)

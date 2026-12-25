@@ -1,5 +1,5 @@
 """The rule options "More real fitness" and "Handling and reflexes less linked" (0.8.0 slice 29;
-src/recomp_rt/win/fitness_keepers.c). The doc is docs/research/2026-12-02-fitness-keepers-0.8.0.md.
+src/recomp_rt/win/fitness_keepers.c). The doc is the research notes.
 
 Fitness. Injury::update_player_fitness 0x62c680 asks key_nation_club_in_season 0x669bd0 (0x62c976) and keeps the
 answer in 0xb63d30. Out of season (0x62c9ab not taken) the player's days count as days without training: they lower

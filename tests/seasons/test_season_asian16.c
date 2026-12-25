@@ -1,14 +1,4 @@
-/* The Asian Cup of 16 teams (0.6.2 open item 44, item 180; src/recomp_rt/win/season_intl_cups.c). The 2004 AFC
- * Asian Cup in China had 16 teams (17 July to 7 August 2004, https://en.wikipedia.org/wiki/2004_AFC_Asian_Cup).
- * A game that starts in 2001/02 builds that edition at the new game: the ctor 0x40e860 keeps the original's array
- * of 3 stages there (Q152), and the entrants wrap of 0x40fdf0 gives it 4 at its draw, so the sites give 16 teams
- * and 4 groups. The checks:
- * - the ctor sites (0x40e90a, 0x40e923) keep 3 stages for 2004 in a 2001 game and give 4 for 2007;
- * - at the draw the 2004 edition (3 stages, as made by the ctor or held by an undrawn edition of a save of 0.6.1
- *   or older) gets 4 stages before the original runs, which then sees 16 teams and 4 groups;
- * - an edition with a built stage (+0x30 0 or more) keeps its array;
- * - the base game (changing rules off) keeps 3 stages and 12 teams.
- * ctest season_asian16. */
+/* The Asian Cup of 16 teams (0.6.2 open item 44, item 180; src/recomp_rt/win/season_intl_cups.c). */
 #include "win.h"
 #include "season.h"
 #include "season_intl.h"
@@ -120,7 +110,7 @@ int main(void)
     g_mem = calloc(MEM, 1);
     if (!g_mem) return 2;
 
-    /* A 2001 game with changing rules on: the new game keeps the original's 3 stages for 2004 (Q152). */
+    /* A 2001 game with changing rules on: the new game keeps the original's 3 stages for 2004. */
     changing = 1;
     make_cup(2004, 3);
     CHECK(rt_intl_cup_ko_ctor(SELF, 2u) + 1u == 3u, "2004 at the new game: %u stages, want 3",

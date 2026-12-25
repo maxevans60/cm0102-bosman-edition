@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* The latest row of the file that is not later than season s (Q248: after the last row the rule stays), or
+/* The latest row of the file that is not later than season s, or
  * NULL. */
 static const SeasonRule *row_of(const char *file, int s)
 {
@@ -43,9 +43,7 @@ int season_cups_calendar(const char *file)
     return atoi(r->real_season) == r->season + 1;
 }
 
-/* The row of an edition: a calendar-year cup (its first row holds the year after its season) row Y - 1, any other
- * cup row Y. An Irish cup while the calendar move is on takes the row of its real season (season_rules_row_of, gap row
- * 2 of 0.7.2: its rows from 2003/04 hold calendar years). */
+/* The row of an edition. */
 static const SeasonRule *edition_row(const char *file, int edition)
 {
     if (season_rules_moved(file)) return season_rules_row_of(file, edition);

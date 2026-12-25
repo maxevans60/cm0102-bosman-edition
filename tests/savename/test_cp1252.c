@@ -1,5 +1,5 @@
-/* Unit checks of src/recomp_rt/win/cp1252.h: the club name of the save name suggestion becomes UTF-8, so that
- * the host can create the file, and the character codes of the default fonts. */
+/* Unit checks of src/recomp_rt/win/cp1252.h: the club name of the save name suggestion becomes UTF-8, so that the
+ * host can create the file, and the character codes of the default fonts. */
 #include "cp1252.h"
 
 #include <stdio.h>

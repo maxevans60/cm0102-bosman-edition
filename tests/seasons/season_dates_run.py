@@ -78,7 +78,7 @@ CHAMPIONS = {
     2024: "Manchester City", 2025: "Liverpool",
 }
 # Referees, logged for the report only: the referees that a database added after 2001 have early years that
-# differ per referee (no rule, docs/research/2026-10-17-season-date-shifts.md), so no check.
+# differ per referee (no rule, the research notes), so no check.
 REFEREES = {"Michael Oliver": (20, 2, 1985), "Anthony Taylor": (20, 10, 1978), "Howard Webb": (14, 7, 1971)}
 COMP = "English Premier Division"
 # The finals by label year: (winner, (year, month, day) of the final). Euro 2020 was played in 2021; the data

@@ -1,12 +1,4 @@
-/* The two legs of a qualifying tie (item 207, season_tie_legs.c). Every moved tie has both legs on FIFA days of one
- * window, in order, 3 to 6 days apart, the first leg on or after `first` and the second no later than its own day or
- * the end of the window that holds it, and before the next round's draw.
- *   The CONCACAF round of the 2032 replay (run set a2021s1): legs on days 156 and 170 of 2032, June window 154 to
- *   159: the legs move to 156 and 159.
- *   A tie already in one window (the AFC and OFC first rounds) keeps its days.
- *   A pair the sides cannot play is passed over; with none free the nearest pair is taken.
- *   A round of days 65 and 79 of 2032 (second leg in the March window, 77 to 82) moves to 77 and 80.
- *   With no window between `first` and the second leg the legs keep their days. */
+/* The two legs of a qualifying tie (item 207, season_tie_legs.c). */
 #include "season_tie_legs.h"
 #include "season_uefa_days.h"
 
@@ -76,8 +68,8 @@ int main(void)
     r = season_tie_legs(day(2032, 156), day(2032, 170), day(2032, 157), 0, table, NULL, NULL, &a, &b);
     CHECK(r == -1 && a == y0 + 156 && b == y0 + 170, "no window from day 157 to 170: %d", r);
 
-    /* a round before the March window whose second leg lies in it (days 65 and 79, window 77 to 82): 77 and 80;
-     * with the next round drawn on day 80 the second leg must come by 79, and no pair fits */
+    /* a round before the March window whose second leg lies in it (days 65 and 79, window 77 to 82): 77 and 80; with
+     * the next round drawn on day 80 the second leg must come by 79, and no pair fits. */
     r = season_tie_legs(day(2032, 65), day(2032, 79), day(2032, 40), 0, table, NULL, NULL, &a, &b);
     CHECK(r == 1 && a == y0 + 77 && b == y0 + 80, "March 2032: %d, %ld and %ld", r, a - y0, b - y0);
     r = season_tie_legs(day(2032, 65), day(2032, 79), day(2032, 40), day(2032, 80), table, NULL, NULL, &a, &b);

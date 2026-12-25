@@ -1,6 +1,4 @@
-/* The description line of the Options box in a Turkish game (option_help.c): the Turkish text of every option
- * must be in the table, fit the two lines of the box in classic mode, and use only letters that the help font
- * (help_font.c) has: printable ASCII and the twelve Turkish bytes of the game. */
+/* The description line of the Options box in a Turkish game. */
 #include "help_font.h"
 #include "option_help_layout.h"
 #include "options.h"

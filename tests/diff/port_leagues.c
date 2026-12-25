@@ -1,9 +1,4 @@
-/*
- * Commands of the port driver for the nation and league tables
- * (tests/diff/cases_leagues.py): index.dat, the nation and continent tables,
- * the key ids, the league table, the default selection, the league order,
- * the extra division text and the name compare.
- */
+/* Commands of the port driver for the nation and league tables. */
 #include "port_leagues.h"
 #include "database.h"
 #include "exe_image.h"

@@ -1,7 +1,4 @@
-/* ctest checks (track H4): each daily check of src/recomp_rt/win/checks_core.c on a made-up memory image. The good
- * image must pass every check; for each check one change makes the bad state of its source fault, and that check
- * must fail (and only on that change). The image puts the globals at their game addresses and the records in a heap
- * above 16 MB, with the fields that checks_core.c cites. */
+/* ctest checks (track H4): each daily check of src/recomp_rt/win/checks_core.c on a made-up memory image. */
 #include "checks_core.h"
 
 #include <stdio.h>
@@ -213,8 +210,7 @@ int main(void)
         printf("FAIL  the good image fails: %s\n", last);
         failed++;
     }
-    /* A table of empty rows (a stage before its draw), a ranking stage of 2 clubs with 0 matches and a club with no nation
-     * in A Lower Division, and a player with no club in the squad of a club with no division, a virtual player of a human's club, a joint table of two divisions, a club with no nation in a division with no league object, and a complete edition that the rules table skips, are not faults. */
+    /* A table of empty rows. */
     good();
     w32(ROWS2, 0);
     w32(ROWS2 + 0x3b, 0);
@@ -273,7 +269,7 @@ int main(void)
         }
     }
     /* F124: the Eerste Divisie with six periods keeps +0x2c 6 and plays its play-off at stages 6 and 7 of a stage
-     * array of eight (season_sizes_periods.c). Stage 7 is in the array; stage 8 is not. */
+     * array of eight (season_sizes_periods.c). */
     {
         uint32_t eight = alloc(32);
         ChecksMem room = {m, SIZE, on_fail, NULL, slots_of_eight};

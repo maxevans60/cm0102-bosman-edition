@@ -12,13 +12,7 @@
 #include <string.h>
 #include <time.h>
 
-/* ---- the folders of a manager, stored in the save ----
- *
- * HUMAN_MANAGER::HUMAN_MANAGER 0x5fb430 and reset 0x5fb810 store the whole paths "<game folder>\tactics",
- * \search, \training and \print in each human record, and HUMAN_MANAGER::load 0x5fee50 reads them back from the
- * save. A save from another computer, a moved game, or the AppImage (a new mount folder on each start) then
- * points Load on the tactics screen at a folder that is not there. The folders belong to this computer, so after a
- * load each one is made again as the constructor makes it (0x90bea0), and the recent tactic files move with it. */
+/* ---- the folders of a manager, stored in the save ---- HUMAN_MANAGER. */
 #define MAKE_FOLDER 0x90bea0u       /* cdecl (name, out 0x104): "<current folder>\<name>", made when missing */
 #define RECORD 0xa6efu
 #define SLOT 0x1ecdu
@@ -96,8 +90,7 @@ void win_tell(const char *title, const char *msg)
 
 /* ---- Report a problem ---- */
 
-/* Adds the file at path to the zip as name. The home folder name goes out of a text file and of a save (whose
- * manager records hold the whole paths of the game folder, HUMAN_MANAGER 0x5fb430). 1 when added. */
+/* Adds the file at path to the zip as name. */
 static int add_file(Zip *z, const char *path, const char *name, int text)
 {
     size_t n;
@@ -178,8 +171,7 @@ void player_report(void)
 
 /* ---- the files that the Windows setup kept (setup_files.c) ---- */
 
-/* A note beside the game folder names a folder. It is told once: the user folder keeps the text that was told, as
- * the install folder is not the player's to write. */
+/* A note beside the game folder names a folder. */
 static void tell_note(const char *file, const char *told, const char *format)
 {
     char note[1200], seen[1200], msg[2000];

@@ -10,9 +10,8 @@
 static int failures;
 #define CHECK(cond) do { if (!(cond)) { printf("FAIL line %d: %s\n", __LINE__, #cond); failures++; } } while (0)
 
-/* Reads the lines of the page streams back: one "(text) Tj" for each line, and "%%PAGE" before the
- * first line of each page. Out gets the same text form as the input: lines with '\n', pages with
- * '\f' alone on a line between them. */
+/* Reads the lines of the page streams back: one "(text) Tj" for each line, and "%%PAGE" before the first line of each
+ * page. */
 static char *extract(const char *pdf, size_t n)
 {
     char *out = calloc(n + 16, 1);
@@ -32,9 +31,7 @@ static char *extract(const char *pdf, size_t n)
     return out;
 }
 
-/* The structure of a PDF: each "N 0 obj" has its "endobj" before the next object, the objects count
- * 1 up, the xref offsets point at the objects, the trailer size is right, "/Type /Page" matches only the
- * page objects and each stream has the length that it gives. */
+/* The structure of a PDF. */
 static void structure(const char *pdf, size_t sheets)
 {
     size_t objs = 0, off[64] = {0};

@@ -1,5 +1,4 @@
-/* The loan rule options (0.8.0 slice 27, GitHub issue 214). The sites and what the original does at each are in
- * tools/recomp/rule_loans.py. With the rule option off every function gives its input, 0, or does nothing. */
+/* The loan rule options (0.8.0 slice 27, GitHub issue 214). */
 #include "win.h"
 #include "rules.h"
 #include "rule_transfers.h"

@@ -20,7 +20,7 @@ Output: Seasons/club_records.tsv of the download, Windows-1252, with tabs. Line 
     name       the long name of the record (51 characters), short the short name (26)
     city, stadium, capacity (0 when unknown), colour1 (shirt), colour2 (text)
     source     the neutral name of the season database of its squad, "" for none; source_club its record id there
-The game builds the records in src/recomp_rt/win/season_records.c. Doc: docs/research/2026-10-19-club-records.md.
+The game builds the records in src/recomp_rt/win/season_records.c. Doc: the research notes.
 """
 import argparse
 import csv

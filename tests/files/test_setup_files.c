@@ -1,5 +1,5 @@
-/* The setup's file work (src/recomp_rt/win/setup_files.c): an update and an uninstall keep every file that the
- * player added or changed, and files of an earlier setup that nobody changed go. */
+/* The setup's file work (src/recomp_rt/win/setup_files.c): an update and an uninstall keep every file that the player
+ * added or changed, and files of an earlier setup that nobody changed go. */
 #include "host.h"
 #include "setup_files.h"
 
@@ -100,8 +100,7 @@ int main(void)
     CHECK(holds("kept (3)/Data/staff.dat", "v4") && gone("kept (3)/cm0102.exe"));
     CHECK(holds("game/tactics/My 442.tct", "tactic"));
 
-    /* A merge that fails part way: a folder that takes no file stops one move. Nothing leaves game, and the next run
-     * goes on. The stage and the new game are set up as the installer does. */
+    /* A merge that fails part way: a folder that takes no file stops one move. */
     put("game/tactics/My 442.tct", "tactic");
     char from[1200], to[1200];
     snprintf(from, sizeof from, "%s", at("game"));

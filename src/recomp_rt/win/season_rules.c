@@ -1,7 +1,4 @@
-/* The rules table of the game (season_rules.h). The file format is that of tools/seasons/make_rules.py:
- * line 1 "#bosman-rules<TAB>1<TAB><row count>", line 2 the column names, then one row per line with tabs.
- * The reader keeps the file in one host block and points the fields of each row into it. It never touches
- * the game's memory, so the table cannot change a game. */
+/* The rules table of the game (season_rules.h). */
 #include "season_rules.h"
 #include "../host.h"
 
@@ -39,14 +36,14 @@ static int nfrows, fyear, fversion;
 static char *fcounts;              /* 1 for a row of the file that counts */
 static int *fnation, nfnation;     /* the nation rows that count, by nation and season */
 static int *fuser, nfuser;         /* the rows of created competitions that count, in the order of the file */
-/* The rows that the readers see, in this order: the rows of the table that the format file leaves, then the rows
- * of the format file. Without a format file: every row of the table, in the order of the file. */
+/* The rows that the readers see, in this order: the rows of the table that the format file leaves, then the rows of
+ * the format file. */
 static SeasonRule **view;
 static int nrows;
 static int last_row_season;        /* the latest season of a row, 0 until season_rules_last_season reads it */
 static int generation;             /* counts every change of the view (season_rules_generation) */
-/* The competition files of the format file, sorted, each with the season of the table's row in force at the start year
- * (0 when none): the build-time structure of a league follows that row (season_rules_structure_season). */
+/* The competition files of the format file, sorted, each with the season of the table's row in force at the start
+ * year (0 when none): the build-time structure of a league follows that row (season_rules_structure_season). */
 static char **fkey;
 static int *fkey_season, nfkeys;
 
@@ -180,9 +177,7 @@ static int foreign_of(const char *s)
 }
 
 /* Reads the rows of a text in place (a NUL at its end): line 1 "<magic><TAB><version><TAB><row count>", line 2 the
- * columns, then the rows. The rules table and the format file share the columns and the limits of a row; version 2 of
- * the format file adds four columns. Returns the rows in a block that the caller frees, with their count in *n and the
- * version in *version; NULL with the line and the reason when the text is damaged (and for no memory, line 0). */
+ * columns, then the rows. */
 static SeasonRule *parse(char *buf, const char *magic, int *n, int *version, int *lineno, const char **why)
 {
     char *line = buf, *next;
@@ -361,9 +356,7 @@ static int has_file(const char *list, const char *file)
 }
 
 /* The new cups of slices 21c, 25 and 26 (season_new_cups.c, season_cups_more.c) have files of their own; their rows
- * (comp_file "new") are found by nation and comp. Moved here from season_cups_more.c (6 December 2026): the rows'
- * index named them only "new_" and the comp ("new_copa_do_nordeste"), so season_rules_find gave the subs and bench
- * kind (season_kind_subs.c) no row for new_bra_nordeste and the cup played the class's 3 and 7. */
+ * (comp_file "new") are found by nation and comp. */
 typedef struct {
     const char *file, *nation, *comp;
 } NewCupKey;
@@ -408,9 +401,7 @@ const char *season_rules_new_cup_file(const SeasonRule *r)
     return NULL;
 }
 
-/* Slice 24: a row of a new competition (comp_file "new") has the file of its def in season_comps.c: "new_" and its
- * comp in lower case with "_" for a space ("Conference League" gives new_conference_league), as
- * tests/seasons/rules_report_check.py reads it. */
+/* Slice 24. */
 static int new_file(const SeasonRule *r, const char *file)
 {
     if (strcmp(r->comp_file, "new") || strncmp(file, "new_", 4) || !r->comp) return 0;
@@ -432,11 +423,7 @@ const SeasonRule *season_rules_find_scan(int season, const char *file, int n)
     return NULL;
 }
 
-/* 0.6.1: an index for season_rules_find, made at its first call after a load. The day code asks for the
- * rows of each competition many times a day, and the scan of every row with its file lists took about a
- * tenth of "Initialising Leagues" with all nations (docs/research/2026-10-29-new-game-speed.md). A key is
- * a season and a file, one of the comp_file list of a row or the new_ file of a new competition; its rows
- * are in table order, as the scan finds them. tests/seasons/test_season_rules.c compares the two. */
+/* 0.6.1: an index for season_rules_find, made at its first call after a load. */
 typedef struct {
     int season;
     char *file;                    /* NULL: a free slot */
@@ -635,9 +622,7 @@ static int keys_has(const KeyList *l, const char *key)
     return l->n && bsearch(&key, l->k, (size_t)l->n, sizeof *l->k, cmp_str) != NULL;
 }
 
-/* The competition keys of a row: each file of its comp_file list, or for a new competition (comp_file "new") the
- * one file that season_rules_find knows it by (new_conference_league, new_bra_nordeste). "na" (nation rules) has no
- * key. 0 when out of memory. */
+/* The competition keys of a row. */
 static int comp_keys(const SeasonRule *r, KeyList *l)
 {
     if (!strcmp(r->comp_file, "na")) return 1;
@@ -760,8 +745,7 @@ int season_rules_formats_apply(const char *data, size_t len, int year, int stric
         }
         if (dup >= 0) REFUSE(3 + dup, "the id %s is in two rows", fr[dup].id);
     }
-    /* The keys of the table, then each row's competition: a key of the table. A new competition is named by its key
-     * (new_tur_super) and takes the nation and comp of the table's rows, so every reader finds it as a table row. */
+    /* The keys of the table, then each row's competition: a key of the table. */
     for (int i = 0; i < nbase; i++)
         if (!comp_keys(&base[i], &bkeys)) REFUSE(0, "no memory");
     keys_sort(&bkeys);
@@ -769,13 +753,11 @@ int season_rules_formats_apply(const char *data, size_t len, int year, int stric
         !(isnat = calloc((size_t)nf + 1, 1)) || !(isusr = calloc((size_t)nf + 1, 1)))
         REFUSE(0, "no memory");
     /* Version 2 (G5) first, in the order of the tool's reader (make_format_table.py file_rows): each row's foreign
-     * player values in line order, then one nation row of a nation in a season. A nation row gives the nation's
-     * foreign player rules. Its competition key is "na:" and the nation, for the seasons below; it is no row of the
-     * view. */
+     * player values in line order, then one nation row of a nation in a season. */
     for (int i = 0; i < nf; i++) {
         SeasonRule *r = &fr[i];
-        /* Version 3 (G6-2): a row of a created competition names a key user_...; record and form belong to it alone. A
-         * file of an earlier version has no such row: its user_ key is a competition that the table lacks (below). */
+        /* Version 3 (G6-2): a row of a created competition names a key user_...; record and form belong to it alone.
+         * */
         isusr[i] = version >= 3 && season_rules_user_file(r->comp_file);
         if (version >= 3 && !isusr[i] && (*r->record || *r->form))
             REFUSE(3 + i, "record and form are empty in a row of a built-in competition and in a nation row");
@@ -851,8 +833,7 @@ int season_rules_formats_apply(const char *data, size_t len, int year, int stric
     }
     keys_sort(&fkeys);
     /* A row of the table from the year on that the file replaces holds only competitions of the file: else a
-     * competition that the file does not name would lose its row. A save's file is not checked so (a later table may
-     * join two files in one row); the other file then plays its last row before the year. */
+     * competition that the file does not name would lose its row. */
     for (int i = 0; strict && i < nbase; i++) {
         if (base[i].season < year) continue;
         keys_free(&one);
@@ -865,8 +846,8 @@ int season_rules_formats_apply(const char *data, size_t len, int year, int stric
         if (hit && miss >= 0)
             REFUSE(0, "the rules table row %s also holds %s, which the file does not name", base[i].id, one.k[miss]);
     }
-    /* The seasons: a row before the year counts from the year when it is the latest of its competition at or
-     * before the year; an earlier one is left out. */
+    /* The seasons: a row before the year counts from the year when it is the latest of its competition at or before
+     * the year; an earlier one is left out. */
     for (int i = 0; i < nf; i++) {
         if (!keep[i] || fr[i].season >= year) continue;
         for (int j = 0; j < nf && keep[i]; j++)

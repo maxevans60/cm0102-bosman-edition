@@ -1,5 +1,4 @@
-/* The Danish 2nd Divisions by season (0.7.4 slice 15b): season_den_second_plan.c and season_den_groups_table.c. The club
- * counts and the direct places are those of the rows den-swe-28 to den-swe-118, the matches those of the season pages. */
+/* The Danish 2nd Divisions by season (0.7.4 slice 15b): season_den_second_plan.c and season_den_groups_table.c. */
 #include "season_den_second_plan.h"
 
 #include <stdio.h>

@@ -1,9 +1,5 @@
 /* Self-test of the utils_random wrap with the draw guard's hook (fault F371, RECOMP_RANDOM_HOOK_TEST, ctest
- * random_hook). The Champions League draw guard (season_uefa_qual.c) sets win_random_hook around the draw 0x585290.
- * The native utils_random (native_utils.c) stops the program on a set hook (code 87), so the wrap (user32.c) must take
- * the recompiled function o_0090cfc0 while the hook is set. The test calls random(100) through the wrap with native
- * code on (the default) and the hook set, and checks: the program goes on, the hook saw one call with the result of
- * the recompiled function, the pool pointer [0xde1f60] moved one word, and the wrap gave the hook's result. */
+ * random_hook). */
 #include "native.h"
 #include "win.h"
 
@@ -31,8 +27,8 @@ int random_hook_self_test(void)
         fprintf(stderr, "random hook test: the native utils_random is off (RECOMP_NATIVE), so the test proves nothing\n");
         return 1;
     }
-    /* Before the game starts the pool state is empty: set it as the game has it, the pointer at the pool's first
-     * word and the end at its last (51,000 words). */
+    /* Before the game starts the pool state is empty: set it as the game has it, the pointer at the pool's first word
+     * and the end at its last (51,000 words). */
     wr32(g_mem, RND_PTR, POOL);
     wr32(g_mem, RND_END, POOL + 4u * 50999u);
     uint32_t ptr = rd32(g_mem, RND_PTR), args[1] = {100u};

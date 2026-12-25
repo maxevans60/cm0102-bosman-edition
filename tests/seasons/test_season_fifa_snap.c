@@ -1,18 +1,5 @@
 /* The snap of a qualifier to a FIFA day (season_friendly_dates.c, season_fifa_snap_fixture), open item 79. ctest
- * season_fifa_snap.
- *
- * In run set pass 3 (game a2025s3, leg 2) every UEFA group of the 2046 World Cup qualifying had matchday 5 on day 316
- * of 2045 and matchday 6 on day 319. The snap moved matchday 5 to the FIFA day 319 (the window of 16 to 21 November
- * 2045). Matchday 6 was already on that FIFA day, and the test "on a free FIFA day already" looked only at the days
- * either side of it, so matchday 6 stayed there too: each side then had two matches on day 319. The fixture store
- * (add_fixture 0x5aa680, find_fixture_clashes 0x5ad780, resolve_same_day_clash 0x5ae380) moved matchday 6 to
- * Wednesday 22 November, off the window and the day before the Europa League's Thursday. KF Egnatia had 19 of its
- * registered players with Albania (get_international_duty_club 0x7757d0 holds a player to the day after his side's
- * match) and fielded 9: match_eng.cpp 612.
- *
- * The test builds a small world in game memory: four national sides, England v Luxembourg stored on day 319 of 2045,
- * and the FIFA days of November 2045. England v Albania made for day 319 must move to another FIFA day of the
- * window, 3 or more days from 319; made for day 322 with nothing near, it keeps 322. */
+ * season_fifa_snap. */
 #include "win.h"
 #include "season.h"
 #include "season_uefa_days.h"
@@ -80,8 +67,7 @@ int season_fifa_day(int y, int m, int want)
     return best;
 }
 
-/* The day lists: one list (slice 0, type 0) per day that holds stored fixtures. A list: +2 its first node; a node:
- * +0 the fixture, +6 the next node. */
+/* The day lists: one list (slice 0, type 0) per day that holds stored fixtures. */
 #define LISTS 0x00e80000u
 static int list_day[8], list_n;
 static uint32_t list_at[8];
@@ -196,10 +182,7 @@ int main(void)
     snprintf(text, sizeof text, "Albania v Turkiye made for day 319 beside England v Luxembourg: day %d (kept)", d);
     check(d == 319, text);
 
-    /* Item 205: League::move_fixtures_for_tv 0x685640 moves no fixture of a league of national sides that is not a
-     * finals competition (the OFC groups of 2033 lost their April days to it). The league: the competition record
-     * 0x00e00000 (id 900) at +4, a host stadium id at +0x24 (not read), and a table (+0xb1, count +0x3e) of the
-     * four sides. A finals competition, a table with a club side, or the start season keeps the original's move. */
+    /* Item 205. */
     static const struct { int nations, finals, year, moves; const char *what; } tv[] = {
         {2, 0, 2044, 0, "a qualifying group of four national sides: no TV move"},
         {2, 1, 2044, 1, "a finals competition of four national sides: the TV move"},

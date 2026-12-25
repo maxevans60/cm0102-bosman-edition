@@ -22,7 +22,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from reference import HEAP_BASE, STACK_BASE, STACK_TOP, run_load  # noqa: E402
 
-# Table pointer, count global, row size in memory (docs/research/2026-10-14-game-creation-inventory.md 2b).
+# Table pointer, count global, row size in memory (the research notes 2b).
 TABLES = [
     ("club and nat club", 0xAE23B4, 0xAE235C, 581), ("colour", 0xAE23EC, 0xAE2394, 58),
     ("continent", 0xAE23A4, 0xAE234C, 198), ("nation", 0xAE23A8, 0xAE2350, 290),

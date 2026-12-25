@@ -1,18 +1,4 @@
-/* The update check (game updates spec U2, Q653, Q657 to Q661, Q665, Q668).
- *
- * Once per start the game reads update.json and update.json.sig from the project site on a thread of its own
- * (update_check_begin), with the game's own secure connection (secure.c through lobby_http.c) and a limit of
- * UPDATE_TIMEOUT_MS in all. It checks the signature with the key built into the game (update_sig.c) before it reads
- * a byte of the file. A file whose signature fails, or that is not in the form of update_files.py, gives nothing.
- * Nothing here touches the game's memory: the start screen asks for the result with update_check_poll
- * (update_notice.c).
- *
- * At most once a day: a file that passed is kept in <user folder>/update/ with the address it came from. A later
- * start in the next 24 hours checks the kept file's signature again and uses it, with no network call.
- *
- * Test only (Q668): RECOMP_UPDATE_URL points the check at another site, which must be a local address
- * (http://127.0.0.1:<port>/ or http://localhost:<port>/), and only then RECOMP_UPDATE_KEY gives a test public key
- * (base64). It is never an Options box row and never a line of settings.txt. */
+/* The update check. */
 #ifndef UPDATE_CHECK_H
 #define UPDATE_CHECK_H
 
@@ -31,8 +17,7 @@
 enum { UPDATE_MAC, UPDATE_WINDOWS, UPDATE_LINUX, UPDATE_PLATFORMS };
 
 /* One download of update.json (U3, U4). ok is 1 only when the entry has the form of update_files.py: a plain file
- * name, the address UPDATE_DOWNLOAD_PREFIX + version + "/" + name, 64 lower-case hex digits and a size above 0. A
- * download that is not ok gives no Update now, and the notice still shows (Download works). */
+ * name, the address UPDATE_DOWNLOAD_PREFIX + version + "/" + name, 64 lower-case hex digits and a size above 0. */
 typedef struct {
     int ok;
     char name[96];
@@ -78,28 +63,25 @@ int update_parse(const char *json, size_t len, UpdateInfo *out);
  * characters, not starting with ".". */
 int update_name_ok(const char *name);
 
-/* 1 when the notice shows: info's version is newer than current and than skip (Skip this version). Pre-releases
- * never reach update.json (U1, Q665), and a current version that does not parse (a "dev" build) shows nothing. */
+/* 1 when the notice shows: info's version is newer than current and than skip (Skip this version). */
 int update_decide(const UpdateInfo *info, const char *current, const char *skip);
 
 /* A site address: "http://" or "https://" host [":" port] "/" path... with a "/" at its end. base gets the scheme,
  * host and port, prefix the path (with both "/"). 0 when the address is not in that form. */
 int update_split_url(const char *url, char *base, size_t base_room, char *prefix, size_t prefix_room);
-/* 1 for http://127.0.0.1:<port>/... and http://localhost:<port>/... (the test address of Q668). */
+/* 1 for http://127.0.0.1:<port>/... and http://localhost:<port>/.... */
 int update_url_local(const char *url);
 
 /* Wraps text into lines of at most width characters at spaces (a longer word is cut), at most max_lines lines; the
- * last line ends with "..." when text did not fit. lines[i] holds at most room bytes. The count of lines. */
+ * last line ends with "..." when text did not fit. lines[i] holds at most room bytes. */
 int update_wrap(const char *text, int width, char lines[][120], int max_lines);
 
-/* One check, blocking: fetches update.json and its signature from site (a URL as update_split_url takes), checks
- * the signature with key and the form. On UC_OK, *json and *sig (malloc, the caller frees) hold the bytes, for the
- * kept copy. */
+/* One check, blocking: fetches update.json and its signature from site (a URL as update_split_url takes), checks the
+ * signature with key and the form. */
 UcState update_fetch(const char *site, const uint8_t key[32], int timeout_ms, UpdateInfo *info, char **json,
                      size_t *json_len, char **sig, size_t *sig_len);
 
-/* Checks a kept copy in folder (update.json, update.json.sig, source.txt): UC_OK when the copy came from site, is
- * at most max_age seconds old at now, and its signature and form pass. Any other case gives UC_IDLE. */
+/* Checks a kept copy in folder (update.json, update.json.sig, source.txt). */
 UcState update_cache_read(const char *folder, const char *site, const uint8_t key[32], int64_t now, int64_t max_age,
                           UpdateInfo *info);
 /* Writes the kept copy (each file through a temporary file and a rename). 0 on success. */

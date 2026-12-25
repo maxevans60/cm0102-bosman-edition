@@ -100,12 +100,7 @@ static void confirm(const char *question, s32 code)
                  code);
 }
 
-/*
- * The answers of the "Please Confirm" screens, after the main loop pops
- * them (0x76239a). The codes 1, 7, 8, 9, 0xa, 0x2a, 0x37, 0x3a, 0x3e, 0x43
- * and 0x44 come from screens that the port does not have. Returns a result
- * for the main loop, or 0 to go on.
- */
+/* The answers of the "Please Confirm" screens, after the main loop pops them (0x76239a). */
 static s32 answer(void)
 {
     screen_stack_t *st = &g_screen_stack;
@@ -114,11 +109,8 @@ static s32 answer(void)
     if (g_dialog_code == CODE_RESTART) {
         g_dialog_code = 0;
         g_dialog_button = 0;
-        /*
-         * With a flagged screen open the original shows another dialog
-         * (0xa5a9b8), and with a manager record it saves first. Neither can
-         * happen on the start screen, so neither is ported.
-         */
+        /* With a flagged screen open the original shows another dialog (0xa5a9b8), and with a manager record it saves
+         * first. */
         if (button == 2 && screen_stack_flagged(st) == 0) {
             /* The original starts a new copy of itself and ends (0x68dbc0). */
             screen_stack_free_all(st);
@@ -133,10 +125,8 @@ static s32 answer(void)
         g_dialog_button = 0;
         if (button == 2) {
             if (st->record.player != 0) return SCREEN_QUIT_12;
-            /*
-             * With a flagged screen open the original shows another dialog
-             * (0xa5a944), which the start screen cannot reach.
-             */
+            /* With a flagged screen open the original shows another dialog (0xa5a944), which the start screen cannot
+             * reach. */
             if (screen_stack_flagged(st) == 0) {
                 /* The original shuts down and calls exit(0) here (0x762c4d). */
                 return SCREEN_QUIT;

@@ -8,7 +8,7 @@ below 9 (0x77b0eb), so the tenth slot is spare: a BYE from an address that is no
 0xdd6cd0 (0x81fae6..0x81fb06) and makes one button for each game from there (0x81fb19..0x81fb4b). The list area
 scrolls when the rows pass a page of 6 (Area::layout 0x403350), and an area takes up to 1,200 widgets
 (Area::add_widget 0x403200), so the screen needs no change. The research is in section 10 of
-docs/research/2026-10-27-network-code-reading.md.
+the research notes.
 
 Here both arrays get 51 slots: 50 games and the spare slot. The names stay at +0xc3a6c and the addresses move to
 the new end of the names, +0xc4462. The object grows by 4,100 bytes. The sort and the BYE removal reach the address

@@ -1,13 +1,4 @@
-/* Man of the match for the winning side (issue 280; rule option motm_winning_side, off).
- *
- * pick_man_of_the_match 0x6d0f80, thiscall (match engine), takes every player of both sides who took part
- * (record +0x19 negative and +0x20 of -1: did not play) and keeps the one with a higher score whose rating is not
- * lower than that of the best so far. The score (0x6d0fd8..0x6d1029) is the rating points (+0x35, the rating
- * times 1000) + 125 * (2 * [+0xc] + [+0x10]) + 50 * [+3] + 35 * [+6]. It stores the person id in
- * [engine + 0x477a].
- * With the rule option on and a winner, the same choice is made for each side apart. The loser gets the award only
- * with a rating 1.0 above the winner's man. The goals are the bytes +0xf5bd and +0xf5f3 (get_goal_margin
- * 0x6ce368). */
+/* Man of the match for the winning side. */
 #include "win.h"
 #include "rules.h"
 

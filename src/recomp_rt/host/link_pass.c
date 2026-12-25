@@ -1,17 +1,5 @@
-/* host_link_pass, host_link_listen and host_link_take (host.h): one copy of the program takes the cm0102:// links
- * of a user (0.7.0 slice 8, Q41).
- *
- * On Windows and Linux a click on an invite link starts the program again. The first copy listens on a local
- * channel of its own user: a named pipe on Windows, a Unix socket elsewhere. A copy that starts with a link gives
- * the link to the copy that listens and ends, before it reads the settings or opens a window. The channel never
- * uses a network address, so no other computer can reach it, and only its own user can connect to it. The name
- * comes from the user folder, so test runs with their own user folder (RECOMP_USER_DIR) do not meet the player's
- * copy.
- *
- * The message is the link and a line end, at most LINK_MAX bytes. The copy that listens answers "ok\n" when it
- * keeps the link, and the game opens it at its next event poll. A second link before that poll replaces the
- * first: the last link wins. The copy that listens waits READ_MS for a message, so a client that sends nothing
- * does not stop it. A copy that gets no answer within REPLY_MS starts as before and opens the link itself. */
+/* host_link_pass, host_link_listen and host_link_take (host.h): one copy of the program takes the cm0102:// links of
+ * a user. */
 #include "../host.h"
 
 #include <stdint.h>
@@ -238,8 +226,8 @@ static int server = -1;
 static ino_t server_inode;
 static struct sockaddr_un where;
 
-/* $XDG_RUNTIME_DIR/cm0102-link-<hash>.sock (Linux, a folder of the user only), else <user folder>/link.sock.
- * 0 when the path does not fit in a socket address. */
+/* $XDG_RUNTIME_DIR/cm0102-link-<hash>.sock (Linux, a folder of the user only), else <user folder>/link.sock. 0 when
+ * the path does not fit in a socket address. */
 static int make_address(const char *user_dir)
 {
     const char *run = getenv("XDG_RUNTIME_DIR");

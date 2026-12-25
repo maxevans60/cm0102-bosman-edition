@@ -1,7 +1,4 @@
-/* Test of the cup round types and the cup table (0.6.0 slice 21, src/recomp_rt/win/season_cups.c).
- * The first checks use rounds as the original makes them (docs/research/2026-10-17-cup-round-record.md, section 4;
- * values from create_round_table of EngFaCup 0x56f320, EngCcCup 0x56c570, SpaCup 0x84d220): a type must leave a
- * round that already is that type as it is, so a row never changes what the base game does by mistake. */
+/* Test of the cup round types and the cup table (0.6.0 slice 21, src/recomp_rt/win/season_cups.c). */
 #include "season_cups.h"
 #include "cup_class_dates.h"
 
@@ -48,8 +45,7 @@ static void engine_checks(void)
     int16_t gre[] = {6, 29, 16, 16, 0, 0, 0, 0}, g8[SEASON_CUP_ENGINE_MAX];
     CHECK(season_cup_engine_fit(gre, 8, 52, g8) == 52 && season_cup_engine_check(g8, 8), "Greek Cup 2010 with 52 clubs");
 
-    /* 0.7.4 slice 23: winners with byes (below 0). The Greek Cup of 2002/03: 26 winners, 20 of them play round 2, six
-     * go to the round of 16; the one of 2006/07: 17 winners, four of them play the additional round. */
+    /* 0.7.4 slice 23: winners with byes (below 0). */
     int16_t g02[] = {52, -6, 0, 0, 0, 0}, g06[] = {32, 18, -13, 17, 0, 0, 0, 0};
     CHECK(season_cup_engine_check(g02, 6) && season_cup_engine_clubs(g02, 6) == 52 &&
               season_cup_engine_teams(g02, 6, 1) == 20 && season_cup_engine_teams(g02, 6, 2) == 16, "Greek Cup 2002");
@@ -137,22 +133,22 @@ static void engine_checks(void)
     span12[10] = 7;
     CHECK(season_cup_engine_when(tw, 8, 12, span12, w) && w[11].match == tw[7].match, "Belgian Cup of 12 rounds (2025/26)");
     CHECK(season_cup_engine_when(tw, 8, 6, NULL, w) && w[0].match == tw[2].match, "6 rounds on the class's 8");
-    /* Rounds that cannot fit: the class's rounds a week apart, no gap before the last three, and the class's first draw
-     * only a week before its first match, so a round before the first would come before its draw (0.7.4 slice 23). */
+    /* Rounds that cannot fit: the class's rounds a week apart, no gap before the last three, and the class's first
+     * draw only a week before its first match, so a round before the first would come before its draw (0.7.4
+     * slice 23). */
     SeasonCupWhen tight[3] = {{0, 7, 7}, {8, 14, 14}, {15, 21, 21}};
     CHECK(!season_cup_engine_when(tight, 3, 5, NULL, w), "5 rounds fitted into 3 rounds a week apart");
     /* A second leg on the day of the next round's first match does not fit. */
     int span2[3] = {7, 0, 0};
     CHECK(!season_cup_engine_when(tight, 3, 3, span2, w), "a second leg on the next round's day fitted");
     /* 0.7.4 slice 23: two class rounds in a row keep the class's own gap (the Emperor's Cup: semi-finals six days
-     * before the final), on the class's count of rounds, on fewer and with extra rounds before them. An extra round
-     * still needs a week. */
+     * before the final), on the class's count of rounds, on fewer and with extra rounds before them. */
     SeasonCupWhen emp[4] = {{0, 30, 30}, {40, 70, 70}, {90, 100, 100}, {101, 106, 106}};
     CHECK(season_cup_engine_when(emp, 4, 4, NULL, w) && w[3].match == 106, "the class's six-day gap refused");
     CHECK(season_cup_engine_when(emp, 4, 3, NULL, w) && w[2].match == 106, "three rounds on the class's four");
     CHECK(season_cup_engine_when(emp, 4, 6, NULL, w) && w[5].match == 106, "extra rounds before the six-day gap");
-    /* The Emperor's Cup: 7 class rounds a week apart or less (29 November to 2 January, drawn from 1 November), so
-     * an extra round goes a week before the first, drawn on the class's first draw day; the next draw follows it. */
+    /* The Emperor's Cup: 7 class rounds a week apart or less (29 November to 2 January, drawn from 1 November), so an
+     * extra round goes a week before the first, drawn on the class's first draw day; the next draw follows it. */
     SeasonCupWhen jec[7] = {{0, 28, 28}, {29, 35, 35}, {36, 42, 42}, {43, 49, 49}, {50, 52, 52}, {53, 56, 56},
                             {57, 62, 62}};
     CHECK(season_cup_engine_when(jec, 7, 8, NULL, w) && w[0].match == 21 && w[0].draw == 0 && w[1].match == 28 &&
@@ -160,10 +156,7 @@ static void engine_checks(void)
           w[1].draw);
     CHECK(season_cup_engine_when(jec, 7, 9, NULL, w) && w[0].match == 14 && w[1].match == 21 && w[2].match == 28,
           "Emperor's Cup of 9 rounds");
-    /* 0.7.4 slice 23: the Greek Cup of nine rounds on GreCup's five (create_schedule 0x5e8bf0 for 2019/20: the
-     * first round's draw on 16 September and match on 15 December, then 13 January, 24 February, 5 April, 10 May; the
-     * five last rounds two legs to the semi-finals). The gaps leave a two-leg round a week before the next, so the
-     * extra rounds go before the first round, a week apart. */
+    /* 0.7.4 slice 23. */
     static const int gre_day[5][2] = {{258, 348}, {349, 377}, {378, 419}, {432, 460}, {475, 495}};
     SeasonCupWhen gw[5];
     for (int k = 0; k < 5; k++)
@@ -215,8 +208,8 @@ static void phase_checks(void)
     CHECK(n == 3 && ph[0].out == 4 && ph[1].clubs == 16 && ph[1].out == 12 && ph[1].days == 6 && ph[2].passed == 4 &&
               ph[2].list_new == 0 && season_cup_engine_entrants(&r) == 60,
           "Russian Cup 2022 regions path");
-    /* 0.8.3 (issue 184, X29): the double elimination of the Russian Cup, the rows of the table. 2022/23: the regions path
-     * (4 winners), 16 clubs in 4 groups, then 10 bracket rounds of one phase each; 2023/24 on: 9. */
+    /* 0.8.3 (issue 184, X29): the double elimination of the Russian Cup, the rows of the table. 2022/23: the regions
+     * path (4 winners), 16 clubs in 4 groups, then 10 bracket rounds of one phase each; 2023/24 on: 9. */
     const SeasonCupRow *rr = season_cups_row("rus_cup", 2022);
     n = rr ? season_cup_phases(rr, ph) : 0;
     {
@@ -325,7 +318,7 @@ static void phase_checks(void)
           "a knockout row");
 
     /* The dates: each match day of a group stage is a week from the next, the class's last three rounds keep their
-     * dates. The class: 6 rounds from day 30 (RusCup 0x7e9530: 30 June to 21 May). */
+     * dates. */
     SeasonCupWhen tw[6] = {{23, 30, 30}, {100, 104, 104}, {130, 135, 135}, {270, 276, 276}, {300, 305, 305},
                            {320, 326, 326}};
     SeasonCupWhen kw[SEASON_CUP_ENGINE_MAX];
@@ -425,8 +418,8 @@ static void league_checks(void)
     CHECK(r && !season_cup_engine_row(r), "Welsh League Cup 2008: the class's groups");
 }
 
-/* 0.7.4 slice 24: every engine row plans on the real dates of its class, in each season that it holds (build_table and
- * plan_on of the game: the spans from the types, the class's rounds as the template). */
+/* 0.7.4 slice 24: every engine row plans on the real dates of its class, in each season that it holds (build_table
+ * and plan_on of the game: the spans from the types, the class's rounds as the template). */
 static void class_checks(void)
 {
     int planned = 0;

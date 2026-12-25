@@ -1,5 +1,5 @@
-/* Spain's third tier play-offs: the part that does not touch the game's memory (0.7.4 slice 11, items P19 to P21 and S14;
- * season_spa_playoffs.c plays them, ctest season_spa_po). */
+/* Spain's third tier play-offs: the part that does not touch the game's memory (0.7.4 slice 11, items P19 to P21 and
+ * S14; season_spa_playoffs.c plays them, ctest season_spa_po). */
 #ifndef RECOMP_SEASON_SPA_PO_PLAN_H
 #define RECOMP_SEASON_SPA_PO_PLAN_H
 
@@ -13,7 +13,8 @@ typedef struct {
     int legs;           /* 1 (at neutral grounds) or 2 (the play-off's ties) */
     int title;          /* 0 none, else the legs of the title final */
     int level;          /* LEVEL_AWAY: away goals (two legs), extra time and penalties; LEVEL_NO_AWAY: no away goals;
-                         * LEVEL_ET_HIGHER: extra time, then the better league place, penalties for the same place */
+                         * LEVEL_ET_HIGHER: extra time, then the better league place,
+                         * penalties for the same place. */
     int no_playout;     /* 1: nobody goes down and the 16th-placed clubs play no tie (2019/20) */
 } SpaPoForm;
 
@@ -30,8 +31,8 @@ int season_spa_po_first(int legs, int pa, int pb);
 /* n clubs (2 to 8, even) in pairs (out: indexes, the better place first): the better places v the worse, and then the
  * fewest pairs of one group. */
 void season_spa_po_pair(int n, const int *place, const int *group, int *out);
-/* The match flags of a one-match tie of LEVEL_ET_HIGHER: extra time 0x2 and then the better place (0x800 the home side,
- * 0x1000 the away side); the same place: extra time and penalties 0x3. */
+/* The match flags of a one-match tie of LEVEL_ET_HIGHER: extra time 0x2 and then the better place (0x800 the home
+ * side, 0x1000 the away side); the same place: extra time and penalties 0x3. */
 unsigned season_spa_po_one_flags(int home_place, int away_place);
 /* The same for the second leg's flags: penalties 0x1 come in for the same place. */
 unsigned season_spa_po_second_flags(unsigned flags, int home_place, int away_place);

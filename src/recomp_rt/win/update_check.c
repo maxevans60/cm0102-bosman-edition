@@ -76,8 +76,7 @@ static int hex4(const char *p, unsigned *out)
     return 0;
 }
 
-/* A string at j->p, into out (room bytes, cut when longer; NULL skips it). Code points above 0xff and control
- * characters become "?" (the game's text is code page 1252). -1 on a bad string. */
+/* A string at j->p, into out (room bytes, cut when longer; NULL skips it). */
 static int string(Js *j, char *out, size_t room)
 {
     if (peek(j) != '"') return -1;
@@ -156,8 +155,8 @@ static int value(Js *j, int depth)
     return -1;
 }
 
-/* The members of the object at o: each key must be one of keys (a list that ends with NULL) and appear once, and
- * each of keys must be there. at[i] gets the start of the value of keys[i]. */
+/* The members of the object at o: each key must be one of keys (a list that ends with NULL) and appear once, and each
+ * of keys must be there. at[i] gets the start of the value of keys[i]. */
 static int members(Js o, const char *const *keys, const char **at)
 {
     int count = 0, want = 0;
@@ -208,8 +207,7 @@ static int64_t size_value(const char *p, const char *end)
     return digits && p < end && *p && strchr(" \t\r\n,}", *p) ? v : -1;
 }
 
-/* The downloads of U3 and U4 (update_check.h UpdateDownload). An entry that is not in the form stays not ok; the
- * rest of update.json still counts, as in U2. */
+/* The downloads of U3 and U4 (update_check.h UpdateDownload). */
 static void downloads(Js d, const char *end, UpdateInfo *out)
 {
     static const char *const platforms[] = {"mac", "windows", "linux", NULL};
@@ -242,7 +240,7 @@ int update_parse(const char *json, size_t len, UpdateInfo *out)
 {
     memset(out, 0, sizeof *out);
     const char *end = json + len;
-    static const char *const top_keys[] = {"schema", "game", NULL};     /* the game only (Q655) */
+    static const char *const top_keys[] = {"schema", "game", NULL};     /* the game only */
     const char *top[2];
     Js all = at_value(json, end);
     if (members(all, top_keys, top)) return -1;

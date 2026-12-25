@@ -1,39 +1,5 @@
 /* Cups of Britain and Ireland follow the divisions (0.7.2 league sizes, slice 4; spec
- * docs/specs/2026-11-13-league-sizes-0.7.2-spec.md, D14 and D19). Each cup takes its list size and counts at run
- * time from the divisions, as rt_cup_room (season_sizes.c) does for the Welsh Cup. Only a season game with the sizes
- * on (season_sizes_on) gets any of it: the base game and RECOMP_LEAGUE_SIZES=off keep the original's counts.
- *
- * - The League Cup, the Scottish League Cup and the Scottish Challenge Cup take every club of their divisions
- *   (rt_cup_clubs, the count and list size patches of tools/recomp/league_sizes.py CUP_INSNS):
- *   EngCcCup::collect_entrants 0x56ccc0 allocates 92 places (push 0x228 at 0x56cccd, count 0x5c at 0x56ccd4) for
- *   the four League divisions, and returns 0 when it finds another number (0x56d0f9..0x56d104).
- *   ScoLgeCup::collect_entrants 0x7f0400 sets 40 (1999, 0x7f0417) or 42 (0x7f041f) and allocates from that count
- *   (0x7f0425..0x7f0436); its loops of the Third, Second and First Divisions have no bound (0x7f04cd, 0x7f054b,
- *   0x7f05d5). ScoChalCup::collect_entrants 0x7ed010 allocates 30 places (push 0xb4 at 0x7ed01b, count 0x1e at
- *   0x7ed024) for the Third, Second and First Divisions (0x7ed0c2..0x7ed0d2).
- * - The Irish Cup, the Welsh League Cup and the FA Cup keep their place counts (32, 18, 152): their round tables
- *   are made for them. A wrap of collect_entrants gives the original the clubs it can hold, and then puts the
- *   others in, so the original's own order, sort and random numbers stay:
- *   NirCup::collect_entrants 0x78ac90 puts the Premier and First Division clubs ([0x9cf8b0], [0x9cf8b4]) from place
- *   12 with no bound (0x78ad93..0x78adb0, byte4 1) and 12 clubs of the lower pool ([0x9cf8b8], at most 30,
- *   0x78ad57..0x78ad75) at places 0 to 11 (0x4afbd0 at 0x78addc, byte4 2 at 0x78ae0a). With more than 20 such
- *   clubs it wrote past its 32 places (push 0xc0). The wrap hides the clubs after the first 20 in table order
- *   (club +0x57 = 0 for the call), then puts each of them, byte4 1, in place of the last lower places. With fewer
- *   than 12 lower clubs ([0x9cf8b8]) it lends the lower division to Premier and First Division clubs for the call
- *   (lend_nir_lower), else 0x4afbd0 boxes "comp_util..cpp 241".
- *   WelLgeCup::collect_entrants 0x927010 makes 6 groups of 3 from 18 pointers (calloc at 0x92702a, +0xf2 = 18 at
- *   0x927020): every Welsh Premier club ([0x9cf94c]) with no bound (0x9270cf), then a box at 0x92716b
- *   (wel_lge_cup.cpp 743) when fewer than 18. With a Premier of 12 (2010/11 to 2025/26) the wrap lends the
- *   Premier division to the best Welsh clubs (+0x53 the nation [0x9cf510], +0x80 reputation) of the Welsh lower
- *   division ([0x9cf960]) for the call; with more than 18 it hides those after the first 18.
- *   EngFaCup::collect_entrants 0x56fab0 puts the Conference clubs ([0x9cf69c]) in a stack array of 22 at
- *   [esp + 0x3c] with no bound (0x56fd98), then copies 38 lower places (0x56fffc..0x57003e) and 22 Conference places
- *   (0x570046..0x57008b), then the FA Trophy finalists and the League clubs up to 152. The wrap hides the
- *   Conference clubs after the first 22 in table order, then puts each of them in place of the last places of the
- *   first block. Fewer than 22 is rt_fa_cup_takes (season_sizes.c).
- * - The Welsh Cup (WelCup::collect_entrants 0x924ab0) already takes 32 less the Premier clubs from the lower
- *   division (rt_cup_room at 0x924b81).
- * A place that a short pool leaves empty takes a club of the nation before the draw (season_cup_entrants.c). */
+ * docs/specs/2026-11-13-league-sizes-0.7.2-spec.md, D14 and D19). */
 #include "win.h"
 #include "season_sizes.h"
 
@@ -115,7 +81,7 @@ typedef struct {
 } Held;
 
 /* Hides the clubs of key a or b after the first keep in table order (the original's own scan order): +0x57 = 0, so
- * the original skips them. Returns the count. */
+ * the original skips them. */
 static int hide_after(uint32_t key_a, uint32_t key_b, int keep, int range, Held *held)
 {
     int seen = 0, n = 0;
@@ -144,7 +110,7 @@ static int listed(uint32_t list, int places, uint32_t club)
 }
 
 /* Puts each held club that is not in the list (of places) in place of the last of the first end places that lower()
- * accepts (byte4 as given, byte5 0). Returns the clubs that found no place. */
+ * accepts (byte4 as given, byte5 0). */
 static int put_held(uint32_t list, int places, int end, const Held *held, int n, int (*lower)(uint32_t at), int byte4)
 {
     int at = end - 1, left = 0;
@@ -167,12 +133,8 @@ static int put_held(uint32_t list, int places, int end, const Held *held, int n,
 
 static int nir_lower_place(uint32_t at) { return g_mem[at + 4] == 2; }
 
-/* The lower pool needs 12 clubs: 0x4afbd0 (need 12 at 0x78add4) boxes "comp_util..cpp 241" with fewer (0x4afbef
- * to 0x4afc64), and then 0x78ade4..0x78ae14 copies 12 entries of the stack list all the same, the last ones stale.
- * The rules table can leave fewer (Northern Ireland 2008/09: a Premiership of 12 and a Championship of 17 take
- * clubs of the lower division; release set row ta2001). Lends the lower division to Premier and First Division
- * clubs for the call: first the held ones (put_held would put them in lower places), then the last of the others
- * in table order. Returns the count; lent[] keeps each club's own division. */
+/* The lower pool needs 12 clubs: 0x4afbd0 (need 12 at 0x78add4) boxes "comp_util..cpp 241" with fewer (0x4afbef to
+ * 0x4afc64), and then 0x78ade4..0x78ae14 copies 12 entries of the stack list all the same, the last ones stale. */
 static int lend_nir_lower(int range, const Held *held, int n, Held *lent)
 {
     int lower = 0, k = 0;
@@ -317,9 +279,7 @@ RT_WRAP(0056fab0, fa_cup_entrants)
     uint32_t list = rd32(g_mem, cup + CUP_LIST);
     int places = (int16_t)rd16(g_mem, cup + CUP_CLUBS);
     if (!readable(list) || places <= 0) return;
-    /* A hidden FA Trophy finalist ([esp + 0x1c], [esp + 0x30]) has no division during the call, so the original does
-     * not take its place from the 22 Conference places (0x56fdc4) and still adds it (0x57008d): the list is one
-     * over, and its last League club finds no place (the loop ends at 152). That League club goes back in too. */
+    /* A hidden FA Trophy finalist. */
     int extra = 0;
     for (int i = 0; i < all_clubs() && n + extra < MOST_HELD + 8; i++) {
         uint32_t c = club_at(i);

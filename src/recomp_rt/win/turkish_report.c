@@ -1,12 +1,4 @@
-/* "Report a bad line" (Turkish story 10): in a Turkish game, Ctrl+Shift+R (Cmd+Shift+R on a Mac) saves the
- * screen, the texts on it and the hashes of our lines among them to <user folder>/reports/<date and time>, then
- * opens the report form and that folder. The player attaches the files. user32.c takes the key, turkish.c
- * gives each drawn text and names.c tells when the game builds a screen again. Nothing here writes game memory.
- *
- * The report holds no folder path: a drawn text with one is left out, and then the screenshot too, because it
- * shows the same text.
- *
- * A test run (RECOMP_SCRIPT) saves the files and opens nothing. */
+/* "Report a bad line". */
 #include "win.h"
 #include "cp1252.h"
 #include "../host.h"

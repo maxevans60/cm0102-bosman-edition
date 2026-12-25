@@ -6,7 +6,7 @@ Usage:
         [--reuse]
 
 Each run is a season jump of tests/seasons/rules_report_check.py with changing rules on or off and the nations
-of its cups selected (src/recomp_rt/win/season_kind_cup_breaks.c, docs/research/2026-10-18-cup-breaks.md).
+of its cups selected (src/recomp_rt/win/season_kind_cup_breaks.c, the research notes).
 
 The box fixes on main (euro_finals.c, 7a99f82) let a start in a later season play through the finals whose
 qualifying began before the start. The "start" runs check a new game in a later season and end at the first start

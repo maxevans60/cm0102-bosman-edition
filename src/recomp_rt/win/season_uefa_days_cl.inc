@@ -1,7 +1,4 @@
-/* The Champions League group stages as played (season_uefa_days.c): the Tuesday of each matchday's week. Two
- * sources for each season: English Wikipedia ("20XX-YY UEFA Champions League group stage") and rsssf.org
- * (https://www.rsssf.org/ec/ecYYYYYY.html), with uefa.com where they differ (2020/21 matchday 6, 2023/24 matchdays
- * 4 and 5), read 26 October 2026; the rows with their sources: docs/research/2026-10-26-uefa-group-dates.tsv. */
+/* The Champions League group stages as played (season_uefa_days.c): the Tuesday of each matchday's week. */
 static const ClRealDays CL_REAL[] = {
     {2002, 1, {{17, 8, 0}, {24, 8, 0}, {1, 9, 0}, {22, 9, 0}, {29, 9, 0}, {12, 10, 0}}},
     {2002, 2, {{26, 10, 0}, {10, 11, 0}, {18, 1, 1}, {25, 1, 1}, {11, 2, 1}, {18, 2, 1}}},

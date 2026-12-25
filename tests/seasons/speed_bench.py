@@ -2,7 +2,7 @@
 """Speed benchmark (0.8.0 slice 1, issue 76): two numbers for one build on one machine.
 
     new      an all-nations game of 2001/02 from "Start New Game" to the first human turn. The number is the sum of
-             the progress steps of the game (RECOMP_PROGRESS_LOG, the way docs/research/2026-10-29-new-game-speed.md
+             the progress steps of the game (RECOMP_PROGRESS_LOG, the way the research notes
              measures), in seconds. The clicks of the script and the start of the program are not in it.
     holiday  four weeks of holiday on the fixed full-world save, with the manager on holiday and the match engine on.
              The number is the time between the first and the last game date line of the screen log (a line comes

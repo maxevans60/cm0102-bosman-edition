@@ -1,53 +1,4 @@
-/* The game's sockets (net_core.h). Items 2 to 9, 11 and 13 of section 9 of
- * docs/research/2026-10-27-network-code-reading.md.
- *
- * Handles. The game keeps a socket as a dword and compares it with -1. Each new socket gets the next
- * number, so a handle that the game closes twice (0x8aec17, then 0x8aec24) is unknown the second time
- * and that close fails quietly with WSAENOTSOCK.
- *
- * Blocking. Every host socket is non-blocking. The game sets each socket that it reads non-blocking
- * (FIONBIO), and blocks only in connect (0x8ae74e, 0x8af4e6). connect waits at most NC_CONNECT_MS, so a
- * wrong address does not freeze the game.
- *
- * Whole sends. Network::send_packet 0x77ac30 sends a 4-byte length in four 1-byte sends, then the body,
- * and checks only for -2 from TcpIp::send_to_connection 0x8ae8d0, which can return a short count
- * (0x8ae966). So nc_send takes the whole buffer every time. What the system cannot take now waits in a
- * queue that each later call moves on. The queue also holds the length bytes until the body follows,
- * so a packet leaves in one send with TCP_NODELAY: no wait on the peer's delayed acknowledgement between
- * the length and the body. Any call other than a send to that socket sends what is held.
- *
- * UDP. The game binds each UDP socket to an adapter address on port 6667 (0x8aec05) and broadcasts to
- * the adapter's subnet broadcast. Windows delivers a subnet broadcast to such a socket. macOS does not
- * (tested on this Mac, 2026-10-27), and Linux delivers a broadcast only to sockets on any address. And when two games on one computer share port 6667, the
- * system gives a datagram sent to one address and port to only one of them. So a UDP socket of the game
- * is two host sockets: one on any address, port 6667, shared (SO_REUSEADDR and SO_REUSEPORT), that takes
- * the broadcasts, and one on the adapter address with a port of the system's choice, that sends. The
- * host's ACK goes back to the sender's address and port (0x8aed5a), so it reaches the right game. The
- * same on Windows, so every system behaves alike. The game opens one UDP socket for each adapter
- * (0x8aea80), and each shared socket gets every broadcast. So a shared socket keeps only the datagrams
- * whose sender is in its adapter's subnet, as a socket bound to the adapter address on Windows does.
- * Else a host would answer one request once for each adapter, and a joiner that gets one BYE for each
- * adapter would add a row for each copy after the first (0x77b448).
- *
- * Traffic. Each TCP connection counts bytes, sends and packets in both directions. A packet is a
- * 4-byte length and its body (0x77ac30, 0x77b45e).
- *
- * Join check (0.7.0 slice 4, net_core.h). The joiner's side runs inside connect, which the game calls on a
- * blocking socket and waits for (connect_to_host 0x8ae640, connect at 0x8ae74e). The host's side runs inside
- * accept: TcpIp::accept_connection 0x8ae840 polls accept on each listen socket while a player slot is free
- * (0x77af5a). A new connection waits in a list until its block is read, and accept says "would block" until
- * then. So the game sees only joiners that passed, as if the others never came.
- *
- * Control packets (0.7.0 slice 7, net_core.h). On a connection that passed the join check, both runtimes may put
- * a packet of their own between two packets of the game: the 4-byte length, the opcode NC_CONTROL_OP, which the
- * game never sends (Display::process_command_packet 0x564080 switches on 0..26 through the table at 0x567a1c), and
- * a line "BOSMAN PING <n>", "BOSMAN PONG <n>", "BOSMAN KICK" or "BOSMAN QUIT" (a host that ends at a window close). A send puts one only where the game's own stream is
- * between two packets, and nc_recv takes each one out where the game's reads are between two packets, before
- * the game reads the next length byte. So the game never sees them, and they pass the relay as any bytes.
- *
- * The relay (0.7.0 slice 5, relay.h). A joiner's connect to a lobby row gets a socket from the route hook in
- * place of the system's connect, and a host's listen socket gets the relay's human managers from the incoming
- * hook. Both are ordinary TCP sockets on 127.0.0.1, so everything above runs on them as it is. */
+/* The game's sockets (net_core.h). */
 #include "net_core.h"
 #include "../host_net.h"
 
@@ -355,8 +306,7 @@ static int control_packet(uint8_t *out, const char *text)
 
 static void send_waiting(Sock *k);
 
-/* Sends a control packet now when the game's stream is between two packets, else after the game's packet. A packet
- * that already waits gives way to the newer one. */
+/* Sends a control packet now when the game's stream is between two packets, else after the game's packet. */
 static void send_control(Sock *k, const char *text)
 {
     if (!k->control || k->dead || k->kicked) return;
@@ -399,10 +349,9 @@ static void control_arrived(Sock *k, const char *line)
 
 static int take_one(Sock *k);
 
-/* Takes the control packets out of the stream where the game's reads are between two packets. 0: the next bytes
- * are the game's (or none came yet, or the connection ended: the caller's read sees it), 1: wait, part of a
- * packet came. A part whose rest does not come within NC_CONNECT_MS is dropped: the peer stopped in the middle of
- * it, and the caller's read then sees the end of the connection. */
+/* Takes the control packets out of the stream where the game's reads are between two packets. 0: the next bytes are
+ * the game's (or none came yet, or the connection ended: the caller's read sees it), 1: wait, part of a packet came.
+ * */
 static int take_control(Sock *k)
 {
     for (;;) {
@@ -429,9 +378,7 @@ static int take_control(Sock *k)
 }
 
 /* One step of take_control: -1 a control packet was taken, 0 the game's bytes or a close, 1 part of one came, 2 fewer
- * than 5 bytes came, which may start either, 3 no byte waits. With 3 the game's recv gives "would block" and does not
- * read: a control packet that came between the look and the read would else go to the game whole, as a packet of
- * opcode 0xbe (slice 9's quit leg, 2026-10-29: the host's game read a PONG). */
+ * than 5 bytes came, which may start either, 3 no byte waits. */
 static int take_one(Sock *k)
 {
     {
@@ -456,9 +403,7 @@ static int take_one(Sock *k)
     }
 }
 
-/* The time between two PINGs on k. A joiner through the relay (0.66.255.<channel>, relay.h) gets one every
- * NC_PING_RELAY_MS: each PING and PONG is a WebSocket message, and a message every few seconds keeps the relay
- * awake, which is the free plan's tightest limit (server/README.md, research note section 15). */
+/* The time between two PINGs on k. */
 static int ping_gap(const Sock *k)
 {
     const uint8_t *b = (const uint8_t *)&k->peer;
@@ -506,8 +451,7 @@ int nc_kicked(void) { return kicked; }
 int nc_host_broke(void) { return host_broke && !host_quit; }
 
 /* At the program's end on a host: a window close or the script's quit ends the program with no quit packet of the
- * game (net_session.c saves first). Each joiner's runtime gets QUIT, so it says "the host left" and not "the
- * connection was lost". A crash sends nothing. */
+ * game (net_session.c saves first). */
 static void quit_notice(void)
 {
     uint64_t until = hn_ms() + NC_CLOSE_MS;
@@ -687,8 +631,7 @@ static void connected(Sock *k, uint32_t addr, uint16_t port)
     k->peer = addr, k->peer_port = port;
     k->opened = hn_ms();
     hn_set_flag(k->s, HN_NODELAY, 1);
-    /* The game sets SO_KEEPALIVE (0x8ae50c, 0x8ae79e), whose system timers find a dead peer after about two
-     * hours. These find it in under a minute (0.7.0 slice 6). */
+    /* The game sets SO_KEEPALIVE (0x8ae50c, 0x8ae79e), whose system timers find a dead peer after about two hours. */
     hn_set_keepalive(k->s, NC_KEEP_IDLE_S, NC_KEEP_INTERVAL_S, NC_KEEP_COUNT);
     if (log_file) log_line(k, "open", &k->n);
 }
@@ -710,9 +653,9 @@ static struct {
 
 static int check_pending(int i);
 
-/* Takes each new connection of the game's listen sockets and reads the join blocks, at every call of the game,
- * so a joiner gets its answer while the host's game does not accept (a full game, or a game between two polls
- * of 0x77af5a). A connection from 127.x passes with no block. */
+/* Takes each new connection of the game's listen sockets and reads the join blocks, at every call of the game, so a
+ * joiner gets its answer while the host's game does not accept (a full game, or a game between two polls of
+ * 0x77af5a). */
 static void serve_listeners(void)
 {
     for (int k = 0; identity && k < MAX_SOCKS; k++) {
@@ -849,8 +792,7 @@ uint32_t nc_accept(uint32_t h, uint32_t *addr, uint16_t *port)
         hn_close(s);
         return fail(10024), NC_INVALID;
     }
-    /* Windows gives an accepted socket the mode of the listen socket. The game's listen sockets are
-     * non-blocking (0x8ae48d), and it never sets the accepted one (0x8ae840). */
+    /* Windows gives an accepted socket the mode of the listen socket. */
     c->blocking = k->blocking;
     c->accepted = 1;
     c->control = hello;
@@ -918,15 +860,7 @@ int nc_connect(uint32_t h, uint32_t addr, uint16_t port)
     return 0;
 }
 
-/* A send into a connection whose peer is gone, before a recv of the game reported it. The original handles a close
- * at its recv: Network::receive_packet 0x77af20 frees the slot and runs the leave path (0x77b4e9..0x77b508). A send
- * that fails makes send_packet 0x77ac30 return 0 (0x77ad5f..0x77ad9d), and ScreenManager::send_clear_click 0x800000
- * then shows "scrman.cpp 2480" (0x8000e2..0x80013a), which stops the host: slice 9's four-player run, 2026-10-29,
- * where two joiners quit while the host worked out a day and then opened their news screens. WinSock takes the first
- * send after the peer closed and fails a send after the peer's reset came back (WSAECONNRESET), so the original can
- * show that box too when it sends two packets to a gone joiner with no recv between them. The runtime takes such a
- * send and drops its bytes until a recv of the game has reported the close, so the leave path runs in every case;
- * after that recv, a send fails as before. */
+/* A send into a connection whose peer is gone, before a recv of the game reported it. */
 static long send_to_gone(Sock *k, uint32_t n)
 {
     if (k->told) return fail(k->dead ? k->dead : HN_CONNRESET);
@@ -969,8 +903,7 @@ static uint64_t resets_in;   /* opcode 0 packets that the game read from all TCP
 static int to_host(const Sock *k) { return k->stream && k->connected && !k->accepted && !is_loopback(k->peer); }
 
 /* The text of the confirm of Exit Game in a network game (0xa5a820, pushed at 0x764392 for player 0..15 when the
- * player is not 0, research note 2026-10-14-start-screen-helpers.md section 8). The host sends it in the screen
- * of the joiner's own Exit Game. */
+ * player is not 0, research note 2026-10-14-start-screen-helpers.md section 8). */
 static const char exit_text[] = "Exit the network game";
 
 static void watch_exit(Sock *k, const uint8_t *p, uint32_t n)
@@ -1028,9 +961,7 @@ long nc_recv(uint32_t h, void *buf, uint32_t n)
         r = hn_recv(k->s, buf, n);
     int broke = r == 0 || (r < 0 && (hn_error() != HN_WOULDBLOCK || k->dead));
     if (broke && to_host(k) && frame_between(&k->fi) && n && !k->fi.op_packets[4] && !k->exit_seen) {
-        /* The host quit with no quit packet: it crashed, or its line dropped. The joiner's loop 0x7fdc00 would
-         * see it only at its next click, through "Unable to send data" (0x569456). It gets the host's own quit
-         * packet in place of the close, and ends as at a quit (0x7fdeba). */
+        /* The host quit with no quit packet: it crashed, or its line dropped. */
         if (!k->dead) k->dead = r == 0 ? HN_CONNRESET : hn_error();
         fprintf(stderr, "recomp: net: the connection to the host broke (%d): the joiner gets the quit packet\n", k->dead);
         host_left = 1;
@@ -1051,9 +982,7 @@ long nc_recv(uint32_t h, void *buf, uint32_t n)
     if (to_host(k)) {
         if (k->fi.op_packets[0] != resets) k->exit_seen = 0, k->tail[0] = 0;   /* a new host screen */
         watch_exit(k, buf, (uint32_t)r);
-        /* A quit packet ends the joiner's loop. The host sends it at its own quit (0x7fc738), and also when the
-         * joiner says Yes to its own Exit Game: the menu bar input 0x7615d0 returns -12 for a remote channel
-         * (0x762af8..0x762b04), and the screen loop sends 0x04 to that joiner (0x7fcd79..0x7fce2e). */
+        /* A quit packet ends the joiner's loop. */
         if (k->fi.op_packets[4] != quits) host_left = !k->exit_seen;
     }
     return r;
@@ -1099,7 +1028,7 @@ int nc_kick(uint32_t h)
             while (k->qlen && !k->dead && flush(k) == 0 && k->qlen && hn_ms() < until) hn_wait(k->s, 0, 50);
         }
         /* A close with unread bytes from the joiner sends a reset, and the joiner's system may then drop the KICK
-         * before its game reads it. So: end the send side, and read until the joiner closes, for a short time. */
+         * before its game reads it. */
         if (!k->qlen && hn_shutdown_send(k->s) == 0) {
             uint8_t sink[512];
             uint64_t until = hn_ms() + 2 * NC_CLOSE_MS;
@@ -1111,8 +1040,8 @@ int nc_kick(uint32_t h)
         }
     }
     if (log_file) log_line(k, "close", &k->n);
-    /* The game sets SO_LINGER {0, 0} (0x8ae4d4), so a close would send a reset, and the joiner's system would drop the
-     * KICK packet that its game has not read. A plain close sends it first (0.7.0 slice 6). */
+    /* The game sets SO_LINGER {0, 0} (0x8ae4d4), so a close would send a reset, and the joiner's system would drop
+     * the KICK packet that its game has not read. */
     hn_set_linger(k->s, 0, 0);
     /* The game's next recv or send on this handle fails, and Network::receive_packet 0x77af20 frees the slot and
      * calls the disconnect callback (0x77b4e9..0x77b508): the original's leave path puts the club on holiday. */

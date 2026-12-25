@@ -1,5 +1,4 @@
-/* Level clubs whose head-to-head order is still open (0.6.2 open item 167): the pure test. The game part, with the
- * reasons and the addresses, is season_level_ties_game.c. */
+/* Level clubs whose head-to-head order is still open (0.6.2 open item 167): the pure test. */
 #include "season_level_ties.h"
 
 int level_ties_open(const LevelRow *rows, int n, int matches, int win)
@@ -11,8 +10,8 @@ int level_ties_open(const LevelRow *rows, int n, int matches, int win)
         for (int j = i + 1; j < n && !pair; j++)
             pair = rows[j].played >= matches && rows[j].points == p;
         if (!pair) continue;
-        /* A club with matches left on p can still leave p; one below p can still end on p with w wins and d draws
-         * (a draw is 1 point) from its matches left. */
+        /* A club with matches left on p can still leave p; one below p can still end on p with w wins and d draws (a
+         * draw is 1 point) from its matches left. */
         for (int k = 0; k < n; k++) {
             int left = matches - rows[k].played, need = p - rows[k].points;
             if (left <= 0 || need < 0) continue;

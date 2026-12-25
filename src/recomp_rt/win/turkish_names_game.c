@@ -1,16 +1,4 @@
-/* The Turkish names in a Turkish game (data/turkish: people/<database>.tsv and places.tsv). Only shown text changes. No
- * staff record, name row, club or stadium record changes, so the season rules find their clubs by the stored
- * name and a save holds the same names as an English game.
- *
- * A person is changed by record, never by name: the two name formatters of the game get a copy of the record
- * with the Turkish name rows. A person of another nation with the same name keeps it.
- * - database_format_staff_name 0x53dba0 (staff, buffer, size, style).
- * - database_format_name_from_ids 0x53e140 (first, second, common id, buffer, size, style, staff index).
- *
- * Clubs and stadiums are changed only as they are drawn (turkish.c): the game reads its own formatted texts
- * back, so a text keeps the stored name, and its suffix follows the Turkish spelling (tr_sound_words).
- *
- * RECOMP_TURKISH_NAMES=0 takes all of it away, for the test that compares a Turkish game with and without. */
+/* The Turkish names in a Turkish game (data/turkish: people/<database>.tsv and places.tsv). */
 #include "win.h"
 #include "turkish.h"
 #include "turkish_data.h"
@@ -63,7 +51,7 @@ int turkish_screen_shown(void)
 }
 
 /* The position words that the runtime's own screens build (the Best XI, the saved teams, the tactic list): the words
- * of the game's language.ldb in Turkish (data/turkish/text.tsv), as game bytes: Sağ is S and the slot of ğ. */
+ * of the game's language.ldb in Turkish (data/turkish/text.tsv), as game bytes. */
 const char *turkish_position(const char *english)
 {
     static const struct { const char *english, *turkish; } words[] = {
@@ -122,10 +110,8 @@ void turkish_names_start(void)
 uint32_t turkish_drawn_room(void) { return drawn; }
 uint32_t turkish_arg_room(unsigned which) { return arg_rooms && which < TURKISH_ARG_ROOMS ? arg_rooms + which * TURKISH_ARG_ROOM : 0; }
 
-/* The people table of the database that this game plays: the data set folder is identified by its files (a folder
- * of another name is the same database), the game's own Data is 3.9.68. A database that the game does not know
- * (an edited one, a custom one) takes the table of 3.9.68: a person is found by names and birth date, so a table
- * of another database finds only the people who are the same in both. */
+/* The people table of the database that this game plays: the data set folder is identified by its files (a folder of
+ * another name is the same database), the game's own Data is 3.9.68. */
 static const struct TurkishPeople *people_table(void)
 {
     static char folder[1100];
@@ -141,10 +127,8 @@ static const struct TurkishPeople *people_table(void)
     return table;
 }
 
-/* The shift of the dates of birth that this game holds (season_dates.c moves the years of a new game in memory, and
- * a save holds the moved data with no record of it): the stored years of the people table plus a shift. Found from the
- * Turkish people of the staff table, each of whom has one row of that table with his names and day, and kept for the
- * data that it was found in: the key is the table, the count and the dates of birth of a sample of rows. */
+/* The shift of the dates of birth that this game holds (season_dates.c moves the years of a new game in memory, and a
+ * save holds the moved data with no record of it): the stored years of the people table plus a shift. */
 static int game_shift(const struct TurkishPeople *table)
 {
     static int shift;

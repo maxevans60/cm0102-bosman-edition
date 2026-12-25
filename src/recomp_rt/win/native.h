@@ -1,31 +1,4 @@
-/* Native AI transfer search (issue 76, docs/research/2026-12-06-native-shortlist-plan.md).
- *
- * Host C versions of the functions of the shortlist search, reading and writing g_mem at the original's addresses.
- * RECOMP_NATIVE=on (default since 0.8.2) runs the native code; off runs the recompiled code; check runs, at each entry from
- * recompiled code into a native function (a root), the native code in this process and the recompiled function in
- * a forked child from the same state, and compares every byte of g_mem that either wrote, the random calls in order,
- * eax (st0 for a float result) and the kept registers (native_check.c). RECOMP_NATIVE_ONLY=<hex,hex,...> limits the
- * native set to those addresses; RECOMP_NATIVE_SKIP=<hex,...> leaves those out. RECOMP_NATIVE_EVERY=<n> checks one
- * root call in n (the others run native).
- *
- * The calling rule of every native function (native_set.h lists them):
- *   RET n_XXXXXXXX(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, ..., uint32_t ak)
- * sp is the esp that the original has at the entry of the function (the return address at [sp], a1 at [sp + 4]);
- * ra is that return address (some runtime wrappers decide by it); ecx is this for thiscall and 0 for the others.
- * RET is uint32_t (eax) or double (st0, for the float results).
- *
- * Native code calls a function of the set with c_XXXXXXXX (same arguments). It goes to the native function directly,
- * or through the recompiled code (f_XXXXXXXX with its runtime wrapper) when another runtime file wraps the function
- * and n_ does not give the wrapper's result (column 5 of native_set.h is 1), the function has no native version yet,
- * or ONLY or SKIP leave it out.
- * Native code calls a function outside the set with nx_call(f_XXXXXXXX, ...). Always pass the sp and ra that the
- * original has at that call, so that the callee's stack bytes land where the original puts them.
- *
- * Rules (the brief, "native AI transfer search"):
- * - Every utils_random 0x90cfc0 call in the same order with the same argument: c_0090cfc0.
- * - The same writes outside the stack. Stack bytes below the esp after the root's return may differ.
- * - x87: compute in double, in the original's order (precision control 53 bits); _ftol 0x945640 is n_ftol.
- * - Read each instruction of the original and cite its address in comments. */
+/* Native AI transfer search (issue 76, the research notes). */
 #ifndef NATIVE_H
 #define NATIVE_H
 
@@ -70,8 +43,7 @@ void native_rand_log(uint32_t n, uint32_t r);
 void native_fatal(uint32_t addr, const char *why) __attribute__((noreturn));
 
 /* Calls a recompiled function from native code. sp: the esp at the callee's entry, as the original has it; ra: the
- * original's return address (written at [sp]); the k arguments go to [sp + 4] up. Sets cpu.ecx, cpu.esp and
- * calls f. Gives eax; cpu.edx and the x87 state are as the callee left them. */
+ * original's return address (written at [sp]); the k arguments go to [sp + 4] up. */
 static inline uint32_t nx_call(RtFn f, uint32_t sp, uint32_t ra, uint32_t ecx, int k, const uint32_t *args)
 {
     for (int i = 0; i < k; i++) wr32(g_mem, sp + 4u + 4u * (uint32_t)i, args[i]);
@@ -172,8 +144,7 @@ uint32_t native_index_of(uint32_t addr);       /* NI_COUNT when not in the set *
 /* An implementation file marks each function it writes, so that the wrapper takes the native path. */
 #define NATIVE_IMPL(hex) const int n_has_##hex = 1
 
-/* The entry from recompiled code: native, checked, or the recompiled function. Wrappers of other runtime files
- * (the fifth column) call NATIVE_OR(hex) where they called o_hex(). */
+/* The entry from recompiled code: native, checked, or the recompiled function. */
 void native_run(uint32_t idx, RtFn orig, RtFn adapter);
 #define NATIVE_OR(hex) do {                                                                                    \
         if (!native_ok[NI_##hex] || native_in_child)                                                           \

@@ -58,9 +58,7 @@ int season_size_step_plan(StepDivision *div, int ndiv, StepClub *club, int nclub
                     }
             } else if (!v->nlower) {
                 /* Gap 37: a lowest division whose divisions below play as now (the Ykkonen groups) takes their best
-                 * placed clubs that stayed, the places in turn, as real life promoted more clubs. The club of its
-                 * nation with no division of the best reputation takes each one's place, so the group keeps its
-                 * count; with none left, no club of the group goes up. */
+                 * placed clubs that stayed, the places in turn, as real life promoted more clubs. */
                 for (int place = 0; place < STEP_MAX_ROWS && need > 0; place++)
                     for (int k = 0; k < v->nfeed && need > 0; k++) {
                         int f = v->feed[k];
@@ -74,8 +72,7 @@ int season_size_step_plan(StepDivision *div, int ndiv, StepClub *club, int nclub
                         out[n - 1].replaces = c;
                         need--;
                     }
-                /* The lowest division: the clubs of its nation with no division, the best reputation first. A
-                 * division with feeders takes none straight: their up_ok was checked against the feeder. */
+                /* The lowest division: the clubs of its nation with no division, the best reputation first. */
                 while (need > 0 && !v->nfeed) {
                     int best = -1;
                     for (int c = 0; c < nclub; c++) {

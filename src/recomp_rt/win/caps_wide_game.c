@@ -53,7 +53,7 @@ uint32_t rt_caps_word(uint32_t staff)
 void o_0086cc50(void);
 
 /* `Staff_Records::add_first_cap_record` 0x86cc50, thiscall (player, unused): a log line for each first-cap history
- * row (tests/seasons/caps_wide_run.py). Its one direct caller is 0x76b8c3, for a player whose caps byte is 0. */
+ * row (tests/seasons/caps_wide_run.py). */
 RT_WRAP(0086cc50, first_cap_record)
 {
     uint32_t staff = rt_arg(0);

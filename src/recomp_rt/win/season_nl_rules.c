@@ -1,6 +1,4 @@
-/* The Nations League rules (0.6.0 slice 28, season_nl.h). This file reads no game memory, so the unit test
- * tests/seasons/test_season_nl.c builds it alone. Research and evidence: docs/research/2026-10-18-nations-league.md.
- */
+/* The Nations League rules (0.6.0 slice 28, season_nl.h). */
 #include "season_nl.h"
 
 #include <stdio.h>
@@ -189,11 +187,7 @@ int season_nl_next_leagues(const SeasonNlEdition *from, const SeasonNlEdition *t
                 left--;
             }
 
-    /* 2. Fill the leagues of `to` in order: the nations of each moved league, in the ranking (rows are ranked
-     * by their old league, so a nation that came down from above comes first, then those that stay, then those
-     * that came up). A league with room takes the best of the next moved league. A full league passes the
-     * lowest of its order down, which can be a nation that came up (no edition of the table does this: the
-     * sizes of each edition fit its moves). The last league takes all that are left. */
+    /* 2. */
     int order[NL_MAX_NATIONS], k = 0;
     for (int l = 0; l <= NL_MAX_LEAGUES; l++)
         for (int pass = 0; pass < 3; pass++)
@@ -216,10 +210,7 @@ int season_nl_next_leagues(const SeasonNlEdition *from, const SeasonNlEdition *t
         used++;
     }
 
-    /* 3. A nation new to the competition (pos 0, open item 183) takes the room that the nations of the edition
-     * before leave: in the league of its row if that league has room, else in the first league below with room,
-     * else in the last league. So it moves no nation of the edition before, and no league grows past its size
-     * while a league below has room (a league of 17 in four groups gave a group of five). */
+    /* 3. */
     for (int i = 0; i < n; i++) {
         if (rows[i].pos > 0) continue;
         int l = rows[i].league < 0 ? 0 : rows[i].league;

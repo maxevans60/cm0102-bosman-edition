@@ -1,75 +1,5 @@
 /* Spain: the promotion play-offs of the third tier (0.7.4 slice 11, items P19, P20 and P21; season_spa_playoffs.h).
- *
- * Real life. Rows spa-28 to spa-212 of the rules table (docs/research/rules-0.6.0/spa.tsv) and their sources:
- * - P19, 2004/05 to 2007/08: the top 4 of each of the four Segunda B groups make four brackets of four, one club of
- *   each group; 1st v 4th and 2nd v 3rd over two legs, then the two winners over two legs; the four winners go up
- *   (en.wikipedia "2006 Segunda División B play-offs": "the 1st placed team in each group playing the 4th placed team,
- *   and the 2nd placed playing 3rd"; away goals and penalties decide level ties there).
- * - P20, 2008/09 to 2019/20: the four group winners play two ties of two legs; the two winners go up and meet in a
- *   two-legged final for the title. The 2nd to 4th play a route of three rounds of two legs: round 1 the runners-up v
- *   the 4th of another group and the 3rd v the 3rd; round 2 the six winners and the two losers of the group winners'
- *   ties; round 3 the four winners; its two winners go up (en.wikipedia "2015 Segunda División B play-offs": 2nd v 4th
- *   of groups 1-3, 2-4, 3-1 and 4-2, 3rd v 3rd 1-3 and 2-4; away goals and extra time in the results).
- * - P21, 2021/22 on (Primera División RFEF, Primera Federación): two groups of 20; each winner goes up; the 2nd to 5th
- *   of each group play cross-group semi-finals and finals for two more places. 2021/22: one match each at neutral
- *   grounds, and a one-match final of the group winners for the title. 2022/23 to 2024/25: two legs, and a two-legged
- *   title final. From 2025/26: two legs, the first at the lower place, and no title final (RFEF Bases de Primera
- *   Federación 2025/26 and 2026/27, the rows' sources). Every season: level after extra time to the better league place,
- *   penalties between two clubs of the same place (es.wikipedia "Anexo:Promoción de ascenso a Segunda División de España
- *   2022" to "2026", section Sistema de competición).
- * A reserve side whose first team plays the division above takes no part (spa-28: "Reserve teams go up only if their
- * first team is in Primera"; spa-164: "Reserve teams must stay one division below their first team"): the next place
- * plays (season_esp_barred, open items 121 and 122).
- *
- * The original (SpaSecondB, vtable 0x96fc84). advance_stage 0x857150 moves +0x30 on; at 3 it calls
- * create_promotion_playoff_groups 0x857570 (four League_Stage groups of four in slots 3 to 6, six rounds from 21 May,
- * create_schedule 0x856260 at 0x856948..; +0x30 ends at 6 at 0x8577bf) and create_relegation_playoff 0x857860 (the four
- * 16th-placed clubs, a Cup_Stage in slot 7, drawn 15 May, +0x30 7 at 0x8579e8); at 8 create_relegation_playoff_final
- * 0x857a00 (slot 8). update_for_date 0x858160 calls advance_stage when +0x30 is 7 and slot 7 is complete. The result
- * handler +0x44 0x857b70 (club, code, stage, ...) ret 0x18: for stage 3 to 6 and code 0 it finds the club's group by its
- * group key +0x60 (B1 0x9cf62c the object, B2 to B4 0x9cf630..0x9cf638 slots 0 to 2), gives its row status 0 and a
- * promotion record (0x857c53..0x857c73, Staff_Records 0x869480); any other code gives the row 0xfe (0x857dd0). The
- * relegation play-off's stages 7 and 8 are its own (0x857c81, 0x857d3d). The promotion chain SpaFirst 0x850700 moves
- * the rows of status 0 of the object and slots 0 to 2 up.
- *
- * How. A season of a form here (season games, season_playoffs_on):
- * - P19 and P20: the wrap of 0x857570 builds Cup_Stages in slots 3 to 6 in place of the four groups, and sets +0x30 6
- *   as the original; advance_stage then calls 0x857860 as before, so the relegation play-off keeps its slots and
- *   dates. P19: one bracket of four in each slot (a knockout of two rounds, tree mode 1 of Cup_Stage::map_fixture_tree
- *   0x5241e0: entrant 2i at home first to 2i + 1, the winner of tie t to tie t / 2). P20: slot 3 is the first round
- *   (the two ties of the group winners and the six ties of the route, one round); slot 4 the route's second round,
- *   slot 5 the title final, slot 6 the route's third round. Slots 4 to 6 are made the same day as slot 3 (the save
- *   walks every slot to +0x30, 0x689908..0x6899f1, and the relegation play-off must be built in slot 7 that day: its
- *   dates are fixed), but their first round is not set up (Cup::set_up_round 0x51c800, which draws the round,
- *   0x51c862..0x51c86c): they hold the clubs of slot 3 in the meantime, and their draw is WAITING days on, so that the
- *   Cup does not draw them itself (Cup_Stage's update, 0x51fb7b..0x51fbbb). The daily step (the wrap of 0x858160,
- *   before League::update_for_date 0x6847c0, which runs the stages' own updates, 0x6848ee..0x6848f8) writes its clubs
- *   once the round before is complete, dates its draw tomorrow and its first match in 3 days, and sets it up. A save
- *   in between keeps the stages; the step reads the round's built flag (tie +0x34) again after a load.
- * - P21 (the form with two groups of season_divisions.c, +0x2c 1 there): the stage count becomes 1 + the play-off's
- *   stages (season_spa_po_stage_count); when the two group tables are complete League::update_for_date 0x6847c0 calls
- *   advance_stage (0x6849d1..0x6849e0), and its wrap builds the four semi-finals in slot 1, the two finals in slot 2
- *   (clubs later, as above, each final's lower place at home first, or the better place first in one match) and the title final in slot 3. The places: 1 up,
- *   4 play-off places (season_spa_po_group_places). A tie level after extra time goes to the higher place: two legs
- *   season_spa_po_tie_result (from the wrap of 0x51f2f0 in season_uefa.c), one match the fixture's flags
- *   (season_spa_po_fixture); the same place: penalties (the wrap of 0x521d60, season_spa_po_fixture).
- * - A plan's stages are all made before any is set up; if one cannot be made, the others are deleted again.
- * - S14 (the five groups of season_spa_groups.c, the fifth in slot 3): advance_stage's wrap builds the two rounds in slots
- *   4 and 5 when the five tables are complete, in place of the original's stages.
- * - Results: every result of these stages that reaches 0x857b70 is kept from the original (its codes are those of a
- *   group). The daily step reads the stages instead: a stage's entries +0xa7 hold 6 bytes a club, +5 1 for the winner
- *   of its last round (a single round: each tie's winner, rows 2k and 2k + 1). A club that goes up gets the original's
- *   promotion (0x857b70 with stage 3 and code 0: status 0 and the record), once (its row status is 0 after); a club
- *   that is out gets 0xfe, as the original's groups give.
- * - No time: when the play-off cannot end before the season change (season_po_days_to_change), the original's groups
- *   play (P19, P20), or each group's winner and next club go up (P21, the nearest form of 0.6.2).
- * - The shape notes (season_shape.h), when the play-off is built: ladder:16 (P19, P20), title:4 (P20), ladder:8 and
- *   title:2 (P21 with a title final), and form: (season_spa_po_text, P20 and P21).
- * - The title finals (P20, P21 to 2024/25): the winner is the champion and the finalist the runner-up of the honours
- *   (season_spa_po_honours, around League::record_season_honours 0x684640, which reads the club of table rows 0 to 2,
- *   0x68464b..0x684663).
- *
- * The base game and RECOMP_SPA_PLAYOFFS=off (tests): nothing here acts. */
+ * */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -135,7 +65,6 @@
 #define CODE_SF 130
 #define CODE_FINAL 150
 #define WAITING 150                     /* days to the first draw of a stage whose clubs come later (fill sets it) */
-
 
 static int readable(uint32_t p) { return p >= 0x10000u && p < 0xfff00000u; }
 
@@ -222,14 +151,12 @@ int season_spa_po_group_places(int season, int *up, int *playoff)
     return 1;
 }
 
-
 int season_spa_po_stage_count(uint32_t obj, int season)
 {
     if (!on() || !third(obj)) return 1;
     SpaPoForm f = form_of_row(season_rules_row_of(FILE_B, season));
     return f.form == FORM_P21 ? 1 + season_spa_po_stages(&f) : 1;
 }
-
 
 /* ---- The stage slots ---- */
 
@@ -293,8 +220,8 @@ static int groups(uint32_t obj, const SpaPoForm *f, uint32_t *g)
     return n;
 }
 
-/* The clubs of a group from place 1 on that no reserve rule bars from the division above, in place order (the table is
- * sorted first, season_po_order). Returns the count found, at most want. */
+/* The clubs of a group from place 1 on that no reserve rule bars from the division above, in place order (the table
+ * is sorted first, season_po_order). */
 static int places(uint32_t group, uint32_t *out, int want)
 {
     uint32_t club[64];
@@ -350,8 +277,8 @@ static void note_form(uint32_t obj, int season, const SpaPoForm *f)
     if (*season_spa_po_text(f, text, sizeof text)) season_shape_form(obj, season, text);
 }
 
-/* A tie's two sides in tree order (season_spa_po_first): two legs the lower place first (at home in the first leg), one
- * match the better place first (the designated home club). */
+/* A tie's two sides in tree order (season_spa_po_first): two legs the lower place first (at home in the first leg),
+ * one match the better place first (the designated home club). */
 static void order_tie(uint32_t obj, const SpaPoForm *f, uint32_t a, uint32_t b, uint32_t *out)
 {
     int first = season_spa_po_first(f->legs, place_of(obj, f, a), place_of(obj, f, b));
@@ -368,9 +295,7 @@ typedef struct {
     int last;                           /* the day of its last match */
 } Plan;
 
-/* Makes plan p's Cup_Stage of p->n clubs (tree order) and p->rounds rounds at slot p->index, its first draw on day
- * p->first after today, each later round drawn the day after the last match before it and played 2 days after its
- * draw; a second leg p->gap days after the first. Its first round is not set up yet (commit). Returns the stage. */
+/* Makes plan p's Cup_Stage of p->n clubs. */
 static uint32_t make_stage(uint32_t obj, Plan *p)
 {
     uint32_t year = (uint32_t)(int16_t)rd16(g_mem, obj + OBJ_YEAR);
@@ -384,14 +309,10 @@ static uint32_t make_stage(uint32_t obj, Plan *p)
         wr16(g_mem, t + 7, (uint16_t)(final ? CODE_FINAL : CODE_SF));
         wr16(g_mem, t + 9, (uint16_t)r);
         wr16(g_mem, t + 0xb, 0);                    /* no home rule: the tree order (0x51e8b2) */
-        /* The fixed bracket (0x200). One match: extra time and penalties on the day (3). Two legs, in the second leg
-         * (+0xf, OR'd in after the first leg, 0x51a6b3): 3 extra time and penalties (away goals count), with 0x4 no away
-         * goals; LEVEL_ET_HIGHER 0x2 | 0x4 extra time only, and +0x11 0x800 marks the round for
-         * season_spa_po_tie_result (the flags of season_ladder_round_flags, season_ladder.h). */
+        /* The fixed bracket (0x200). */
         unsigned decide = p->level == LEVEL_ET_HIGHER ? 6u : p->level == LEVEL_NO_AWAY ? 7u : 3u;
         /* One match of the rule extra time, then the higher place (S14): 0x800 | 0x2, the higher place at home (the
-         * tree's first entrant, the lower seed: Cup::create_tie_fixtures gives the fixture only 0x800, 0x51cd91..
-         * 0x51cdce, and season_spa_po_fixture adds the extra time back). */
+         * tree's first entrant, the lower seed. */
         unsigned one = p->level == LEVEL_ET_HIGHER ? 0x802u : 3u;
         wr16(g_mem, t + 0xd, (uint16_t)(0x200u | (legs == 2 ? 0u : one)));
         wr16(g_mem, t + 0xf, (uint16_t)(legs == 2 ? decide : 0u));
@@ -403,10 +324,7 @@ static uint32_t make_stage(uint32_t obj, Plan *p)
         wr16(g_mem, t + 0x1e, 0);
         g_mem[t + 0x21] = (uint8_t)(legs == 2 ? 2 : 1);
         g_mem[t + 0x22] = (uint8_t)(legs == 2 ? p->gap : 0);
-        /* A neutral ground only for a round of one tie: the neutral venue is the nation's stadium (Stadium::
-         * set_fixture_venue 0x85c260, flag 4, with no check that it is free), so several ties of one day there were
-         * spread over the next days by resolve_same_day_clash 0x5ae380 and could run past the season change (as F550).
-         * A round of several ties is at the ground of the tree's first entrant. */
+        /* A neutral ground only for a round of one tie. */
         int play = draw + 2, one_neutral = p->neutral && legs == 1, at_neutral = one_neutral && teams == 2;
         season_playoffs_round_dates(table, r, draw, play, one_neutral ? 2 : 1, at_neutral ? 4 : 0, year);
         if (rt_unwinding) return 0;
@@ -436,9 +354,7 @@ static uint32_t make_stage(uint32_t obj, Plan *p)
 }
 
 /* Makes every stage of a plan, then sets up the first round of those with setup (Cup::set_up_round 0x51c800, which
- * draws it, 0x51c862..0x51c86c, and makes its fixtures). If one cannot be made, the ones made are deleted again (their
- * scalar deleting destructor, vtable +0, as start_new_season 0x856fe0) before any fixture exists, and their slots are
- * cleared. Returns 1 when all were made. */
+ * draws it, 0x51c862..0x51c86c, and makes its fixtures). */
 static int commit(uint32_t obj, Plan *plan, int n)
 {
     int made = 0;
@@ -472,8 +388,8 @@ static int set_up(uint32_t stage)
 
 static int complete(uint32_t stage) { return is_cup(stage) && g_mem[stage + CUP_COMPLETE]; }
 
-/* The winner and loser of tie k of the last round of a complete stage (entries 2k and 2k + 1 for a stage of one round;
- * for a bracket of two rounds k 0 gives the winner and the finalist). */
+/* The winner and loser of tie k of the last round of a complete stage (entries 2k and 2k + 1 for a stage of one
+ * round; for a bracket of two rounds k 0 gives the winner and the finalist). */
 static void tie_result(uint32_t stage, int k, int rounds, uint32_t *win, uint32_t *lose)
 {
     *win = *lose = 0;
@@ -495,8 +411,7 @@ static void tie_result(uint32_t stage, int k, int rounds, uint32_t *win, uint32_
     }
 }
 
-/* Writes the clubs of a stage whose first round is not set up yet, and sets it up. A stage whose draw came first keeps
- * the clubs it was made with, with a log line that the test runs look for. */
+/* Writes the clubs of a stage whose first round is not set up yet, and sets it up. */
 static void fill(uint32_t obj, uint32_t stage, const uint32_t *club, int n, int neutral, const char *what)
 {
     uint32_t e = rd32(g_mem, stage + CUP_ENTRIES);
@@ -514,9 +429,7 @@ static void fill(uint32_t obj, uint32_t stage, const uint32_t *club, int n, int 
             return;
         }
     for (int i = 0; i < n; i++) wr32(g_mem, e + 6u * (uint32_t)i, club[i]);
-    /* Its draw tomorrow and its first match in 3 days (the stage was made with a draw WAITING days on, so that the Cup
-     * does not draw it itself, 0x51fb7b..0x51fbbb, before the round before it ends: a round of one match can end days
-     * after its date). */
+    /* Its draw tomorrow and its first match in 3 days. */
     uint32_t rounds = rd32(g_mem, stage + CUP_ROUNDS);
     int one_neutral = neutral && g_mem[rounds + 0x21] == 1;
     season_playoffs_round_dates(rounds, 0, 1, 3, one_neutral ? 2 : 1, one_neutral && n == 2 ? 4 : 0,   /* make_stage */
@@ -581,9 +494,7 @@ static void out(uint32_t obj, const SpaPoForm *f, uint32_t club)
 
 /* ---- The days ---- */
 
-/* The leg gap that lets the play-off end before the season change: 7 days, or 4, or 3; 0 for none. rounds: the rounds
- * of two legs one after the other (each takes its draw, 2 days, the gap and a day); extra: the days more (the day of
- * margin before each round whose clubs come later). */
+/* The leg gap that lets the play-off end before the season change. */
 static int fit_gap(uint32_t obj, int rounds, int extra)
 {
     int left = season_po_days_to_change(obj);
@@ -616,9 +527,7 @@ static int build_p19(uint32_t obj, const SpaPoForm *f)
     if (!gap) return 0;
     Plan plan[4];
     for (int k = 0; k < 4; k++) {
-        /* Bracket k: the 1st of group k, the 2nd of k + 1, the 3rd of k + 2, the 4th of k + 3 (each bracket one club of
-         * each group, as the original's draw 0x857591..0x8576fb); 4th v 1st and 3rd v 2nd, the higher place at home in
-         * the second leg; then the two winners. */
+        /* Bracket k. */
         uint32_t c[4] = {top[(k + 3) & 3][3], top[k][0], top[(k + 2) & 3][2], top[(k + 1) & 3][1]};
         plan_set(&plan[k], 3 + k, c, 4, 2, 2, 0, f->level, 1, gap, 1);
     }
@@ -631,10 +540,7 @@ static int build_p19(uint32_t obj, const SpaPoForm *f)
 }
 
 /* P20, slot 3: tie 0 G4 winner v G1 winner, tie 1 G3 v G2 (the group winners), ties 2 to 5 the 4th of group j + 2 v
- * the 2nd of group j, ties 6 and 7 the 3rd of groups 3 v 1 and 4 v 2 (the lower place at home first). Slots 4 (round
- * 2), 5 (the title final) and 6 (round 3) get their clubs and dates later (fill). 2019/20 (en.wikipedia "2020 Segunda
- * División B play-offs"; es.wikipedia "Anexo:Promoción de ascenso a Segunda División de España 2020"): one match a tie at
- * neutral grounds, extra time and penalties, no title final (round 3 in slot 5) and no play-out of the 16th. */
+ * the 2nd of group j, ties 6 and 7 the 3rd of groups 3 v 1 and 4 v 2 (the lower place at home first). */
 #define P20_ONE_DAYS 14                 /* three rounds of one match (about days 3, 7 and 11) and a margin */
 static int build_p20(uint32_t obj, const SpaPoForm *f)
 {
@@ -673,22 +579,7 @@ static int build_p20(uint32_t obj, const SpaPoForm *f)
 
 /* ---- S14: the play-off of the subgroups season (2020/21) ---- */
 
-/* The real form (RFEF circular 76 of 2020/21 and its normas, pp. 19-20; es.wikipedia "Anexo:Promoción de ascenso a
- * Segunda División de España 2021"): the 1st to 3rd of each of the five promotion groups and the best 4th, 16 clubs,
- * two rounds of one match at four grounds in Extremadura; each winner of round 2 goes up (4). The better-placed club is
- * the designated home club; a match level after extra time goes to it, and to penalties when both hold the same place.
- * Round 1: a group winner v the 4th, the other winners v 3rds, a 2nd v the 3rd left, the other 2nds v each other; round
- * 2 a new draw, the better place v the worse; no two clubs of one group where it can be helped. The losers and the
- * clubs of the promotion groups below the play-off places go to the Primera División RFEF, as do the 1st and 2nd of
- * each group for its places ("D"); the rest of D and the groups of permanence ("E") go to the Segunda RFEF and the
- * Tercera RFEF, which the game does not hold (L5: they leave the tier).
- * The game plays that: the five groups of season_spa_groups.c; round 1 drawn at random within those rules; round 2 by
- * place, the best v the worst, then the next, no two clubs of one group where it can be helped. Each group keeps its
- * other clubs of C and the 1st and 2nd of D, and its other clubs go down: 36 stay (12 losers of the play-off, 14 of C
- * and 10 of D), and with the 4 relegated from the Segunda they make the 40 of 2021/22, as in real life (36 from the
- * Segunda B and 4 from the Segunda, es.wikipedia "Primera División RFEF 2021-22"; group_refill, season_divisions.c, then
- * adds no club of the pool). The best 4th: the points a match (the groups of 21 play two matches more), then the goal
- * difference and the goals a match. */
+/* The real form. */
 
 #define S14_FIRST (SPA_GROUPS_SLOT + 1)     /* the slot of round 1 */
 
@@ -738,8 +629,8 @@ static int s14_add(uint32_t club, int place, int group)
     return 1;
 }
 
-/* The play-off's places (s14_club, s14_place, s14_group): the 1st to 3rd of each of the five groups, then the best 4th
- * (index 15). 1 when there are 16. */
+/* The play-off's places (s14_club, s14_place, s14_group): the 1st to 3rd of each of the five groups, then the best
+ * 4th (index 15). 1 when there are 16. */
 static int s14_places(uint32_t obj, const SpaPoForm *f, int talk)
 {
     uint32_t g[SPA_GROUPS], top[4], best = 0, best_row = 0;
@@ -768,8 +659,8 @@ static void s14_shuffle(int *x, int n)
     }
 }
 
-/* Round 1 (two s14 indices a tie, the better place first): a winner v the 4th, the other winners v 3rds, a 2nd v the 3rd
- * left, the other 2nds in pairs; no two clubs of one group. */
+/* Round 1 (two s14 indices a tie, the better place first): a winner v the 4th, the other winners v 3rds, a 2nd v the
+ * 3rd left, the other 2nds in pairs; no two clubs of one group. */
 static int s14_round1(uint32_t *out)
 {
     for (int t = 0; t < 500 && !rt_unwinding; t++) {
@@ -835,8 +726,8 @@ static int build_s14(uint32_t obj, const SpaPoForm *f)
     return 1;
 }
 
-/* No time for the play-off: the four best winners of the promotion groups go up (the nearest form), and the season closes
- * with no play-off stages (+0x30 at the last group and +0x2c one more, 0x6849d1). */
+/* No time for the play-off: the four best winners of the promotion groups go up (the nearest form), and the season
+ * closes with no play-off stages (+0x30 at the last group and +0x2c one more, 0x6849d1). */
 static void s14_nearest(uint32_t obj, const SpaPoForm *f)
 {
     uint32_t g[SPA_GROUPS], c[SPA_GROUPS], row[SPA_GROUPS];
@@ -866,7 +757,7 @@ static int s14_before(int a, int b)
 }
 
 /* Round 2: the eight winners by place (then group), the best v the worst, the next v the next; a pair of one group
- * swaps its worse club with another pair's where that helps. Each pair: the better place first (the home seed). */
+ * swaps its worse club with another pair's where that helps. */
 static int s14_round2(const uint32_t *w, uint32_t *out)
 {
     int idx[8];
@@ -927,12 +818,7 @@ void season_spa_po_fixture(uint32_t f)
     wr16(g_mem, f + 0x38, (uint16_t)((flags & ~0x1800u) | want));
 }
 
-/* The class's 9 stage slots (operator new of 0x24 bytes, 0x855fa5) again at the start of an edition (+0x30 -1 at
- * 0x856ff6, before the rules at 0x856ffd): 2019/20 ends with fewer (no play-out), and advance_stage 0x857150 of a later
- * season with the play-out needs +0x30 7 < +0x2c - 1 (0x857159..0x857162). After a load the array has the saved count of
- * slots, and it grows before the class makes its group stages (season_divisions.c): so also after each of these (+0x30 0
- * to 2). group_build (season_divisions.c) sets the
- * count of the form with two groups after. */
+/* The class's 9 stage slots. */
 #define CLASS_STAGES 9
 static void class_stage_count(uint32_t obj)
 {
@@ -1013,7 +899,7 @@ static int p21_clubs(uint32_t obj, const SpaPoForm *f, uint32_t w[2], uint32_t p
     return 1;
 }
 
-/* No time: each group's winner and the next club go up (the nearest form of 0.6.2, Q521), and the season closes as
+/* No time: each group's winner and the next club go up, and the season closes as
  * with no play-off (+0x2c 1, 0x6849d1). */
 static void p21_nearest(uint32_t obj, const SpaPoForm *f)
 {
@@ -1026,9 +912,7 @@ static void p21_nearest(uint32_t obj, const SpaPoForm *f)
     wr32(g_mem, obj + OBJ_STAGE_COUNT, 1);
 }
 
-/* Slot 1: the semi-finals, 5th of group 2 v 2nd of group 1, 4th of 1 v 3rd of 2, 5th of 1 v 2nd of 2, 4th of 2 v 3rd of
- * 1 (cross-group, the lower place at home first, one match: the better place); slot 2: the two finals, clubs later (step); slot 3: the title final
- * of the group winners, when the season has one. */
+/* Slot 1. */
 static int build_p21(uint32_t obj, const SpaPoForm *f)
 {
     uint32_t w[2], po[2][4];
@@ -1070,8 +954,9 @@ RT_WRAP(00857150, spa_po_advance)
     uint32_t obj = cpu.ecx;
     SpaPoForm f = form_now(obj);
     if (f.form == FORM_S14) {
-        /* The five group tables are complete (+0x30 at the fifth): the play-off in place of the original's stages (it has
-         * no play-out of the 16th-placed clubs: the groups send their clubs down by section, s14_down). */
+        /* The five group tables are complete (+0x30 at the fifth): the play-off in place of the original's stages (it
+         * has no play-out of the 16th-placed clubs: the groups send their clubs down by section, s14_down).
+         * */
         if ((int32_t)rd32(g_mem, obj + OBJ_STAGE_NOW) == SPA_GROUPS_SLOT && !build_s14(obj, &f) && !rt_unwinding) {
             fprintf(stderr, "recomp: spa playoffs: %d: no play-off of the promotion groups, their winners go up\n",
                     (int16_t)rd16(g_mem, obj + OBJ_YEAR));
@@ -1096,8 +981,7 @@ RT_WRAP(00857150, spa_po_advance)
 
 /* ---- The daily step ---- */
 
-/* The play-off's Cup_Stages of the season: P19 and P20 slots 3 to 6 (2019/20: 3 to 5), S14 slots 4 and 5, P21
- * slots 1 to 2 or 3. 0 when the slots hold none of them (a season of the original's groups, or a save of an earlier build). */
+/* The play-off's Cup_Stages of the season. */
 static int ours(uint32_t obj, const SpaPoForm *f, int *first, int *count)
 {
     *first = f->form == FORM_P21 ? 1 : f->form == FORM_S14 ? S14_FIRST : 3;
@@ -1170,8 +1054,8 @@ static void step(uint32_t obj)
             if (w[k]) promote(obj, &f, w[k]);
         for (int k = 2; k < 8; k++)
             if (l[k]) out(obj, &f, l[k]);
-        /* Round 2: the losers of the group winners' ties and the winners of round 1, the better place v the worse; the
-         * title final of the two winners. */
+        /* Round 2: the losers of the group winners' ties and the winners of round 1, the better place v the worse;
+         * the title final of the two winners. */
         uint32_t r2[8], t[2] = {w[1], w[0]};
         uint32_t in[8] = {w[2], l[0], w[3], l[1], w[4], w[5], w[6], w[7]};
         pair_by_place(obj, &f, in, 8, r2);
@@ -1205,8 +1089,8 @@ RT_WRAP(00858160, spa_po_day)
     o_00858160();
 }
 
-/* SpaSecondB +0x44 0x857b70 (club, code, stage, &status, fixture, arg) ret 0x18: a result of a stage of this file goes
- * nowhere (the daily step reads the stages); promote's own call passes. */
+/* SpaSecondB +0x44 0x857b70 (club, code, stage, &status, fixture, arg) ret 0x18: a result of a stage of this file
+ * goes nowhere (the daily step reads the stages); promote's own call passes. */
 void o_00857b70(void);
 RT_WRAP(00857b70, spa_po_result)
 {
@@ -1224,8 +1108,8 @@ RT_WRAP(00857b70, spa_po_result)
     o_00857b70();
 }
 
-/* SpaSecondB::get_club_array 0x8581a0, thiscall (&clubs, &count) ret 8: it reads slots 1 and 2 as group tables, so this
- * file's stages there are hidden from it. */
+/* SpaSecondB::get_club_array 0x8581a0, thiscall (&clubs, &count) ret 8: it reads slots 1 and 2 as group tables, so
+ * this file's stages there are hidden from it. */
 void o_008581a0(void);
 RT_WRAP(008581a0, spa_po_club_array)
 {
@@ -1264,9 +1148,8 @@ int season_spa_po_tie_result(uint32_t f)
     return 1;
 }
 
-/* Cup::apply_round_rules 0x521d60, thiscall (fixture, tie) ret 8: it ORs the round's +0x0f into a second leg after the
- * first (0x521d76..0x521d7b, called at 0x51a6b3). A second leg of LEVEL_ET_HIGHER between two clubs of the same place in
- * their groups gets penalties too (0x1), so the tie code decides it and season_spa_po_tie_result finds no level tie. */
+/* Cup::apply_round_rules 0x521d60, thiscall (fixture, tie) ret 8: it ORs the round's +0x0f into a second leg after
+ * the first (0x521d76..0x521d7b, called at 0x51a6b3). */
 void o_00521d60(void);
 RT_WRAP(00521d60, spa_po_round_rules)
 {
@@ -1295,9 +1178,7 @@ int season_spa_po_honours(uint32_t obj, uint32_t *saved, int max)
     if (!complete(final)) return 0;
     tie_result(final, 0, 1, &win, &lose);
     if (!readable(win) || !readable(lose)) return 0;
-    /* The finalists can come from other groups than the object's own table (group 1), so season_po_rows_swap, which
-     * moves clubs of the table, cannot place them: the club pointers of the rows are written here, the winner and the
-     * finalist first and the table's other clubs after them in order, and season_po_rows_restore puts them back. */
+    /* The finalists can come from other groups than the object's own table. */
     uint32_t t = rd32(g_mem, obj + OBJ_TABLE);
     int n = (int16_t)rd16(g_mem, obj + OBJ_CLUBS), k = 2;
     if (!readable(t) || n < 3 || n > max) return 0;

@@ -1,41 +1,5 @@
 /* The phases of the cup engine (0.7.4 slice 23, L8, issue 142; the row format and the call:
- * docs/research/2026-12-01-format-shapes.md, "The cup engine", and season_cups.h, "Phases").
- *
- * An engine row with group stages (G in its types) plays its season in phases: knockouts and group stages, in the
- * row's order, the last a knockout that ends in the final. The engine builds each phase when the one before it is
- * complete. A phase is one or more stage objects of the cup: a knockout a Cup_Stage (0x522e00, as slice 5's
- * knockout and EuropeanCup's stages), a group stage one League_Stage (0x68b100) a group, with the arguments of the
- * group stages of slice 21c (season_cup_groups.c, as EuropeanCup::draw_phase2_groups 0x5860dd..0x58611d).
- *
- * - A Cup class (RusCup, TurCup, JapJCup and any class of the cup table): its own round table is the row's first
- *   knockout (the rounds before the first G), so the class's own rounds play it as before; a row that starts with a
- *   group stage gets an own table of one round that never plays (+0xb1 set at once, as slice 21c's formats with no
- *   base rounds), mapped on the first two clubs of the list so that map_fixture_tree 0x518790 reads only the list's
- *   own places (it boxes on a round of no tie, 0x51886c). The stages are the phases after it: Cup::update_for_date
- *   0x51f890 updates the stages 0 to +0x30 (0x51f957..0x51f96e) once +0xb1 is set and calls slot 10 (+0x28) while
- *   +0x30 < +0x2c - 1 when every stage up to +0x30 is complete (0x51f8da..0x51f904): slot 10 (its wrap in
- *   season_uefa_cup.c, season_cup_groups_advance) builds the next phase. The season's honours come from the last
- *   stage (the wrap of Cup::record_season_honours 0x519a90), the staff records run as for a cup with no stages (the
- *   wrap of 0x519890 in season_cup_groups.c), and a save keeps +0x2c, +0x30, the stages and the list
- *   (Cup::save_cup_to_disk 0x5210f0); the stage array is made before a load (season_cup_phases_load).
- * - A League class (ItaCCup, GreCup): every phase is a stage, as slice 5 builds the knockout of ItaCup and HolCup
- *   (season_cup_engine.c): the object's own group has no club, its +0x2c is the row's stages and +0x30 the last
- *   stage built. League::update_for_date 0x6847c0 calls advance_stage (vtable +0x28; its wraps in
- *   season_cup_engine.c) when every stage up to +0x30 is complete, which builds the next phase. The ordered entrant
- *   list is the class's list (+0xee, +0xf2 places), which save_extra_data writes (GreCup 0x5e9fb0) and
- *   load_extra_data reads back (0x5e9e8e..0x5e9ea0, ItaCCup 0x63e464..0x63e470).
- *
- * The entrant list follows the row (0.7.4 slice 23, X17 and C12): the class's clubs and, when the row holds more,
- * the nation's other clubs with a squad (season_cup_engine_more), the strongest `entrants` of them, in the order in
- * which they enter, the weakest first (season_cups.h, "Phases"). With too few clubs the first knockout is smaller
- * (fit_entry: its earlier rounds, then its last round, so that the group stage after it draws fewer clubs).
- *
- * Dates: the class's own dates (its round table; the knockout table of a League class), planned for all phases at
- * once (season_cup_phase_when: every round and every match day of a group stage a week from the next). A phase built
- * on or after the day of its first draw or match (a match put back) moves its dates on by whole weeks.
- *
- * The base game (2001/02, changing rules off) and RECOMP_SEASON_CODE=off get none of it (Q152, Q342): the table has
- * no row before 2002 and every entry tests season_cup_engine_on(). */
+ * the research notes, "The cup engine", and season_cups.h, "Phases"). */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -58,7 +22,9 @@
 #define CUP_TEAMS 0x3eu
 #define CUP_ROUNDS 0xa3u
 #define CUP_TEAM_LIST 0xa7u             /* 6 bytes a club: the club, +4 1 (TurCup::collect_entrants 0x8fccf1), +5 the
-                                         * club's state in the cup (1 won its last tie, 2 lost, 0x51b307..0x51b31f) */
+                                         * club's state in the cup (1 won its
+                                         * last tie, 2 lost,
+                                         * 0x51b307..0x51b31f). */
 #define CUP_BASE_DONE 0xb1u
 #define LEAGUE_CLUBS 0x3eu
 #define LEAGUE_TABLE 0xb1u
@@ -209,7 +175,6 @@ uint32_t season_cup_phases_final(uint32_t obj)
     return rd(st) ? st : 0;
 }
 
-
 uint32_t season_cup_phases_ko(uint32_t cup) { return season_cup_phases_final(cup); }
 
 static int random_below(int n)
@@ -243,8 +208,9 @@ typedef struct {
     int first_id;
 } Plan;
 
-/* The class's own table (the template): a Cup class's create_round_table of stage -1, a League class's create_schedule
- * of its knockout stage (their wraps leave it as the class makes it while season_cup_engine_template is set). */
+/* The class's own table (the template): a Cup class's create_round_table of stage -1, a League class's
+ * create_schedule of its knockout stage (their wraps leave it as the class makes it while season_cup_engine_template
+ * is set). */
 static uint32_t template_of(uint32_t obj, int *count, int *first_id)
 {
     const SeasonLeagueCup *k = season_cup_engine_league(obj);
@@ -324,10 +290,7 @@ static uint32_t block_table(const Layout *L, const Plan *P, int i, const int16_t
          * semi-finals and path finals as semi-finals, the superfinal as the final. */
         if (p->bracket) code = i == L->n - 1 ? 150 : p->bracket <= 3 ? 120 : 130;
         if (p->bracket) {
-            /* The draw of a bracket round is the open draw, so that season_cup_engine_drawn sets its ties: Cup's draw of a
-             * round 0x51c420 calls the seeded draw 0x51d2d0 for +0x0d bit 0x400 (0x51c4c7..0x51c4df), 0x51d9f0 for +0x0b
-             * bit 4 (0x51c5d4..0x51c5dd) and the open draw randomize_round_teams 0x51e220 only without both and without
-             * 0x200 (0x51c5e4..0x51c5f1). The class round that the record copies may hold either. */
+            /* The draw of a bracket round is the open draw, so that season_cup_engine_drawn sets its ties. */
             g_mem[at + 0x0b] = (uint8_t)(g_mem[at + 0x0b] & ~4u);
             wr16(g_mem, at + 0x0d, (uint16_t)(rd16(g_mem, at + 0x0d) & ~0x600u));
         }
@@ -347,8 +310,7 @@ static uint32_t block_table(const Layout *L, const Plan *P, int i, const int16_t
 }
 
 /* The whole weeks that move a phase built late: its first draw (a knockout) or match day (a group stage) after today.
- * A phase built on that day moves too: the update of the day may have passed it (Cup::update_for_date draws a round
- * only on its draw day, 0x51f9d0..0x51f9ef). */
+ * */
 static int late_weeks(int first_day)
 {
     int now = today(), weeks = 0;
@@ -390,9 +352,7 @@ static int winners_of(uint32_t obj, const Layout *L, int i, uint32_t *out)
     return n;
 }
 
-/* The losers of knockout phase i (0.8.3, the double elimination): the clubs of its list whose state is 2 after its
- * round (Cup::process_fixture 0x51a150 writes 1 to the winner's +5 and 2 to the loser's, 0x51b307..0x51b31f; 3 and 4 in
- * a round of code 0x8c, which no bracket round has). */
+/* The losers of knockout phase i. */
 static int losers_of(uint32_t obj, const Layout *L, int i, uint32_t *out)
 {
     uint32_t cup = L->slot[i] < 0 ? obj : stage_at(obj, L->slot[i]);
@@ -456,9 +416,7 @@ static uint32_t group_table(const Plan *P, int word, int days, int year, int shi
     return rt_unwinding ? 0 : t;
 }
 
-/* The fixed match list of a league phase (new[] of the game, the count before the first entry; an entry: +2 the year,
- * +8 the home club's id, +0xc the away club's, as season_uefa_league.c): clubs[] the strongest first,
- * with two sections the first section before the other. */
+/* The fixed match list of a league phase. */
 static uint32_t league_list(const uint32_t *clubs, int n, int days, int year, int north, int pots)
 {
     int16_t home[SEASON_CUP_LEAGUE_CLUBS * SEASON_CUP_LEAGUE_MATCHES / 2], away[SEASON_CUP_LEAGUE_CLUBS * SEASON_CUP_LEAGUE_MATCHES / 2];
@@ -527,8 +485,7 @@ static int build_groups(uint32_t obj, const Layout *L, const Plan *P, int i)
         }
         memcpy(clubs + a, other, sizeof other[0] * (size_t)b);
     }
-    /* Pots of `groups` clubs, the strongest first: one club of each pot a group, the group by chance. The upper groups
-     * (up) by themselves with the strongest uc clubs, then the others. */
+    /* Pots of `groups` clubs, the strongest first: one club of each pot a group, the group by chance. */
     uint32_t members[SEASON_CUP_GROUPS_MAX][SEASON_CUP_LEAGUE_CLUBS];
     int filled[SEASON_CUP_GROUPS_MAX] = {0};
     for (int tier = 0; tier < (g->up ? 2 : 1); tier++) {
@@ -567,23 +524,21 @@ static int build_groups(uint32_t obj, const Layout *L, const Plan *P, int i)
         uint32_t order = cpu.esp, places = cpu.esp + 8;
         g_mem[order] = 4, g_mem[order + 1] = 1, g_mem[order + 2] = 2, g_mem[order + 3] = 0;
         if (g->league || g->title) g_mem[order] = 1, g_mem[order + 1] = 2, g_mem[order + 2] = 0;    /* no head-to-head */
-        /* 0.8.3 (X29): pens, the match flags (argument 18, +0xab) 0x1 without 0x2: a level match goes to penalties after 90
-         * minutes, as season_cup_groups.c; League_Stage's points function 0x68aad0 then gives the shoot-out's winner the
-         * points of a draw (+0xc3, 0x68ab2a..0x68ab59) and the loser none (0x68ab51), and season_cup_groups_result one
-         * more each: 2 and 1. */
+        /* 0.8.3. */
         g_mem[places] = (uint8_t)g->per, g_mem[places + 1] = 0, g_mem[places + 2] = 0, g_mem[places + 3] = 0;
         int slot = L->slot[i] + x;
         /* The arguments of season_cup_groups.c (EuropeanCup::draw_phase2_groups 0x5860dd..0x58611d): parent, clubs,
-         * list, meetings, record, round table, match days, 3 and 1 points, 8, order, places, year, stage, the group
-         * name (0x43d + n: Group A to Group H, the names repeat after the eighth), 0xf, 2, 0, 8, -1, 0, 2. */
+         * list, meetings, record, round table, match days, 3 and 1 points, 8, order, places, year, stage, the
+         * group name (0x43d + n. */
         uint32_t a[22] = {obj, (uint32_t)filled[x], mem, (uint32_t)g->meetings, rd32(g_mem, obj + COMP_RECORD), table,
                           (uint32_t)days, 3, 1, 8, order, places, (uint32_t)year, (uint32_t)slot,
                           g->groups == 1 ? NAME_TABLE : 0x43du + (uint32_t)(x % 8), 0xf, 2, 0, 8, 0xffffffffu, 0, 2};
         if (g->pens) a[17] = 1;
         uint32_t fixed = 0;
         if (g->league) {
-            /* A league phase: the matches of a club as the twentieth argument (+0xa7, League::check_complete 0x689ad0)
-             * and the fixed match list of season_uefa_league.c, which create_fixtures 0x6835c0 plays. */
+            /* A league phase: the matches of a club as the twentieth argument (+0xa7, League::check_complete
+             * 0x689ad0) and the fixed match list of season_uefa_league.c, which create_fixtures 0x6835c0
+             * plays. */
             a[19] = (uint32_t)days;
             fixed = league_list(members[x], filled[x], days, year, season_cup_spec_north(g, filled[x]), g->pots);
             if (rt_unwinding) return 0;
@@ -628,8 +583,8 @@ static int build_groups(uint32_t obj, const Layout *L, const Plan *P, int i)
 
 /* ---- The double elimination (0.8.3, issue 184, X29) ---- */
 
-/* The points of a club in the groups of phase gi (League::get_table_row 0x6826d0 of each group, points at +0x19 of the
- * table section +0xad, as row_score), or -1 when it played in none of them. */
+/* The points of a club in the groups of phase gi (League::get_table_row 0x6826d0 of each group, points at +0x19 of
+ * the table section +0xad, as row_score), or -1 when it played in none of them. */
 static int group_points(uint32_t obj, const Layout *L, int gi, uint32_t club)
 {
     for (int x = 0; x < L->ph[gi].stages; x++) {
@@ -663,9 +618,7 @@ static int bracket_source(uint32_t obj, const Layout *L, int gi, char kind, int 
     return 0;
 }
 
-/* The clubs of bracket phase i in list order: the home sides (of the first legs) of the ties, then their opponents in the
- * same order, so tie t is place t at home to place n / 2 + t (season_cup_phases_bracket, the draw of
- * season_cup_engine_drawn). Returns the count, or -1. */
+/* The clubs of bracket phase i in list order. */
 static int bracket_clubs(uint32_t obj, const Layout *L, int i, uint32_t *clubs)
 {
     const SeasonCupPhase *p = &L->ph[i];
@@ -796,11 +749,7 @@ static int build_knockout(uint32_t obj, const Layout *L, const Plan *P, int i, c
     }
     for (int k = 0; k < n; k++) wr32(g_mem, list + 4u * (uint32_t)k, clubs[k]);
     int slot = L->slot[i];
-    /* The arguments of create_knockout_stage (ItaCup 0x63f9fc..0x63fa10, GreCup 0x5e999b..0x5e99bf, ItaCCup
-     * 0x63def9..0x63df1d): parent, clubs, list, rounds, record, round table, year, stage, 1, first id, 0x14, 0
-     * (Cup::map_fixture_tree maps the list on +0x1c and +0x1e of each round), 0, 0, no pots. The stage is the slot
-     * it plays in: its fixtures carry it (season_cup_engine.c, build_ko). The first id goes on by the rounds of the
-     * knockouts before it, so no two rounds of the season share one. */
+    /* The arguments of create_knockout_stage. */
     uint32_t args[15] = {obj, (uint32_t)n, list, (uint32_t)p->rounds, rd32(g_mem, obj + COMP_RECORD), t, (uint32_t)year,
                          (uint32_t)slot, 1, (uint32_t)(P->first_id + p->ko_first), 0x14, 0, 0, 0, 0};
     season_cup_engine_call(F_CUP_STAGE, st, 15, args);
@@ -855,13 +804,7 @@ int season_cup_phases_advance(uint32_t obj)
 
 /* ---- The season's set-up ---- */
 
-/* The entries of a row for `have` clubs: the row's, or with fewer clubs a smaller first knockout. First its earlier
- * rounds give up clubs and its last round keeps its size (season_cup_engine_shrink, as season_cup_engine_fit); then
- * its last round takes fewer new clubs, so the group stage after it draws fewer clubs, as long as the groups can be
- * played (season_cup_phases). The phases after the first keep their new clubs, so the places of the list stay
- * (layout_of counts them back from its end). A row that starts with a group stage draws fewer clubs in its groups, as
- * long as they can be played (a league phase keeps its count; 0.7.4 slice 24). Writes entry[] and
- * returns the clubs of the list, or 0 when the row cannot be played with `have` clubs. */
+/* The entries of a row for `have` clubs: the row's, or with fewer clubs a smaller first knockout. */
 static int fit_entry(const Layout *L, int have, int16_t *entry)
 {
     const SeasonCupRow *row = L->row;
@@ -895,8 +838,7 @@ static int fit_entry(const Layout *L, int have, int16_t *entry)
 }
 
 /* The entrant list of the row: of the `have` clubs (the class's clubs and more of the nation) the strongest that the
- * fitted row takes, weakest first (cup: clubs[] is its field, the strongest first; 0 for a list with no field). Writes clubs[] and entry[]
- * and returns the count, or 0. */
+ * fitted row takes, weakest first (cup: clubs[] is its field, the strongest first; 0 for a list with no field). */
 static int entrants(const Layout *L, uint32_t *clubs, int have, int16_t *entry, uint32_t cup)
 {
     int want = fit_entry(L, have, entry);
@@ -1075,8 +1017,8 @@ void season_cup_phases_mapped(uint32_t cup)
     Layout L;
     if (!owned(cup, &L) || !L.own) return;
     /* The places after the own table's (the clubs of the later phases) count as done, so the own rounds end (as
-     * season_cup_groups.c, mark_later_slots: process_fixture 0x51a150 counts the base rounds done when no club has 0,
-     * 0x51b3c8). */
+     * season_cup_groups.c, mark_later_slots: process_fixture 0x51a150 counts the base rounds done when no club
+     * has 0, 0x51b3c8). */
     uint32_t list = rd32(g_mem, cup + CUP_TEAM_LIST);
     int count = (int16_t)rd16(g_mem, cup + CUP_TEAMS);
     for (int k = L.list_first[1]; rd(list) && k < count && k < MAX_CLUBS; k++) g_mem[list + 6u * (uint32_t)k + 5] = 0xff;

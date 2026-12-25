@@ -1,18 +1,4 @@
-/* Test log of the national squad picks (open item 143). RECOMP_SQUAD_LOG=1 logs and only reads memory.
- *
- * After each senior pick of NationalTeams::select_squad 0x76c120 (slot 0), one line: the nation, the fixture's key
- * (fixture +0: the friendly 0x9cf668, 'B' 0x9cf794, Under 21 0x9cf798, else another record), the reputation of
- * the fixture's competition (fixture +0x14, +0x69) and of the opponent (club +0x80), the squad slots now set
- * (national side +0xd7, 50), and the nation's players with a club, those at a club on another continent (club
- * +0x53 nation, nation +0x71 continent, as 0x76cc3d..0x76cc59 tests) and those of them the release rule refuses:
- * for the friendly a club reputation over the opponent's / 0.8 (0x76ccdd..0x76cd3e, 0x9689b0), for 'B' and
- * Under 21 every one (0x76ccc3), else a division (club +0x57) reputation +0x69 x 0.7 over the competition's
- * (0x76cc61..0x76cc9a, 0x968e40). The count is the original's rule: with the fix of group callups
- * (original_faults.py) the senior pick takes them all the same. RECOMP_SQUAD_LOG_NATION=<name> also logs, for that
- * nation, the gate that stops each player with a club who is not in the squad (gate_of). It calls five queries of the
- * original that the pick calls too (Injury::get_player_injury_status 0x62c400, player_regen_get_retirement_status
- * 0x7a7eb0, staff_dislikes_club 0x547d30, CONTRACT_MANAGER::get_contract 0x4cf5a0, Discipline::is_player_banned
- * 0x55d270). That they change nothing is not proven, so a run with it is a diagnosis, never a same-save run. */
+/* Test log of the national squad picks (open item 143). */
 #include "win.h"
 
 #include <stdio.h>
@@ -59,11 +45,7 @@ static uint32_t continent(uint32_t club)
 }
 
 /* The first gate of the candidate loop of 0x76c120 that stops a player who is not in the squad after a senior pick,
- * by the pick's own queries: injured (0x62c400 on [0xb63d28], 0x76cba7), 0x7a7eb0 on [0xb7434c] (0x76cbbf), 0x547d30
- * (player, senior side, 0x76cbe2), in another national squad (+0x24 another side, 0x76cbf2..0x76cc0a), the club table
- * at NationalTeams +0x24 by club id with contract (0x4cf5a0) +0x3d over -10 (0x76cd44..0x76cd73), 0x55d270 on
- * [0xae28f0] (player, competition, 1, 0; 0x76cd8f). "none" when none of these stops him (a later gate: 0x76db00, the
- * window tests from 0x76ce40, the second nationality, the band or 0x6e2000). */
+ * by the pick's own queries. */
 static uint32_t call(uint32_t fn, uint32_t self, int n, uint32_t *a)
 {
     Cpu saved = cpu;
@@ -160,9 +142,9 @@ void squad_log_pick(uint32_t nation, int slot, uint32_t fixture, uint32_t teams)
     }
 }
 
-/* Each fixture that the daily pass 0x76b100 gives select_squads_for_fixture 0x76bab0 (before it): the two sides,
- * the key, the byte +0x40 and the flags +0x4d (word) and +0x4e (0x76bad1..0x76badc skips +0x40 = 0 with bit 0 of
- * +0x4e). */
+/* Each fixture that the daily pass 0x76b100 gives select_squads_for_fixture 0x76bab0 (before it): the two sides, the
+ * key, the byte +0x40 and the flags +0x4d (word) and +0x4e (0x76bad1..0x76badc skips +0x40 = 0 with bit 0 of +0x4e).
+ * */
 static void record_line(uint32_t teams, uint32_t club)
 {
     uint32_t nation = readable(club) ? rd32(g_mem, club + 0x53) : 0;

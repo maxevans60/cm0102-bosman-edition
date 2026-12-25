@@ -1,37 +1,4 @@
-/* Group stages in domestic cups (0.6.0 slice 21c, docs/research/2026-10-18-cups-more.md, section 1): a group stage
- * that feeds a knockout stage, for a Cup class of the original in the seasons of season_cup_groups (season_cups.h):
- * the Scottish League Cup from 2016/17, the EFL Trophy from 2016/17 and the Turkish Cup in its group seasons.
- *
- * It is built as the Coppa Italia builds its stages (ItaCup: League_Stage groups, create_group_stage 0x63f640, then a
- * Cup_Stage knockout from the rounds of its create_schedule stage 7, create_knockout_stage 0x63f870) and as slice 22
- * builds the UEFA Cup groups on the Cup base (season_uefa_cup.c). A Cup object plays its own round table first (the
- * base rounds, while +0xb1 is 0), then its stages: Cup::update_for_date 0x51f890 updates every stage up to +0x30
- * (0x51f957) and, once +0xb1 is set and every stage up to +0x30 is complete, calls slot 10 (advance_stage) while
- * +0x30 < +0x2c - 1 (0x51f8da..0x51f8f5), else records the season. In a season with a group format:
- * - after the class's create_round_table (stage -1, vtable +0x3c; called by set_up_rounds at each new season and by the
- *   constructor) the object gets +0x2c = groups + 1 stages. With no base rounds +0xb1 is set at once, so the first
- *   update calls slot 10; with base rounds the table keeps its first base_rounds rounds, and the clubs of the later
- *   slots, which no base round takes, are marked 0xff after map_fixture_tree 0x518790 resets them (the cup counts its
- *   base rounds done when no club has 0, process_fixture 0x51a150 at 0x51b3c8), so the base rounds end as before;
- * - slot 10 with +0x30 = -1 draws the groups (League_Stage 0x68b100, one per group, in stages 0 to groups - 1): the
- *   winners of the last base round (entry byte +5 = 1, 0x51b2b9) and the later slots, or with no base rounds every
- *   club of the team list, less the byes (the clubs whose +0x1db is the Champions League or the UEFA Cup, the test of
- *   ScoLgeCup::collect_entrants 0x7f0400), in pots by division level and last place;
- * - slot 10 with every group complete draws the knockout (Cup_Stage 0x522e00 in stage groups): the group winners, the
- *   byes, the other places that go through and the best of the next place (points per match, goal difference, goals),
- *   seeded clubs against the others, not of their own group when a draw is found, on the rounds of the format.
- * The season's honours come from the knockout stage (the wraps of Cup::record_season_honours 0x519a90 in
- * season_uefa_cup.c and of 0x595160), and Cup::update_staff_records_for_status 0x519890 runs as for a cup with no
- * stages (it does nothing with +0x2c > 0, 0x5198a3), as slice 22 does for the UEFA Cup. A save keeps +0x2c, +0x30 and
- * the stages (Cup::save_cup_to_disk 0x5210f0); the stage array is made before a load (season_cup_groups_load).
- *
- * The EFL Trophy (EngAutoCup) is a Cup with two stages of its own: its regional half in a Cup_Stage
- * (create_section_stage 0x56bab0, from the clubs at +0xb2) and the final (advance_stage 0x56bc50,
- * create_final_stage 0x56bce0). In a group season the team list takes the clubs of both halves, the section stage
- * is not made, slot 10 is the group draw, its rank_teams 0x56c010 (it reads the team list of stage 0 at 0x56c06b)
- * does not run, and its slot 12 0x595160 (the honours of stage 1) takes the knockout stage.
- *
- * The base game (2001/02, changing rules off) and RECOMP_SEASON_CODE=off get none of it (Q152, Q342). */
+/* Group stages in domestic cups. */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -193,9 +160,7 @@ static void free_stages(uint32_t cup)
     if (!rt_unwinding) wr32(g_mem, cup + CUP_STAGE_NOW, 0xffffffffu);
 }
 
-/* The big stage arrays made in this game: the cup and its array. A pair counts only while the cup still holds that
- * array; the list is cleared at each new game, load and end of a game (season_cup_groups_reset from
- * season_change_reset), because the classes' destructors free the arrays and malloc gives the addresses again. */
+/* The big stage arrays made in this game: the cup and its array. */
 #define MAX_MADE 64
 static struct { uint32_t cup, arr; } made[MAX_MADE];
 
@@ -262,13 +227,7 @@ static void merge_auto_halves(uint32_t cup)
     wr16(g_mem, cup + CUP_TEAMS, (uint16_t)(2 * n));
 }
 
-/* After the class's create_round_table: self, stage and count_ptr as the wrap read them, the table in cpu.eax.
- * Only a set-up of the season's rounds acts: it asks for stage -1 with the cup's own round count +0x3c, as
- * Cup::set_up_rounds 0x4c15f0 (call at 0x4c160a) and the constructors do (ScoLgeCup 0x7efad3, EngAutoCup 0x56ab7e and
- * its set_up_rounds 0x56b71a, TurCup 0x8fc489, RusCup 0x7e9307: lea reg, [esi + 0x3c]). A caller that only reads the
- * tables passes its own buffer, for example Comp::build_match_date_list 0x48d500 (the Schedule tab, scout duty:
- * lea ecx, [esp + 0x16], call at 0x48d5c4); there the groups of a running season must stay (free_stages below would
- * delete them, and merge_auto_halves would read a list it already merged). */
+/* After the class's create_round_table: self, stage and count_ptr as the wrap read them, the table in cpu.eax. */
 void season_cup_groups_table(uint32_t cup, uint32_t stage, uint32_t count_ptr)
 {
     if (stage != 0xffu || count_ptr != cup + CUP_ROUND_COUNT || !season_game() || !readable(cup)) return;
@@ -403,9 +362,8 @@ static uint32_t group_table(const SeasonCupGroups *g, int days, uint32_t year)
     return rt_unwinding ? 0 : t;
 }
 
-/* A group draw that cannot finish (more than 10 match days, or no memory): the groups made so far go and the
- * class's rounds play, as when the clubs do not fit the groups. Without this +0x30 stays -1 and
- * Cup::update_for_date calls slot 10 every day (0x51f8da..0x51f8f5), so the cup never ends. */
+/* A group draw that cannot finish (more than 10 match days, or no memory): the groups made so far go and the class's
+ * rounds play, as when the clubs do not fit the groups. */
 static void groups_failed(uint32_t cup, const SeasonCupGroups *g, int group, int days)
 {
     fprintf(stderr, "recomp: cup groups: %s: the draw of group %d failed (%d match days), the class's rounds play\n",
@@ -418,11 +376,7 @@ static void groups_failed(uint32_t cup, const SeasonCupGroups *g, int group, int
     g_mem[cup + CUP_BASE_DONE] = 0;
 }
 
-/* The EFL Trophy from 2016/17 (0.7.4 slice 24, C18): the 48 clubs of League One and League Two (the strongest of the
- * list, sorted), then 16 places of the academy sides of the season, by the second-team records of the database ("Chelsea
- * Reserves" from October 2017, "Chelsea FC U21" later; season_academy_side). A side that the database does not hold is
- * another English second-team record, the strongest first, then a club of the class's list below League Two (the
- * Conference clubs), as decision L33. Returns the clubs: 64, or n when the list does not hold 48. */
+/* The EFL Trophy from 2016/17. */
 #define AUTO_LEAGUE 48
 #define AUTO_ACADEMY 16
 #define CLUBS 0xae23b4u
@@ -485,9 +439,7 @@ static int academy_sides(uint32_t cup, uint32_t *clubs, int n, int hosts)
     return m;
 }
 
-/* The fixed match list of a group with guests (SeasonCupGroups.guests), as season_cup_phases.c (new[] of the game: the
- * count, then 0x10 bytes a match: +2 the year, +8 the home club's id, +0xc the away club's); 0 when the group is not the
- * full one. *days: the match days. */
+/* The fixed match list of a group with guests. */
 static uint32_t guest_list(const uint32_t *members, int n, int guests, int year, int *days)
 {
     int8_t home[16], away[16];
@@ -527,11 +479,7 @@ static void deal_pots(const uint32_t *clubs, int n, int g0, int groups, const in
 
 static void draw_groups(uint32_t cup, const SeasonCupGroups *g)
 {
-    /* Item 145: a new cup (the All-Ireland cup) picks its clubs again on the day of the draw, as real life did. At the
-     * season change the module makes it in the entry of the Republic of Ireland (20), before the Northern Irish
-     * Premier Division records its final places: NirPrm::start_new_season 0x78ee30 calls the chain 0x689c20 (vtable
-     * +0xb0), whose League::record_final_positions 0x68aa30 writes club +0x5b and +0x5f (0x68aa5d), in a later
-     * entry. So the pick of the season change saw the Irish League of the season before, with no last division. */
+    /* Item 145: a new cup (the All-Ireland cup) picks its clubs again on the day of the draw, as real life did. */
     const char *file = season_change_file(cup);
     if (file && !strncmp(file, "new_", 4)) {
         Cpu saved = cpu;
@@ -567,8 +515,7 @@ static void draw_groups(uint32_t cup, const SeasonCupGroups *g)
     }
     if (!academy) sort_by_strength(clubs, n);       /* the academy places stay the last pot: one side a group */
     /* Item 145: pots of one division after the other (the All-Ireland cup of 2005/06 to 2007/08: two clubs of each
-     * league in each group). The clubs keep their order of strength within their division; the division of the
-     * strongest club comes first. */
+     * league in each group). */
     if (g->nation_pots) {
         uint32_t sorted[MAX_CLUBS];
         int m = 0;
@@ -636,10 +583,7 @@ static void draw_groups(uint32_t cup, const SeasonCupGroups *g)
         g_mem[order] = 4, g_mem[order + 1] = 1, g_mem[order + 2] = 2, g_mem[order + 3] = 0;
         if (g->plain_order) g_mem[order] = 1, g_mem[order + 1] = 2, g_mem[order + 2] = 0;   /* no head-to-head (4) */
         g_mem[places] = (uint8_t)g->per_group, g_mem[places + 1] = 0, g_mem[places + 2] = 0, g_mem[places + 3] = 0;
-        /* The arguments of season_uefa_cup.c (as EuropeanCup::draw_phase2_groups 0x5860dd..0x58611d): parent, clubs,
-         * list, meetings, record, round table, match days, 3 and 1 points, 8, order, places, year, stage, the group
-         * name (0x43d + stage, Group A to Group H, sweep-europe 0x583eda; groups after the eighth repeat the names),
-         * 0xf, 2, 0, 8, -1, 0, 2. */
+        /* The arguments of season_uefa_cup.c. */
         uint32_t a[22] = {cup, (uint32_t)filled[x], mem, (uint32_t)g->meetings, rd32(g_mem, cup + 4), table,
                           (uint32_t)days, 3, 1, 8, order, places, year, (uint32_t)x, 0x43du + (uint32_t)(x % 8),
                           0xf, 2, 0, 8, 0xffffffffu, 0, 2};
@@ -669,13 +613,7 @@ static void draw_groups(uint32_t cup, const SeasonCupGroups *g)
             (year + 1) % 100, n, g->groups);
 }
 
-/* ---- The bonus point of a group (C17 to C19) ----
- *
- * League_Stage's points function (vtable 0x96d0f0 +0x90, 0x68aad0) gives the shoot-out's winner of a level match +0xc3 (1
- * point, 0x68ab2a..0x68ab59) and the loser none (0x68ab51), as JapJ1's 0x66d770: each gets one more after
- * League::apply_result_to_table 0x685f60 (the wrap of 0x685d30, season_kor_stages.c), so 2 and 1. The fixture: +0x43 and
- * +0x44 the goals, +0x49 and +0x4a the penalties, +0x1c and +0x20 the clubs. A row: +0x19 the points, +0x27 at home, +0x35
- * away. */
+/* ---- The bonus point of a group. */
 #define COMP_TABLE 0xadadfcu
 #define COMP_SLOTS 0xadadf8u
 void season_cup_groups_result(uint32_t stage, uint32_t match)
@@ -778,9 +716,8 @@ static int in_groups(uint32_t cup, const SeasonCupGroups *g, uint32_t club)
     return 0;
 }
 
-/* A knockout that cannot be drawn: the cup ends after its groups (+0x2c = groups, so Cup::update_for_date records
- * the season once every group is complete, 0x51f8da..0x51f8f5), with a log line. Without this +0x30 stays at the
- * last group and the update calls slot 10 every day, so the cup never ends or starts a new season (0x5d5ccb). */
+/* A knockout that cannot be drawn: the cup ends after its groups (+0x2c = groups, so Cup::update_for_date records the
+ * season once every group is complete, 0x51f8da..0x51f8f5), with a log line. */
 static void ko_failed(uint32_t cup, const SeasonCupGroups *g, const char *why)
 {
     fprintf(stderr, "recomp: cup groups: %s: the knockout draw failed (%s), the cup ends after its groups\n",
@@ -791,9 +728,7 @@ static void ko_failed(uint32_t cup, const SeasonCupGroups *g, const char *why)
 static void draw_knockout(uint32_t cup, const SeasonCupGroups *g)
 {
     int ties0 = 0, rounds = 0, ko = g->ko_clubs;
-    /* 0.7.4 slice 25: a format of one group and ko_clubs 1 (the Supercoppa di Serie C2 triangular) has no knockout:
-     * the cup ends with its group (+0x2c = 1, as ko_failed), and the group's first is the winner
-     * (season_cup_groups_ko gives the group for the honours). */
+    /* 0.7.4 slice 25. */
     if (ko == 1 && g->groups == 1) {
         wr32(g_mem, cup + CUP_STAGE_COUNT, 1);
         fprintf(stderr, "recomp: cup groups: %s: one group and no knockout, the group's first wins\n",
@@ -826,8 +761,8 @@ static void draw_knockout(uint32_t cup, const SeasonCupGroups *g)
                 group_of[b] = group_of[b - 1], group_of[b - 1] = gt;
             }
     int winners = n;
-    /* The byes: the clubs of the team list that the group draw left out (it read their European mark, is_bye, on
-     * its day; the mark is not read again here, so a club is never both in a group and a bye). */
+    /* The byes: the clubs of the team list that the group draw left out (it read their European mark, is_bye, on its
+     * day; the mark is not read again here, so a club is never both in a group and a bye). */
     uint32_t list = rd32(g_mem, cup + CUP_TEAM_LIST);
     int count = (int16_t)rd16(g_mem, cup + CUP_TEAMS);
     for (int i = 0; g->byes && readable(list) && i < count && i < 512 && n < MAX_CLUBS; i++) {
@@ -912,7 +847,8 @@ static void draw_knockout(uint32_t cup, const SeasonCupGroups *g)
     for (int i = 0; i < half; i++) {
         uint32_t seed = order[i], other = order[half + pair[i]];
         /* The under-21 sides of the National League Cup have no home match: every knockout tie of 2024/25 and 2025/26
-         * between the two kinds was at the National League club's (the season pages; the rule itself is an inference). */
+         * between the two kinds was at the National League club's (the season pages; the rule itself is an
+         * inference). */
         if (g->guests == 2 && season_clubs_reserve_name(season_english_field(seed, CLUB_NAME)) &&
             !season_clubs_reserve_name(season_english_field(other, CLUB_NAME))) {
             uint32_t t = seed;
@@ -1022,9 +958,7 @@ uint32_t season_cup_groups_ko(uint32_t cup)
     if (!final) final = season_cup_forms_last(cup);     /* 0.7.4 slice 26 */
     if (final) return final;
     /* 0.7.4 slice 25: one group and no knockout (draw_knockout): the group, once the cup ended with it (+0x2c 1, so
-     * layout() no longer holds; the format of the season does). Slot 12 of the League_Stage vtable 0x96d0f0
-     * (+0x30, at 0x96d120) is League::record_season_honours 0x684640: the group's first and second are the winner
-     * and the runner-up of the cup's record (the group took the cup's record, draw_groups). */
+     * layout() no longer holds; the format of the season does). */
     const SeasonCupGroups *one = format_at(cup, cup_season(cup));
     if (one && one->ko_clubs == 1 && one->groups == 1 && (int32_t)rd32(g_mem, cup + CUP_STAGE_NOW) == 0 &&
         (int32_t)rd32(g_mem, cup + CUP_STAGE_COUNT) == 1 && readable(rd32(g_mem, cup + CUP_STAGES))) {
@@ -1038,8 +972,7 @@ uint32_t season_cup_groups_ko(uint32_t cup)
 }
 
 /* Before Cup::load_from_disk of a cup of a group format: its stage array (the constructors make none before the load,
- * for example ScoLgeCup 0x7efa4c, EngAutoCup 0x56aa9e). The season of the object or the one before (a load from
- * January to June). */
+ * for example ScoLgeCup 0x7efa4c, EngAutoCup 0x56aa9e). */
 void season_cup_groups_load(uint32_t cup)
 {
     if (!season_game() || !readable(cup) || readable(rd32(g_mem, cup + CUP_STAGES))) return;
@@ -1068,8 +1001,7 @@ void o_00595160(void);
 void o_0056b2b0(void);
 
 /* ScoLgeCup and EngAutoCup create_round_table, thiscall (char stage, short *rounds, short *first id, int *out) ret
- * 0x10, vtable +0x3c (0x96f568, 0x969894). The other classes of a format call season_cup_groups_table from the wraps
- * of season_kind_cups.c. */
+ * 0x10, vtable +0x3c (0x96f568, 0x969894). */
 RT_WRAP(007efcb0, groups_sco_lge_cup)
 {
     uint32_t self = cpu.ecx, stage = rt_arg(0) & 0xffu, count = rt_arg(1);
@@ -1084,8 +1016,8 @@ RT_WRAP(0056ade0, groups_eng_auto_cup)
     if (!rt_unwinding) season_cup_groups_table(self, stage, count);
 }
 
-/* After Cup::map_fixture_tree 0x518790 (thiscall () ret 0, vtable +0x94) of self: one wrap for slices 21c and 23,
- * in season_uefa_qual.c, calls this. */
+/* After Cup::map_fixture_tree 0x518790 (thiscall () ret 0, vtable +0x94) of self: one wrap for slices 21c and 23, in
+ * season_uefa_qual.c, calls this. */
 void season_cup_groups_mapped(uint32_t self)
 {
     if (rt_unwinding || !readable(self)) return;
@@ -1162,24 +1094,12 @@ RT_WRAP(00595160, groups_stage_honours)
     rt_jump(rd32(g_mem, rd32(g_mem, ko) + 0x30));
 }
 
-/* EngAutoCup::build_fate_news_text 0x56b2b0, slot +0x48, thiscall (10 arguments) ret 0x28. For a full text (argument
- * 9, tested at 0x56b2b5) it calls the tie writer 0x4b0b80 with the fixture of argument 5 and no test of it. Comp's
- * version 0x48c6d0 calls 0x4b0b80 only for a fixture (test at 0x48c6d7). In the original every EFL Trophy fate item
- * comes from a tie; an item of a group stage here has none, and NewsItem::write_text 0x77bc80 (call at 0x77defe)
- * then made 0x4b0b80 read a fixture at 0 (box match_stats.CPP 234 from 0x7295dc, gate 2022, 25 December 2022). Only
- * a full text with no fixture goes to 0x48c6d0; a call with a fixture runs the original as before (the base game
- * never has a zero fixture there, because the original boxes on it). */
+/* EngAutoCup::build_fate_news_text 0x56b2b0, slot +0x48, thiscall (10 arguments) ret 0x28. */
 RT_WRAP(0056b2b0, groups_auto_fate_news)
 {
     /* The cause (O260 A19): in a group season the stages 0 to groups - 1 are the League_Stage groups of
-     * season_cup_groups.c (draw_groups gives each its number), and their fate items have no tie. The classes of the
-     * original with groups split their fate text by stage: ItaCup's 0x63f130 tests the stage (argument 3, cmp al, 7
-     * at 0x63f134: its groups are stages 0 to 6) and writes a tie only for the knockout. So an EFL Trophy item of a
-     * group stage takes Comp's text 0x48c6d0 (the version of ScoLgeCup, TurCup and Cup_Stage), and the knockout
-     * stage (number groups) keeps EngAutoCup's own text with its tie. */
-    /* RECOMP_TEST_GROUP_FATE (tests only): "original" turns the routing and the safety net off; "log" logs every call;
-     * "full" and "full-original" also ask for the full text (argument 9, here the headline text of argument 10) of
-     * each group stage item, as the news screen does when it opens one (the retest of the old box, O277). */
+     * season_cup_groups.c (draw_groups gives each its number), and their fate items have no tie. */
+    /* RECOMP_TEST_GROUP_FATE. */
     static int original = -1, logged, every, full;
     if (original < 0) {
         const char *v = getenv("RECOMP_TEST_GROUP_FATE");

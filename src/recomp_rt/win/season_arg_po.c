@@ -1,15 +1,4 @@
-/* The play-offs of the Argentine leagues of 0.7.4 slice 20 (season_arg_po.h; issues 158 and 181).
- *
- * The Primera's stages sit after the zone tables (season_arg_stages.c): League::update_for_date 0x6847c0 calls
- * advance_stage 0x5a8f60 each day while +0x30 is below +0x2c - 1 and the table and every stage made are complete
- * (0x6849aa..0x6849e3), so each step draws its ties at the next slots and the last one sets +0x2c to the stages made.
- * Each tie is a Cup_Stage of its own (season_arg_tie), so the next round can pair its clubs by their table places.
- *
- * The second division's halves (rows 2002 to 2006) are one table of two meetings with its dates in order (rule flag
- * 0x40, 0x68a081), so the first n' - 1 dates hold each pair once: the Apertura. Each result goes to a table of its
- * half too (season_po_table_make, as the K League's stages, season_kor_stages.c), and the ties come after them in the
- * array of the Reducido (season_arg_reducido_advance).
- * Everything acts only in season games with the sizes and the changing rules on. */
+/* The play-offs of the Argentine leagues of 0.7.4 slice 20 (season_arg_po.h; issues 158 and 181). */
 #include "win.h"
 #include "season.h"
 #include "season_arg_po.h"
@@ -36,8 +25,10 @@
 #define COMP_RECORD_SIZE 0x6bu
 #define KEY_LIBERTADORES 0x009cf63cu    /* 0x4c6430 */
 #define F_LATEST_PLACED 0x004afd80u     /* comp_util_get_latest_placed_club, cdecl (record, place) (0x4c6458) */
-#define HISTORY 0x00ae23d4u             /* the rows of the competition histories, 0x1a bytes (0x4afce8, 0x4afd0e): +4 the
-                                         * record, +8 s16 the year, +0xa the winner, +0xe the second (0x4afd54..0x4afd71) */
+#define HISTORY 0x00ae23d4u             /* the rows of the competition histories, 0x1a bytes (0x4afce8, 0x4afd0e): +4
+                                         * the record, +8 s16 the year, +0xa
+                                         * the winner, +0xe the second
+                                         * (0x4afd54..0x4afd71). */
 #define HISTORY_COUNT 0x00ae237cu       /* 0x4afce0 */
 #define HISTORY_ROW 0x1au
 #define ENTRY_COUNT 35
@@ -232,9 +223,8 @@ int season_arg_po_superfinal_result(uint32_t prm, uint32_t *win, uint32_t *lose)
     return tie_named(prm, FIRST_ZONE, SEASON_ARG_NAME_CHAMPIONSHIP, 0, win, lose) == 1;
 }
 
-/* The winners of the Torneo Inicial and the Torneo Final, one match at a neutral ground (extra time and penalties: the
- * two matches of real life ended after 90 minutes, and the sources state no other rule; lead decision). A club that won
- * both is the season's champion with no match. */
+/* The winners of the Torneo Inicial and the Torneo Final, one match at a neutral ground (extra time and penalties:
+ * the two matches of real life ended after 90 minutes, and the sources state no other rule; lead decision). */
 void season_arg_po_superfinal(uint32_t prm)
 {
     uint32_t a[TABLE_MAX], c[TABLE_MAX];
@@ -276,8 +266,7 @@ static uint32_t cup_record(void)
 }
 
 /* The club with the Copa Argentina's place in the Libertadores: the winner of this season, or its finalist when the
- * winner is the league's champion or runner-up (2015: Boca Juniors won both, Rosario Central took the place; es.wikipedia
- * Clasificados a la Copa Libertadores 2016). */
+ * winner is the league's champion or runner-up (2015. */
 static uint32_t cup_club(uint32_t prm, const uint32_t *t)
 {
     uint32_t rec = cup_record(), rows = rd32(g_mem, HISTORY), best = 0;
@@ -294,7 +283,7 @@ static uint32_t cup_club(uint32_t prm, const uint32_t *t)
 }
 
 /* The clubs of the Liguillas in table order: after the champion and the runner-up, without the holder of the Copa
- * Libertadores, the club with the Copa Argentina's place and the clubs that go down (RSSSF arg2015a). Returns the count (16 when all are there). */
+ * Libertadores, the club with the Copa Argentina's place and the clubs that go down (RSSSF arg2015a). */
 static int liguilla_list(uint32_t prm, const uint32_t *t, int n, uint32_t *list)
 {
     uint32_t cup = cup_club(prm, t);
@@ -318,9 +307,7 @@ static int list_index(const uint32_t *list, int n, uint32_t club)
     return -1;
 }
 
-/* The first round: one match at the better club. The second: the Pre-Libertadores final and the four Pre-Sudamericana
- * finals, two legs with the second at the better club. Level: extra time and penalties (no tie of 2015 ended level and
- * the sources state no rule; lead decision). */
+/* The first round: one match at the better club. */
 void season_arg_po_liguilla(uint32_t prm)
 {
     uint32_t t[TABLE_MAX], list[SEASON_ARG_LIG_CLUBS], w, l;
@@ -403,16 +390,8 @@ static void places(uint32_t league, const uint32_t *head, int nh, const uint32_t
     fprintf(stderr, " then the table\n");
 }
 
-/* Conmebol_Seeding::collect 0x4c6280 reads club +0x5f (0x4c63ba), which League::record_final_positions 0x68aa30 writes
- * from the league object's rows: in a season of halves the Apertura's table. Here the seasons whose play-offs give the
- * places:
- * - 2012/13 and 2013/14: the Superfinal's winner (Argentina 1 of the Copa Sudamericana), then the winner of the other
- *   tournament (each tournament's champion had a place in the Libertadores: Vélez and Newell's in 2014, San Lorenzo in 2014
- *   and River Plate in 2015), then the aggregate table;
- * - 2016 (row 2015): the final's winner and loser, the winner and the loser of the runners-up match, then the table;
- * - 2015 (row 2014): the champion and the runner-up, the Pre-Libertadores winner, its finalist, then the four
- *   Pre-Sudamericana winners in table order, then the table. The Copa Argentina's club comes after the runner-up (Argentina
- *   4 of 2016). */
+/* Conmebol_Seeding::collect 0x4c6280 reads club +0x5f (0x4c63ba), which League::record_final_positions 0x68aa30
+ * writes from the league object's rows: in a season of halves the Apertura's table. */
 void season_arg_po_final_places(uint32_t league)
 {
     if (!readable(league) || !on() || strcmp(season_change_file(league), "arg_prm")) return;
@@ -552,7 +531,7 @@ void season_arg_halves_advance(uint32_t second)
     int reds = ties_named(second, 2, SEASON_ARG_NAME_REDUCIDO), ok = 1;
     if (last_of(second) == 1) {
         /* The first day: the final and the Reducido's first round, or with one club first in both halves the second
-         * final. The Primera's promoción follows (season_arg_stages.c promo_advance). */
+         * final. */
         if (left >= 0 && left < (h.twice && red < 4 ? DAYS_TWO : 2 * DAYS_TWO)) {
             halves_none(second, t, n, "no days for the play-offs; the first two of the table go up");
             return;
@@ -604,8 +583,8 @@ void season_arg_halves_advance(uint32_t second)
         close_stages(second, NULL);
 }
 
-/* The title of the season's champion (the code 5 of the base handler, as season_kor_stages.c): the top of the table has
- * none in a season of halves (the rule flag 0x1 is off, 0x684dc0). */
+/* The title of the season's champion (the code 5 of the base handler, as season_kor_stages.c): the top of the table
+ * has none in a season of halves (the rule flag 0x1 is off, 0x684dc0). */
 void season_arg_halves_champion(uint32_t second, uint32_t club)
 {
     uint32_t a[2] = {club, rd32(g_mem, second + COMP_RECORD)};
@@ -669,7 +648,7 @@ int season_arg_third_spec(uint32_t second)
 }
 
 /* The 3rd goes up; level on points with the 4th, the two play one match at a neutral ground (11 June 2014, Huracán v
- * Independiente at La Plata). The first two go up by their places (+0xbe 2). */
+ * Independiente at La Plata). */
 void season_arg_third_advance(uint32_t second)
 {
     uint32_t t[TABLE_MAX];

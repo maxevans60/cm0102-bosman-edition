@@ -1,33 +1,6 @@
-/* Native match_man.cpp, slice N-select (native.h, docs/research/2026-12-06-native-select.md).
- *
- * 0x6e6340 match_man_score_player_for_selection, cdecl (staff P, short mask, int flags, club C, int a5, staff V),
- * ret 0, eax. The team selection and the transfer search call it (0x840d80, 0x83cb40, 0x83f3a0 and others).
- * Frame: sub esp 0x50 and four pushes, so the body's esp is B = sp - 0x60; the arguments are at B + 0x64 .. 0x78.
- * Locals live in C variables named after their offset from B (L14 is [B + 0x14]). The function writes its own
- * argument slots (a1 at 0x6e8194.., a2 at 0x6e8314, a4 at 0x6e85e9, a5 at many places, a6 at 0x6e7ac6); those bytes
- * are above the esp after the return, so the native code keeps a mirror of each slot and writes the five slots back
- * to g_mem at every return. The x87 values that the original stores as float32 in the a5 slot and loads back go
- * through the same slot mirror (a5 is an int at some times and a float32 at others).
- *
- * Reads of g_mem: the staff record P (+0x00 id, +0x18 age byte, +0x1a nation, +0x1e second nation, +0x22,
- * +0x39 club, +0x3e date, +0x56, +0x59, +0x5b, +0x61 player record), the player record ([P + 0x61], +0x07..+0x45,
- * +0x4f), the viewer V (+0x3e date, +0x69), the club C (+0x53 nation, +0x80 reputation, +0xcf), [V or manager
- * + 0x69] (+0x0e..+0x22), [L28 + 0x59], the contract (+0x3d, +0x3e, +0x3f, +0x44, +0x45, +0x4f), the work permit
- * (+4, +6), the nation (+0x76, +0x77, +0x8e, +0x53 / +0x57 / +0x69 of the staff's club), the injury record
- * (+0x28, +0x2c), the constants 0x967888..0x970a70, the table 0xa15d50 (int per rating), [0xae1050], [0xae23b4],
- * [0xae2364] (staff count), the game date 0xae2c90, [0xb63d28], [0xb74350] (+0x10, +0x18), [0xde1f54].
- * Writes of g_mem: [0xae1080] (the last contract, 0x6e6a37, 0x6e8265, 0x6e82c9, 0x6e8427), the argument slots
- * sp + 4 .. sp + 0x18 (all but a3), the Date out buffers B + 0x50 and B + 0x2c (by Date::sub_days, below the esp
- * after the return), and what the callees write.
- * Calls: 0x62c590 Injury::get_condition, 0x4cf5f0, 0x4cf5a0, 0x5407e0, 0x5b7d20, 0x54c8e0 Date::sub_days, 0x7c1e30
- * PlayerStats::get_stat (float), 0x7c1950, 0x6e86d0, 0x62ed70 Injury::get_player_injury (exact: it can open a
- * file), 0x7c6830, 0x54cdb0 Date::days_since, 0x5444a0, 0x547d30, 0x547d60, 0x547840, 0x547810, 0x8c7260,
- * 0x8c7560, 0x62c3d0 Injury::get_fatigue (native here), _ftol 0x945640 (n_ftol). No utils_random call.
- * Every callee is called with the empty x87 stack, as in the original.
- *
- * 0x62c3d0 Injury::get_fatigue, thiscall (Injury this, int staff), ret 4: 0 when staff >= [0xae2364] (signed,
- * 0x62c3da); else movsx word [[this] + staff * 31 + 0xc] (0x62c3e3..0x62c3ec). Reads only; edx differs (the
- * original leaves staff * 31 or [0xae2364] in it; no caller here reads edx). */
+/* Native match_man.cpp, slice N-select (native.h, the research notes). 0x6e6340
+ * match_man_score_player_for_selection, cdecl (staff P, short mask, int flags, club C, int a5, staff V), ret 0, eax.
+ * */
 #include "native.h"
 
 /* The x87 rounds each operation: no fused multiply-add (clang contracts a * b - c by default on arm64). */
@@ -81,8 +54,8 @@ static inline int x_gt(double a, double b) { return a > b; }           /* test a
 static inline int x_lt(double a, double b) { return !(a >= b); }       /* test ah, 1 gives non-zero */
 static inline int x_eq(double a, double b) { return !(a < b) && !(a > b); } /* test ah, 0x40 gives non-zero */
 
-/* The date of staff record s (+0x3e day word, +0x40 year word) is after the Date d (dlo, the first dword of 8):
- * the compare at 0x6e67ac..0x6e67c6 and its copies: year unsigned, then day signed (setl). */
+/* The date of staff record s (+0x3e day word, +0x40 year word) is after the Date d (dlo, the first dword of 8): the
+ * compare at 0x6e67ac..0x6e67c6 and its copies: year unsigned, then day signed (setl). */
 static inline int date_before_staff(uint32_t dlo, uint32_t s)
 {
     uint16_t dy = (uint16_t)(dlo >> 16), sy = NR16(s + 0x40u);
@@ -97,10 +70,7 @@ static inline uint32_t days_from_staff(uint32_t s)
     e = e * 365u;
     return e - S16(s + 0x3eu) + S16(0xae2c90u);
 }
-/* The test of 0x6e6799..0x6e6808 (and 0x6e6b45.., 0x6e6d65..), once the club is P's club and V is set: V's date
- * is before P's, and the game date less 365 days (Date::sub_days into out) is also before P's. The original copies
- * each date into a pair of stack slots (lo, hi). Gives 0 (V's date not before), 1 (sub_days called, its date not
- * before) or 2. */
+/* The test of 0x6e6799..0x6e6808 (and 0x6e6b45.., 0x6e6d65..), once the club is P's club and V is set. */
 static inline int recent_signing(uint32_t P, uint32_t V, uint32_t out, uint32_t sp_c, uint32_t ra, uint32_t *lo,
                                  uint32_t *hi)
 {
@@ -116,10 +86,8 @@ static inline int recent_signing(uint32_t P, uint32_t V, uint32_t out, uint32_t 
     return date_before_staff(*lo, P) ? 2 : 1;
 }
 
-/* _ftol 0x945640 at esp B (no pending pushes at any site here), called from site: the value and the 20 bytes that
- * the original leaves below B (open item 85: the game reads stack bytes that earlier calls left, crt.c). The call
- * writes its return address at B - 4, then push ebp (the original's ebp, given), fnstcw at B - 10, the cut control
- * word at B - 12, fistp qword at B - 20. */
+/* _ftol 0x945640 at esp B (no pending pushes at any site here), called from site: the value and the 20 bytes that the
+ * original leaves below B (open item 85: the game reads stack bytes that earlier calls left, crt.c). */
 static inline uint32_t ftol_at(uint32_t B, uint32_t site, uint32_t ebp, double v)
 {
     int64_t r = n_ftol64(v);
@@ -153,11 +121,7 @@ static inline void kept_set(uint32_t b, uint32_t s_, uint32_t d, uint32_t p)
 /* ---- player_stats.cpp ---- */
 
 /* 0x7c3920 PlayerStats::get_category_record, thiscall (Player *player, char category), ret 8: the player's 32-byte
- * record of a category or 0. The index row is [this + 0x30] + [player] * 39 (0x7c3963..0x7c3970); the category
- * 1..6 picks a dword of it (the table 0x7c3a28: +0, +4, .., +0x14); an index above -1 gives [this + 4] + index * 32
- * (0x7c39a2..0x7c39b5), else 0 (0x7c3a1b). A null player (0x7c392c) or another category (0x7c397e) shows a box:
- * those paths run the recompiled body. The frame (sub esp, 0x200) is written only on those paths. The wrapper of
- * season_nl_stats.c changes the answer only for the call from 0x445f96, which no native code makes (column 2). */
+ * record of a category or 0. */
 uint32_t n_007c3920(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2)
 {
     int32_t c = (int8_t)(uint8_t)a2 - 1;                                        /* 0x7c3972..0x7c397a */
@@ -169,10 +133,7 @@ uint32_t n_007c3920(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
     return ((uint32_t)i << 5) + NR32(ecx + 4u);                                 /* 0x7c39a7..0x7c39ad */
 }
 
-/* 0x7c2150 player_stats_get_record_value, stdcall (StatsRecord *r, char field, float default), ret 0xc, st0. The
- * frame: sub esp 0x208 (G = sp - 0x208), push ebx at G - 4; the integer operands of fild and fidiv go through [G]
- * and [G + 4] as the original stores them. A null record (0x7c215f) or a field outside 1..22 or 19 (0x7c21a0, the
- * table 0x7c254c entry 0x7c24e0) shows a box: the recompiled body. */
+/* 0x7c2150 player_stats_get_record_value, stdcall (StatsRecord *r, char field, float default), ret 0xc, st0. */
 double n_007c2150(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2, uint32_t a3)
 {
     const uint32_t G = sp - 0x208u, r = a1;
@@ -236,11 +197,8 @@ double n_007c2150(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t 
     }
 }
 
-/* 0x7c1e30 PlayerStats::get_stat, thiscall (Player *player, char category, char field, float default), ret 0x10,
- * st0. The frame: sub esp 0x20c and pushes of ebx, ebp, esi, edi, F = sp - 0x21c. A null player (0x7c1e4d) shows a
- * box: the recompiled body. Field 0x13 or category above 6 (signed byte): the weighted form of categories 2..5 with
- * the singles in [F + 0x10] (a byte, then a float), [F + 0x14] and [F + 0x18]; when 0x7c3920 gives 0 for category 4
- * or 5, the original reads [F + 0x10] or [F + 0x18] as left by earlier code, so they are read from g_mem. */
+/* 0x7c1e30 PlayerStats::get_stat, thiscall (Player *player, char category, char field, float default), ret 0x10, st0.
+ * */
 double n_007c1e30(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)
 {
     const uint32_t F = sp - 0x21cu, P = a1;
@@ -358,10 +316,7 @@ double n_007c1e30(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t 
     }
 }
 
-/* 0x7c1950, thiscall (Player *player), ret 4: the sum over the five nibbles of the bytes +0x24 (both), +0x25 (both)
- * and +0x26 (low) of the row [this + 0x30] + [player] * 39, each nibble n as n * 4 or 27 when 0, in 16 bits, then
- * divided by 4 (0x7c19cc..0x7c1a52). The frame: sub esp 0x200 (E = sp - 0x200), push ebx at E - 4, push esi at E - 8
- * when the low nibble of +0x25 is not 0. A null player (0x7c195c) shows a box: the recompiled body. */
+/* 0x7c1950, thiscall. */
 uint32_t n_007c1950(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
 {
     if (!a1) return nx_call(o_007c1950, sp, ra, ecx, 1, (const uint32_t[]){a1});
@@ -384,12 +339,7 @@ uint32_t n_007c1950(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
 /* ---- injury.cpp ---- */
 
 /* 0x62c590 Injury::get_condition, thiscall (Staff *player, int as_percent), ret 8 (columns.c wraps it, column 1).
- * push esi, push edi (sp - 4, sp - 8). A null player (0x62c59a) gives ax 0 with eax's upper half from the caller:
- * the recompiled body. A staff index past [0xae2364] gives 100 or 10000 (0x62c5b0..0x62c5bf). Else push ebx
- * (sp - 0xc), Injury::get_player_injury_status 0x62c400 (recompiled, wrapped by picker.c) at sp - 0x14; the record
- * [this] + id * 31 gives fitness +0xa times match condition +8 over 10000 (0x62c5d0..0x62c5fb), 9000 at most while
- * the status is 1, 100 at least; as a percentage (0x62c622..0x62c64c) it writes its own argument slot sp + 8 and
- * calls _ftol at sp - 8. */
+ * push esi, push edi (sp - 4, sp - 8). */
 uint32_t n_0062c590(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2)
 {
     if (!a1) return nx_call(o_0062c590, sp, ra, ecx, 2, (const uint32_t[]){a1, a2});
@@ -425,11 +375,7 @@ uint32_t n_0062c590(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
 
 /* ---- transfer_manager.cpp ---- */
 
-/* 0x8c7260 TRANSFER_MANAGER::find_work_permit, thiscall (Staff *person), ret 4. sub esp 0x10 (E = sp - 0x10). A
- * person (not null) with an index past [0xae2364] gives 0 (push esi at E - 4, 0x8c726d..0x8c727e). Else (a null
- * person reads [0] as the original does) the flag byte [[this + 0x86e] + id * 8] & 0x20 (0x8c7281..0x8c7294); with it
- * the id goes to [E] and bsearch 0x946464 (recompiled, crt.c) looks it up in [this + 0x93a], [this + 0x93e] rows of
- * 0xe bytes with the compare 0x8e55c0 (0x8c7297..0x8c72c0). */
+/* 0x8c7260 TRANSFER_MANAGER::find_work_permit, thiscall (Staff *person), ret 4. sub esp 0x10 (E = sp - 0x10). */
 uint32_t n_008c7260(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
 {
     (void)ra;

@@ -1,5 +1,5 @@
-/* The pure parts of "Report a bad line" (turkish_report.c): which of our Turkish texts are on a screen, which
- * drawn texts hold a folder path, and a PNG file. No game memory. Texts are game bytes (turkish_text.h). */
+/* The pure parts of "Report a bad line" (turkish_report.c): which of our Turkish texts are on a screen, which drawn
+ * texts hold a folder path, and a PNG file. */
 #ifndef RECOMP_TURKISH_REPORT_TEXT_H
 #define RECOMP_TURKISH_REPORT_TEXT_H
 
@@ -11,14 +11,11 @@
  * to one space. */
 void tr_report_fold(const char *in, char *out, size_t room);
 
-/* The number of letters of a template that a screen holds, 0 when the screen does not show it. The template is a
- * line of data/turkish: its fields ("[1]", "%s"), tags ("<p1>") and markers ("{dat}") stand for any short text.
- * screen is folded (tr_report_fold). The fixed parts must follow one another in order, close together. A
- * template with fewer than 4 fixed bytes never counts. */
+/* The number of letters of a template that a screen holds, 0 when the screen does not show it. */
 int tr_report_shows(const char *template_text, const char *screen);
 
-/* 1 when a drawn text holds a folder of this computer: one of folders (UTF-8, as the system gives them), the
- * start of a Windows path ("C:"), any backslash, "/Users/", "/home/" or a shortened path ("..." and a slash). */
+/* 1 when a drawn text holds a folder of this computer: one of folders (UTF-8, as the system gives them), the start of
+ * a Windows path ("C:"), any backslash, "/Users/", "/home/" or a shortened path ("..." and a slash). */
 int tr_report_has_path(const char *text, const char *const *folders, size_t count);
 
 /* A 24-bit PNG of width x height pixels, rows of pitch bytes, red first. 0 on success. The pixels are stored as

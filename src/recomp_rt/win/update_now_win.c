@@ -1,33 +1,4 @@
-/* Update now on Windows (game updates spec U4, Q654, Q663; update_now.h).
- *
- * The notice shows Update now when update.json has a Windows download in the form of update_files.py and this
- * program is the one that the installer put in place (the folder in HKLM\Software\CM0102BosmanEdition InstallDir).
- * A copy from a zip or a build folder shows Download only, because the installer would put a second copy in another
- * folder.
- *
- * The click (update_now_start, on the game thread, on the start screen only):
- *   1. The new Setup.exe comes from the address of update.json (WinHTTP, which follows GitHub's move to its file
- *      store, with the system's proxy settings) into a new folder %TEMP%\cm0102-update-<time>-<process>\, on a
- *      thread of its own. The game thread waits, keeps the window alive
- *      (win_work_pump) and shows the Windows progress box, whose Cancel stops the download.
- *   2. The file is opened again so that no program can write to it, and its size and SHA-256 must be those of the
- *      signed update.json. Any other file is deleted and the game says so (story 9).
- *   3. The mark <user folder>/update/pending.txt names the new version (no mark, no update: the installer starts
- *      the game again only for the user whose folder holds it). The installer runs with "/S /UPDATE"
- *      (ShellExecuteEx "runas"), so Windows asks the player for permission. On "No", Windows gives ERROR_CANCELLED:
- *      the mark goes, the old version stays and the game says so at once (story 11).
- *   4. On "Yes" the game quits. The installer waits until the program file is free, installs into the same folder
- *      and starts the game as the logged-in user (installer.nsi, /UPDATE).
- * At the next start (update_now_resume) the mark says whether the update ran. When the version did not change, the
- * game says so. The downloaded installer is deleted.
- *
- * Test only (Q668), and only with a local RECOMP_UPDATE_URL (update_url_local):
- *   RECOMP_UPDATE_FILES        a local address in place of the GitHub address of the download (+ its name)
- *   RECOMP_UPDATE_TEST_DENY=1  the installer run acts as a "No" at the permission prompt (wine has no prompt)
- * A scripted run (RECOMP_SCRIPT) logs each message and shows no box.
- *
- * Same game (Q152): nothing here reads or writes game memory. The download runs only after a click on the notice,
- * which shows only on the start screen. */
+/* Update now on Windows. */
 #ifdef _WIN32
 
 #include "update_now.h"
@@ -71,7 +42,6 @@ static struct {
     UpdateSay fault;
     int ok;
 } dl;
-
 
 static int wide(const char *s, wchar_t *out, int room)
 {
@@ -149,8 +119,8 @@ static int temp_path(wchar_t *out, DWORD room)
     return 1;
 }
 
-/* A new, empty folder %TEMP%\cm0102-update-<time>-<process> for one download: no file that another program put
- * there before sits beside the installer, and the folder is no link to another place. */
+/* A new, empty folder %TEMP%\cm0102-update-<time>-<process> for one download: no file that another program put there
+ * before sits beside the installer, and the folder is no link to another place. */
 static int temp_folder(wchar_t *out, DWORD room)
 {
     if (!temp_path(out, room)) return 0;
@@ -175,7 +145,6 @@ static void remove_download(void)
 }
 
 /* ---- the download thread ---- */
-
 
 static void close_request(void)
 {
@@ -255,8 +224,8 @@ done:
 
 /* ---- the progress box ---- */
 
-/* The shell's progress box (IProgressDialog). mingw-w64's shlobj.h declares its C table without the three methods
- * of IUnknown, so every call through it would land three places too early: the table here has them. */
+/* The shell's progress box (IProgressDialog). mingw-w64's shlobj.h declares its C table without the three methods of
+ * IUnknown, so every call through it would land three places too early: the table here has them. */
 typedef struct Progress Progress;
 typedef struct {
     HRESULT(STDMETHODCALLTYPE *QueryInterface)(Progress *, REFIID, void **);
@@ -315,7 +284,7 @@ static void progress_close(Progress *p)
 /* ---- the check of the file ---- */
 
 /* Opens the downloaded file so that no program can write to it or delete it while it is checked and run, and checks
- * its size and SHA-256. The open handle on success (the caller closes it after the installer started). */
+ * its size and SHA-256. */
 static HANDLE check_file(const UpdateDownload *d, Progress *p)
 {
     HANDLE f = CreateFileW(dl.path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
@@ -417,8 +386,8 @@ int update_now_start(const UpdateInfo *info)
         return 0;
     }
 
-    /* The mark first: the game quits as soon as the installer runs, and the installer starts the game again only
-     * for the user whose folder holds the mark (installer.nsi). With no mark there is no update. */
+    /* The mark first: the game quits as soon as the installer runs, and the installer starts the game again only for
+     * the user whose folder holds the mark (installer.nsi). */
     char mark_folder[1100];
     snprintf(mark_folder, sizeof mark_folder, "%s/update", win_user_dir);
     if (update_pending_write(mark_folder, info->version, path8) != 0) {
@@ -464,8 +433,8 @@ int update_now_start(const UpdateInfo *info)
     return 1;
 }
 
-/* The installer of the last update may still run when the new game starts (installer.nsi starts the game at its
- * end), so the delete of the file and its folder tries again for two minutes on a thread of its own. */
+/* The installer of the last update may still run when the new game starts (installer.nsi starts the game at its end),
+ * so the delete of the file and its folder tries again for two minutes on a thread of its own. */
 static DWORD WINAPI delete_later(LPVOID arg)
 {
     wchar_t *path = arg;

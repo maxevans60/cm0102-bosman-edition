@@ -1,38 +1,4 @@
-/* The season lines of the Setup Game screen (#39, then 0.6.0 slice 13, then menu B of Max's play test).
- *
- * The Setup Game screen (build 0x81bab0, input 0x81bd70) fills 9 of the 25 menu items on its stack and calls
- * the menu builder 0x5ed300 (0x81bcc5) with (110, 145, 780, 535, 2 columns, 6 rows, font 3, count 9, items,
- * 0, 0). Menu B (Max chose it from mockups after he played the 0.6.0 preview):
- * - the top row, where the sub-heading "Setup Game" was (0x803f80 at 0x81bb5f, which the wrap leaves out):
- *   two buttons in the grid's style (option 2, Max, 2026-10-21). The left one shows the season of the next
- *   new game large and its database under it; a click opens the Choose Season screen (season_screen.c). The
- *   right one shows "Changing rules" and On or Off under it; a click turns the switch of the next new game
- *   over (the option changing_rules keeps the default). They take the place of the Choose Season item and
- *   the "Changing rules" item of 0.6.0 slice 13;
- * - a grid of 2 columns and 5 rows: items 0 to 5 of the original (Start New Game to Game Settings), then
- *   "Bosman Edition Options" (options_screen.c, since 0.5.0), "Rules" (0.8.0 slice 5: the Options box on its Rules
- *   tab), "Restore Last Saved Game" (0.8.0 slice 19, save_last.c) and "Extras" in place of items 6 to 8;
- * - Extras: a screen of the runtime with the original's items 6 to 8, Hall Of Fame, Game Credits and Web
- *   Sites. A click on one goes to the original input 0x81bd70 with the same ids (7, 8, 9), so each opens as
- *   it did from Setup Game.
- * The rows are 78 pixels high from y 145 (the original's grid ends at y 535): rows 0 to 2 still hold the click points of the original's rows of
- * 65 pixels (y 177, 242 and 307), and row 3 holds y 425, so the test scripts of the start of a game do not change.
- * 0.8.0 slice 19 adds Restore Last Saved Game (save_last.c) in the first cell of the last row, so ten cells fill five rows.
- * Item layout: +0x00 s16 font (-1 = default), +0x02 s16 text colour (0 = default), +0x04 text,
- * +0xcc id, +0xd0 data (docs/research/2026-10-13-screen-stack-inventory.md section 6a).
- *
- * At each build the season of the next new game comes again from the options database and season
- * (season_screen_year), so an old settings file with database = 3.9.60, 3.9.65 or folder:<name> starts that
- * data set, in the season of that data or the later one of the Custom tile. The test variable RECOMP_START_SEASON (season.c) wins over them.
- *
- * The lines change no game state: a saved game loads with its own season and data set. The top row's items,
- * the Extras items and their texts are in runtime memory (win_static_alloc), not in the game's heap.
- *
- * The red title of the start screens: the original formats "Championship Manager 2001/02" (0xa80288) into
- * 0xdd70a8 and passes it to the heading 0x803f30 (0x81bb24..0x81bb30 on Setup Game, 0x81d0b8..0x81d0e9 on
- * the new game screens). The heading wrap shows "Championship Manager: Bosman Edition" in its place (Max's
- * play test of 0.6.0). The title is a text, not a picture. The widget keeps its text in the widget record
- * (+0x80), so the longer text takes no game memory. */
+/* The season lines of the Setup Game screen. */
 #include "win.h"
 #include "invite.h"
 #include "draw.h"
@@ -121,9 +87,7 @@ static uint32_t call_this(uint32_t fn, uint32_t self, int n, const uint32_t *arg
     return r;
 }
 
-/* Test only: RECOMP_SETUP_TEXT names an older Setup Game. "0.5.0" and "0.6.0-preview" have the original's title
- * and sub-heading; "menu-b" is the season strip of batch S (a96c282), with this build's title; "0.7.3" is the grid of
- * 8 items in 4 rows of 80 pixels, as it was until 0.8.0 slices 5 and 19 added Rules and Restore Last Saved Game. */
+/* Test only. */
 static const char *setup_text(void) { const char *v = getenv("RECOMP_SETUP_TEXT"); return v && *v ? v : NULL; }
 static int setup_legacy(void)
 {
@@ -273,8 +237,8 @@ static int word_label(int x1, int y1, int x2, int y2, uint32_t colour, const cha
     return (int16_t)call_this(WIDGET_CREATE, display(), 18, a);
 }
 
-/* The top row: two buttons of the menu builder in the grid's style (2 columns, 1 row, font 3, no highlight),
- * their texts as labels over them (the game draws widgets in the order they are made). */
+/* The top row: two buttons of the menu builder in the grid's style (2 columns, 1 row, font 3, no highlight), their
+ * texts as labels over them (the game draws widgets in the order they are made). */
 static void make_top_row(void)
 {
     if (!top_items) top_items = win_static_alloc(2 * ITEM_SIZE);
@@ -311,16 +275,7 @@ static void make_top_row(void)
     rules_px.off_label = word_label(q, mid, bx2, TOP_Y2 - 4, yellow, "Off");
 }
 
-/* After the game draws a widget (names.c, through views_widget_drawn). The right button of the top row: the
- * game draws a box of one colour and in it "On" and "Off", the same in both states, and the runtime shows only
- * the value of the next new game: when "Off" is drawn it fills the box with its colour again and paints the
- * pixels of the right word in the middle of the box, in one yellow. It draws on the game's draw surface, so
- * the screen dumps hold it too.
- *
- * Same game (Q152), from heap traces with changing rules on and off: a text that changed with the state moved
- * the original's text engine's glyph memory ("On" and "Off" differ), and the screen's colours count too: the
- * fade 0x5e30e0 makes a brightness table for each colour it meets on the screen. So the game's widgets are the
- * same in both states, and the box and the one yellow give the same set of colours in both. */
+/* After the game draws a widget (names.c, through views_widget_drawn). */
 void setup_widget_drawn(uint32_t w)
 {
     if (setup_menu_b()) {
@@ -379,8 +334,8 @@ RT_WRAP(005ed300, menu_build)
         uint32_t item = rt_arg(8);
         const char *old = getenv("RECOMP_SETUP_TEXT");
         if (old && !strcmp(old, "0.5.0")) {
-            /* Test only (Q342): the Setup Game text of 0.5.0, the Database button and the options item, so a
-             * run shows that only this text moves memory against the 0.5.0 build. */
+            /* Test only: the Setup Game text of 0.5.0, the Database button and the options item, so a run
+             * shows that only this text moves memory against the 0.5.0 build. */
             const char *d = options_string(OPT_DATABASE);
             char text[ITEM_TEXT_SIZE];
             snprintf(text, sizeof text, "Database: %s", !strcmp(d, "3.9.60") ? "2001/02 (3.9.60)"
@@ -393,9 +348,9 @@ RT_WRAP(005ed300, menu_build)
             return;
         }
         if (old && !strcmp(old, "0.6.0-preview")) {
-            /* Test only: the Setup Game of 0.6.0 slice 13 (the 0.6.0 preview, c3cb6ab): the Choose Season item,
-             * the options item and the Changing rules item in a grid of 2 x 6, with the original's title and
-             * sub-heading. A run with it shows that only Setup Game moves memory against the preview build. */
+            /* Test only: the Setup Game of 0.6.0 slice 13 (the 0.6.0 preview, c3cb6ab): the Choose Season item, the
+             * options item and the Changing rules item in a grid of 2 x 6, with the original's title and
+             * sub-heading. */
             int year = season_start_year();
             char db[DBFOLDER_NAME], text[ITEM_TEXT_SIZE];
             season_screen_database_text(db, dbfolders_label_room(rt_screen_w));
@@ -414,10 +369,7 @@ RT_WRAP(005ed300, menu_build)
             g_mem[extras_items + i] = g_mem[item + FIRST_EXTRA * ITEM_SIZE + i];
         fill_item(item + 6 * ITEM_SIZE, "Bosman Edition Options", OPTIONS_ID);
         if (setup_073()) {
-            /* Test only: a run with it shows whether only Setup Game moves memory against a 0.7.3 build. The builder
-             * copies the items to a block of 4 + 0xd4 * count bytes from operator new (0x5ed351, freed at 0x5ed6f0)
-             * and adds one widget an item (0x5ed66e), so the count and the texts move the heap. It draws no random
-             * number and writes nothing of a game. */
+            /* Test only: a run with it shows whether only Setup Game moves memory against a 0.7.3 build. */
             fill_item(item + 7 * ITEM_SIZE, "Extras", EXTRAS_ID);
             make_top_row();
             wr32(g_mem, cpu.esp + 4 + 4 * 3, MENU_Y + 4 * 80);

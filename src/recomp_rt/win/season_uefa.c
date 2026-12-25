@@ -1,28 +1,4 @@
-/* The formats of the UEFA club competitions by season (season_uefa.h), 0.6.0 slice 22. Evidence and the
- * reasons for each step: docs/research/2026-10-17-uefa-formats.md.
- *
- * What this file changes in the game, only when season_uefa_row gives a row (never in the base game or with
- * RECOMP_SEASON_CODE=off):
- *
- * The Champions League with one group stage and a round of 16 (2003/04 on, change point U1). The original
- * (EuropeanCup, vtable 0x96a1d0) holds 13 stages: +0xc the stage array, +0x2c the stage count 13 (set at
- * 0x583820), +0x30 the current stage (-1: the qualifying rounds of the Cup base). advance_stage 0x5851d0 draws
- * the 8 groups of phase 1 into stages 0 to 7 (0x585290), the 4 groups of phase 2 into 8 to 11 (0x585ab0) and
- * the quarter-finals into 12 (0x586330). Code of the Cup base walks every stage up to +0x30 with no NULL test
- * (Cup::update_for_date 0x51f8da, Cup::check_complete 0x521e2b, Cup::save_cup_to_disk 0x521573, and the
- * competition screens), and Club_History reads a stage's +0x44 as its index (0x443051). So the new format
- * holds 9 stages: the groups in 0 to 7 and a knockout stage of 16 clubs and 4 rounds in 8 (+0x44 = 8). The
- * save keeps +0x2c and +0x30 (0x521535, 0x521541; the load 0x520c48, 0x520c56), so a stage count of 9 marks
- * a Champions League of this format in a loaded game too. The functions of the class that know the stage
- * numbers of the original are wrapped below for a count of 9: advance_stage, rank_teams 0x586900, and the
- * stage argument 8 of set_club_progress 0x586c00, build_fate_news_text 0x584550 and
- * update_staff_records_for_status 0x584ae0 becomes 12, the knockout of the original. The two reads of the
- * knockout slot (+0x30 of the stage array, 0x584ad3 and 0x584cf2) read rt_uefa_cl_ko_offset (tools/recomp/
- * uefa.py).
- *
- * The stage count of a season is set when the class asks for its qualifying round table (create_round_table
- * with stage -1: the constructor and start_new_season, after the year moves; 0x584d60 frees the stages up to
- * +0x30 and never sets +0x2c). The rule kind "uefa" (season_change.h) writes the news of a change of format. */
+/* The formats of the UEFA club competitions by season (season_uefa.h), 0.6.0 slice 22. */
 #include "season_best_of_three.h"
 #include "win.h"
 #include "season.h"
@@ -104,7 +80,6 @@ static uint32_t call_cdecl(uint32_t fn, int nargs, const uint32_t *args)
 
 /* ---- The row of a season ---- */
 
-
 static uint32_t cl_object(void)
 {
     int32_t key = (int32_t)rd32(g_mem, KEY_CL);
@@ -134,16 +109,7 @@ static void cl_set_format(uint32_t cl, const SeasonUefa *r)
             ((int16_t)rd16(g_mem, cl + 0x40) + 1) % 100, want);
 }
 
-/* ---- No away goals rule (slice 24, U9: 2021/22 on) ----
- *
- * A two-legged tie that is level on aggregate goes to the away goals rule in the Cup's tie result code
- * (0x51f74c..0x51f79e: with flag 0x4 of the flags argument clear, the side with more away goals wins, winner
- * code 6 at +0x3d or +0x3e), and the match engine 0x6bd930 tests the same flag before it compares the away goals
- * (0x6bdab9, 0x6bdbc1), so it plays no extra time when they decide. Flag 0x4 skips both
- * (docs/research/2026-10-17-cup-round-record.md, section 2). The second leg takes its flags from the round's
- * +0x0f (OR'd in after the first leg). So in a season whose row has no away goals rule, each two-legged round
- * (+0x21 = 2) of the three cups gets 0x4 in +0x0f: level on aggregate means extra time, then penalties (the
- * 3 = extra time and penalties that the original's records hold). */
+/* ---- No away goals rule. */
 void season_uefa_no_away_goals(uint32_t table, int rounds, int season)
 {
     const SeasonUefa *r = season_uefa_row(season);
@@ -161,11 +127,8 @@ void season_uefa_no_away_goals(uint32_t table, int rounds, int season)
 
 void o_0051f2f0(void);
 
-/* The tie result code 0x51f2f0 (stdcall (result, fixture) ret 8; the flags word fixture +0x38 at 0x51f30f, the
- * winner codes at fixture +0x3d and +0x3e, 6 for away goals at 0x51f6d0, 0x51f6e8, 0x51f76c and 0x51f784). It
- * only watches: a tie of the Champions League or the Europa League that away goals decide writes a log line
- * for the test (tests/seasons/uefa_2021_run.py). The fixture's competition is the record at +0x14, whose first
- * dword is its id (as the eligibility test 0x55d29f..0x55d2a1 reads it). */
+/* The tie result code 0x51f2f0 (stdcall (result, fixture) ret 8; the flags word fixture +0x38 at 0x51f30f, the winner
+ * codes at fixture +0x3d and +0x3e, 6 for away goals at 0x51f6d0, 0x51f6e8, 0x51f76c and 0x51f784). */
 RT_WRAP(0051f2f0, cup_tie_result)
 {
     uint32_t cup = cpu.ecx, tie = rt_arg(0), fixture = rt_arg(1);
@@ -189,9 +152,8 @@ RT_WRAP(0051f2f0, cup_tie_result)
 
 /* ---- The knockout round table of 4 rounds ---- */
 
-/* The original's table of the quarter-finals, semi-finals and final (create_round_table, stage 12: 3 rounds,
- * codes 0x78, 0x82, 0x96 at 0x58437f..0x584409), with a round of 16 before it. Returns the table (game
- * memory from F_MALLOC, as the original's) and its name id, or 0. */
+/* The original's table of the quarter-finals, semi-finals and final (create_round_table, stage 12: 3 rounds, codes
+ * 0x78, 0x82, 0x96 at 0x58437f..0x584409), with a round of 16 before it. */
 static uint32_t ko_table(uint32_t cl, uint32_t *name_id)
 {
     uint32_t saved_esp = cpu.esp;
@@ -214,9 +176,7 @@ static uint32_t ko_table(uint32_t cl, uint32_t *name_id)
     call_cdecl(F_FREE, 1, f);
     if (rt_unwinding) return 0;
     for (int r = 0; r < 4; r++) wr16(g_mem, t + (uint32_t)r * ROUND_SIZE + 9, (uint16_t)r);      /* round index */
-    /* Round of 16: 16 clubs, 8 winners, all 16 new from the list (+0x1c) at its start (+0x1e). Flag 0x200 of
-     * +0xd: the ties are the pairs of the list, no draw (Cup draw 0x51c410: 0x51c5e4..0x51c5ec skips the
-     * random draw 0x51e220). The entry money of the round comes with the draw, so +0x5c holds nothing. */
+    /* Round of 16: 16 clubs, 8 winners, all 16 new from the list (+0x1c) at its start (+0x1e). */
     wr16(g_mem, t + 7, ROUND_CODE_R16);
     wr16(g_mem, t + 0xd, 0x200);
     wr16(g_mem, t + 0x18, 16);
@@ -226,14 +186,14 @@ static uint32_t ko_table(uint32_t cl, uint32_t *name_id)
     wr32(g_mem, t + 0x5c, 0);
     wr32(g_mem, t + 0x60, 0);
     wr32(g_mem, t + 0x64, 0);
-    /* Quarter-final: no new clubs and a random draw on its draw date (map_fixture_tree 0x518dc6 links the
-     * winners of the round before to a random tie when the next round has no flag 0x200). */
+    /* Quarter-final: no new clubs and a random draw on its draw date (map_fixture_tree 0x518dc6 links the winners of
+     * the round before to a random tie when the next round has no flag 0x200). */
     wr16(g_mem, t + ROUND_SIZE + 0xd, 0);
     wr16(g_mem, t + ROUND_SIZE + 0x1c, 0);
     wr16(g_mem, t + ROUND_SIZE + 0x1e, 0);
-    /* Dates: the draw on 22 November and the first legs on 20 February, the weeks of the second group stage
-     * of the original (its fourth match day, 0x58415a..0x584171), the second legs 14 days later (+0x22 of the
-     * quarter-final record). Weekday and time as the quarter-final (0x584344..0x584368). */
+    /* Dates: the draw on 22 November and the first legs on 20 February, the weeks of the second group stage of the
+     * original (its fourth match day, 0x58415a..0x584171), the second legs 14 days later (+0x22 of the
+     * quarter-final record). */
     uint32_t year = (uint32_t)(int16_t)rd16(g_mem, cl + 0x40);
     uint32_t d[7] = {t, 0, 22, 10, 0, 3, year};
     call_cdecl(F_DRAW_DATE, 7, d);
@@ -264,8 +224,8 @@ static int random_below(int n)
     return (int)call_cdecl(F_RANDOM, 1, a);
 }
 
-/* Pairs each group runner-up with the winner of another group, of another nation when it can (club +0x53,
- * the field draw_phase2_groups compares at 0x585bab). out[i] is the group of the winner for runner-up i. */
+/* Pairs each group runner-up with the winner of another group, of another nation when it can (club +0x53, the field
+ * draw_phase2_groups compares at 0x585bab). out[i] is the group of the winner for runner-up i. */
 static int pair_groups(const uint32_t *win, const uint32_t *run, int *out)
 {
     for (int relax = 0; relax < 2; relax++)
@@ -306,8 +266,8 @@ static void draw_round_of_16(uint32_t cl)
     uint32_t ca[2] = {16, 4};
     uint32_t list = call_cdecl(F_CALLOC, 2, ca);
     if (rt_unwinding || !readable(list)) return;
-    /* Each tie: the runner-up first, the group winner second (inference: the second club of a tie plays the
-     * second leg at home, as the group winners do in the real competition). */
+    /* Each tie: the runner-up first, the group winner second (inference: the second club of a tie plays the second
+     * leg at home, as the group winners do in the real competition). */
     for (int i = 0; i < 8; i++) {
         wr32(g_mem, list + 8u * (uint32_t)i, run[i]);
         wr32(g_mem, list + 8u * (uint32_t)i + 4, win[pair[i]]);
@@ -389,12 +349,7 @@ static void draw_round_of_16(uint32_t cl)
     fprintf(stderr, "recomp: uefa: Champions League round of 16 drawn\n");
 }
 
-/* ---- The league phase (slice 25, 2024/25 on) ----
- *
- * The object holds 2 stages: the league phase of 36 clubs (a League_Stage, season_uefa_league.c) in stage 0 and a
- * knockout stage of 24 clubs in stage 1: the knockout phase play-offs (16 clubs of places 9 to 24 in the fixed
- * ties of the bracket), the round of 16 (the 8 play-off winners and places 1 to 8, a seeded draw), the
- * quarter-finals, semi-finals and final of the original (create_round_table stage 12). */
+/* ---- The league phase. */
 
 /* The knockout table of 5 rounds, from the original's table of the quarter-finals, semi-finals and final, or 0. */
 static uint32_t league_ko_table(uint32_t cl, uint32_t *name_id)
@@ -420,10 +375,8 @@ static uint32_t league_ko_table(uint32_t cl, uint32_t *name_id)
     call_cdecl(F_FREE, 1, f);
     if (rt_unwinding) return 0;
     for (int r = 0; r < LEAGUE_KO_ROUNDS; r++) wr16(g_mem, t + (uint32_t)r * ROUND_SIZE + 9, (uint16_t)r);
-    /* The play-offs: 16 clubs, all new from slot 0, in the ties of the list (0x200, as the round of 16 of the
-     * format before). Then the round of 16: the 8 winners and 8 new clubs from slot 16, a seeded draw (0x400:
-     * 0x51d2d0 pairs the clubs of the higher tier byte with the winners) that keeps clubs of one nation apart
-     * (+0xb 4). The quarter-final keeps no new clubs. */
+    /* The play-offs: 16 clubs, all new from slot 0, in the ties of the list (0x200, as the round of 16 of the format
+     * before). */
     uint32_t po = t, r16 = t + ROUND_SIZE, qf = t + 2 * ROUND_SIZE;
     wr16(g_mem, po + 7, ROUND_CODE_KO_PO);
     wr16(g_mem, po + 0xd, 0x200);
@@ -439,8 +392,8 @@ static uint32_t league_ko_table(uint32_t cl, uint32_t *name_id)
     wr16(g_mem, qf + 0xd, 0);
     wr16(g_mem, qf + 0x1c, 0);
     wr16(g_mem, qf + 0x1e, 0);
-    /* Dates of 2024/25 (Q547): the play-off draw on 31 January, first legs on 12 February; the round of 16 draw
-     * on 21 February, first legs on 5 March. Weekday and time as the quarter-final (0x584344..0x584368). */
+    /* Dates of 2024/25: the play-off draw on 31 January, first legs on 12 February; the round of 16 draw on 21
+     * February, first legs on 5 March. */
     uint32_t year = (uint32_t)(int16_t)rd16(g_mem, cl + 0x40);
     uint32_t d0[7] = {t, 0, 31, 0, 1, 4, year};
     call_cdecl(F_DRAW_DATE, 7, d0);
@@ -490,10 +443,7 @@ static void reset_bookings(uint32_t cl, const uint32_t *clubs, int n)
     }
 }
 
-/* The draw of the league phase, in place of draw_phase1_groups 0x585290 at stage -1. Its clubs as the original
- * takes them (0x585358..0x5853ba): list slots 0 to 15 and every entry with byte +5 = 1 (the play-off winners and
- * the other direct clubs, season_uefa_qual.c). Then the play-off losers go to the Europa League (entry byte
- * +5 = 2, from its slot count - 0x18, as 0x5859fa..0x585a86). */
+/* The draw of the league phase, in place of draw_phase1_groups 0x585290 at stage -1. */
 static void draw_league(uint32_t cl)
 {
     uint32_t year = (uint32_t)(int16_t)rd16(g_mem, cl + 0x40);
@@ -613,14 +563,11 @@ void o_00584ae0(void);
 void o_00583c50(void);
 
 /* The return addresses of the two calls that set up a season's rounds: the constructor (call at 0x5838d4) and
- * set_up_rules 0x858e70 (call at 0x858e83, from start_new_season 0x584ed7). Other callers only read the tables. */
+ * set_up_rules 0x858e70 (call at 0x858e83, from start_new_season 0x584ed7). */
 #define CL_SETUP_CONSTRUCTOR 0x005838d7u
 #define CL_SETUP_RULES 0x00858e86u
 
-/* EuropeanCup::create_round_table, thiscall (stage, &rounds, &name, &league) ret 0x10. Stage -1 (the qualifying
- * rounds) is asked for by the constructor (0x5838d4) and at each new season (start_new_season 0x584d60 through
- * set_up_rules 0x858e70), after the season year is set: the format of the season is chosen there. A loaded
- * game takes +0x2c from its save and does not come here. */
+/* EuropeanCup::create_round_table, thiscall (stage, &rounds, &name, &league) ret 0x10. */
 RT_WRAP(00583c50, cl_round_table)
 {
     uint32_t cl = cpu.ecx, ret = rd32(g_mem, cpu.esp);
@@ -635,7 +582,8 @@ RT_WRAP(00583c50, cl_round_table)
         if (rt_unwinding) return;
         if (t) {
             /* As the original writes them (0x583c8a..0x583ca7): a word to the rounds and to the name (set_up_rules
-             * 0x858e70 passes +0x3c and +0x3a, so a dword at +0x3a would cover the rounds), a dword to the fourth. */
+             * 0x858e70 passes +0x3c and +0x3a, so a dword at +0x3a would cover the rounds), a dword to
+             * the fourth. */
             uint32_t out_rounds = rt_arg(1), out_name = rt_arg(2), out_league = rt_arg(3);
             if (out_rounds >= 0x10000u) wr16(g_mem, out_rounds, (uint16_t)rounds);
             if (out_name >= 0x10000u) wr16(g_mem, out_name, (uint16_t)name);
@@ -644,9 +592,7 @@ RT_WRAP(00583c50, cl_round_table)
             return;
         }
     }
-    /* Stage 8 of the format with a round of 16 is its knockout stage. Comp::build_match_date_list 0x48d500 (the
-     * Schedule tab) asks for each stage up to +0x2c - 1 (0x48d5b0..0x48d5cb); the original's stage 8 is the
-     * first group of phase 2 (0x58406b). */
+    /* Stage 8 of the format with a round of 16 is its knockout stage. */
     /* Slice 25: the league phase (stage 0: 8 match days, a league table) and its knockout stage (stage 1). */
     if ((stage == 0 || stage == KO_SLOT_LEAGUE) && league_layout(cl)) {
         uint32_t out_rounds = rt_arg(1), out_name = rt_arg(2), out_league = rt_arg(3), name_id = 0, t;
@@ -682,8 +628,7 @@ RT_WRAP(00583c50, cl_round_table)
     }
     o_00583c50();
     /* Row A18: the real group days of the season (season_uefa_days.c) in place of the original's 2001 days, in the
-     * group stages of phase 1 (stages 0 to 7) and, while the format keeps it, phase 2 (8 to 11). The original's days
-     * met FIFA days in most seasons (Liverpool fielded 7 at Bordeaux on 10 September 2008, match_eng.cpp 652). */
+     * group stages of phase 1 (stages 0 to 7) and, while the format keeps it, phase 2 (8 to 11). */
     uint32_t t = cpu.eax;
     if (rt_unwinding || !readable(t) || stage < 0 || stage > 11 || league_layout(cl)) return;
     if (stage >= 8 && (round_of_16_layout(cl) || stage_count(cl) != STAGES_ORIGINAL)) return;
@@ -719,10 +664,7 @@ RT_WRAP(005851d0, cl_advance_stage)
     if (!rt_unwinding) rt_ret_cdecl(cpu.eax);
 }
 
-/* EuropeanCup::rank_teams, thiscall (): final positions by bands of the entry list (0x586900). The bands of
- * the original: the knockout rounds from the round table of stage 12 (0x586a08), the thirds and fourths of
- * phase 2 (2 bands of 4, 0x586aef) and of phase 1 (2 bands of 8, 0x586b30), then the qualifying rounds of
- * +0xa3 (0x586b71). Here the knockout has 4 rounds and phase 2 is gone. */
+/* EuropeanCup::rank_teams, thiscall (): final positions by bands of the entry list (0x586900). */
 RT_WRAP(00586900, cl_rank_teams)
 {
     uint32_t cl = cpu.ecx;
@@ -905,9 +847,7 @@ static void uefa_season(int season)
 }
 
 /* Slice 23: the Intertoto Cup is not held in a season whose row has no Intertoto Cup (2009/10 on): its
- * start_new_season does not run (season_change_skip), and season_uefa_qual.c keeps its object idle. With changing
- * rules off this hook does not run after the start season (Q232): the wraps of season_uefa_qual.c alone keep it
- * idle then. */
+ * start_new_season does not run (season_change_skip), and season_uefa_qual.c keeps its object idle. */
 static void uefa_before(const SeasonChange *c)
 {
     const SeasonUefa *r = season_uefa_row(c->season);
@@ -944,11 +884,7 @@ uint32_t season_uefa_ecl_object(void)
 
 /* ---- The rules report ---- */
 
-/* One line for a competition object: its stage count, its current stage, the clubs of the group stages in
- * stages 0 to phase2 - 1 and in the stages after them (phase2: 8 for the Champions League, whose second group
- * stage of the original starts at stage 8, 0x585255; 13 for the UEFA Cup, whose groups are all one stage), and the clubs and rounds of its knockout stage (a League_Stage has
- * type byte 2 at +0x43, a Cup_Stage 1: the load reads the same byte, 0x5230e0 and 0x68b4f0; +0x3e is the club
- * count of both, +0x3c the rounds of a Cup_Stage). It only reads memory. */
+/* One line for a competition object. */
 static void report_comp(FILE *f, int season, const char *phase, const char *file, uint32_t obj, int phase2)
 {
     int count = stage_count(obj), now = (int32_t)rd32(g_mem, obj + 0x30);
@@ -965,9 +901,7 @@ static void report_comp(FILE *f, int season, const char *phase, const char *file
             ko_rounds = (int16_t)rd16(g_mem, st + 0x3c);
         }
     }
-    /* The winner of the history row of the competition with the label year season + 1 (the history table at
-     * [0xae23d4], 0x1a bytes a row, count [0xae237c]: +4 the competition record, +8 the label year, +0xa the
-     * winner; club +4 the name; season_history.c), or "-". */
+    /* The winner of the history row of the competition with the label year season + 1. */
     char winner[64] = "-";
     uint32_t rows = rd32(g_mem, 0xae23d4u), rec = rd32(g_mem, obj + 4);
     int32_t n = (int32_t)rd32(g_mem, 0xae237cu);
@@ -983,10 +917,7 @@ static void report_comp(FILE *f, int season, const char *phase, const char *file
             ko_clubs, ko_rounds, winner);
 }
 
-/* The list that the Schedule tab shows: Comp::build_match_date_list 0x48d500, thiscall (&count), a game block of
- * 20-byte entries (+0 stage, +0xc day of the year, +0xe year, +0x12 round code, 0 for a league match day:
- * 0x48d6c2), freed with 0x9452ca as its callers do. One line: the entries, the entries with a year outside
- * the season and the year after it, the league entries of stages 8 and later, and the first and last date. */
+/* The list that the Schedule tab shows. */
 static void report_schedule(FILE *f, int season, const char *file, uint32_t obj)
 {
     uint32_t saved_esp = cpu.esp;
@@ -1027,7 +958,7 @@ void season_uefa_report(void *file, int season, const char *phase)
     if (readable(uc) && rd32(g_mem, uc) == 0x00970790u) report_comp(f, season, phase, "uefa_cup", uc, 13);
     uint32_t ecl = season_uefa_ecl_object();                           /* slice 24 */
     if (season_uefa_cup_kind(ecl) == 'k') report_comp(f, season, phase, SEASON_UEFA_ECL_FILE, ecl, 13);
-    /* The labels of the rounds that have a real name in the round names table (Q370), at the end of a season. */
+    /* The labels of the rounds that have a real name in the round names table, at the end of a season. */
     if (strcmp(phase, "end")) return;
     if (cl) report_schedule(f, season, "european_cup", cl);
     if (readable(uc) && rd32(g_mem, uc) == 0x00970790u) report_schedule(f, season, "uefa_cup", uc);

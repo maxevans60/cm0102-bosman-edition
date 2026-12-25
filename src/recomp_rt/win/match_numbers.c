@@ -1,41 +1,4 @@
-/* Background matches take their own numbers (open item 155, original-faults group match_numbers).
- *
- * The fault of the original: the speed of the machine changes the game. The game's random function 0x90cfc0 takes
- * each number from one pool of 51,000 words at 0xaa2454: the pointer 0xde1f60 moves one word per call, and the offset
- * 0xde1f5c is added (docs/research/2026-10-14-start-screen-helpers.md). The matches of a day that the human does not
- * watch play in steps of real time:
- *   - Between clicks. game_main_day_loop 0x5cccd0 sets the hook [0xdd6956] to 0x5d61b0 (0x5ccd05). It calls
- *     MATCH_DAY::step_live_match 0x6b55c0 with no human match (0x5d61ba) on the match day [0xb67a50] while the human
- *     is on the game's screens: each call runs one engine step of the current background match,
- *     MATCH_DAY::step_background_match 0x6b5ce0, and when that match ends it starts the next one,
- *     start_next_background_match 0x6b5a70 (0x6b55d4..0x6b55e3). A log of the random calls saw them (return
- *     0x5d61c1) on 18 and 20 July 2001 of the match check, about 145,000 steps.
- *   - While a watched match plays. 0x6b55c0 runs the next step of the human match only when the line's delay has
- *     passed on the millisecond clock 0x947299 (+0x10d plus +0x109 of the live block). In every other pass of the
- *     screen loop it runs one background step (0x6b5982).
- * Both kinds of step take numbers from the one pool, as do the human match and the screens (the background picture
- * 0x41bfb0 takes three numbers at each new picture when Background Changes is on). So the count of passes between
- * two clicks, or in a line's delay, decides which numbers the human match and the rest of the game get. On a busy
- * machine a pass takes longer, and the game plays another way. tests/smoke/match_timing_run.py shows it with a
- * throttle: two slow runs of 1242c594 played other matches (6 November 2026).
- *
- * The fix: each match day has a second pointer and offset into the same pool, and every call of 0x6b5ce0 and
- * 0x6b5a70 for that match day takes numbers from it. play_matches 0x6b4360 plays the background matches that are
- * left at the end of the day (0x5cd2f9) through the same two functions (its loop from 0x6b4383: 0x6b5a70, then
- * 0x6b5ce0(1)), so the background matches take the same numbers in the same order however the steps fall between
- * the clicks, and the main stream does not depend on them. The human match and all other work keep the main stream.
- * The second stream starts when the match day is built, MATCH_DAY::MATCH_DAY 0x6b3c10: the day loop calls it at its
- * entry (0x5cc957) and for each new day (0x5cd2d9), at the same place of the main stream on every machine. Its pointer
- * and offset are a hash of the main pointer, the main offset and the date (0xae2c90), so the second streams of two days
- * start at unrelated places of the pool. No number of the main stream is taken for it.
- *
- * The C library's numbers move with the timing too: a background step that starts a match can fill a club's squad,
- * start_next_background_match 0x6b5a70 calls VIRTUAL_STAFF::fill_fixture_squads 0x90d2f0 (0x6b5bc1), and its chain
- * through 0x90dae0 and 0x90e0a0 calls rand() 0x946a04 (0x90e150, 0x90e17b) and srand() 0x9469fa (0x90de58, 0x90dfff).
- * Main work calls rand() too (0x5263bc, 0x86367f, 0x8656b4), and the random function takes a new offset from rand()
- * at the end of the pool (0x90cff1). So the second stream has its own seed of the C library (0xad6c30) as well, and
- * the original's wrap at the end of the pool works for both streams as it is. RECOMP_ORIGINAL_FAULTS=keep:match_numbers
- * turns the fix off (original_faults.c). */
+/* Background matches take their own numbers (open item 155, original-faults group match_numbers). */
 #include "win.h"
 
 #include <stdint.h>
@@ -128,8 +91,7 @@ static int bg_live(uint32_t day)
 /* MATCH_DAY::step_background_match, thiscall (MATCH_DAY, run_to_end). */
 RT_WRAP(006b5ce0, step_background_match)
 {
-    /* Test runs only: RECOMP_TEST_BG_SLOW=<us> sleeps before each step of a background match, as a slow machine
-     * (tests/smoke/smoke_run.py --match, run bg-slow). */
+    /* Test runs only. */
     static int slow = -1;
     if (slow < 0) slow = getenv("RECOMP_TEST_BG_SLOW") ? atoi(getenv("RECOMP_TEST_BG_SLOW")) : 0;
     if (bg_live(cpu.ecx)) {
@@ -139,13 +101,7 @@ RT_WRAP(006b5ce0, step_background_match)
     with_stream(o_006b5ce0);
 }
 
-/* For the script runner of the tests (user32.c, bg_hold): 1 while a background match of the match day
- * [0xb67a50] is in progress. [day+0x2f] is the index of the current background match: start_next_background_match
- * 0x6b5a70 sets it to the new match (0x6b5cac), to -1 for its second round (0x6b5c86, then it looks again at once)
- * and to -2 when no match is left (0x6b5cb6). The step 0x6b55c0 ends a match and starts the next in the same call
- * (0x6b55d4..0x6b55e3), so the index stays 0 or more from the first start to the end of the last match. The match
- * check saw an index of 0 or more with no engine after the Continue of 18.7.01, so bg_live also needs the engine
- * (0x6b5ecd clears it at the end of a match). *steps gets the count of steps of a live background match. */
+/* For the script runner of the tests. */
 int win_background_match_running(uint32_t *steps)
 {
     *steps = bg_steps;

@@ -1,16 +1,4 @@
-/* The real round names in the game (season_round_names.h, Q370). Evidence: docs/research/2026-10-17-uefa-formats.md,
- * section "Round names".
- *
- * The round name function 0x4b4850, cdecl (buffer, size, id, flag), writes the name of a round code (or of a
- * stage id) into the caller's buffer and returns it: flag 0 the long set (0x4b48d2), flag 3 the plural set
- * (0x4b6937), any other flag the abbreviated set (0x4b7a84). A code + 1 to + 5 names a replay, a leg or a
- * decider. Its 23 calls only put the text on a screen, into a news text or into a printout (the list is in
- * the doc). The name function knows no competition, so the functions below that know theirs set it for their
- * calls. A call with no competition known, a set or season with no row, or a part the runtime does not name
- * gets the original's text.
- *
- * The text goes into the caller's buffer with its size, as the original's (no buffer of the runtime). The base
- * game (start 2001, changing rules off) and RECOMP_SEASON_CODE=off get the original's text. */
+/* The real round names in the game. */
 #include "season_bra_third.h"
 #include "season_sizes_arg.h"
 #include "season_sizes_arg_second.h"
@@ -49,8 +37,8 @@ static uint32_t comp_of(uint32_t p)
     return readable(obj) && rd32(g_mem, obj + 4) == rec ? obj : 0;
 }
 
-/* The season of the rules of a competition: its own season with changing rules on, the start year with changing
- * rules off (as the formats, season_uefa_row). 0 in the base game and with the season code off. */
+/* The season of the rules of a competition: its own season with changing rules on, the start year with changing rules
+ * off (as the formats, season_uefa_row). 0 in the base game and with the season code off. */
 static int rules_season(uint32_t obj)
 {
     if (!season_code_on()) return 0;
@@ -78,10 +66,8 @@ RT_WRAP(004b4850, round_name)
     int code = (int16_t)rt_arg(2), flag = (int8_t)rt_arg(3);
     int set = flag == 0 ? SEASON_ROUND_NAME_LONG : flag == 3 ? SEASON_ROUND_NAME_PLURAL : SEASON_ROUND_NAME_ABBREVIATED;
     int part = code % 10, season = context ? rules_season(context) : 0;
-    /* The words of a replay, a leg or a decider, as the original's names write them: "Quarter Final First
-     * Leg" (0x4b48ff on), "Quarter Final First Legs" (plural), "Qtr Final Leg 1", "2nd Rnd Decider"
-     * (abbreviated). Part 5 (decider) exists only below 160 in the original (0x4b4981); parts 1 and 2 (replays)
-     * only below 160 too; codes 251 and 252 give the original's box, so they go to the original. */
+    /* The words of a replay, a leg or a decider, as the original's names write them: "Quarter Final First Leg"
+     * (0x4b48ff on), "Quarter Final First Legs" (plural), "Qtr Final Leg 1", "2nd Rnd Decider" (abbreviated). */
     static const char *const words[3][6] = {
         {"", " Replay", " Second Replay", " First Leg", " Second Leg", " Decider"},
         {"", " Replays", " Second Replays", " First Legs", " Second Legs", " Deciders"},
@@ -90,8 +76,8 @@ RT_WRAP(004b4850, round_name)
     int named_part = part == 0 || part == 3 || part == 4 || ((part == 1 || part == 2 || part == 5) && code < 160);
     if (season && named_part && code > 0 && code < 1000 && readable(buf) && size >= 2 && size <= 0x1000)
         name = season_round_name(season_change_file(context), code - part, season, set);
-    /* Slice 25 (Q370): the stage name id of the league phase (0x41f, "Group A" in the original's table) reads
-     * "League Phase" in a season with a league phase (season_uefa.c). */
+    /* Slice 25: the stage name id of the league phase (0x41f, "Group A" in the original's table) reads "League
+     * Phase" in a season with a league phase (season_uefa.c). */
     if (!name && season && readable(buf) && size >= 2 && size <= 0x1000) {
         name = season_uefa_stage_name(context, season, code);
         if (name) part = 0;
@@ -128,9 +114,8 @@ RT_WRAP(004b4850, round_name)
     rt_ret_cdecl(buf);
 }
 
-/* The functions that know their competition set the context for their calls of the name function, and put the
- * one before back after the call, also when the call unwinds. The recompiler reads each RT_WRAP line as it is,
- * so they are written out in full. */
+/* The functions that know their competition set the context for their calls of the name function, and put the one
+ * before back after the call, also when the call unwinds. */
 static void with_comp(uint32_t comp, void (*original)(void))
 {
     uint32_t saved = context;
@@ -174,9 +159,8 @@ RT_WRAP(0048cab0, progress_round_name) { with_comp(cpu.ecx, o_0048cab0); }
 /* EuropeanCup::write_progress_text, thiscall (calls 0x4bffc0) */
 RT_WRAP(00586fa0, cl_progress_round_name) { with_comp(cpu.ecx, o_00586fa0); }
 
-/* The rules report (season_uefa.c): the label of a round of a competition through the label function 0x4bfa30
- * (a wrap above sets the competition), style 1 (long names) or 3 (abbreviated names, 0x4bfc14). Test runs
- * only. Writes at most size bytes to out. */
+/* The rules report (season_uefa.c): the label of a round of a competition through the label function 0x4bfa30 (a wrap
+ * above sets the competition), style 1 (long names) or 3 (abbreviated names, 0x4bfc14). */
 void season_round_name_label(uint32_t obj, int code, int style, char *out, int size)
 {
     snprintf(out, (size_t)size, "-");

@@ -1,11 +1,4 @@
-/* The AFC World Cup qualifying first round (item 196, season_afc_first_plan.c). For pools of 38 to 50 nations and
- * 37 to 40 places: W = pool - places ties of the bottom 2W, seed k against the k-th weakest, every team in one tie,
- * the byes the best, the list of the draw the byes then each tie's seed. For every cycle from 2006 to 2302 (campaign
- * year c = World Cup - 2), the round made on 1 August of c: both legs on FIFA days 3 to 6 days apart, the first
- * in October or November of c with no team busy, the second at least 15 days before the group draw (25 March of
- * c + 1, read from the object), the draw 7 days before the first leg. A late start
- * (made on 25 September of c) still finds a window; one made after 10 March of c + 1 finds none, nor a group draw on
- * 1 August of c. A busy first window gives another window from 1 August, or the first when none is left. */
+/* The AFC World Cup qualifying first round (item 196, season_afc_first_plan.c). */
 #include "season_afc_first.h"
 #include "season_uefa_days.h"
 

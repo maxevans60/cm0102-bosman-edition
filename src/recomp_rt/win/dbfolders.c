@@ -49,8 +49,8 @@ static int file_count(const char *dir)
     return count;
 }
 
-/* The folder that holds the data files: dir, else the folder below it, down to DEPTH levels (a zip often
- * unpacks to Name/Name/ or Name/Data/). A folder called Data wins, else the first name. */
+/* The folder that holds the data files: dir, else the folder below it, down to DEPTH levels (a zip often unpacks to
+ * Name/Name/ or Name/Data/). */
 enum { DEPTH = 2 };
 static int find_inner(const char *dir, int depth, char *out, size_t room)
 {
@@ -242,8 +242,8 @@ void dbfolders_label(const char *utf8, char *out, size_t room)
         }
         p += len;
         int byte = '?';
-        /* A Turkish game holds Ğ ğ İ ı Ş ş in their own byte slots, and 0xa4 is one of them, so the sign
-         * for that byte (the currency sign) has none. */
+        /* A Turkish game holds Ğ ğ İ ı Ş ş in their own byte slots, and 0xa4 is one of them, so the sign for that
+         * byte (the currency sign) has none. */
         if (tr_session() && tr_byte(cp)) byte = tr_byte(cp);
         else if (cp >= 0x20 && cp < 0x7f) byte = (int)cp;
         else if (cp >= 0xa0 && cp <= 0xff) byte = tr_session() && tr_unicode((unsigned char)cp) ? '?' : (int)cp;

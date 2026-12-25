@@ -1,80 +1,5 @@
 /* A match moved for a call-up stays before its competition's season change (O288: the Danish Superliga stalled one
- * season).
- *
- * The season change pass game_season_update_pass 0x5d5ae0 starts the competitions of a league table entry only on
- * the entry's update day (entry +0x15, the day of the year, compared with the game day at 0x5d5bc8; Denmark: day
- * 170), and only a competition that is ready then (vtable +0xc at 0x5d5ccb; a league is ready when every row has
- * played its matches, League::check_complete 0x689ad0, 0x689b3d..0x689b58). A competition that is not ready waits for
- * the update day of the next year, and so runs one season late from then on.
- *
- * NationalTeams::reschedule_clashing_club_fixtures 0x7777e0 calls FIXTURE_MANAGER::reschedule_club_fixtures_near_date
- * 0x5abb10 (0x77795c) for a club whose players are called up. For each fixture of the club near the date it calls
- * remove_fixture 0x5abc30, find_new_fixture_date 0x5ab510 (0x5abbd2), add_fixture 0x5aa680 with flag 1 (0x5abbdc) and
- * queue_fixture_moved_news 0x5aac70 (0x5abbeb). 0x5ab510 (thiscall (fixture) ret 4; year at fixture +0x28, day at
- * +0x2a, slice at +0x3f) looks for a free weekday up to about 20 days after the old date, else takes today + 2, with
- * no look at the season's end. In the base game the leagues end in May, well before their update days. A season game
- * has international windows in June each year (the Nations League and the qualifiers of slices 23, 28 and 29): in a
- * 2021 Select All game FC Copenhagen's last Superliga match of 2022/23 was moved on days 148, 152, 155 and 156 and
- * came after day 170, so the Superliga was not complete on its update day and started 2023/24 a year late (gate (a)
- * run 7; Denmark alone has too few call-ups to show it).
- *
- * The clash code moves matches too (den-stall-2, run 8, 2021 start, 2022/23): a call-up move put Randers FC v FC
- * Copenhagen on day 169 of 2023, the add_fixture that followed (flag 1, 0x5abbdc) found a clash and moved it with its
- * own call of 0x5ab510 (0x5aa96e) to day 171, and the Superliga missed its update day of 170 again. So the rule
- * covers the moves of 0x5ab510 that take a match away from a clash or a call-up, each with the add_fixture (flag 0)
- * and the news that follow it (SITES): the call-up move 0x5abbd2, add_fixture's move of the new fixture 0x5aa96e and
- * of a weaker stored one 0x5aaa25, and resolve_same_day_clash 0x5ae55c, 0x5ae5d8. The other calls (a date today or
- * past at 0x5aa729, an abandoned match 0x6b6084, the cup and manager calls) keep the original.
- *
- * So in a season game, for those calls: when the new date of 0x5ab510 is on or after the competition's
- * next update day, the match goes to the last free day before that update day, after the old date and not before
- * today + 2 (0x5ab929..0x5ab935). A day is free by 0x5ab510's own test (0x5ab9b6..0x5ab9f2): with the slice of
- * get_time_slice 0x5af2f0, find_fixture_clashes 0x5ad780 gives no clash, or the severity 1, or a severity below the
- * match's priority (+0x3a). An international window of the club fails it (severity 0x15, 0x776fc0). When the update
- * day is in the next year, the search goes on into the rest of the old date's year. When there is no free day and the old date is after today, the match keeps its
- * old date and slice: the leg check record that 0x5ab510 added (list 0xae2a48, round variants 3 and 4) is removed,
- * add_fixture inserts it without its clash moves (flag 0 with the try count 0xae2a40 at 10, as add_fixture does
- * after its tenth try), and no "fixture moved" news is queued. The club plays without its called-up players, as a
- * league plays at the end of its season. When the old date is today or past, the new date of 0x5ab510 stays.
- * A kept date keeps its clash, and that is harmless (the maintainer check, 27 October 2026). In a 2007 start (Select All,
- * November 2007, leg 2008/09) four Primera División (Spain) matches of the last round sat on 18 June 2009 (day 169;
- * update day 170): Sevilla v Atlético de Madrid, Barcelona v Cádiz, Real Madrid v Celta, Valencia v Murcia. Spain
- * played the Confederations Cup on days 166, 168 and 171. On the clash with Spain v South Africa (day 168, severity
- * 10 against priority 2) add_fixture moved each to day 171, so the rule kept day 169: no day lies between the old date
- * and the update day. All four matches and Spain's three matches were played, the clubs without their players on
- * duty for Spain (the team pick leaves out players on duty, get_international_duty_club 0x7757d0; the duty window of
- * a finals squad runs from 10 days before its first match, select_squad 0x76c120, so from day 156 no day would have
- * had them). The rule moves no match before its old date, as 0x5ab510 does not. No box and no forfeit: the Primera División was complete on
- * day 170 and started 2009/10 on time (exact replay, run-logs/hold-primera).
- * A cup tie has a second bound: its next round's match day (jap-cup-stall, gate (b) 2006 on ec579543). The Emperor's
- * Cup plays its rounds a week apart in December and its final on 2 January, with Japan's update day 24. In 2009 the
- * round 3 tie Yokohama F Marinos v Jubilo Iwata (day 346) was moved by clashes on days 340, 343 and 346 to days 349,
- * 356 and 363, past round 4's day 353. Each later tie of its winner was made after its own date, and add_fixture's
- * move of a past date (0x5aa729) keeps the weekday, so each round went a week on: the final came on day 26 of 2010,
- * the cup was not complete on day 24 and held edition 2009 for a year. So a covered move of a cup tie takes the last
- * free day before the next round's match day (the same search), when that day comes before the update day bound.
- * When no day is free, the move of 0x5ab510 stays (logged). The tie is found by its two clubs in a drawn tie of the
- * cup's round table (next_round_day). The bound covers one more call for cup ties only: add_fixture's move of a
- * fixture dated before today (0x5aa729). With the first fix the replay still had two round 5 ties of the Club World
- * Cup clubs made after their day 356, moved to day 363, past round 6 on day 360 (final on day 12 of 2010). Other
- * fixtures keep that call's original move.
- * The two legs of a tie stay in order (item 90). In a 2006 game (run set pass 2, a2006s2, day 169 of 2055) the
- * Segunda División play-off final was drawn on day 162 with its first leg on day 165 and its second on day 169, the day
- * before the league's update day 170. Cup::create_tie_fixtures adds the first leg, then the second. The first met a
- * clash, and the rule put it on day 169, the last free day before day 170, while the second leg was not yet stored; the
- * second, added next, met a clash too and the rule kept its old day 169. With both legs on one day Cup::process_fixture
- * took one as the first leg (its leg count, tie +0x32 plus +0x33, 0x51a3ce..0x51a3e5), found no second leg from the next
- * day (find_next_fixture 0x5ac920 at 0x51a610) and stopped at the box "Cup..cpp 1278" (0x51a672). Whether the box comes
- * depends on the order of the day's matches; the same save played as a normal game puts both legs on day 169 too. So
- * for a leg (the round code's digit 3 or 4, comp_util_get_round_variant 0x4b0850): a first leg's move is bounded by
- * its second leg when that is stored, and a second leg never keeps a day on or before its first leg; it then takes the
- * move of 0x5ab510, which lies after its old date, as the original would. The legs are found as process_fixture finds a
- * second leg (other_leg). A leg's past-date move (0x5aa729) is covered too.
- * The other 7 calls of 0x5ab510, the base game and RECOMP_SEASON_CODE=off keep the original (Q152).
- *
- * Test switch RECOMP_TEST_FIXTURE_HOLD (season games only): "log" prints each covered move; "1" also takes the new
- * date of each covered move later in the same year as the update day, so that the free day search and the kept date
- * act on every such move (forced case of the retest). */
+ * season). */
 #include "intl_news.h"
 #include "win.h"
 #include "season.h"
@@ -187,15 +112,7 @@ static int update_day(uint32_t rec)
 
 static int before(int y1, int d1, int y2, int d2) { return y1 < y2 || (y1 == y2 && d1 < d2); }
 
-/* A tie of a cup round with a next round: 1 with the next round's match day in *y and *d. The cup is the object of
- * record rec (COMP_OBJECTS); a Cup holds its rounds at +0x3c (s16), the round table at +0xa3 (records of 0x68: match
- * day s16 +3, year offset s8 +5 from the year +0x40, tie count s16 +0x1a; Cup::draw_round 0x51c410, 0x51c473 and
- * 0x51c569..0x51c580), the ties of round r at [+0xad] + 4r (0x35 bytes each: home and away places s16 +0 and +2,
- * drawn +0x34; 0x51c449..0x51c4b7) and the places at +0xa7 (6 bytes each, the club +0; 0x51c485..0x51c491). The
- * fixture is a tie of round r when a drawn tie of r has its two clubs (fixture +0x1c and +0x20). A league object
- * has none of these, so no tie matches there, and its play-off brackets are searched instead (next_round_day). When
- * the next round has fixed pairs (+0xd flag 0x200, Cup::draw_round 0x51c5e4..0x51c5f1), the draw puts each winner
- * in its tie, so the bound is the next round's draw day (s16 +0, year offset s8 +2) in place of its match day. */
+/* A tie of a cup round with a next round: 1 with the next round's match day in *y and *d. */
 #define FIX_HOME 0x1cu
 #define FIX_AWAY 0x20u
 #define CUP_STAGE_VTABLE 0x00969468u  /* Cup_Stage (0x522e80) */
@@ -216,10 +133,7 @@ static int cup_next_round(uint32_t cup, uint32_t home, uint32_t away, int playof
             if (!((ch == home && ca == away) || (ch == away && ca == home))) continue;
             uint32_t next = rounds_at + 0x68u * (uint32_t)(r + 1);
             if (playoff && (rd16(g_mem, next + 0x0du) & 0x200u)) {
-                /* A play-off round of fixed pairs: the draw puts the winner in its tie (season_playoffs_draw_round,
-                 * season_ned_playoff_draw_round), and Cup::draw_round builds a side that waits for a winner (slot -1)
-                 * without its club (0x51c47f, 0x51c49b), so the winner must be known on the draw day. A base cup
-                 * keeps the match day: its draw waits for a club that is not known yet (0x51c4e9). */
+                /* A play-off round of fixed pairs. */
                 *d = (int16_t)rd16(g_mem, next);
                 *y = (int16_t)rd16(g_mem, cup + 0x40u) + (int8_t)g_mem[next + 2u];
             } else {
@@ -243,17 +157,10 @@ static int next_round_day(uint32_t rec, uint32_t fix, int *y, int *d)
     if (!readable(obj) || !home || !away) return 0;
     if (cup_next_round(obj, home, away, 0, y, d)) return 1;         /* a cup: a league has no tie there */
     /* A league's play-off is a Cup_Stage in the league's stage array (+0xc, count +0x2c), with the league's record:
-     * the play-offs of season_playoffs.c and the Dutch nacompetitie (sp2021, 2022/23: FC Volendam v Sparta Rotterdam,
-     * the second leg of round 0 on day 140 of 2023, was moved by add_fixture's clash move to day 143, two days after
-     * the draw of round 1 on day 141, and round 1 was drawn without its winner). Stages that a league deleted keep
-     * their pointers (HolFirst::start_new_season 0x5f6436..0x5f644a), and another Cup_Stage can take the freed block,
- * so a stage counts only with the league's record (+4) and year (+0x40), as bracket_of in season_ned_playoff.c.
- * Returns 2 for such a stage. */
+     * the play-offs of season_playoffs.c and the Dutch nacompetitie (sp2021, 2022/23. */
     uint32_t stages = rd32(g_mem, obj + 0x0cu);
     int count = (int32_t)rd32(g_mem, obj + 0x2cu), slots = season_ned_playoff_slots(obj);
-    /* Item 307: the Eerste Divisie with six periods (2005/06 to 2007/08 and others) has +0x2c 6 and its brackets in the
-     * slots 6 and 7, so a clash move took the second leg of FC Omniworld v Haarlem from day 139 to day 143 of 2006, after
-     * the draw of round 1 on day 141 (run-logs/0.7.4-s03b/d4/stderr.txt). */
+    /* Item 307. */
     if (count < slots) count = slots;
     if (!readable(stages) || count < 1 || count > 16) return 0;
     for (int i = 0; i < count; i++) {
@@ -268,7 +175,7 @@ static int next_round_day(uint32_t rec, uint32_t fix, int *y, int *d)
 static int days_in(int y) { return (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 ? 366 : 365; }
 
 /* 1 when day d of year y is free for the fixture: it gets that date and the slice of get_time_slice, and
- * find_fixture_clashes finds no clash. The work space (a Date and the severity) lies below the guest stack. */
+ * find_fixture_clashes finds no clash. */
 static int free_day(uint32_t manager, uint32_t fix, int y, int d)
 {
     uint32_t esp = cpu.esp;
@@ -304,8 +211,7 @@ static int free_day(uint32_t manager, uint32_t fix, int y, int d)
 }
 
 /* Test log (any RECOMP_TEST_FIXTURE_HOLD test mode): the severity that find_fixture_clashes gives a fixture at its
- * date, and the nations of a national side's teams (club +0x53). It calls the original once more, so only the test
- * mode. */
+ * date, and the nations of a national side's teams (club +0x53). */
 static void log_clash(uint32_t manager, uint32_t fix)
 {
     uint32_t esp = cpu.esp;
@@ -327,8 +233,7 @@ static void log_clash(uint32_t manager, uint32_t fix)
             readable(wn) ? win_str(wn + 4u) : "?");
 }
 
-/* The leg digit of the fixture's round code (+0x30): comp_util_get_round_variant 0x4b0850 gives code % 10 below 1000,
- * 3 for a first leg and 4 for a second (find_new_fixture_date adds its leg check only for these, 0x5ab657..0x5ab677). */
+/* The leg digit of the fixture's round code. */
 static int leg_variant(uint32_t fix)
 {
     int code = (int16_t)rd16(g_mem, fix + FIX_CODE);
@@ -336,23 +241,15 @@ static int leg_variant(uint32_t fix)
 }
 
 /* The other leg of the tie of a leg on day d of year y (item 90): a stored fixture of the same competition (+0) and
- * clubs whose round code is the leg's code + 1 (the second leg of a first leg) or - 1 (the first leg of a second leg).
- * A league's two meetings share one code, so they never match. The search reads the store's own lists of each day
- * (fix_man_get_fixture_list_for_date 0x5ae6a0, slices 0 to 2, every fixture type, as season_friendly_dates.c side_busy
- * does) node by node and touches no list cursor: FIXTURE_MANAGER::find_next_fixture 0x5ac920 sets the cursor of each
- * list it reads to its head (0x5ac9c6), and MATCH_DAY 0x6b3c10 walks today's list with that cursor while a postponed
- * match is added again (item 84). It looks LEG_DAYS days ahead (from the next day) for a second leg, and back to its
- * own day for a first leg, within year y. The fixture of the move is not in the store then (removed before the call-up
- * move, a copy or not yet added at the clash moves), so it cannot find itself. 1 and the date in *ld when found. */
+ * clubs whose round code is the leg's code + 1 (the second leg of a first leg) or - 1 (the first leg of a second
+ * leg). */
 #define FIX_HOME_CLUB 0x1cu
 #define FIX_AWAY_CLUB 0x20u
 #define FIXTURES 0x00ae2a58u            /* the fixture manager */
 #define DAY_LIST 0x005ae6a0u            /* fix_man_get_fixture_list_for_date, thiscall (Date *, slice, type) */
 #define TYPE_COUNT 0x00b64738u          /* s8: the fixture types of a day (season_friendly_dates.c) */
 #define LEG_DAYS 60
-/* 1 when year y has a fixture block in memory (the chain +0x112c from the manager, year +0x1130, as foreign.c
- * year_block): 0x5ae6a0 goes through 0x5abf10, which for a year not in memory saves and frees another block or makes a
- * new one (0x5aa2d0, 0x5abf5e). A leg dated in the year before (the past-date move 0x5aa729) can ask for such a year. */
+/* 1 when year y has a fixture block in memory. */
 static int year_in_memory(int y)
 {
     uint32_t b = rd32(g_mem, FIXTURES);
@@ -401,34 +298,7 @@ static int other_leg(uint32_t fix, int y, int d, int forward, int *ld)
 
 void o_005ab510(void);
 
-/* A match that a shared stadium moves to another weekday keeps that day when only weaker matches clash there
- * (item 218). find_fixture_clashes 0x5ad780 gives severity 20 when two clubs that share a stadium play at home on one
- * day, and add_fixture 0x5aa680 then calls resolve_same_day_clash 0x5ae380 (0x5aa8c5). That function moves the
- * weaker club's match to another weekday of the same week (0x5ae43d..0x5ae47b: Wednesday to Tuesday), then checks
- * the new day (0x5ad780 at 0x5ae52e, 0x5ae5ab) and, on any clash, moves the match again with find_new_fixture_date
- * 0x5ab510 (0x5ae55c, 0x5ae5d8). It does not compare the clash with the match's priority, as add_fixture does
- * (0x5aa939: the new match moves only when the top severity is at least its priority +0x3a, else the weaker stored
- * match moves, 0x5aaa25). In a 2025 start (run set pass 5, a2025s1, leg 1) the league phase draw put AC Milan v
- * VfL Wolfsburg and Internazionale v 1.FC Heidenheim 1846 on 7 September 2039 (day 249). Milan v Wolfsburg went to
- * Tuesday 6 September, met Hoffenheim v Wolfsburg (Bundesliga, priority 2) the next day, and 0x5ab510 took it to
- * 31 August (day 242), the day before UEFA's second registration (process_euro_registration 0x85a9b0, 1 September).
- * Wolfsburg had registered no player, the eligibility check gave code 8 to 41 of 50 (0x5832e0, 0x5833e1), and the
- * match stopped at "match_eng..cpp 652" (init_match 0x6b8aca) with 9 players.
- * So at those two calls, when the top severity of the new day (the caller's [esp+0x10]) is below the match's
- * priority, the match stays on its new day; add_fixture (0x5ae56a, 0x5ae5e6) then inserts it and deals with each
- * listed match by its own rule (the loop from 0x5aa9b4): a friendly is cancelled (0x5c6570), a priority 9 match
- * removed (0x5aa9e0), any other moved (0x5aaa25). The match keeps the original's move when add_fixture would not
- * insert it: a match of the six minor competitions of 0x7e6f20 (add_fixture returns 0 at 0x5aa9f8 on a stored clash,
- * and 0x5ae380 drops its result, so the copy on its stack would be lost), a priority 9 match (the check at
- * 0x5aa8ee..0x5aa92c may drop it), or a try count 0xae2a40 at 10 (add_fixture skips its clash code, 0x5aa882, and
- * the clash would stay). It keeps the move too when the new day is before today + 2 (0x5ab510's own bound,
- * 0x5ab92d), and, for a day after the old one, when the match is a leg (item 90) or the day reaches the
- * competition's update day (the season-end rule above). Both clashing matches were on the old day, so the old day
- * is that of the match add_fixture was given (0x5ae380's first argument, the caller's [esp+0x2e4]). Real life: UEFA
- * solves league phase stadium and city clashes in the match calendar, within the competition's match week, Tuesday
- * and Wednesday for the Champions League (Principles set by the UEFA Club Competitions Committee for the 2025/26
- * season, Stadium and city clashes, sections 1 and 3, editorial.uefa.com, read 10 November 2026). Season games only,
- * as the other covered moves. */
+/* A match that a shared stadium moves to another weekday keeps that day when only weaker matches clash there. */
 static const uint32_t MINOR_COMPS[] = {0x009cf794u, 0x009cf684u, 0x009cf798u, 0x009cf6b0u, 0x009cf5d8u, 0x009cf548u};
 static uint32_t kept_home, kept_away;   /* the clubs of the last match that keeps its day, for the log below */
 
@@ -461,8 +331,7 @@ static int same_day_keeps(uint32_t fix, uint32_t ret)
 }
 
 /* Test log (RECOMP_CLASH_LOG, names joined by ","): a fixture whose competition's long name (record +4) holds one of
- * the names. clash_log_fix prints the competition, round code (+0x30), date, clubs and priority (+0x3a). It only
- * reads memory. */
+ * the names. clash_log_fix prints the competition, round code (+0x30), date, clubs and priority (+0x3a). */
 static int clash_log_match(uint32_t fix)
 {
     static const char *want;
@@ -506,20 +375,8 @@ RT_WRAP(005ab510, fixture_new_date)
     fprintf(stderr, " (was day %d/%d)\n", d0, y0);
 }
 
-/* ---- A state match and the later rounds of a league stage that is being made (F394) ----
- *
- * League::create_fixtures 0x6835c0 stores a stage's fixtures round by round (add_fixture at 0x683a55). A stored match
- * of lower priority that one of them meets is moved (0x5aaa25, find_new_fixture_date 0x5ab510) to the first day that
- * is free then, and the next round, not stored yet, can lie on the day before it. In a 2016 game (Brazil, start 2016,
- * run-logs/083-bra-finals/fix2-bra2016) the Copa Sudamericana group of Ceará, made on day 103 of 2021 with matches on
- * days 109 to 144, one a week, moved the Cearense semi-final Icasa v Ceará from day 110 to 117, 124, 131, 138, 145
- * and 159, one day after each matchday as it was stored, and the final came on 12 June (real: 23 May). So while a
- * stage stores its fixtures, a match of a Brazilian state championship that it moves and whose club plays in the
- * stage does not take a day within one day of a round of the stage: it takes the first later day that is free and
- * keeps that distance (find_fixture_clashes 0x5ad780 with the argument 0, as add_fixture asks), when one comes
- * within LEAGUE_ROUND_SEARCH days. The league: rounds at +0xba (0x41 bytes: day +0, year offset +2 on the year
- * +0x40), count +0xa9 (0x6837b1..0x6837cf, 0x6839f8..0x683a10); its table at +0xb1, rows of 0x3b with the club at
- * +0, count +0x3e. Changing rules only. */
+/* ---- A state match and the later rounds of a league stage that is being made (F394) ---- League::create_fixtures
+ * 0x6835c0 stores a stage's fixtures round by round (add_fixture at 0x683a55). */
 #define LEAGUE_ROUND_SEARCH 60
 static uint32_t making_league;
 
@@ -699,9 +556,8 @@ static void new_date_body(void)
                 name, new_day, new_year, leg ? "other leg" : cup_tie ? "next draw" : "season change", last, day, year);
         return;
     }
-    /* A kept date on or before the previous leg of its tie would put the legs out of order (item 90): the first
-     * leg was moved to this day while this second leg was not yet stored. The match then takes the move of 0x5ab510,
-     * which lies after its old date, as the original would. */
+    /* A kept date on or before the previous leg of its tie would put the legs out of order (item 90): the first leg
+     * was moved to this day while this second leg was not yet stored. */
     if (prev && !before(prev_year, prev_day, year, day)) {
         wr16(g_mem, fix + FIX_YEAR, (uint16_t)new_year);
         wr16(g_mem, fix + FIX_DAY, (uint16_t)new_day);
@@ -726,34 +582,7 @@ static void new_date_body(void)
             name, day, year, leg ? "other leg" : cup_tie ? "next draw" : "season change", last, SITES[site].what, new_day, new_year);
 }
 
-/* The moves by one day that set the date with no call of 0x5ab510 (den-stall-2, the maintainer under O259):
- *   - move_nearby_club_fixtures 0x5ae9d0 moves a club's fixture two days after a new international one a day later
- *     (0x5aed12: add_days 1 on a copy at its esp+0x38, the old one at esp+0x88), then remove_fixture (0x5aedc8),
- *     add_fixture (copy, 0) (0x5aedd6) and the moved news (0x5aedec). Its branch for a fixture two days before
- *     moves it a day earlier (0x5aeb5f, sub_days), which cannot cross.
- *   - League::move_fixtures_for_tv 0x685640 sets a TV date at its esp+0x1c and esp+0x1e (0x685894..0x685964, a
- *     weekday near the old date), copies the fixture to esp+0x50 (0x685aae), sends the TV news to both clubs
- *     (News::send_to_club_manager 0x7861e0 at 0x685bf3 and 0x685c0b), then removes the fixture (0x685c23), writes
- *     the TV date into the copy (0x685c28..0x685c3a) and adds it with flag 1 (0x685c79).
- * Either can take a match on the day before its competition's update day to that day or later. A move of one day has
- * no free day between, so the match keeps its date: the nearby move gets the old date back in its copy at the
- * remove, with no news and no clash moves at its add; the TV move gets the old date back in its date variable at the
- * first TV news, and neither TV news is sent.
- *
- * The nearby move never takes a match that is not in the future, or to a day that is not (item 194). In a 2002 game
- * (run set pass 4, a2002s2, day 195 of 2054) the Conference League draw of the day added the tie of clubs 2234 and
- * 6416: first leg day 198, second leg day 203. A clash moved the second leg to day 200, and the nearby move of that
- * add (0x5aab27, the new fixture's year in memory) moved the first leg a day earlier, to day 197. The nearby move of
- * that add found Scottish League Cup 2771 v 6416 on day 195, today, two days before, and moved it to day 194: its
- * remove (0x5aec0e) freed the store's copy of today's match, and its add met a date before today (0x5aa729), went to
- * day 200 and moved the stored second leg (0x5aaa25) to day 198. The store gave the second leg the freed block. The
- * day's match code still held the old block and wrote today's match back into it (a trace showed the second leg's
- * block holding the League Cup match of day 195 before the friendlies of the day were added), so the second leg left
- * the store. On day 197 Cup::process_fixture found no second leg after the first (find_next_fixture 0x5ac920 at
- * 0x51a610) and stopped at the box "Cup..cpp 1278" (0x51a672). The original moves only by a day and checks clashes
- * (0x5ad780), not the date against today. So when the old date or the new date is today or before, the remove, the
- * add and the news of that move are skipped (both branches: 0x5aec0e, 0x5aec1c, 0x5aec32 and 0x5aedc8, 0x5aedd6,
- * 0x5aedec), and the match stays where it is. */
+/* The moves by one day that set the date with no call of 0x5ab510. */
 static int tv_kept;
 static uint32_t nearby_skip;    /* the copy of a nearby move that is not made, from its remove to its news */
 static int nearby_skips;        /* the nearby moves not made, for the test of item 194 */
@@ -842,20 +671,11 @@ RT_WRAP(007861e0, fixture_tv_news)
     o_007861e0();
 }
 
-/* add_fixture 0x5aa680 (its wrap is in season_kind_cup_breaks.c): the call at 0x5abbdc for a kept fixture inserts
- * it on its old date with flag 0 and the try count at 10, so the clash code does not move it again. The add of a
- * nearby move that is not made (0x5aec1c, 0x5aedd6) does nothing: the match was not removed. */
+/* add_fixture 0x5aa680 (its wrap is in season_kind_cup_breaks.c): the call at 0x5abbdc for a kept fixture inserts it
+ * on its old date with flag 0 and the try count at 10, so the clash code does not move it again. */
 void o_005aa680(void);
 
-/* The test of item 194 (RECOMP_TEST_NEARBY_TODAY=1, tests/seasons/fixture_nearby_today_run.py). At the first add
- * of a fixture on a day with matches of today that the move acts on (not a friendly: Friendly::is_friendly_competition
- * 0x5c6710, the check at 0x5aea25; the home side's nation in play, 0x5aea6f), it calls
- * FIXTURE_MANAGER::move_nearby_club_fixtures 0x5ae9d0 (thiscall (Fixture *), ret 4) for a copy of such a match dated
- * two days before today, as an add of a match on that day would. The move takes each side's match two days after
- * the copy (found by 0x5acbe0 from 0x5aec3e), the match of today, one day later when no other match clashes
- * there (0x5ad780): the original's remove frees the match of today while the day may still hold it. The
- * test tries the matches of today in turn until the move acts on one (a skip of item 194, or the match moved), and
- * the log says whether that match is still on today. It does not depend on which fixtures a save draws. */
+/* The test of item 194 (RECOMP_TEST_NEARBY_TODAY=1, tests/seasons/fixture_nearby_today_run.py). */
 #define NEARBY_MOVE 0x005ae9d0u
 #define FIX_SIZE 0x4fu
 #define NEARBY_SKIPS 0x005c6710u        /* Friendly::is_friendly_competition, thiscall (comp record) */
@@ -984,26 +804,7 @@ RT_WRAP(005aac70, fixture_moved_news)
     o_005aac70();
 }
 
-/* ---- One ground for the ties of a round (F384) ----
- *
- * The preliminary rounds of the Gold Cup of 2021 and 2023 were played at one ground, DRV PNK Stadium in Fort
- * Lauderdale, three ties a day (2021: 2 and 3 July, the second round 6 July; 2023: 16 and 17 June, the second round
- * 20 June; en.wikipedia.org 2021 and 2023 CONCACAF Gold Cup qualification, www.rsssf.org/tables/2021gc.html and
- * 2023gc.html, read 8 December 2026). The ties of a neutral step play at the host's national stadium (venue flag 4,
- * 0x85c5ff..0x85c61c), so FIXTURE_MANAGER::find_fixture_clashes 0x5ad780 gives each later tie of the day severity 20
- * (two home sides of one stadium) and add_fixture 0x5aa680 has resolve_same_day_clash 0x5ae380 (0x5aa8c5) move it to
- * another day (0x5ae5eb): in a 2016 game five of the six ties of 2 July 2021 went to days 183 to 194, the second round
- * was drawn on 5 August, after the finals' draw, and the Gold Cup of 2023 had 13 teams. So when add_fixture asks
- * (the call at 0x5aa89a) and every clash of the new fixture is a tie of the same national qualifying competition, of
- * the same round (+0x30) and day, between four other national sides, with severity 20, the list is freed as add_fixture
- * frees it (0x68d040, 0x944c94 at 0x5aa8d4..0x5aa8da) and there is no clash. Every other clash, of any severity or
- * competition, stays the original's. Changing rules only.
- *
- * F462: the same holds for the matches of a group (round +0x30 below 10: the day's number in the group). The OFC
- * qualifying of 2002 and 2004 plays groups of 5 at one ground, two matches a day in each group (rows new_ofc_qual,
- * "G1x5 P neu"). With the clash each match went to a day of its own (3 to 25 May 2004 for 20 matches), after the
- * 19 May on which the finals' draw takes the winners, so the draw found groups that were not over, took none, and
- * the finals had no qualifying form. */
+/* ---- One ground for the ties of a round. */
 #define F_LIST_FREE 0x0068d040u                 /* LLIST destructor, thiscall */
 #define F_DELETE 0x00944c94u                    /* operator delete, cdecl */
 #define FIX_COMP_REC 0x14u
@@ -1039,9 +840,7 @@ static int same_round_tie(uint32_t a, uint32_t b)
            national_club(bh) && national_club(bw) && bh != ah && bh != aw && bw != ah && bw != aw;
 }
 
-/* Test log (RECOMP_CLASH_LOG): each call of find_fixture_clashes 0x5ad780 (by its return address: 0x5aa89f the clash
- * test of add_fixture, 0x5ae533 and 0x5ae5b0 resolve_same_day_clash) whose fixture or a listed clash is of a named
- * competition: the fixture, the top severity, and each clash (list head +2, node: fixture +0, next +6). It only reads. */
+/* Test log. */
 static void clash_log_list(uint32_t ret, uint32_t fix, uint32_t list, uint32_t sev)
 {
     int hit = clash_log_match(fix);

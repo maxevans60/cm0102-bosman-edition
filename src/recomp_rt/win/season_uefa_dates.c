@@ -1,18 +1,4 @@
-/* The real dates of the UEFA knockout rounds (O259, season_uefa.h). The knockout tables of season_uefa.c and
- * season_uefa_cup.c had fixed dates in every season: the Champions League round of 16 drawn on 22 November with
- * first legs on 20 February, its quarter-finals, semi-finals and final on the original's 2001/02 dates
- * (create_round_table stage 12, 0x58437f..0x584409), the league phase knockout on the 2024/25 dates (Q547), and the
- * UEFA Cup, Europa League and Conference League knockout on the 2004/05 dates (semi-finals 28 April and 5 May,
- * final 18 May). The 2004/05 dates fell on the Russian Cup's semi-final and final days (RusCup::create_round_table
- * 0x7e9530): in a 2008 game Zenit's Europa League semi-final and final moved the 2009/10 cup semi-final and final
- * past 1 June (FIXTURE_MANAGER::add_fixture 0x5aa680, find_fixture_clashes 0x5ad780, find_new_fixture_date
- * 0x5ab510), docs/research/2026-10-25-uefa-ko-dates.md.
- *
- * A round's dates: cup_set_round_draw_date 0x521e60 writes the draw date at +0 (s16 day of the year) and +2 (the
- * year offset), cup_set_round_match_date 0x521eb0 the first leg at +3 and +5 (and the time at +6 and the venue at
- * +0x13, which stay); +0x22 is the days from the first leg to the second. Both build the date with Date::Date
- * 0x549f70 (thiscall: day, month 0 to 11, year, weekday; ret 0x10), which moves to a weekday unless it is -1
- * (0x54a0f2); here -1, the real date. */
+/* The real dates of the UEFA knockout rounds (O259, season_uefa.h). */
 #include "win.h"
 #include "season_uefa.h"
 #include "season_uefa_days.h"

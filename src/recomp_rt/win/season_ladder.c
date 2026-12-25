@@ -1,96 +1,5 @@
 /* The play-off ladder and the play-out (0.7.4 slice 2; season_ladder.h; the shape words ladder:N and playout:N of
- * docs/research/2026-12-01-format-shapes.md).
- *
- * Which divisions. A row of season_ladder_table.c names the division, the seasons of its rules rows and the form. Three
- * kinds of league class can play it:
- * - a plain league (advance_stage +0x28 the empty function 0x5a8f60, result +0x44 the base 0x686940): the wraps of
- *   season_playoffs.c call season_ladder_advance from 0x5a8f60 and pass the results to the English handler 0x576c50;
- * - EngFirst (vtable 0x969c68): EngFirst::advance_stage 0x572ff0 moves +0x30 to 0 and calls
- *   EngFirst::create_playoff_stage 0x573080 (0x57306b..0x573073), which takes the rows 3rd to 6th at fixed offsets
- *   (+0x76, +0xb1, +0xec, +0x127 of the table at 0x5730f3..0x573120) into a Cup_Stage of +0xbf clubs. The wrap of 0x573080
- *   builds the ladder in its place. Its result handler is 0x576c50 itself;
- * - ItaSerB (vtable 0x96c480): ItaSerB::set_up_rules 0x6468a0 gives no play-off places (+0xbf 0 at 0x6468f8) and its
- *   update_for_date 0x647050 builds a tie-break stage only when +0x2c is 0 (0x6470d5), setting +0x2c to 1 and calling
- *   advance_stage 0x646b20 (0x647152..0x64716a), which calls create_tiebreak_playoff_stage 0x646bb0. Here +0x2c is set
- *   at set_up_rules, so the class's tie-break check does not run in a ladder season and League::update_for_date
- *   0x6847c0 calls advance_stage on the day the table is complete (0x6849d1..0x6849e3). The wrap of 0x646bb0 builds the
- *   ladder; the wrap of the result handler 0x646e70 passes the stage results to 0x576c50 (0x646e70 moves a tie-break
- *   winner above its opponent, 0x646ead..). Serie B played no tie-break match from 2005/06 (head-to-head,
- *   season_sizes_ita.c); in 2004/05 a ladder season has none either (lead decision of slice 2).
- * A nation slice whose class has its own play-off code wraps that class's stage builder and result handler the same way,
- * with season_ladder_build and season_ladder_to_english (season_ladder.h), and adds its vtable to ladder_class.
- *
- * The places. After set_up_rules (season_playoffs_rules calls season_ladder_rules first): +0xbe the places above the
- * ladder, +0xbf its clubs, and with a play-out +0xc0 2 and +0xc1 the direct relegation places, so that League::
- * update_positions_and_status 0x684cd0 gives the ladder rows status 1, the play-out rows status 2 and the direct places
- * status 0 and 3 (0x684e11..0x684ef5, 0x685149..0x68525e). The stage count +0x2c is 1, or 2 with a play-out, with no
- * stage yet (+0x30 -1). Only when the division above relegates the direct places and one more (balanced, as the
- * play-off of four): else the class keeps its places. The places and +0x2c, +0x30 are in the save (League save
- * 0x6891c0 writes stages 0 to +0x30 at 0x689908..0x6899f7; load 0x688e44..0x688e5b allocates +0x2c slots), so a
- * loaded game keeps the ladder; every test below reads the rules and the places again, and keeps no state of its own.
- *
- * The stages. On the day the table is complete: the ladder is a Cup_Stage (0x522e00) of the rounds of
- * season_ladder_plan, built from EngFirst's round table (EngFirst::create_schedule 0x571980 stage 0: two-leg
- * semi-finals and a one-match final; it reads only the year +0x40 of the league, so any league can ask it): a round of
- * two legs copies the semi-final row, a round of one match the final row. Its fields: +0x07 the round's name (120, 130,
- * 150 as the play-off of six), +0x18 clubs, +0x1a ties, +0x1c new clubs, +0x1e their first list slot, +0x0d the match
- * flags with the fixed pairs bit 0x200 (Cup::draw_round 0x51c410 then skips the draw 0x51e220 at 0x51c5e4..0x51c5f1),
- * +0x0b without bits 0x01 and 0x08 (no home swap of Cup::set_home_teams_for_round 0x51e870 at 0x51e8b7, 0x51e9c7), +0x0f
- * the flags that 0x51a6b3 ORs into a second leg (0x521d76). The play-out is a second Cup_Stage of one two-leg round.
- * Both are in the stage array, and +0x30 is the last one: the league closes its season when all are complete
- * (0x6849b3..0x6849cf). A stage's id (the eighth argument of 0x522e00, kept at +0x44; ItaSerC1a::create_playoff_stages
- * 0x64ba70 gives its play-out 1 at 0x64bca6) is its slot in the array: each fixture carries it (+0x42, 0x51cd2d) and
- * League +0x04 0x685d30 finds the stage by it (0x685dd0..0x685dec, box league.cpp 3214 when it is past +0x30). So the
- * play-out alone, when the ladder is not held, has id 0.
- *
- * The ties. Before Cup::draw_round builds a round, season_ladder_draw_round writes its ties by table place (the stage
- * does not keep the list order, season_playoffs.c item 273): the round's sides in seed order (new clubs by place, then
- * the winners by the tie they won) and seed i v seed 2k - 1 - i. A two-leg tie has the lower place at home first, so the
- * higher place has the second leg; a one-match tie is at the higher place, a final as its row says.
- *
- * Level ties. Extra time and penalties: the rows' flags (3). The higher place goes through: two legs, +0x0f 0x800 | 0x4
- * (no extra time, no penalties, no away goals), so the tie code 0x51f2f0 sends the second leg's home side through on a
- * level aggregate (0x51f64c..0x51f670, before the extra time test at 0x51f696); one match, +0x0d 0x800, which
- * Cup::create_tie_fixtures turns into 0x800 (the home side through) when the home slot's list byte +4 is below the away
- * slot's, else 0x1000 (the away side through) (0x51cd87..0x51cdce): the draw writes each slot's table place there.
- * Extra time, then the higher place, one match: +0x0d 0x800 | 0x2; create_tie_fixtures drops the 0x2 and
- * season_ladder_fixture puts it back on the fixture. The engine plays extra time on 0x2 (0x6bd930) and the one-match
- * code tests extra time (0x51c10f..0x51c174) before 0x800 (0x51c323). Two legs: the tie code tests 0x800 on the
- * 90-minute aggregate (0x51f4a0..0x51f4be, 0x51f621..0x51f670) before extra time (0x51f696), so 0x800 cannot be in the
- * second leg. +0x0f is 0x2 | 0x4 (extra time, no away goals, no penalties): a tie level after extra time comes back
- * undecided (4, 0x51f74c..0x51f875), and season_ladder_tie_result (the wrap of 0x51f2f0) sends the second leg's home
- * side, the higher place, through as 0x800 does (+0x3d 8, result 1, 0x51f65d..0x51f664). The round's +0x11 0x800 marks
- * such a round (+0x11 is read only for the extra match after such a tie, 0x51ac80, which this hook replaces). The flags
- * come from season_ladder_round_flags (season_ladder_plan.c, unit-tested).
- *
- * Re-seeding (a row's reseed): each round pairs its clubs by their own places, the highest left v the lowest left (the
- * Championship's semi-finals from 2026/27). Else a preliminary winner takes the seed of its tie (a fixed bracket).
- *
- * Results. Stage results reach the English handler 0x576c50: code 1 (the final's winner) gives the row status 0 at
- * 0x576d9e, so the chain 0x689c80 moves it up. A result of a club of the play-out goes to play-out code here: the
- * loser's row gets status 3 and goes down with the direct places.
- *
- * The points gap and no time. When the gap rule holds, or the ladder cannot end before its season change can wait
- * (season_playoffs_hold, 60 days), the first club goes up (status 0) and the play-out loser down (status 3), with no
- * stage, as the nearest form of the play-off of four.
- *
- * One tie with the division above (a row with upper_tie; Serie B 2003/04, item P08 of 0.7.4 slice 9b). In place of a
- * ladder the club of first_place (+0xbf 1) plays one tie of two legs with the play-off club of the division above
- * (season_playoffs.c, TIE_PAIRS: the division above gets +0xc0 1 there). Its stage is slot 0, the play-out slot 1. The
- * tie waits for the division above (its table and its own tie-break stage, season_playoffs_upper_tie): until then
- * build gives no stage and puts +0x30 back to -1, so League::update_for_date calls advance_stage again the next day
- * (0x6849d1..0x6849e3: while +0x30 < +0x2c - 1). The list is the upper club, then the lower club: a fixed pair (0x200)
- * is list slot 0 at home first, the Serie A club as in 2004. Its winner gets code 1 in the English handler: a club of
- * this division goes up (status 0 at 0x576d9e), and then the upper club goes down (season_playoffs_upper_tie_won). A
- * tie that is not held (no time, no club) moves nobody: the direct places alone move. Only with the league sizes on
- * (the tie's condition in season_playoffs.c): Serie A grows from 18 to 20 that season.
- *
- * The rule of level points (a row's level_points, Serie B from 2015/16): at the draw of a two-leg final or play-out,
- * when its two clubs ended level on points, the round's deciding flags (+0x0f, which 0x51a6b3 ORs into the second leg
- * when it is made, 0x521d76) become extra time and penalties with no away goals (season_ladder_points_decide).
- *
- * The base game and RECOMP_SEASON_CODE=off: season_playoffs_on is 0, so no division is marked and every wrap passes to
- * the original. */
+ * the research notes). */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -226,30 +135,23 @@ int season_ladder_rules(uint32_t obj)
     const char *file = season_change_file(obj);
     const SeasonLadder *l = ladder_now(obj);
     int direct = l ? l->first_place - 1 : 0;
-    /* A ladder: the division above relegates the direct places and one more. One tie with the division above: the
-     * tie's rows and the league sizes (season_playoffs_upper_tie_shape). */
-    /* X19: J1 of 2023 sends 1 down and takes 3 up, as it grows from 18 to 20 clubs (season_places_jap_grows, the same
-     * exception as the play-off of four in season_playoffs_rules; the size step moves each club on its own). */
+    /* A ladder: the division above relegates the direct places and one more. */
+    /* X19. */
     int fits = l && (l->upper_tie ? season_playoffs_upper_tie_shape(obj) :
                      season_playoffs_balanced(obj, direct) ||
                          (!strcmp(file, "jap_j2") && season_changing_rules() &&
                           season_places_jap_grows(season_playoffs_season_now(obj, file), direct)));
     if (rt_unwinding) return 0;
     if (!fits) {
-        /* At a new game the constructors run before the object table is filled, so no division above is found;
-         * the new_game pass of season_sizes.c runs the rules again. */
+        /* At a new game the constructors run before the object table is filled, so no division above is found; the
+         * new_game pass of season_sizes.c runs the rules again. */
         if (l && !season_change_is_creating())
             fprintf(stderr, l->upper_tie ? "recomp: ladder: %s %d: no tie with the division above (its rows or the "
                                            "league sizes), place %d stays\n"
                                          : "recomp: ladder: %s %d: the division above does not relegate %d, no ladder\n",
                     file, (int16_t)rd16(g_mem, obj + COMP_YEAR), direct + 1);
         /* A plain league after a season of a ladder and a play-out (the row of the season before; with changing rules
-         * off the row stays): its two stages go. The row decides, not the count: other leagues of this class test hold
-         * two stages of their own. ArgPrm (vtable 0x967324: +0x28 0x5a8f60, +0x44 0x686940) has the Clausura and the
-         * aggregate table (+0x2c 2 at 0x4042c1, +0x30 1 at 0x405c24 in create_stages 0x405950). With +0x30 -1 its
-         * add_result 0x405c50, which gives each result to the aggregate table too (match +0x42 1 at 0x405c7a), stops on
-         * the box of league.cpp 3214 (1 past +0x30: 0x685ddb..0x685de3; open item 309). No plain league has a row with a
-         * play-out yet. */
+         * off the row stays): its two stages go. */
         const SeasonLadder *before = !season_changing_rules() ? l :
                                      season_ladder_find(file, season_playoffs_season_now(obj, file) - 1);
         if (cls == 1 && !season_change_is_creating() && before && before->playout_direct > 0 &&
@@ -268,10 +170,8 @@ int season_ladder_rules(uint32_t obj)
     }
     int stages = l->playout_direct > 0 ? 2 : 1;
     uint32_t arr = rd32(g_mem, obj + COMP_STAGES);
-    /* An array holds at least +0x2c slots: the load allocates +0x2c x 4 (0x688e4b), EngFirst's constructor 4 with +0x2c
-     * 1 (0x5716ed..0x5716fe), and this code `stages` x 4. A new array only when that is too few (or there is none). The
-     * old one stays: EngFirst::start_new_season deleted its stages already (0x572e76..0x572e8c), and a free here could
-     * free a block that the class frees too. The second run at a new game (sizes_new_game) reuses the first's. */
+    /* An array holds at least +0x2c slots: the load allocates +0x2c x 4 (0x688e4b), EngFirst's constructor 4 with
+     * +0x2c 1 (0x5716ed..0x5716fe), and this code `stages` x 4. */
     if (!readable(arr) || (int32_t)rd32(g_mem, obj + COMP_STAGE_COUNT) < stages) {
         arr = game_malloc(4u * (uint32_t)stages);
         if (!arr) return 0;
@@ -286,12 +186,7 @@ int season_ladder_rules(uint32_t obj)
         g_mem[obj + DOWN_PLAYOFF] = 2;
         g_mem[obj + DOWN] = (uint8_t)l->playout_direct;
     }
-    /* ItaSerB holds its season open for its tie-break check: start_new_season sets +0x4c (0x6469c1), set_up_rules sets
-     * +0xe6 (0x6468a4, 0x646940), and only the check clears them, with stage count 0 (0x6470d5, 0x6470fb,
-     * 0x64717f..0x647185). The ladder's stage count skips the check, so the season closes as a plain league's does
-     * (League::update_for_date 0x6849e8 needs +0x4c 0; with +0xe6 set the close shows an error box, 0x684a1e). With
-     * +0xe6 0 the check does not run either when no stage is built (stage count 0 again, 0x6470e6). As CroA2a in
-     * season_playoffs.c. */
+    /* ItaSerB holds its season open for its tie-break check. */
     if (cls == 3) {
         wr32(g_mem, obj + COMP_CLOSED, 0);
         wr32(g_mem, obj + COMP_TIE_CHECK, 0);
@@ -398,11 +293,7 @@ static void write_round(uint32_t t, uint32_t eng, int r, int id, int clubs, int 
     if (fixed) g_mem[t + 0x0b] &= (uint8_t)~0x09u;
 }
 
-/* The days of a stage: the first draw on day 1 and the first match on day 3 after the table, each later round drawn the
- * day after the last match before it and played 3 days after that draw; a second leg season_ladder_leg_gap days after
- * the first (`gap`, EngFirst's, or the row's final_gap for a two-leg final). Gives the day of the last match. With
- * table, writes the dates and the gap of each round of two legs (+0x22, the days from the first leg to the second:
- * Cup::create_tie_fixtures dates the second leg so, 0x51d13c..0x51d175). */
+/* The days of a stage. */
 static int stage_days(uint32_t table, const SeasonLadderPlan *p, const SeasonLadder *l, int gap, uint32_t year)
 {
     int last = 0;
@@ -502,8 +393,7 @@ static uint32_t make_tie(uint32_t obj, const SeasonLadder *l, uint32_t upper_clu
     return stage;
 }
 
-/* Builds the stages of a marked league on the day its table is complete. The caller is advance_stage: a plain league
- * comes with +0x30 -1, EngFirst and ItaSerB with +0x30 0 (their advance_stage moved it, 0x57306b, 0x646b20). */
+/* Builds the stages of a marked league on the day its table is complete. */
 static void build(uint32_t obj)
 {
     const SeasonLadder *l = ladder_now(obj);
@@ -663,8 +553,8 @@ RT_WRAP(00646bb0, ladder_ita_ser_b)
     o_00646bb0();
 }
 
-/* ItaSerB +0x44 0x646e70 (club, code, stage, &status, fixture, arg) ret 0x18: a stage result of a ladder season goes to
- * the English handler (below); the league's own results (stage 0xff) stay with the class. */
+/* ItaSerB +0x44 0x646e70 (club, code, stage, &status, fixture, arg) ret 0x18: a stage result of a ladder season goes
+ * to the English handler (below); the league's own results (stage 0xff) stay with the class. */
 void o_00646e70(void);
 RT_WRAP(00646e70, ladder_ita_ser_b_result)
 {
@@ -678,8 +568,7 @@ RT_WRAP(00646e70, ladder_ita_ser_b_result)
 /* ---- Results ---- */
 
 /* 1 when the stage of id `stage` (its slot) is the play-out: the last stage, of one round, both of whose clubs (list
- * slots 0 and 1) hold the two places above the direct relegation places. A ladder can reach those places only when
- * build gave no play-out (its rows test). */
+ * slots 0 and 1) hold the two places above the direct relegation places. */
 static int playout_stage(uint32_t obj, int stage)
 {
     const SeasonLadder *l = ladder_now(obj);
@@ -709,10 +598,7 @@ static int tie_stage(uint32_t obj, int stage)
     return !place_of(obj, rd32(g_mem, list)) || !place_of(obj, rd32(g_mem, list + 6));
 }
 
-/* EngFirst +0x44 0x576c50 (club, code, stage, &status, fixture, arg) ret 0x18, also the handler of the ladder of a plain
- * league and of ItaSerB: a stage result (stage not 0xff) of a club of the play-out's two places is a play-out result.
- * Code 1 is the winner of the last round, 0 the loser of the final and 2 a loser before it (0x576d23..0x576d52). The
- * loser's row gets status 3: it goes down. */
+/* EngFirst +0x44 0x576c50. */
 void o_00576c50(void);
 RT_WRAP(00576c50, ladder_result)
 {
@@ -733,8 +619,8 @@ RT_WRAP(00576c50, ladder_result)
             return;
         }
     }
-    /* The tie with the division above: a winner of this division goes up (the English handler gives its row status 0),
-     * and the club of the division above goes down. */
+    /* The tie with the division above: a winner of this division goes up (the English handler gives its row status
+     * 0), and the club of the division above goes down. */
     if (stage != 0xff && season_ladder_marked(obj) && tie_stage(obj, stage)) {
         if (code == 1) {
             int place = place_of(obj, club);
@@ -798,8 +684,8 @@ int season_ladder_draw_round(uint32_t cup, int round)
         side_get(tie, 1, list, league, &s[2 * t + 1]);
         if (!s[2 * t].place || !s[2 * t + 1].place) return 1;     /* a winner to come */
     }
-    /* Seed order: the new clubs by place, then the winners by the tie they won (a fixed bracket); with re-seeding every
-     * club by its place (the Championship's semi-finals: the 3rd v the lowest place left). */
+    /* Seed order: the new clubs by place, then the winners by the tie they won (a fixed bracket); with re-seeding
+     * every club by its place (the Championship's semi-finals: the 3rd v the lowest place left). */
     int m = 0;
     for (int pass = 0; pass < 2; pass++)
         for (int want = 0; want < 64; want++)
@@ -834,11 +720,7 @@ int season_ladder_draw_round(uint32_t cup, int round)
                         season_change_file(league), (int16_t)rd16(g_mem, league + COMP_YEAR),
                         playout ? "play-out" : "final");
         }
-        /* The higher place through after one match: list byte +4 below the other side's (0x51cdb6..0x51cdc1). Over two
-         * legs too (+0x0f 0x800): apply_round_rules 0x521d60 compares the same bytes when it ORs +0x0f into the second
-         * leg. It keeps 0x800 (the second leg's home side through) only when that side's byte is the lower one
-         * (0x521ddf), and with equal bytes (Cup_Stage::Cup_Stage 0x522e00 leaves them 0 here, 0x522fe3) it takes 0x800
-         * out and puts penalties 0x1 in (0x521deb..0x521df1). */
+        /* The higher place through after one match: list byte +4 below the other side's (0x51cdb6..0x51cdc1). */
         if (one_high || (legs == 2 && (rd16(g_mem, rt + 0x0f) & FLAG_HOME_THROUGH))) {
             g_mem[list + 6u * (uint32_t)better.slot + 4] = (uint8_t)better.place;
             g_mem[list + 6u * (uint32_t)worse.slot + 4] = (uint8_t)worse.place;
@@ -890,11 +772,7 @@ int season_ladder_tie_result(uint32_t f)
     return 1;
 }
 
-/* A fixture (0x5aa680's argument, the struct that Cup::create_tie_fixtures 0x51cb90 fills: the competition record +0x14
- * from the Cup's +4 at 0x51ccaa, the round index +0x34 from the round's +0x09 at 0x51cd08, the match flags +0x38 at
- * 0x51cd28) of a one-match round whose flags hold 0x800 | 0x2 (write_round, LADDER_ET_HIGHER): the fixture holds only
- * 0x800 or 0x1000 (0x51cdce), and gets the extra time 0x2 back. The match engine plays extra time on 0x2 (0x6bd930),
- * and the tie code then sends the side of 0x800 or 0x1000 through on a level score (0x51c10f..0x51c174, 0x51c323). */
+/* A fixture. */
 void season_ladder_fixture(uint32_t f)
 {
     if (!season_playoffs_on() || !readable(f)) return;

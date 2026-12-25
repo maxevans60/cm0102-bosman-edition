@@ -1,23 +1,4 @@
-/* A competitions menu of 27 rows at most for a nation (O259, guard B6, the day screen check of 27 October 2026).
- *
- * Area::layout 0x403350 stops with "Area..cpp 507" for an area of more than 30 rows (+0xbac, 0x4033ec..0x403451).
- * The Competitions menu of the side bar (Nations A-J and K-Z, one sub menu for each nation) is built by the function
- * that calls ScreenManager::add_menu_area 0x415600 and add_menu_item 0x415640 at 0x75f836..0x75f977: one item for
- * each competition of the nation (link type 2000, 0x75f883), then a separator (0x761260) and the Awards item (link
- * 2004, 0x75f8de). The menu of Brazil has 29 competitions since slice 20e (Serie A, B and C, the 24 state
- * championships and the two cups), so with the separator and Awards it wants 31 rows. The original's Brazil has 17
- * competitions, and no other nation of the original has more. (Found with a test log of add_menu_item on the areas
- * 16 and 26, the two menus of the guard line, which came from the first draw after each start or load: the area
- * create call 0x415638, rect 0, then the 31 items.)
- *
- * A menu also has to fit the screen: a row is 21 pixels (the 31 rows of Brazil gave a rect of 193 x 651 pixels, more
- * than the 600 of the classic screen, and the first hover over Brazil with the clamp of 30 rows stopped with the box
- * "Area..cpp 838"). So in a season game the 25th competition item of a menu opens a sub menu "More" (an item with a
- * child area, as the nation items have), and the competitions after it go into that area. The menu then has 24
- * competitions, More, the separator and Awards: 27 rows (567 pixels) at most for a nation menu. The sub menu has the
- * rest. A continent entry (World Cup, International and the like) can add a second separator, Awards and one more
- * item, so its menu can reach 28 to 30 rows with More (today the International menu has 9 items). Menus with fewer
- * competitions, and the base game, are not touched. */
+/* A competitions menu of 27 rows at most for a nation (O259, guard B6, the day screen check of 27 October 2026). */
 #include "win.h"
 #include "season.h"
 #include "season_comps.h"
@@ -72,8 +53,8 @@ RT_WRAP(00415600, menu_rows_area)
     }
 }
 
-/* The area that takes the next competition item of `area`: the area itself while it has room, else its sub menu
- * More (made at the first overflow), else the sub menu of that. */
+/* The area that takes the next competition item of `area`: the area itself while it has room, else its sub menu More
+ * (made at the first overflow), else the sub menu of that. */
 static uint32_t area_for_next(uint32_t area)
 {
     for (int guard = 0; guard < 8 && !rt_unwinding; guard++) {
@@ -119,11 +100,7 @@ RT_WRAP(00415640, menu_rows_item)
 
 /* The arrow menu of a competition screen and its history screen (issue 163). comp_screens_add_related_comps_menu
  * 0x49d070 lists the objects of one league table entry, and asks key_nation_index_of_comp 0x669470 which (0x49d10d).
- * That function knows the world club competitions by the key ids of the Intercontinental Cup and the Club World
- * Championship (0x669570, 0x66957a: entry 2). Any other record with no nation and no continent runs through its loop
- * and gets the fallback entry 3, Europe (0x6695ac). The FIFA Intercontinental Cup is such a record, made for entry 2
- * (season_club_cups.c), so its menu listed the UEFA competitions. For this one call the menu takes the entry that
- * holds the competition. The other callers of 0x669470 keep its answer. */
+ * */
 #define MENU_ENTRY_RET 0x49d112u
 #define ENTRIES 0xb63d60u               /* league table entries, 0x48 bytes */
 #define ENTRY_SIZE 0x48u

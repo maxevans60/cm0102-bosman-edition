@@ -1,69 +1,4 @@
-/* The UEFA places of each club from the access list by association rank (0.6.0 slice 23, Q369: from 2009/10;
- * season_uefa.h). Evidence: docs/research/2026-10-18-uefa-2009-2020.md.
- *
- * The original. Uefa_Seeding::update_season 0x9035a0 (thiscall, this at [0xde1f58]) runs once a year, at the
- * first of the three UEFA cups that makes or starts its season (their constructors 0x583881, 0x63304d,
- * 0x902377 and start_new_season 0x584e56, 0x6339df, 0x902fac; this+0x439 holds the year). It sorts the nations
- * by coefficient (roll_coefficients 0x903b50: the 0x12-byte entries at this+0, count this+0x438, entry index =
- * rank, 0 the top), makes a 12-byte record of each European club (collect_european_clubs 0x904040, club +0x1db
- * set to -1, sorted by nation, division and league position, 0x905ce0), then gives the places with three
- * functions, each thiscall (records, short count) ret 8 with one caller: assign_champions_league_places
- * 0x904210 (0x90375d), assign_uefa_cup_places 0x904580 (0x90376a) and assign_intertoto_places 0x904e30
- * (0x903777). They write club +0x1db (the record id of the cup: [0x9cf6e8], [0x9cf6f0], [0x9cf6f8]) and +0x1df
- * (the entry code) and count each club in entry +0x11 (the coefficient divisor, 0x903c00). Their places come
- * from rank brackets in the code, not from entry +0xc and +0xd. Those two are read only by get_nation_places
- * 0x905c60 (the league table marks 0x6853f5, the Serie A play-offs 0x641af7, the board 0x6a3a32).
- *
- * This file. In a season of the access list (season_uefa_access_places gives places for the row of the season),
- * the wrap of 0x904210 gives every Champions League and Europa League place, and the wraps of 0x904580 and
- * 0x904e30 give none (the Intertoto Cup is not held: no club gets its id, and the English volunteer list at
- * this+0x43b is freed as 0x904fc0..0x904fe1 does). Other seasons, the base game and RECOMP_SEASON_CODE=off call
- * the original's functions.
- *
- * The places, in this order:
- *   1. the Champions League places of each nation by league position (the p-th club of its records,
- *      0x9050d0 with skip placed 0, as 0x904465), with the entry round of the access list.
- *   2. the Champions League title holder (the history winner of the cup, 0x4afd80 as 0x9042e3) in the group
- *      stage, when it has no place yet. Else its place is free (the cascade moves a club up into it).
- *   3. the Europa League title holder: from 2015/16 a Champions League place ("X" rows), before a Europa League
- *      group place ("H" rows), when it has no place yet.
- *   4. the Europa League places of each nation: the first the domestic cup winner (the cup of the league
- *      table entry, 0xb63d7e, as 0x9047e2: the winner, else the runner-up; from 2015/16 the best league club with
- *      no place, cup_runner_up), the last the league cup winner for the
- *      nations of the "L" rows (0xb63d82, as 0x904ad8), the others the first club with no place (0x9050d0 with
- *      skip placed 1).
- *   5. the fair play places (to 2015/16): three nations at random (0x90cfc0, as 0x904670) get one Europa League
- *      place more.
- *   6. the cascade: the number of new clubs of each entry round must be the number the round sizes of the row
- *      give (season_uefa_new_clubs). From the group stage down, a round with too many clubs moves its
- *      lowest-ranked club down one round of its path, and a round with too few takes the best-ranked club of
- *      the rounds below in its path (the group stage first from the Champions Path: the access lists give the
- *      free place to the best-ranked champion). The lowest round gives up its extra clubs.
- *      Open item 94: the Champions League's cascade runs out of this order, right after the association limit
- *      (open item 70, below) and before step 4, so a club that loses its place at the bottom of a path can take a
- *      Europa League place in step 4.
- *      Open item 94 (Max, 3 November 2026: do what UEFA does; UEFA Champions League regulations 2026/27, Art. 3.04
- *      to 3.07 and 4.05): a gap that reaches the bottom of its path stays empty, and the round has fewer clubs. No
- *      club of another association comes in. The Europa League from 2021/22 first moves up the cup winner of the
- *      best-ranked association with no Europa League place (el_cup_filler). The access lists from 2024/25 have 55
- *      ranks and the original data 52 UEFA nations, so a 2025 start of that data has free places in the first
- *      qualifying rounds: up to 0.6.2 item 94c they went to the best-ranked nations. Then balance(): a round whose
- *      path holds an odd number of clubs gives its best-ranked new club a bye to the next round, and a group stage
- *      short of clubs takes the best-ranked new club of the round below, until the cup code can make the rounds.
- *      The other two cups take the real number of Champions League losers (season_uefa_qual.c, actual_drops).
- *   Open item 70: after step 3 and the European Performance Spots, a nation with more Champions League places
- *      than the association limit of the season (season_uefa_cl_cap) loses the place of its last club in league
- *      order that is not a title holder. That club takes a Europa League place in step 4. The nation's entry +0xc
- *      loses the place, so the league table marks one Champions League place less.
- *   Slice 24, part b (2021/22 on): after step 4 the Conference League places of each nation ("k" rows): the
- *      first the cup winner when the nation has no Europa League place, the last the league cup winner for the
- *      nations of the "M" rows, the others the first club with no place. The Conference League title holder
- *      gets a Europa League group place ("Y" rows, 2022/23 on) or a Conference League place ("K" rows) when it
- *      has no place yet. Step 6 runs for the Conference League too, on one path. These places come only when the
- *      game has the Conference League record (season_uefa_ecl_id), and its id is the club's +0x1db.
- * Each club gets +0x1db and the entry code of season_uefa.h (SEASON_UEFA_CL_*, SEASON_UEFA_EL_*,
- * SEASON_UEFA_ECL_*), and its nation entry +0x11 one more. Entry +0xc and +0xd get the nation's league places of the list (the table
- * marks), +0xe 0. */
+/* The UEFA places of each club from the access list by association rank. */
 #include "win.h"
 #include "season_english.h"
 #include "season.h"
@@ -82,8 +17,8 @@
 #define LEAGUE_TABLE 0xb63d60u          /* league table entries, 0x48 bytes: +0 nation, +0x1e cup, +0x22 league cup */
 #define LEAGUE_ENGLAND 0xb64150u        /* the England entry's nation (key_nation_build_table 0x667150) */
 #define LEAGUE_FRANCE 0xb641e0u
-/* The club table and its count, as collect_european_clubs 0x904040 walks them (count [0xae235c] at 0x9040df,
- * table [0xae23b4] at 0x9040e5, 0x245 bytes a club at 0x9041b9). */
+/* The club table and its count, as collect_european_clubs 0x904040 walks them (count [0xae235c] at 0x9040df, table
+ * [0xae23b4] at 0x9040e5, 0x245 bytes a club at 0x9041b9). */
 #define CLUBS 0xae23b4u
 #define CLUB_COUNT 0xae235cu
 #define CLUB_SIZE 0x245u
@@ -163,11 +98,7 @@ static int cl_clubs_of(uint32_t nation)
     return n;
 }
 
-/* Open item 70: the association limit of season s (season_uefa_cl_cap). A nation over it loses the Champions
- * League place of its last club in league order that is not a title holder, as Tottenham Hotspur's place went to
- * the title holder Chelsea in 2012/13. That club then takes the nation's first free Europa League place in step
- * 4, which gives the clubs with no place in league order. The nation's entry +0xc (its Champions League places in
- * the league table marks, get_nation_places 0x905c60) loses one place too. */
+/* Open item 70: the association limit of season s (season_uefa_cl_cap). */
 static int rank_of_nation(uint32_t self, int entries, uint32_t nation);
 
 static void keep_limit(uint32_t self, int entries, int s)
@@ -229,8 +160,7 @@ static uint32_t cup_club(uint32_t nation, uint32_t off, int k)
 
 uint32_t season_uefa_cup_winner(uint32_t nation) { return cup_club(nation, 0x1e, 0); }
 
-/* 1 when the final of the nation's cup is played: Cup +0xb1 (Cup::check_complete 0x521e00). 1 when the game has no such
- * cup. The object of a record is g_comp_object_table [0xadadfc] at the record's index in the table [0xae23d0]. */
+/* 1 when the final of the nation's cup is played. */
 int season_uefa_cup_final_played(uint32_t nation)
 {
     uint32_t a[1] = {nation};
@@ -243,12 +173,7 @@ int season_uefa_cup_final_played(uint32_t nation)
     return !readable(obj) || g_mem[obj + 0xb1u] != 0;
 }
 
-/* The club that takes the cup place when the cup winner has a place already (0.6.2 open item 222). The original
- * gives it to the cup runner-up (0x9047e2). From 2015/16 UEFA gives it to the best league club with no place:
- * "the highest-ranked club in their domestic league not already qualified for the UEFA Europa League will
- * qualify ... national cup runners-up no longer qualify" (UEFA, "New approach broadens Europa League appeal", 2013,
- * https://www.uefa.com/uefaeuropaleague/news/0257-0def7f60e195-fd6dc0500321-1000--new-approach-broadens-europa-league-appeal).
- * 0 then: the caller picks the first league club with no place (0x9050d0). */
+/* The club that takes the cup place when the cup winner has a place already (0.6.2 open item 222). */
 #define CUP_RUNNER_UP_LAST 2014
 static uint32_t cup_runner_up(uint32_t nation, int season)
 {
@@ -266,15 +191,7 @@ static int rank_of_nation(uint32_t self, int entries, uint32_t nation)
 
 int season_uefa_cup_runner_up_takes(int season) { return season <= CUP_RUNNER_UP_LAST; }
 
-/* This season's final of the nation's cup: 1 and its winner and runner-up (fates 1 and 2 at +5 of their entries in the
- * final stage's list +0xa7, 6 bytes an entry, count +0x3e; the fates that Cup_Stage's slot 12 0x519a90 reads at
- * 0x519aca..0x519af2) once the final stage is complete (+0xb1, Cup::check_complete 0x521e00); 0 before; -1 when the
- * game has no such cup. A cup of the League kind (HolCup, vtable 0x96b7b8, check_complete 0x689ad0) holds its rounds
- * as Cup_Stages in its stage array (+0xc), the last made at +0x30; its slot 12 0x5f3f00 hands on to a stage of that
- * array. The history row that cup_club reads (0x4afd80) gets this season's winner only when the next edition starts: in
- * May 2026 of a 2025 start it still gave the winner of 2024/25 (run-logs/0.7.4-s03/f3-old-seeding-step/2025/stderr.txt,
- * the "cup place" of the draw against the cup winner at the seeding). The object of a record is g_comp_object_table
- * [0xadadfc] at the record's id (record +0, below the slot count [0xadadf8]). */
+/* This season's final of the nation's cup. */
 #define CUP_STAGE_VTABLE 0x00969468u
 #define CUP_WINNER_SLOT 0x00519a90u
 int season_uefa_cup_final_clubs(uint32_t nation, uint32_t *winner, uint32_t *runner_up)
@@ -312,11 +229,7 @@ static int nation_suspended(const SeasonUefa *r, uint32_t nation);
 static int count_tokens(const char *s);
 #define SEEDING 0x00de1f58u             /* the Uefa_Seeding object (this of 0x9035a0) */
 
-/* A nation's total after the next roll_coefficients 0x903b50: it moves the six season values of each nation record
- * down one (+0xe8..+0x108 to +0xe0..+0x100, 0x903b88..0x903bee), writes the season that ended to +0x108 and sums
- * +0xe0..+0x100 as a float into entry +8 (0x903c38..0x903c58), so the new total is the sum of the old +0xe8..+0x108. The
- * game year 2001 has no move (0x903b6f). Then qsort 0x945333 sorts the entries by that total, the best first
- * (0x905cb0). */
+/* A nation's total after the next roll_coefficients 0x903b50. */
 static float total_after_roll(uint32_t rec)
 {
     double v[6];
@@ -324,14 +237,7 @@ static float total_after_roll(uint32_t rec)
     return (float)((((v[5] + v[4]) + v[3]) + v[2]) + v[1]);
 }
 
-/* The league places of a nation in the next seeding, before it runs. The next seeding is that of the game year, or of
- * the year after when this year's has run (this+0x439). The rank is the one that the seeding's roll will give
- * (total_after_roll; on a tie the nation ranks above the others). The places are those that assign_all gives by league
- * position: the Champions League, Europa League and Conference League places of the access list, less the domestic
- * cup's place (the first Europa League place, or the first Conference League place with none) and the league cup's
- * (England and France). The European Performance Spots, the fair play places and the title holders are not counted.
- * -1 when the next seeding has no access list (the original's places) or the nation is not ranked; *season gets the
- * seeding season. */
+/* The league places of a nation in the next seeding, before it runs. */
 int season_uefa_league_places(uint32_t nation, int *season)
 {
     int cl, el, ecl, r = season_uefa_league_split(nation, season, &cl, &el, &ecl);
@@ -378,9 +284,8 @@ int season_uefa_league_split(uint32_t nation, int *season, int *cl, int *el, int
     return 1;
 }
 
-/* Slice 24 (Q293, Q365): 1 when the nation (a nation record) is suspended in row r: its clubs get no place,
- * the title holders included, and no filler comes from it. The nation's record id is in the key global of the
- * nations table (season_nation.h), as season_kind_nation.c reads it. */
+/* Slice 24: 1 when the nation (a nation record) is suspended in row r: its clubs get no place, the title
+ * holders included, and no filler comes from it. */
 static int nation_suspended(const SeasonUefa *r, uint32_t nation)
 {
     if (!r || !r->suspended || !*r->suspended || !readable(nation)) return 0;
@@ -497,14 +402,7 @@ static const char *comp_name(char comp)
     return comp == 'c' ? "Champions League" : comp == 'e' ? "Europa League" : "Conference League";
 }
 
-/* Slice 24: the filler of a Europa League gap from 2021/22. The access list then gives Europa League places only
- * to the best-ranked associations (ranks 16 and below have places "", their clubs go to the Conference League).
- * A vacancy (the title holder places, a suspended nation) moves the best-ranked cup winners up one round, and the
- * gap at the bottom goes to the cup winner of the best-ranked association with no Europa League place (the notes
- * of the access list rows: in 2021/22 Cyprus, rank 16; in 2022/23 Serbia and Czech Republic, 16 and 17). The cup
- * winner as in step 4 (0x9047e2: the winner, else the runner-up to 2014/15, cup_runner_up), else the first club
- * with no place. Returns 0
- * in a season where every rank has places (to 2020/21): the gap then stays empty (open item 94). */
+/* Slice 24: the filler of a Europa League gap from 2021/22. */
 static uint32_t el_cup_filler(uint32_t self, uint32_t records, int count, int entries, int *rank)
 {
     const SeasonUefa *r = cascade_row;
@@ -555,10 +453,9 @@ static void cascade(char comp, const int *p, int n, const int *target, uint32_t 
                 placed[best].code = code;
                 continue;
             }
-            /* No club below (open item 94, UEFA Champions League regulations 2026/27, Art. 3.04 to 3.07 and 4.05): the
-             * vacancy has moved up its path to the bottom, and no club of another association comes in. The round
-             * has fewer clubs; balance() then keeps its rounds even. The Europa League from 2021/22 moves up the
-             * cup winner of the best-ranked association with no Europa League place (el_cup_filler). */
+            /* No club below (open item 94, UEFA Champions League regulations 2026/27, Art. 3.04 to 3.07 and 4.05):
+             * the vacancy has moved up its path to the bottom, and no club of another association comes
+             * in. */
             uint32_t club = 0;
             int rank = 0;
             if (comp == 'e') club = el_cup_filler(self, records, count, entries, &rank);
@@ -599,13 +496,7 @@ static int best_of_code(char comp, int code)
     return best;
 }
 
-/* Open item 94: the rounds of comp after free places stayed empty. The cup code plays a path only with an even
- * number of clubs in each round (season_uefa_qual.c, make_layout), and the group stage takes the clubs of the row.
- * As UEFA's rebalanced access lists do (the vacancy of a round goes to the best-ranked club of the round below,
- * Art. 3.05), the best-ranked new club of a round whose path is odd enters one round later (a bye), and a group
- * stage short of clubs takes the best-ranked new club of the nearest round below it in its path (the Champions
- * Path first). Repeated from the lowest round until the layout is made; a club only moves up, so it ends. The
- * Europa League and Conference League come after the Champions League: their rounds take its losers. */
+/* Open item 94: the rounds of comp after free places stayed empty. */
 static void balance(char comp)
 {
     const SeasonUefa *r = cascade_row;
@@ -656,17 +547,7 @@ static void balance(char comp)
 
 /* ---- The wraps ---- */
 
-/* 0.6.2 open item 100. UefaSeeding::collect_european_clubs 0x904040 sorts the European clubs and, when the year of
- * the seeding (+0x439) is 2001, calls apply_euro_cfg_order 0x9059e0 (0x9041ec..0x9041fc), which moves the clubs
- * that Data/euro.cfg lists to the front of their nation's block in file order, so they take the nation's places.
- * The year site of seasons.py made that the start year, so every start read euro.cfg in its first season. The
- * season zips up to 0.6.1 held no euro.cfg of their database (September 2005 and the others), and the file data
- * set swap (files.c) then gave the game's own Data/euro.cfg: the 2001/02 entrants. So a 2005/06 start
- * put Leeds United, fourth in that file and in the second tier in 2005/06, into the Champions League. euro.cfg
- * belongs to its data: a database's own file to the database's season (the start year), the game's own file to
- * 2001/02. Otherwise the seeding year never matches, and the clubs keep the order of 0x905ce0: division, then
- * last league place, then reputation. The season zips now carry the database's own euro.cfg (make_season_zips.py,
- * seasons_db.c unpack_zip); this test covers a folder unpacked from an older zip. */
+/* 0.6.2 open item 100. */
 uint32_t rt_euro_cfg_year(void)
 {
     if (!season_code_on() || rt_season_year == SEASON_FIRST_YEAR || win_data_set_has("euro.cfg"))
@@ -674,19 +555,7 @@ uint32_t rt_euro_cfg_year(void)
     return 0;
 }
 
-/* 0.6.2 open item 222 (GitHub issue 94). apply_euro_cfg_order 0x9059e0 finds the nation of a "*<nation>" line of
- * euro.cfg by strstr 0x945a60 (line, nation name 0x5453f0, the long name +4) for each nation of the seeding
- * (this+4 + 0x12 i, count this+0x438), call 0x905a74, return 0x905a79; no match skips the nation's block
- * (0x905a8c), so its clubs keep the order of 0x905ce0 (division, last league place, reputation). A database's
- * euro.cfg names a nation as its own nation.dat does ("*Turkey", "*Czech Republic", "*FYR of Macedonia",
- * "*Yugoslavia" in the databases of test-fixtures), but a season game renames the nations of its start season
- * before the first seeding (season_intl.c nations_rename at season_intl_at_create: Turkey is T\xfcrkiye from 2022,
- * Czech Republic is Czechia from 2016). So in a 2025/26 start Turkey's block found no nation, and Basaksehir and
- * Sivasspor took Galatasaray's and Fenerbahce's places. The line also matches the nation when the game renamed it
- * from the line's name, as the data it came with named it. A database that has its own record of the later name
- * (Serbia beside a dead Yugoslavia, 0.6.2 item 200) keeps the original's match: no nation was renamed there. The
- * match stays whole-name after "*" (the original's strstr also takes a longer line; no euro.cfg of the 49
- * databases of test-fixtures has one). */
+/* 0.6.2 open item 222. */
 void o_00945a60(void);
 
 RT_WRAP(00945a60, euro_cfg_nation)
@@ -745,9 +614,9 @@ static void assign_all(uint32_t self, uint32_t records, int count, const SeasonU
         if (x) add_holder(el_holder, 'c', token_code('c', x, 0), rank, 0);
         else if (hh) add_holder(el_holder, 'e', token_code('e', hh, 0), rank, 0);
     }
-    /* Slice 24: the Conference League title holder (the history winner of its record), before the league places
-     * as the other holders: a Europa League group place from 2022/23 ("Y" rows) or a Conference League place
-     * ("K"). With a place already (a Champions League place) it keeps that one. */
+    /* Slice 24: the Conference League title holder (the history winner of its record), before the league places as
+     * the other holders: a Europa League group place from 2022/23 ("Y" rows) or a Conference League place ("K").
+     * */
     ecl_id = r->ecl_round_count > 0 ? season_uefa_ecl_id() : -1;
     uint32_t ecl_holder = ecl_id >= 0 && !rt_unwinding ? history_club_of(ecl_id, 0) : 0;
     const char *y = season_uefa_access_rule(s, 'Y'), *kk = season_uefa_access_rule(s, 'K');
@@ -758,15 +627,7 @@ static void assign_all(uint32_t self, uint32_t records, int count, const SeasonU
         fprintf(stderr, "recomp: uefa: Conference League holder %.50s: %s\n", win_str(ecl_holder + 4),
                 had ? "has a place already" : y ? "a Europa League place" : "a Conference League place");
     }
-    /* Slice 25 (Q540, 2024/25 on): the European Performance Spots. The two nations with the best season
-     * coefficient of the season before (nation record +0x108, a double: roll_coefficients 0x903b50 writes the
-     * points of that season divided by the clubs entered there, before these places) each get one more league
-     * phase place, for their best-placed club with no place yet. At a new game the shift does not run (the year
-     * test at 0x903b6f takes the start year, tools/recomp/seasons.py), so +0x108 is the database's value of the
-     * season before. Every known database gets the real value there at the load (season_coeffs.h, open item 106).
-     * A database that holds 0 there for every nation (a Custom database) falls back to +0x100. It comes after the
-     * title holders and before the Europa League places, so the clubs below move down one place (CL regulations
-     * 2024/25, Art. 3.07 and 3.08). */
+    /* Slice 25: the European Performance Spots. */
     if (r->cl_league && !rt_unwinding) {
         int best[2] = {-1, -1};
         double val[2] = {0, 0};
@@ -913,9 +774,7 @@ static void assign_all(uint32_t self, uint32_t records, int count, const SeasonU
         }
     fprintf(stderr, "recomp: uefa: England %d/%02d: %d Champions League places, %d in the group stage, %d Europa "
             "League places\n", s, (s + 1) % 100, en_cl, en_g, en_el);
-    /* For the tests (open item 94), when a free place stayed empty: each nation's Champions League clubs, its
-     * places in the list and its places from outside the list (title holders and European Performance Spots: the
-     * group stage places added before the association limit). */
+    /* For the tests. */
     for (int e = 0; kept_empty && e < entries; e++) {
         uint32_t nation = rd32(g_mem, self + 0x12u * (uint32_t)e + 4);
         int clubs = cl_clubs_of(nation), extra = 0;
@@ -945,34 +804,14 @@ RT_WRAP(00904210, uefa_assign_cl)
     if (!rt_unwinding) rt_ret_stdcall(0, 2);
 }
 
-/* The losing semi-finalists of each nation's domestic cup (record_cup_semi_final_losers 0x905790): 50 entries of
- * 12 bytes at this+0x440, the cup's record id at +0, the two clubs' indexes at +4 and +8. */
+/* The losing semi-finalists of each nation's domestic cup (record_cup_semi_final_losers 0x905790): 50 entries of 12
+ * bytes at this+0x440, the cup's record id at +0, the two clubs' indexes at +4 and +8. */
 #define SEMI_LOSERS 0x440u
 #define SEMI_ENTRIES 50
 #define SEMI_SIZE 12u
 
-/* Uefa_Seeding::assign_uefa_cup_places, thiscall (records, short count) ret 8: given by the wrap above in a season
- * of the access list.
- *
- * In a season whose row has UEFA Cup groups (slice 22, season_uefa_cup.c), the original runs without its losing
- * semi-finalists. The original gives a nation's cup place to the cup winner, else the runner-up (0x904889..0x904914).
- * When both have places, it goes to the next league club (0x9050d0, as 0x904ab7) if the competition table
- * [0xadadfc] is null (0x904921), the cup is the edition of the table entry (0x904951..0x904966), or the nation is
- * [0x9cf488] or [0x9cf244] (0x90496c..0x904985). Else it looks for the cup's two losing semi-finalists in this+0x440
- * (0x904994..0x9049f9). When neither has a place, both enter with code 10 x n + round (0x904be4..0x904d4c), when one
- * has, the other enters with the ordinary code (0x904d9a..0x904dc3), and when both have, the next league club
- * (0x904c15). build_entrants counts codes of 10 or more in +0xb2 (0x902c7b..0x902c85), and the original's round
- * table gives those two an extra round of their own (code 0xa0, 0x90267d..0x902719). The format with groups has no
- * such round, so it kept the original's format ("groups not possible here", open item 137: a 2002 game with
- * England, changing rules on, 2004/05, West Ham United and Chelsea with code 23). In real life the place went to a
- * league club: in 2005/06 the Serbia and Montenegro cup place went to the league's fourth, OFK Beograd, because the
- * cup runner-up already had a place (https://en.wikipedia.org/wiki/2005%E2%80%9306_UEFA_Cup); the 2000/01 and
- * 2002/03 rules give it to the best league club with no place (https://en.wikipedia.org/wiki/2000%E2%80%9301_UEFA_Cup,
- * https://en.wikipedia.org/wiki/2002%E2%80%9303_UEFA_Cup). The original does that itself when the table has no
- * entry for the cup (0x9049a7..0x9049ff, then 0x9050d0 at 0x904a1a; -1 is the table's empty marker, 0x905790). So
- * the entries' cup ids are hidden for the call and put back after it: only 0x904994..0x9049d4 reads them here, and
- * the save and the later seasons keep them. Seasons before 2004/05 keep the original's format, whose extra round
- * holds the two. */
+/* Uefa_Seeding::assign_uefa_cup_places, thiscall (records, short count) ret 8: given by the wrap above in a season of
+ * the access list. */
 RT_WRAP(00904580, uefa_assign_uc)
 {
     uint32_t self = cpu.ecx, records = rt_arg(0);
@@ -1021,10 +860,7 @@ RT_WRAP(00904e30, uefa_assign_uic)
 
 void o_00904040(void);
 
-/* collect_european_clubs 0x904040, thiscall (records out) ret 4: the 12-byte record of each European club with its
- * division of the last season and its place there (club +0x5b at 0x904174, division +0x69 at 0x90417d, club +0x5f
- * at 0x904185), sorted by nation, division and place (0x905ce0). First, open item 94: the final places of a league
- * whose season change waits for a play-off (season_playoffs_final_places). */
+/* collect_european_clubs 0x904040, thiscall. */
 RT_WRAP(00904040, uefa_collect)
 {
     season_playoffs_final_places();

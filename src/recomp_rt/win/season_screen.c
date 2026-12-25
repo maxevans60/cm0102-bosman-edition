@@ -1,46 +1,5 @@
 /* The Choose Season screen (0.6.0 slice 13; spec docs/specs/2026-10-16-seasons-0.6.0-spec.md, "Seasons and
- * databases", "Eras", "Changing rules", "Where it shows").
- *
- * The layout is "A3 + both" of docs/research/mockups/2026-10-15-season-picker.html with five eras (Q240,
- * Q261): one coloured heading per era, the tiles of its seasons under it in the era colour with a coloured
- * top edge, a status tag on each tile and a star on each season that has a saved game. A Custom database
- * tile follows the seasons (Q254). Below the tiles the strip shows the chosen season, its database, its
- * credit and the start date. Each season has one database, the one of its tile (Q417, Max's play test of the
- * 0.6.0 preview): the version choice of Q252 and Q257 is gone. A line still links to the Update Team's
- * Databases forum at champman0102.co.uk (Q418). The Custom tile lists every folder of Databases that no
- * season tile starts (issue 277): a known database there has the season of its data preset and cannot start
- * before it. A copy of an official data set stays in 2001/02. At the foot of the strip, the changing rules switch of the
- * next new game (Q232, Q259; on Setup Game until Max's play test).
- *
- * The screen is a screen of the runtime on the game's own screen stack, as Team views (views.c): the
- * Choose Season item of Setup Game (database.c) pushes it with the push of the original 0x7fe600, flag 0,
- * as the start screen's own items push their screens (0x81bd70, inventory 6c). Its build and input are host
- * functions (rt_host_fn). The frame copies the start screen 0x81bab0: the picture of the start screen (its
- * node title, through background_set_picture 0x41c0d0), the heading 0x803f30, the side bar 0x75db00 and the
- * Back bar 0x5edcc0. Tiles and labels are widgets of the original (Display::add_item 0x55f990,
- * ScreenManager::add_text_item 0x803fd0). The top edges, the frame of the chosen tile, the stars and the
- * era headings are drawn by the runtime after the game draws their widgets (draw.c, from the widget draw
- * wrap in names.c through views_widget_drawn), as the pitch of Team views.
- *
- * A click on a tile chooses it for the strip. "Choose" starts it: the season database comes from
- * seasons_db_prepare (slice 14), which unpacks a zipped database once into Databases. Before the unpack the
- * screen is built once more with a line that says so, and the unpack runs at the next input call. Then the
- * options database and season get the choice, season_set_new_game gets the start year and the screen goes
- * back to Setup Game, whose top row shows the season, its database and the changing rules state.
- *
- * Same game (Q152): the screen keeps its texts in runtime memory (win_static_alloc), not in the game's heap.
- * It reads files only: settings.txt changes through options_set. The push of the node is the original's.
- *
- * The 2001/02 tile has three data sets (item 11 of 0.6.1, Max, 30 October 2026): 3.9.60, 3.9.65 and 3.9.68. A click
- * on the tile when another tile is chosen chooses it. Each click on the chosen tile moves to the next data set
- * (3.9.60, 3.9.65, 3.9.68, then 3.9.60 again). The tag of the tile shows the data set, and the details show its
- * name and say that a click changes it. The option database gives the first data set when the screen opens, and
- * Start writes the data set into it. Back changes nothing.
- *
- * Node slots: 0 the chosen tile (1 to 25 for the seasons, 26 for the Custom database), 1 the data set of the
- * 2001/02 tile (1 to 3, the index in data_sets + 1), 2 the Custom folder, 3 the season of the Custom folder
- * (start year), 4 the state (0, 1 unpack next, 2 error). Slot 5 held the version page until Q417 and stays 0.
- * Only numbers, so the screen needs no leave function. */
+ * databases", "Eras", "Changing rules", "Where it shows"). */
 #include "win.h"
 #include "draw.h"
 #include "options.h"
@@ -65,8 +24,7 @@
 #define SIDE_BAR 0x75db00u          /* cdecl (mode, arg) */
 #define BACK_BAR 0x5edcc0u          /* cdecl (back, next) */
 
-/* The note of a season tile with neither a zip nor an unpacked copy (SEASONS_MISSING). The Windows setup
-   can leave the season zips out (issue 266), so on Windows the note says how to get them. */
+/* The note of a season tile with neither a zip nor an unpacked copy (SEASONS_MISSING). */
 #ifdef _WIN32
 #define MISSING_NOTE "Not installed. Run the setup again with Season databases ticked."
 #else
@@ -94,7 +52,7 @@
 #define BUTTON_GREY 0xae317eu
 
 #define TILE_ID 0x7d40u             /* data: tile index 0 to 25. Ids that the original does not use. */
-#define RULES_ID 0x7d41u            /* data: 1 changing rules on, 0 off (the version choice until Q417) */
+#define RULES_ID 0x7d41u            /* data: 1 changing rules on, 0 off */
 #define CHOOSE_ID 0x7d42u
 #define FOLDER_ID 0x7d43u           /* the next Custom folder */
 #define CUSTOM_YEAR_ID 0x7d44u      /* data: 0 an earlier season, 1 a later one */
@@ -110,12 +68,8 @@
 
 #define LINK_URL "https://champman0102.co.uk/viewforum.php?f=73"
 
-/* The credit of each database (Q147, Q269, Q340): the official data sets credit Sports Interactive, and every
- * Update Team database, October 2003 and September 2005 included, credits the Update Team. Our own season
- * databases Summer 2004 and Summer 2006 (Q351) take their facts from Football Manager and their ratings from the Update Team.
- * Summer 2002 takes its facts from SI's Xbox data of Championship Manager: Season 02/03 and its ratings from 3.9.68
- * (Summer 2002 spec, Q13; the text is Max's, Q44).
- * Never a person's name in the code. One table, so a later change is one line. */
+/* The credit of each database: the official data sets credit Sports Interactive, and every Update
+ * Team database, October 2003 and September 2005 included, credits the Update Team. */
 typedef struct { const char *name; const char *credit; } Credit;
 static const Credit credits[] = {
     {"3.9.68", "Data by Sports Interactive"},
@@ -135,13 +89,7 @@ const char *season_screen_credit(const char *name)
     return CREDIT_UPDATE_TEAM;
 }
 
-/* ---- Layout C (Max, Q346): three decade rows, ten columns by the last digit of the start year ----
- *
- * Every number of the look is in this block, as screen pixels of each display mode (the mockups
- * docs/research/mockups/2026-10-17-season-screen-c/GridClassic.dc.html and GridWide.dc.html). The widget create
- * of the game scales classic numbers (800 x 600) to the screen (display.c), so px() and py() turn a pixel of the
- * mode into a classic number first. Texts use the game's own fonts: each text takes the largest font of its list
- * that fits its room, measured with the game's text width 0x5e5ad0, and long texts wrap at spaces. */
+/* ---- Layout C. */
 
 typedef struct {
     int w, h;                           /* the screen of the mode */
@@ -196,8 +144,7 @@ static int line_h(uint32_t font)
 
 typedef struct { uint8_t r, g, b; } Rgb;
 
-/* The decades (Q346): the colour of the bar, a lighter colour for text on the dark details and the run of
- * seasons. The names come from seasons_db_decade_name (seasons_db.c): one table for every screen. */
+/* The decades: the colour of the bar, a lighter colour for text on the dark details and the run of seasons. */
 typedef struct { Rgb bar, text; const char *range; } DecadeLook;
 static const DecadeLook decade_look[3] = {
     {{224, 138, 0}, {255, 184, 74}, "2001/02 to 2009/10"},
@@ -273,8 +220,8 @@ static const DataSet data_sets[] = {
 };
 #define DATA_SETS (int)(sizeof data_sets / sizeof data_sets[0])
 
-/* 1 when the game folder holds the data set: 3.9.68 is the game's own Data, the others are the folders
- * Data-3.9.60 and Data-3.9.65 (seasons_db_scan lists them as the versions of 2001/02). */
+/* 1 when the game folder holds the data set: 3.9.68 is the game's own Data, the others are the folders Data-3.9.60
+ * and Data-3.9.65 (seasons_db_scan lists them as the versions of 2001/02). */
 static int data_set_there(int i)
 {
     if (!strcmp(data_sets[i].value, "3.9.68")) return 1;
@@ -284,8 +231,8 @@ static int data_set_there(int i)
     return 0;
 }
 
-/* The data set that the tile shows first: the option database when it names one that is there, else the first
- * one that is there in the order of the clicks (3.9.60, the default of the option). */
+/* The data set that the tile shows first: the option database when it names one that is there, else the first one
+ * that is there in the order of the clicks (3.9.60, the default of the option). */
 static int data_set_first(void)
 {
     const char *db = options_string(OPT_DATABASE);
@@ -300,8 +247,8 @@ static int data_set_first(void)
 
 static int option_season(void) { return SEASONS_FIRST + options_enum(OPT_SEASON); }
 
-/* The known database of a folder of Databases, or NULL (a Custom database or no such folder). *exists gets 1
- * when the folder is there and usable. */
+/* The known database of a folder of Databases, or NULL (a Custom database or no such folder). *exists gets 1 when the
+ * folder is there and usable. */
 static const SeasonKnownDb *folder_db(const char *name, int *exists)
 {
     char path[2400];
@@ -314,8 +261,7 @@ int season_screen_year(void)
     if (!season_code_on()) return SEASONS_FIRST;
     const char *db = options_string(OPT_DATABASE);
     int opt = option_season();
-    /* 3.9.68 is the data of the 2001/02 tile. Before Summer 2002 it was the data of the 2002/03 tile too, so the
-     * option values of such a choice (database = 3.9.68, season = 2002/03) still start 3.9.68 in 2002/03. */
+    /* 3.9.68 is the data of the 2001/02 tile. */
     int official = opt == 2002 ? 2002 : 2001;
     if (strncmp(db, "folder:", 7)) return strcmp(db, "3.9.68") ? 2001 : official;
     int exists;
@@ -464,8 +410,7 @@ static void plabel(int x1, int y1, int x2, int y2, uint32_t flags, uint32_t font
     label(px(x1), py(y1), px(x2), py(y2), flags, font, rgb565(colour), s);
 }
 
-/* A text that wraps at spaces into lines of width pixels, from y down. Returns the y below it. At most
- * max_lines lines; a last line that still does not fit takes the next smaller font (font 1 at the least). */
+/* A text that wraps at spaces into lines of width pixels, from y down. */
 static int paragraph(int x, int y, int width, uint32_t font, Rgb colour, const char *s, int max_lines)
 {
     char line[256], rest[512];
@@ -512,8 +457,7 @@ static int pbox(int x1, int y1, int x2, int y2, Rgb c)
 /* ---- What the runtime draws over the widgets ---- */
 
 typedef enum { MARK_TILE, MARK_BAND } MarkKind;
-/* The rect widget gives the place. A draw of any of the widgets of the mark draws it again, so it stays
- * over the texts of a tile when the game draws one of them alone. */
+/* The rect widget gives the place. */
 typedef struct {
     int widgets[3];
     int rect;
@@ -613,9 +557,7 @@ static Tag status_tag(const SeasonsEntry *s)
     }
 }
 
-/* One tile, in pixels of the mode: a button in the tint of its decade with the year, then the status tag. The
- * year and the tag are buttons with the same action, so a click anywhere on the tile chooses it. A tile with no
- * database is greyed and takes no click. The star (season_screen_widget_drawn) sits above the year. */
+/* One tile, in pixels of the mode: a button in the tint of its decade with the year, then the status tag. */
 static uint32_t year_font;          /* one font for the years of all tiles: the largest that fits every year */
 
 static void tile(int x1, int y1, int x2, int y2, const char *title, Tag tag, Rgb colour, int index, int enabled,
@@ -688,9 +630,7 @@ static const char *folder_fault_text(int fault)
                       : "Rename this folder: its name holds a tab or another control character.";
 }
 
-/* The preset season of a Custom folder: the season of its data when the database is known (issue 277), else 0.
- * A known database cannot start before it. A copy of an official data set starts in that season only: the season
- * code moves no birth dates of the official data (plan_for_folder, season_dates.c). */
+/* The preset season of a Custom folder: the season of its data when the database is known (issue 277), else 0. */
 static int custom_preset(int folder)
 {
     const SeasonKnownDb *k = folder < list.custom_count ? list.custom_db[folder] : NULL;
@@ -887,7 +827,7 @@ static void details_panel(const Details *d)
     paragraph(x, y, w, 2, white_rgb, d->europe, 4);
 }
 
-/* ---- The changing rules switch (Q232, Q259) ---- */
+/* ---- The changing rules switch ---- */
 static int rules_choice = -1;       /* -1: the option changing_rules */
 
 int season_screen_rules_choice(void) { return rules_choice; }
@@ -1034,8 +974,7 @@ static int folder_fault(const char *name)
     return 0;
 }
 
-/* Starts the choice: the options database and season, and the season of the next new game. Returns 1 when
- * the screen goes back to Setup Game, 0 when it shows an error. */
+/* Starts the choice: the options database and season, and the season of the next new game. */
 static int choose_apply(void)
 {
     int sel = (int)node_slot(0) - 1;

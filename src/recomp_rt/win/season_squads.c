@@ -1,26 +1,4 @@
-/* Squad registration rules in the game (issue 312): season_squad_rules.h has the rules. Season rules, as the other
- * ones: never in the base game (a 2001 start with changing rules off) or with RECOMP_SEASON_CODE=off.
- *
- * - The list of a club is made at registration points, at the end of the day (season_update_pass 0x5d5ae0): 1 July
- *   and the last day of each English transfer window for the Premier League, and each change of the UEFA marks. It
- *   is kept in the save (part bosman_squads.dat). A human manager gets a news item with the players left out.
- * - Between two points: before the summer window closes a new player may play; in a later window he takes a free
- *   place when there is one; outside the windows he waits.
- * - Every match: the eligibility check 0x8cf5e0 (thiscall [0xde1f54] (staff, fixture), 0 = can play) answers 8,
- *   "not registered", for a player with no place. It reads the list and the squad and writes nothing.
- * - A club never drops under SQUAD_MATCH_FLOOR fit players, or two fit goalkeepers: the best of those with no
- *   place then play too.
- * - The human manager chooses the Premier League list on the original's European registration screen (see "The squad
- *   screen" below), from the news item of a registration point. The game's list holds until the manager confirms.
- *   The same screen refuses a change that breaks a home-grown limit, for UEFA too.
- * - UEFA: the original's list is the mark 2 at staff +0x6d (process_euro_registration 0x85a9b0), for players of 20
- *   or more (0x5832f9). A computer club's pick 0x85aae0 is changed so that home-grown players take the places that
- *   others may not; the list made from the marks holds a human's to the same limits.
- *
- * The career of a player comes from PlayerStats::build_career_history 0x7c3e40 (this [0xb74350], staff, &count):
- * a block of 0x2b-byte rows, +0 the season's first year, +2 the club id.
- *
- * Test log: RECOMP_SQUAD_LOG=1. */
+/* Squad registration rules in the game (issue 312): season_squad_rules.h has the rules. */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -89,9 +67,7 @@
 #define NEWS_MAGIC 0x4e534f42u          /* "BOSN" in slot 0, as the season news of season_change.c */
 #define NEWS_SQUAD 0x5153u              /* "SQ" in the high half of slot 2, where that news holds its part */
 #define NEWS_NAMES 40                   /* slots 0 to 4: magic, season, mark, club, count; the players after them */
-/* The item of a Premier League list with the "Respond" button. Slots 3 and 6 are the screen's: its confirm writes 1
- * and a count there (0x47ad35..0x47ad76). Slots: magic, season, mark, submitted, club, registration point, the
- * screen's, count; the players after them. */
+/* The item of a Premier League list with the "Respond" button. */
 #define NEWS_PICK 0x5350u               /* "PS" */
 #define PICK_HEAD 8
 #define SLOT_SUBMITTED 1u               /* slot 3: the screen's confirm wrote this */
@@ -162,7 +138,7 @@ static int inside_list;                 /* the check below asks the original's e
 static int league_refusal;              /* 1: the last "not registered" was for the Premier League */
 
 /* The Premier League screen: the marks of the manager's choice, which stand at staff +0x6d only while the original's
- * screen code runs. One for each manager: each has a screen stack of his own. */
+ * screen code runs. */
 typedef struct {
     uint32_t manager, news, club;   /* the manager, the news id and the club of the open screen; 0: none */
     int n;
@@ -263,7 +239,6 @@ static void career_of(uint32_t staff, uint32_t club, int europe, int season, int
     *c = (Career){staff, club, season * 2 + europe, (uint8_t)*home_grown, (uint8_t)*club_trained};
 }
 
-
 /* 1 when the player is fit and the original's check (bans and the rest) lets him play. */
 static int fit(uint32_t staff, uint32_t fixture)
 {
@@ -356,8 +331,8 @@ static int left_out(const Reg *r, uint32_t staff, int europe, int summer)
     return !europe && !summer;
 }
 
-/* 1 when a player with no place plays anyway: the club has too few fit players, or fit goalkeepers, who may play,
- * and he is among the best of the others. */
+/* 1 when a player with no place plays anyway: the club has too few fit players, or fit goalkeepers, who may play, and
+ * he is among the best of the others. */
 static int called_up(const Reg *r, uint32_t club, uint32_t staff, uint32_t fixture, int europe, int summer)
 {
     SquadMan m[SLOTS];
@@ -406,8 +381,7 @@ static int human(uint32_t club)
 }
 
 /* The news of a list, to the club's manager alone: the season, the club and the players left out, in the item's
- * slots. The item has the form of the season news (season_change.c), so 0.8.11 and older show it as one: an item of
- * an unknown kind stops them with "news..cpp 4646". */
+ * slots. */
 static int tell(const Reg *r, uint32_t club)
 {
     int season = date_season();
@@ -494,8 +468,8 @@ static void make_list(uint32_t club, int europe, int season, uint32_t key)
                 europe ? "UEFA list" : "Premier League list", win_str(club + 4), season, key, listed, n, home);
 }
 
-/* A Premier League list between its points: the players who left free their places; a player who came takes one in
- * a later window, and waits outside the windows. Before the summer window closes he is left to the next point. */
+/* A Premier League list between its points: the players who left free their places; a player who came takes one in a
+ * later window, and waits outside the windows. */
 static void newcomers(Reg *r, uint32_t club, int season)
 {
     uint32_t here[SLOTS];
@@ -799,8 +773,7 @@ RT_WRAP(008cf5e0, squad_eligibility)
     }
 }
 
-/* The texts of code 8 name European competitions (0x726c3a, 0x726d3f): for the Premier League they name it. They
- * go through the translating sprintf 0x66f4e0, cdecl (out, format, ...). */
+/* The texts of code 8 name European competitions (0x726c3a, 0x726d3f): for the Premier League they name it. */
 #define TEXT_ONE 0xa1743cu
 #define TEXT_MANY 0xa1773cu
 
@@ -975,18 +948,8 @@ RT_WRAP(0085aae0, squad_euro_pick)
     if (!rt_unwinding) cpu = saved;
 }
 
-/* ---- The squad screen ----
- *
- * The original's European registration screen: open 0x4752b0 (cdecl manager, news id), build 0x475520, handler
- * 0x47a9e0, leave 0x47c070. It keeps its choice at staff +0x6d: 0 out, 1 added, 2 registered, 4 to be removed, 8 or
- * 0x10 not eligible. A row click changes 0 and 1, or 2 and 4 (0x47bbb8). A button is drawn on a player who is out only
- * while slot 0xd + slot 0xe - slot 0xf is under slot 0xc (0x478f72). Confirm (code 0x17) turns 1 into 2 and 4 into 0
- * (0x47ae1c).
- *
- * For the Premier League the same screen runs with slot 2 = 2, stage 2, a limit of 25, and marks of our own: in 1
- * (a mark 2 cannot be taken out again before stage 3), out 4, no place needed 8. They go in before each call of the
- * screen's code and the UEFA marks come back after it. Slots 0xd and 0xf are both 1: the count stays the players in,
- * and a slot 0xd other than 0 keeps Submit from "Incomplete" (0x47be79) for a small squad. */
+/* ---- The squad screen ---- The original's European registration screen: open 0x4752b0 (cdecl manager, news id),
+ * build 0x475520, handler 0x47a9e0, leave 0x47c070. */
 #define SCREENS 0xb74450u
 #define SCREEN_PUSH 0x007fe600u
 #define SCREEN_GET 0x007ff010u
@@ -1142,7 +1105,7 @@ static void marks_in(void)
 }
 
 /* The marks are kept as 1 in and 4 out: the screen draws "Out" for 4 and a click makes 2, which it cannot take out
- * again. After a confirm they stay as the screen left them, 2 in and 0 out. */
+ * again. */
 static void marks_out(int submitted)
 {
     for (int i = 0; i < pick->n; i++) {
@@ -1231,8 +1194,8 @@ static void check_change(int kind, uint32_t club, const uint32_t *who, const uin
     refuse_box(t);
 }
 
-/* The Premier League's Clear: the original takes the added out and puts the removed back (0x47b2d4), so here it
- * moves both ways at once. All go out. */
+/* The Premier League's Clear: the original takes the added out and puts the removed back (0x47b2d4), so here it moves
+ * both ways at once. */
 static void clear_league(const uint32_t *who, const uint8_t *before, int n)
 {
     int back = 0, gone = 0;
@@ -1333,7 +1296,7 @@ RT_WRAP(0047a9e0, squad_screen_event)
 }
 
 /* The words of the screen: "In HG" on a home-grown player who is in; for the Premier League "HG" on one who is out,
- * and its name where the original says Europe. A European Out stays, as it marks a player to be removed (0x478f4b). */
+ * and its name where the original says Europe. */
 static const char *screen_text(uint32_t format, uint32_t staff)
 {
     uint32_t club = picking ? club_by_id((int32_t)pick->club) : 0;

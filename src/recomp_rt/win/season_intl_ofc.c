@@ -1,89 +1,4 @@
-/* The OFC Nations Cup of 8 teams (0.6.2 open item 45). The finals table (season_intl_table.c) gives 8 teams in
- * 2002 (int-continental-21), 2012 (-120), 2016 (-164) and 2024 (-252), and after the table every edition takes the
- * 8 of the last row (0.6.2 decision A). Each of these editions has two groups of 4, the top two of each group to
- * the semi-finals, then the final. The base game (season_intl_on() 0) takes the original's path: each site and
- * wrap here gives the original's value or calls the original then. The editions of 6 (2004) and 4 (2008) have their
- * own formats, below.
- *
- * The class OceaniaNations (oceania_nations.cpp, ctor 0x7988b0, vtable 0x96e0cc) plays 6 nations. The League
- * object is group A, stage[0] (+0xc, count +0x2c = 2 at 0x798980) is group B and stage[1] the Cup_Stage of the
- * semi-finals. On its draw day update_for_date 0x79a100 calls:
- * - select_and_draw_teams 0x799e30: 6 team pointers at +0xee (+0xf2 the count as a word, 6 at 0x799e42; a block of
- *   0x18 at 0x799e4d). Australia and New Zealand (key ids at 0x9cf224 and 0x9cf3f4) go to places 0 and 3 in an
- *   order drawn by utils_random 0x90cfc0 (0x799f92), two Melanesian nations (0x53d900) to places 1 and 4 and two
- *   Polynesian nations (0x53d940) to places 2 and 5, each pair from the top of its list (0x4afbd0 at 0x79a03c and
- *   0x79a04d) in a drawn order (0x79a052, 0x79a096). From 2006 the wrap in season_intl.c (ofc_australia) puts the
- *   Oceania nation with the highest reputation in Australia's place;
- * - set_predicted_positions 0x79a320 (vtable +0x5c, 0x79a1df): 6 places 1, 2, 3, 3, 5, 5 (0x79a425..0x79a46b);
- * - create_group_table 0x7995a0: a table of 3 rows (+0x3e = 3 at 0x7995ae, 0xb1 bytes at 0x7995a9) with the teams
- *   0, 1 and 2 (League::init_table_row 0x687430 at 0x799659);
- * - create_group_stage 0x799a60 (0x79a2c7, group 0): a League_Stage (0x68b100 at 0x799b79) of 3 teams (0x799b74),
- *   the teams 3, 4 and 5 copied to a block of 0xc (0x799a80, the copy at 0x799ac2..0x799ae3).
- * Then +0xee is freed and +0xf2 cleared (0x79a2d3..0x79a2e1), so the draw and the groups are made on one day and a
- * save holds only the tables: the League save and load keep the row count +0x3e (0x689461, 0x688379). The group
- * template create_schedule 0x798b60 has 3 match days (0x798bc8), as the Asian Cup's groups of 4 (0x40eb00); the
- * League scheduler makes rows / 2 fixtures a day (0x6838d6..0x6838e5). Each day of the OFC template has one
- * kick-off slot (slot 0, 0x798ca2..0x798d0a; slot 1 ends the list, 0x798c33), the Asian Cup's two (0x40ec3e,
- * 0x40ec4f; slot 2 ends it, 0x40ebb5). The knockout create_knockout_stage 0x799c50 takes rows 0 and 1 of each
- * group (League table row 0x6826d0 at 0x799cb7..0x799ce6), so it is the same for groups of 4. The rule bytes of
- * set_up_rules 0x799690 (+0x43, +0xc2..+0xc7, +0x4a) are those of the Asian Cup's groups of 4 (0x40f4c0).
- *
- * With 8 teams: the draw adds two Oceania nations by the real split of direct and qualifying places (split_draw
- * below, 0.7.0 option b), one to the end of each group (places 3 and 7; the six move to 0 to 2 and 4 to 6). The
- * groups have 4 rows; the predicted places are 1, 2, 3, 3, 5, 5, 7, 7; a group's fourth gets the group stage codes
- * of a third (set_club_progress 0x79a490); on the draw day each group day gets a second kick-off slot, a copy of its
- * first, so that both matches of the day play at the same time. Sites in tools/recomp/seasons.py ("OFC Nations Cup
- * of 8 teams"). The places of the two added nations in the groups are a decision of this build: inference, not a
- * source.
- *
- * The edition of 4 teams (2008, int-continental-87; https://www.rsssf.org/tables/08oc.html, read 3 November 2026): New
- * Zealand, New Caledonia, Fiji and Vanuatu in one group, home and away, no knockout, 12 matches on 8 days from 17
- * October 2007 to 19 November 2008. The game plays it so (with changing rules off, in every edition when the start
- * season's edition is this one, Q232):
- * - set_up_rules 0x799690 (the constructor 0x798994 and start_new_season 0x799951 call it; a load does not, 0x798961):
- *   each pair meets twice (+0x3c, 1 at 0x7996d2; the League scheduler makes rows - 1 rounds that many times,
- *   0x683ac9..0x683ad3), and the stage count +0x2c (2 at 0x798980) becomes 0, so League::update_for_date 0x6847c0
- *   never calls advance_stage 0x7999d0 (it calls it while +0x30 < +0x2c - 1, 0x6849d1..0x6849e0) and ends the
- *   edition when the group's table is complete: the club history 0x442e80 (0x6849fa), the honours (vtable +0x30,
- *   0x684a8f) and the complete flag +0x4c (0x684a9e). The draw date (+0xb6 day, +0xb8 year offset; 5 March of the
- *   edition year at 0x7996b3..0x799739) becomes 1 October 2007, after the South Pacific Games of 2007 that chose the
- *   three other teams (inference: the sources give no draw). The next set_up_rules gives +0x2c its 2 again, with a
- *   new stage array (a load of a save of the edition of 4 makes the array of the saved count, none for 0:
- *   0x688e44..0x688e5b);
- * - the group template (create_schedule 0x798b60, stage -1, kept at +0xba): 6 match days in place of 3 (0x798bc8),
- *   so the League scheduler makes a double round robin of 2 fixtures a day. The days are the real days of the
- *   edition with two matches, or one match on each of two near days: 17 and 21 November 2007, 14 and 21 June, 6 and
- *   10 September 2008; for a game made after them (a 2008/09 start, made on 1 January 2008) the first 6 of these and
- *   15 October and 19 November 2008 that come at least a week after the game's day (15 October: an international
- *   match day of 2008, inference; 19 November: the real last match day). With fewer than 6 such days the original's
- *   template of 3 days stays and each pair meets once. The friendly days of the finals (season_intl_finals_busy)
- *   still cover the original's 19 June window only (finals_days, season_intl_rules.c): a friendly that clashes with
- *   a group day is moved by add_fixture 0x5aa680 as any clash;
- * - the draw: New Zealand (key id 0x9cf3f4, one of the original's six) and the three Oceania nations with the
- *   highest nation reputation (the real three came from the South Pacific Games, which the game does not play:
- *   inference); +0xf2 is 4, so create_group_table makes 4 rows, and the wrap of create_group_stage 0x799a60 (group
- *   B; the original calls it at 0x79a2c7) skips it; the predicted places are 1 to 4; the progress codes of the group
- *   (set_club_progress 0x79a490) are the places, as the original passes on the codes of its knockout stage
- *   (0x79a515..0x79a52b), not the codes of a group that goes on to a knockout (inference);
- * - the honours: slot +0x30 of the class is 0x595160, a jump to stage 1's (the knockout's Cup::record_season_honours
- *   0x519a90). With no stage the class takes League::record_season_honours 0x684640: the group's first is the winner,
- *   the second the runner-up (rows 0 and 1 of +0xb1, 0x68465b..0x68465d).
- *
- * The edition of 6 (2004, int-continental-32 and -43; https://www.rsssf.org/tables/04oc.html and
- * https://en.wikipedia.org/wiki/2004_OFC_Nations_Cup, read 5 November 2026): Australia and New Zealand with the four
- * winners of a first round of 10 (Solomon Islands, Tahiti, Vanuatu, Fiji) in one group in Adelaide, each pair once,
- * 15 matches on 29 and 31 May and 2, 4 and 6 June 2004; then the first two in a final of two legs, 9 October in
- * Honiara and 12 October in Sydney. The game plays it so in a season game (with changing rules off, in every edition
- * when the start season's edition is this one, Q232):
- * - set_up_rules: the stage count +0x2c becomes 1 (the final); the draw date stays the original's;
- * - the group template (six_template): the 5 real days, so the League scheduler makes a round robin of 3 fixtures a
- *   day;
- * - the draw: the original's six, with the four qualified teams of the first round (slice 28c);
- *   create_group_table makes 6 rows (the sites of seasons.py), create_group_stage (group B) is skipped, the predicted
- *   places are 1 to 6 and the group's progress codes are its places;
- * - advance_stage (ofc_advance): at the group's end the final of its first two, a Cup_Stage in stage[0];
- * - the honours: the final's (Cup::record_season_honours), from stage[0].
- * A save made in the edition by an older build keeps the original's two groups of 3 and its path. */
+/* The OFC Nations Cup of 8 teams (0.6.2 open item 45). */
 #include "win.h"
 #include "season_intl.h"
 #include "season_nat_qual.h"          /* 0.7.4 slice 28c: the qualifying rounds */
@@ -109,8 +24,10 @@
 #define GAME_QSORT 0x00945333u          /* qsort, cdecl (base, count, size, compare) */
 #define CLUB_COMPARE 0x004b07d0u        /* compare of club pointers (0x79a3ff) */
 #define ROUND_SLOT 0x0068a1c0u          /* league_round_set_match_slot, cdecl (rounds, round, slot 0 to 7, weekday,
-                                         * kind, option, flag): flag at round * 0x41 + slot * 7 + 5, weekday +9,
-                                         * kind +0xa, option +0xb (0x68a382..0x68a3c9) */
+                                         * kind, option, flag): flag at round
+                                         * * 0x41 + slot * 7 + 5, weekday +9,
+                                         * kind +0xa, option +0xb
+                                         * (0x68a382..0x68a3c9). */
 #define ROUND_SIZE 0x41u
 #define GROUP_DAYS 3                    /* 0x798bc8 */
 #define NATIONAL_TEAM 0x0053b3d0u       /* national team club of a nation record, cdecl (nation) */
@@ -123,8 +40,9 @@
 
 #define STAGES 0xcu                     /* the stage array (8 bytes at 0x798987) */
 #define STAGE_COUNT 0x2cu               /* 2 at 0x798980 */
-#define MEETINGS 0x3cu                  /* s16: the times each pair meets (1 at 0x7996d2); the League scheduler
-                                         * makes rows - 1 rounds that many times (0x683ac9..0x683ad3) */
+#define MEETINGS 0x3cu                  /* s16: the times each pair meets (1 at 0x7996d2); the League scheduler makes
+                                         * rows - 1 rounds that many times
+                                         * (0x683ac9..0x683ad3). */
 #define DRAW_DAY 0xb6u                  /* s16 day of the year (0x79971e) */
 #define DRAW_OFFSET 0xb8u               /* s16 year offset from +0x40 (0x799739) */
 #define TEAM_MATCHES 0xa7u              /* s16: the matches of each team, -1 until worked out (League ctor 0x682263) */
@@ -210,10 +128,7 @@ static int one_group(uint32_t self)
     return e && e->teams == ONE_GROUP;
 }
 
-/* Test switch RECOMP_TEST_OFC_OLD_SETUP=1: the set-up of the edition of one group (season_intl_ofc_rules and
- * one_group_template) keeps the original's two groups of 3, as a build before 0.7.0 did (one_group came with
- * a784c812). tests/seasons/ofc_old_setup_run.py makes such a game new: a 2006 start whose 2008 edition is set up
- * so and drawn by this build (the forum save of 19 June 2008). */
+/* Test switch RECOMP_TEST_OFC_OLD_SETUP=1. */
 static int test_old_setup(void)
 {
     static int on = -1;
@@ -228,13 +143,7 @@ static int test_old_setup(void)
 /* 1 when set_up_rules sets up the edition of one group (the table's 2008 in a season game). */
 static int one_group_setup(uint32_t self) { return one_group(self) && !test_old_setup(); }
 
-/* 1 when the class holds the edition of one group as this build sets it up (+0x2c 0, season_intl_ofc_rules). The
- * draw follows the set-up, as six_staged does for the group of 6. A build before 0.7.0 set the 2008 edition up as
- * the original's two groups of 3 (+0x2c 2, the group template of 3 days, the draw on 8 March 2008). When a later
- * build drew it as one group of 4, create_group_stage was skipped and stage[0] (group B) stayed empty, group A's
- * table ended on 19 June 2008, League::update_for_date 0x6847c0 called advance_stage (+0x30 -1 below +0x2c - 1,
- * 0x6849d1..0x6849e0), and the next day's update called the empty stage[0]: "call to 0 (from 0x6848fb)"
- * (0x6848ee..0x6848f8). Such a class now draws the original's six. */
+/* 1 when the class holds the edition of one group as this build sets it up (+0x2c 0, season_intl_ofc_rules). */
 static int one_staged(uint32_t self) { return one_group(self) && rd32(g_mem, self + STAGE_COUNT) == 0; }
 
 /* 1 for the edition of one group of 6 and a final of two legs, in a season game (the table's 2004). */
@@ -245,8 +154,7 @@ static int six_group(uint32_t self)
     return e && e->teams == SIX;
 }
 
-/* 1 when the class holds that edition as this build sets it up (+0x2c 1, season_intl_ofc_rules). A save made during
- * the edition by an older build keeps the original's two groups (+0x2c 2), and the original's path then goes on. */
+/* 1 when the class holds that edition as this build sets it up (+0x2c 1, season_intl_ofc_rules). */
 static int six_staged(uint32_t self) { return six_group(self) && rd32(g_mem, self + STAGE_COUNT) == 1; }
 
 /* 1 on the draw day of that edition, while +0xf2 holds the 6 drawn teams. */
@@ -272,8 +180,7 @@ static int nation_in(const uint32_t *teams, int n, uint32_t nation)
     return 0;
 }
 
-/* The national team of the Oceania nation with the highest reputation that is not in yet, or 0. A team counts
- * only when its club names the nation (season_intl.c team_nation: a season database can give an empty row). */
+/* The national team of the Oceania nation with the highest reputation that is not in yet, or 0. */
 static uint32_t strongest(const uint32_t *teams, int n)
 {
     uint32_t best = 0, oceania = rd32(g_mem, CONTINENT_OCEANIA);
@@ -299,24 +206,15 @@ static int n_kept;
 
 static int club_reputation(uint32_t club) { return readable(club) ? (int16_t)rd16(g_mem, club + CLUB_REPUTATION) : 0; }
 
-/* After the original's draw of 6 (and the Australia swap of season_intl.c), before the hosts come in: for an
- * edition of 8 the block at +0xee becomes 8 teams, group A in places 0 to 3 and group B in 4 to 7. The six keep
- * their groups (places 0 to 2 and 3 to 5 become 0 to 2 and 4 to 6). The two added nations come from the split of
- * direct and qualifying places (split_draw; every edition of 8 has one, in the table and after it); only when the
- * data has fewer than 8 Oceania nations with a national team are they chosen by the nation reputation, as
- * ofc_australia chooses. The first goes to the group whose first place (New Zealand, and
- * Australia or the nation in its place, in the order drawn at 0x799f92) has the lower team reputation, the field
- * that the original's sort of teams compares (0x4b07d0). When the data has fewer than two more Oceania nations the
- * six stay. */
+/* After the original's draw of 6 (and the Australia swap of season_intl.c), before the hosts come in: for an edition
+ * of 8 the block at +0xee becomes 8 teams, group A in places 0 to 3 and group B in 4 to 7. */
 static void draw_one_group(uint32_t self, uint32_t six);
 
 /* The edition of 2016 has no third-place match (int-continental-164 and the edition's page, whose box has no third
  * place; the others have one). */
 #define NO_THIRD_PLACE 2016
 
-/* The form that the draw made, for the format-row check (0.7.4 slice 28, item C35): an edition's rules row is the one
- * of the season of its first match or, for the editions of two seasons, both (make_format_table.py compares only the
- * rows that the table holds). */
+/* The form that the draw made, for the format-row check. */
 static void note_form(uint32_t self)
 {
     int n = (int16_t)rd16(g_mem, self + TEAM_COUNT), y = year_of(self);
@@ -331,8 +229,8 @@ static void note_form(uint32_t self)
     season_shape_form(self, y, text);
 }
 
-/* 0.7.4 slice 28c (C35): the first two of each group of the first round (2004) with Australia and New Zealand, which the
- * original's six hold. When the round was not played (a save of 0.7.3) the original's six stay. */
+/* 0.7.4 slice 28c (C35): the first two of each group of the first round (2004) with Australia and New Zealand, which
+ * the original's six hold. */
 static void draw_six(uint32_t self, uint32_t six)
 {
     uint32_t won[4], team[SIX];
@@ -408,8 +306,7 @@ static void ofc_draw(uint32_t self)
                 win_str(team_nation(first) + NATION_NAME), win_str(team_nation(second) + NATION_NAME));
 }
 
-/* The edition of one group: New Zealand from the original's six (else the strongest), then the three Oceania nations
- * with the highest reputation that are not in. With fewer than four in the data the six stay. */
+/* The edition of one group. */
 static void draw_one_group(uint32_t self, uint32_t six)
 {
     uint32_t teams[ONE_GROUP] = {0}, nz = 0;
@@ -440,33 +337,7 @@ static void draw_one_group(uint32_t self, uint32_t six)
                 win_str(team_nation(teams[2]) + NATION_NAME), win_str(team_nation(teams[3]) + NATION_NAME));
 }
 
-/* ---- The direct and qualifying places of an edition of 8 (0.7.0, open item 45 option b; Max, 3 November 2026) ----
- *
- * The real editions of 8 took the best-ranked Oceania nations straight to the finals and gave the last places to a
- * qualifying round of the lowest-ranked (run-logs/0.6.2-s45b/research-ofc.md):
- * - 2002 (https://www.rsssf.org/tables/02oc.html): 6 straight, the top six of the FIFA ranking of October 2001
- *   (Australia, New Zealand, Fiji, Tahiti, Solomon Islands, Vanuatu), and 2 from the round of the nations ranked 7
- *   to 12 (Papua New Guinea, New Caledonia);
- * - 2012, 2016 and 2024 (https://en.wikipedia.org/wiki/2012_OFC_Nations_Cup_qualification, ..._2016_OFC_Nations_Cup,
- *   ..._2024_OFC_Men's_Nations_Cup_qualification): 7 straight with the hosts, 1 from the round of the four lowest.
- * After the table each edition takes the split of the last row (2024, split_of); with changing rules off the split
- * of the start season's edition stays (Q232). 0.7.4 slice 28c plays the rounds (season_nat_qual.c). Where
- * the game does not play one, the qualifying places go to the strongest of the next nations of the ranking (option b).
- *
- * The ranking is the game's own FIFA ranking: the FIFA_RANKINGS object (its pointer at [0xb74318] +0x1c, read at
- * 0x49c248..0x49c253 by the rankings screen) has at +0 its table, a record of 0x2c bytes for each nation id, +0x10
- * its position from 1
- * (create_default_table 0x58dd50 seeds the score from nation +0xa8, the ranking points of the data, and numbers the
- * positions by score at 0x58de5f..0x58de7d; update_rankings 0x58d460 numbers them again each month;
- * get_nation_strength_tier 0x58e190 reads +0x10 at 0x58e1ae). A nation with no position comes after those with one,
- * then the nation reputation and the nation id decide. The hosts of the edition (the table's, after the table the
- * rotation's) go straight; the next 8 - places - hosts Oceania nations with a national team go straight too; the
- * next `places` take the qualifying places.
- *
- * The draw keeps the original's draw of six (0x799e30: the group heads and the Melanesian and Polynesian places):
- * a team of the six that does not go straight gives its place to the best-ranked nation that goes straight and is
- * not in yet. The added places 3 and 7 take the qualifying places (2002), or the last nation that goes straight and
- * the qualifying place (2012 on), as season_intl_ofc_draw places them. */
+/* ---- The direct and qualifying places of an edition of 8. */
 
 #define FIFA_HOLDER 0xb74318u           /* +0x1c: FIFA_RANKINGS * (0x49c248, 0x49c253) */
 #define FIFA_RECORD 0x2cu               /* a record a nation id (0x58e1a6..0x58e1ae) */
@@ -477,9 +348,7 @@ static const struct {
     int year, places;
 } splits[] = {{2002, 2}, {2012, 1}, {2016, 1}, {2024, 1}};
 
-/* The qualifying places of the finals of `year`: the split of its rule edition, or of the last table edition before
- * it (an edition after the table, a copy of the 2024 row with its own year: continued, season_intl_rules.c), 0 for an
- * edition that is not of 8. */
+/* The qualifying places of the finals of `year`. */
 static int split_of(int year)
 {
     const SeasonIntlEdition *e = season_intl_rule_edition("oceania_nations", year);
@@ -555,8 +424,8 @@ static int split_draw(uint32_t self, uint32_t teams[TEAMS], uint32_t *first, uin
     qsort(list, (size_t)n, sizeof list[0], ranked_compare);
     uint32_t direct[TEAMS], qual[2];
     int nd = 0, nq = 0;
-    /* 0.7.4 slice 28c (C35): the qualifying that the game played gives its places, and the nations that did not enter it
-     * go straight. Not played (a save of 0.7.3, changing rules off): as 0.7.0. */
+    /* 0.7.4 slice 28c (C35): the qualifying that the game played gives its places, and the nations that did not enter
+     * it go straight. */
     uint32_t won[2];
     int nw = season_nat_qual_winners(0, year, won, places);
     if (rt_unwinding) return 0;
@@ -621,14 +490,7 @@ int season_intl_ofc_kept(uint32_t team)
 void season_intl_ofc_rules(uint32_t self)
 {
     if (!season_intl_on() || !is_ofc(self)) return;
-    /* +0xa7, the matches of each team of the group table: only the League constructor sets it to -1 (0x682263), and
-     * each League step that meets -1 works it out as (rows - 1) x meetings, first init_table_row 0x687453 on the draw
-     * day (0x799659), which also sizes each row's form array from it (0x687570); the table sort (0x6827ef) and the
-     * load (0x688c29) do the same. So an edition of another size kept the count of the edition before: the groups of
-     * 3 of 2004 kept the 3 of the groups of 4 of 2002, and the 2004 edition then stopped after its groups (a Tier A
-     * game of 2001 had no knockout by July 2004); the home-and-away group of 2008 (6) kept 3. As season_sizes.c does
-     * for a league whose size changes, each edition works it out again. A new game is unchanged: the constructor set
-     * -1 just before (set_up_rules from the constructor, 0x798994). */
+    /* +0xa7, the matches of each team of the group table. */
     wr16(g_mem, self + TEAM_MATCHES, 0xffffu);
     /* 0.7.4 slice 28c (C35): the draw comes the day after the last match of the qualifying, when that is later than the
      * original's 5 March. */
@@ -659,7 +521,7 @@ void season_intl_ofc_rules(uint32_t self)
     }
     if (rd32(g_mem, self + STAGE_COUNT) == 2) return;
     /* After the edition of one group or of the group of 6 (or a load of its save, whose stage array has the saved
-     * count, 0 or 1: 0x688e44..0x688e5b) */
+     * count, 0 or 1: 0x688e44..0x688e5b). */
     uint32_t stages = game_malloc(8);
     if (rt_unwinding || !stages) return;
     game_free(rd32(g_mem, self + STAGES));
@@ -668,14 +530,8 @@ void season_intl_ofc_rules(uint32_t self)
     wr32(g_mem, self + STAGE_COUNT, 2);
 }
 
-/* A load (intl_loaded, season_intl.c): a save made after such a draw (see one_staged) holds group A's table of 4
- * rows (+0x3e), +0x2c 2, +0x30 -1 and an empty stage[0]. Its group plays the 3 days of the original's template, and
- * the day after its table is complete the game stopped (the forum save of 19 June 2008, made in 0.7.3). The class
- * then becomes the edition of one group that it holds: +0x2c 0, so League::update_for_date ends the edition when the
- * table is complete (0x6849d1..0x6849e8: +0x30 -1 is not below +0x2c - 1), the honours come from
- * League::record_season_honours 0x684640 (season_intl_ofc_honours) and the progress codes are the places
- * (ofc_progress). The next set_up_rules (start_new_season 0x799951) gives +0x2c its 2 and a new stage array
- * (season_intl_ofc_rules). Each pair has met once: the fixtures were made from the template of 3 days. */
+/* A load (intl_loaded, season_intl.c): a save made after such a draw (see one_staged) holds group A's table of 4 rows
+ * (+0x3e), +0x2c 2, +0x30 -1 and an empty stage[0]. */
 void season_intl_ofc_loaded(uint32_t self)
 {
     if (!season_intl_on() || !is_ofc(self) || !one_group(self) || rd32(g_mem, self + STAGE_COUNT) != 2 ||
@@ -693,9 +549,7 @@ static const SeasonNlDate one_group_days[] = {
     {17, 11, -1}, {21, 11, -1}, {14, 6, 0}, {21, 6, 0}, {6, 9, 0}, {10, 9, 0}, {15, 10, 0}, {19, 11, 0},
 };
 
-/* The template of group A for the edition of one group: thiscall (stage, short *rounds, short *id, int *flag), ret
- * 0x10, as the original's group template (flag 1, 3 days, id 0x3e9 + stage, a block of 0x41 a day at
- * 0x798ba6..0x798bd0). Gives 0 for another stage or edition. */
+/* The template of group A for the edition of one group. */
 static int one_group_template(uint32_t self)
 {
     uint32_t sp = cpu.esp;
@@ -762,13 +616,7 @@ static SeasonNlDate date_of(long day, int year)
 }
 
 /* The group template (stage -1, kept at +0xba): the 5 real days, each pair once, 3 fixtures a day (the League
- * scheduler makes rows - 1 rounds and rows / 2 fixtures a day, 0x683ac9..0x683ad3, 0x6838d6..0x6838e5). A game made
- * later than a week before the first day takes the same days moved on to a week after its day. The table's first day
- * (29 May) moves the class's dates while the builder runs (season_intl.c stage_builder, the 19 June of the original's
- * template for an edition of a year divisible by 4, 0x798f6d..0x798fd3); these days are the table's own, so the
- * shift is undone here. Gives 0 for another stage or edition. Only set_up_rules makes this template (0x799740), and
- * season_intl_ofc_rules then sets +0x2c to 1, so the test is the edition, not six_staged: a load does not call
- * set_up_rules (0x798961), so a save of an older build keeps its template of 3 days with its +0x2c of 2. */
+ * scheduler makes rows - 1 rounds and rows / 2 fixtures a day, 0x683ac9..0x683ad3, 0x6838d6..0x6838e5). */
 static int six_template(uint32_t self)
 {
     uint32_t sp = cpu.esp;
@@ -796,14 +644,7 @@ static int six_template(uint32_t self)
     return 1;
 }
 
-/* The final's round record (one round of 0x68 bytes, as the original's knockout template 0x798d92..0x798e2f and its
- * final 0x798e35..0x798ebb): the round value 0x96 of a final, 2 teams, two legs (+0x21) SECOND_LEG days apart
- * (+0x22), the first leg with no extra time, the second with extra time and penalties (+0x0f 3; the flags of
- * season_cups.c type 'L': away goals count). +0x0d holds only the draw bit 0x200: Cup::draw_round 0x51c410 then
- * neither sorts (0x400, 0x51c4cd), nor draws by nation (+0x0b bit 4, 0x51c5d4), nor shuffles (0x51e220, skipped at
- * 0x51c5e4..0x51c5ec), so the tie keeps the list's order, first team at home (as season_cup_groups.c for its first
- * round). Cup::set_home_teams_for_round 0x51e870 swaps only for +0x0b bits 1 and 8 or a host nation (+0x24, 0x51eac3),
- * none of which this cup has (+0x24 is -1 in a 2004 run). The draw on the first of the month of the first leg. */
+/* The final's round record. */
 static uint32_t final_round(int year, SeasonNlDate leg)
 {
     uint32_t rec = game_malloc(CUP_ROUND_SIZE);
@@ -843,19 +684,7 @@ static uint32_t table_club(uint32_t self, int row)
 
 void o_007999d0(void);
 
-/* advance_stage 0x7999d0 (vtable +0x28), thiscall (), ret 0: League::update_for_date 0x6847c0 calls it when the group
- * table and every stage up to +0x30 are complete and +0x30 < +0x2c - 1 (0x6849aa..0x6849e0). The original steps +0x30
- * and at stage 1 calls create_knockout_stage 0x799c50, which takes rows 0 and 1 of both groups. The edition of the
- * group of 6 has no group B (+0x30 stays -1, set at 0x799947; create_group_stage 0x799c1d sets it) and one stage: the
- * final of the group's first two, made here as the original makes its knockout (0x799cb2..0x799e15): a Cup_Stage of 2
- * teams (the group's second first in the list, so at home in the first leg, as the real first leg was in Honiara,
- * the runner-up's home; see final_round), its round record, Cup::set_up_round, in
- * stage[0], and +0x30 0. The stage number (Cup_Stage +0x44, 0x522e5b) is 0, its index: a fixture keeps it (+0x42), and
- * League::add_result takes the stage of a result from the array by it, with an error box when it is above +0x30
- * (0x685dd0..0x685e5e). The class's callbacks read a stage number below 1 as a group (set_club_progress 0x79a49e,
- * build_fate_news_text 0x799306, update_staff_records_for_status 0x799765), so in this edition, which has no group B
- * (stage 0 in the original), their wraps give them 1 for stage 0. The final's first leg is on 9 October of the edition
- * year, or a week after today when that comes later. */
+/* advance_stage 0x7999d0 (vtable +0x28), thiscall (), ret 0. */
 RT_WRAP(007999d0, ofc_advance)
 {
     uint32_t self = cpu.ecx;
@@ -914,10 +743,7 @@ RT_WRAP(007999d0, ofc_advance)
 void o_00799300(void);
 void o_00799760(void);
 
-/* build_fate_news_text 0x799300 (thiscall (club, fate, stage as a byte, ...), ret 0x28) and
- * update_staff_records_for_status 0x799760 (thiscall (club, status, stage as a byte, ...), ret 0x18): the stage byte
- * at +0xc of the entry stack, below 1 a group (0x799306, 0x799765). The final of the group of 6 is stage 0
- * (ofc_advance): it gets the knockout's 1. */
+/* build_fate_news_text 0x799300. */
 static void final_stage_byte(uint32_t self)
 {
     if (six_staged(self) && (int8_t)rd8(g_mem, cpu.esp + 0xcu) == 0) wr8(g_mem, cpu.esp + 0xcu, 1);
@@ -949,8 +775,7 @@ RT_WRAP(00799a60, ofc_group_b)
 }
 
 /* Slot +0x30 0x595160 (the wrap in season_cup_groups.c), thiscall () ret 0: 1 when the class is the edition of one
- * group with no stage (+0x2c 0): League::record_season_honours has run and the call has returned; 1 too for the
- * edition of the group of 6, whose final is stage[0], not stage 1: its Cup::record_season_honours has run. */
+ * group with no stage (+0x2c 0). */
 int season_intl_ofc_honours(uint32_t self)
 {
     /* The log of the matches of each team at the edition's end (tests/seasons/ofc_team_matches_run.py). */
@@ -978,9 +803,7 @@ int season_intl_ofc_honours(uint32_t self)
 
 /* ---- Sites of seasons.py ---- */
 
-/* The size of a group: 3 in the original (create_group_table 0x7995a9, 0x7995ae; create_group_stage 0x799a80,
- * 0x799ac2, 0x799acb, 0x799b74), 4 when the draw holds 8 teams or the one group of 4. +0xf2 keeps the count until
- * create_group_stage has run (0x79a2c7, then cleared at 0x79a2e1). */
+/* The size of a group. */
 uint32_t rt_intl_ofc_group(uint32_t self, uint32_t original)
 {
     return drawn8(self) || drawn4(self) ? (uint32_t)GROUP : drawn6(self) ? (uint32_t)SIX : original;
@@ -990,8 +813,7 @@ uint32_t rt_intl_ofc_group(uint32_t self, uint32_t original)
 
 void o_0079a320(void);
 
-/* The original sorts the teams with 0x4b07d0 (0x79a414) and gives 6 places 1, 2, 3, 3, 5, 5 (0x79a425..0x79a46b).
- * With 8 teams: 1, 2, 3, 3, 5, 5, 7, 7; with the one group of 4: 1, 2, 3, 4; with the group of 6: 1 to 6. */
+/* The original sorts the teams with 0x4b07d0 (0x79a414) and gives 6 places 1, 2, 3, 3, 5, 5 (0x79a425..0x79a46b). */
 RT_WRAP(0079a320, ofc_predicted)
 {
     static const int pos8[TEAMS] = {1, 2, 3, 3, 5, 5, 7, 7}, pos4[ONE_GROUP] = {1, 2, 3, 4},
@@ -1028,16 +850,12 @@ RT_WRAP(0079a320, ofc_predicted)
 
 void o_0079a490(void);
 
-/* thiscall (club, stage as a byte, a, b, c), ret 0x14. In a group stage (stage below 1, 0x79a49e) the original maps
- * the codes of a group of 3: a 1, 2, 3 to 1, 3, 5 (0x79a4d5..0x79a506), b 1 and 2 to 1 and 3 to 5
- * (0x79a4a5..0x79a4b7), c 1 and 2 to 3 and 3 to 5 (0x79a4bd..0x79a4d3), and passes any other value on. A group of 4 (group A's table of 4 rows, +0x3e) gives its
- * fourth the codes of a third. */
+/* thiscall (club, stage as a byte, a, b, c), ret 0x14. */
 RT_WRAP(0079a490, ofc_progress)
 {
     uint32_t self = cpu.ecx, sp = cpu.esp;
     /* The edition of one group (+0x2c 0, no knockout) and the group of 6: the stage byte 1 takes the original's path
-     * of a knockout stage (0x79a49e..0x79a4a3), so the codes are the group's places. The original maps a place in a
-     * group of 3 to a place among all 6 teams (1, 3, 5); in one group of 6 the place in the group is that place. */
+     * of a knockout stage (0x79a49e..0x79a4a3), so the codes are the group's places. */
     if (season_intl_on() && is_ofc(self) && (rd32(g_mem, self + STAGE_COUNT) == 0 || six_staged(self)) &&
         (int8_t)rd8(g_mem, sp + 8u) < 1) {
         wr8(g_mem, sp + 8u, 1);
@@ -1054,8 +872,7 @@ RT_WRAP(0079a490, ofc_progress)
 /* ---- The group template (create_schedule 0x798b60) ---- */
 
 /* The original's group templates (stage -1 group A, 0 group B; 0x798b90, 0x798eec) give each of the 3 days slot 0
- * only. For a draw of 8 each day also gets slot 1, a copy of slot 0, and slot 2 ends the list, as the Asian Cup's
- * days (0x40ebb5, 0x40ec3e, 0x40ec4f). */
+ * only. */
 static void second_slots(uint32_t rounds)
 {
     if (!readable(rounds)) return;
@@ -1071,11 +888,7 @@ static void second_slots(uint32_t rounds)
     }
 }
 
-/* thiscall (stage as a byte, short *rounds, short *id, int *flag), ret 0x10. Called by the wrap of 0x798b60 in
- * season_intl.c inside its date shift, at the entry state. Group B's template is made on the draw day
- * (create_group_stage 0x799afe), after the draw: with 8 drawn it gets the second slots. Group A's is made at the new
- * season (set_up_rules 0x799740, kept at +0xba), before the draw: season_intl_ofc_draw gives it the second slots. The
- * edition of one group takes its own template of 6 days (one_group_template). */
+/* thiscall (stage as a byte, short *rounds, short *id, int *flag), ret 0x10. */
 void season_intl_ofc_template(void (*original)(void))
 {
     uint32_t self = cpu.ecx;

@@ -1,21 +1,4 @@
-/* A save that holds fixtures of a cup draw that failed half way (0.8.5, issues 243 and 244).
- *
- * A chain draws the groups of a phase one by one, each with its League_Stage and its fixtures (make_table,
- * season_club_chain_game.c). A group that could not be drawn ended the chain (failed(): the stage count +0x2c back to
- * the current stage +0x30 + 1), and the fixtures of the groups before it stayed in the fixture store. Their stage
- * byte +0x42 is above +0x30, and Cup::process_fixture 0x51a150 shows the box "Cup..cpp 1139" (0x51a261) for such a
- * fixture of a cup (+0x44 == 0xff and +0x42 != -1). From 0.8.5 a failed draw makes no fixture (draw_groups), and the
- * load of a save takes the old ones out: an unplayed fixture of a cup (+0x43 == 1) whose stage is above the current
- * stage and past the stage count, so no stage object can ever hold it. The cup of the failed draw has ended already;
- * it starts again with its next edition.
- *
- * The store is read in place (close_season.c): the year blocks from [0xae2a58] (+0x1130 the year, +0x112c the next),
- * and for day d, slice s and type t the list [[block + (3d + s) * 4] + 4t], whose nodes (+2 the first, +6 the next)
- * hold a fixture. A fixture goes with FIXTURE_MANAGER::remove_fixture 0x5abc30 (thiscall (Fixture *) ret 4, as the
- * original takes one out to move it, 0x685640). It looks up the list of the fixture's year, day, slice and type, takes
- * out the first node whose bytes equal the fixture (0x68d1f0, 1 when found) and frees the node's fixture (0x68d010).
- * So each fixture is passed once, and nothing reads it after a removal. The walk keeps list order, so of two fixtures
- * with equal bytes the one passed is the one freed. */
+/* A save that holds fixtures of a cup draw that failed half way (0.8.5, issues 243 and 244). */
 #include "win.h"
 #include "season_orphan_fixtures.h"
 #include "../rt.h"

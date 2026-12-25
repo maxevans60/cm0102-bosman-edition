@@ -1,6 +1,5 @@
-/* Runtime of the recompiled original: registers, flags, x87, the flat memory and the helpers that the
- * generated C (tools/recomp) calls. Every generated function is void f_XXXXXXXX(void) and works on cpu,
- * fpu and the memory block g_mem, where the PE image sits at its original addresses. */
+/* Runtime of the recompiled original: registers, flags, x87, the flat memory and the helpers that the generated C
+ * (tools/recomp) calls. */
 #ifndef RECOMP_RT_H
 #define RECOMP_RT_H
 
@@ -57,17 +56,14 @@ void wrf80(uint8_t *m, uint32_t a, double v);
 #define LOAD() (eax = cpu.eax, ecx = cpu.ecx, edx = cpu.edx, ebx = cpu.ebx, \
                 esp = cpu.esp, ebp = cpu.ebp, esi = cpu.esi, edi = cpu.edi)
 
-/* Flags: the last instruction that set them, kept as its operands and result.
- * K_ADD: r = a + b + c.  K_SUB: r = a - b - c.  K_INC, K_DEC: as add and sub of 1, c is the kept CF.
- * K_RES: ZF, SF and PF from r, c = CF | OF << 1.  K_RAW: r holds EFLAGS. */
+/* Flags: the last instruction that set them, kept as its operands and result. */
 typedef struct { uint32_t op, a, b, r, c; } Flags;
 enum { K_ADD = 0, K_SUB = 1, K_INC = 2, K_DEC = 3, K_RES = 4, K_RAW = 5 };
 #define SZ1 0x10u
 #define SZ2 0x20u
 #define SZ4 0x40u
-/* The flag helpers are always inlined: at -O1 the compiler kept them as calls in each file of generated code,
- * 15 to 20 % of a game day in the profile of 30 October 2026 (0.6.2 slice 14). Inlined, the kind
- * of flag folds to one comparison where the generated code knows it. The results are the same. */
+/* The flag helpers are always inlined: at -O1 the compiler kept them as calls in each file of generated code, 15 to
+ * 20 % of a game day in the profile of 30 October 2026 (0.6.2 slice 14). */
 #define RT_FLAG_FN static inline __attribute__((always_inline))
 #define SETF(o, A, B, R, C) (F.op = (o), F.a = (A), F.b = (B), F.r = (R), F.c = (C))
 
@@ -259,9 +255,8 @@ void rt_call(uint32_t target);
 void rt_jump(uint32_t target);
 RtFn rt_lookup(uint32_t target);
 
-/* Unwinding of host frames. longjmp and a jump to an exception continuation run the rest of an older
- * frame of the original as a new host call (a resume entry). When it returns, every host frame of a
- * generated function whose entry esp lies below the new esp is gone and returns at once. */
+/* Unwinding of host frames. longjmp and a jump to an exception continuation run the rest of an older frame of the
+ * original as a new host call (a resume entry). */
 extern int rt_unwinding;
 static inline int rt_unwound(uint32_t esp0)
 {
@@ -282,13 +277,8 @@ void rt_bad_jump(uint32_t at, uint32_t target) __attribute__((noreturn));
 void rt_missing_import(const char *name) __attribute__((noreturn));
 void rt_fatal(const char *fmt, ...) __attribute__((noreturn, format(printf, 1, 2)));
 
-/* Replacement functions. RT_REPLACE marks a function of the original that the runtime replaces; the
- * recompiler reads these lines to leave it out. RT_IMPORT is the same for an import, by name. */
-/* Coverage (test aid, speed track H10): in a coverage build (CMake RECOMP_COVERAGE_BUILD=ON, which defines
- * RECOMP_COVERAGE_BUILD and passes --coverage to the recompiler) every translated function and every RT_REPLACE and
- * RT_WRAP function has a site in the section rt_cov that its first line marks; RECOMP_COVERAGE=<file> writes the
- * marked sites at exit (win/coverage.c). The mark is one byte store and changes no state of the game, but costs 3 to
- * 4 % of a game day, so other builds have no marks: the macros below are then those of before. Mach-O and ELF only. */
+/* Replacement functions. */
+/* Coverage. */
 typedef struct { uint32_t addr; uint8_t kind, hit; uint16_t pad; } RtCovSite;
 enum { RT_COV_FUNC = 1, RT_COV_HOOK = 2 };
 #if defined(RECOMP_COVERAGE_BUILD) && defined(__APPLE__)
@@ -310,38 +300,33 @@ enum { RT_COV_FUNC = 1, RT_COV_HOOK = 2 };
     void f_##addr(void) { RT_COV(0x##addr##u, RT_COV_HOOK); rt_hook_##addr(); } static void rt_hook_##addr(void)
 #else
 #define RT_REPLACE(addr, name) void f_##addr(void)
-/* RT_WRAP marks a function that the runtime wraps: the recompiler writes the translation as o_<addr>,
- * and every call goes to the runtime's f_<addr>, which can change the arguments and call o_<addr>. */
+/* RT_WRAP marks a function that the runtime wraps: the recompiler writes the translation as o_<addr>, and every call
+ * goes to the runtime's f_<addr>, which can change the arguments and call o_<addr>. */
 #define RT_WRAP(addr, name) void f_##addr(void)
 #endif
 #define RT_IMPORT(name) void imp_##name(void)
 
-/* The size of the screen that the original draws: 800x600 in classic mode, 1280x800 in widescreen
- * mode. The constants of tools/recomp/widescreen.py read these. */
+/* The size of the screen that the original draws: 800x600 in classic mode, 1280x800 in widescreen mode. */
 extern uint32_t rt_screen_w, rt_screen_h;
 
-/* Screen fixes (0.8.0 slice 18). rt_text_size (win/text_size.c): a text size, baseline or line height of the
- * font engine, times 1.2 in widescreen with text_size = large, else unchanged (tools/recomp/text_size.py).
- * rt_squad_edge (win/squad_columns.c): the value that the squad list compares ebx with at 0x45c016: 4, or 8
- * for three columns (tools/recomp/squad_columns.py). */
+/* Screen fixes. */
 uint32_t rt_text_size(uint32_t v);
 uint32_t rt_squad_edge(void);
 
 /* The candidate loop of fill_shortlist_slot 0x83f3a0 (win/hot_dates.c, tools/recomp/shortlist_prefetch.py at
- * 0x83fa25): prefetches the staff and contract records of later rows. It reads and writes nothing of the game. */
+ * 0x83fa25): prefetches the staff and contract records of later rows. */
 void rt_shortlist_prefetch(uint32_t rows, uint32_t row, uint32_t esp);
 void rt_club_loop_prefetch(uint32_t next, uint32_t esp);
 /* The flag byte of get_future_transfer 0x8cca10 for later rows of the same loop (win/hot_memory.c,
- * tools/recomp/memory_prefetch.py at 0x83fa28). It reads and writes nothing of the game. */
+ * tools/recomp/memory_prefetch.py at 0x83fa28). */
 void rt_future_flag_prefetch(uint32_t rows, uint32_t row, uint32_t esp);
 
-/* The start year of the game (0.6.0 slice 11, src/recomp_rt/win/season.c): 2001 in the base game. The year
- * sites of tools/recomp/seasons.py read it in place of the constants 2001, 2002 and 2003. */
+/* The start year of the game (0.6.0 slice 11, src/recomp_rt/win/season.c): 2001 in the base game. */
 extern uint32_t rt_season_year;
 uint32_t rt_euro_cfg_year(void);       /* win/season_uefa_seeding.c: 0x9041ec, the season of euro.cfg */
 
-/* The league load's row arrays (win/league_load.c, tools/recomp/league_load.py at 0x68c898): 0 when the read
- * of a row's result array failed only because the array has 0 bytes (a league of one club), else 1. */
+/* The league load's row arrays (win/league_load.c, tools/recomp/league_load.py at 0x68c898): 0 when the read of a
+ * row's result array failed only because the array has 0 bytes (a league of one club), else 1. */
 uint32_t rt_league_row_read_failed(uint32_t league);
 /* Squad numbers 1 to 99 (win/squad_numbers.c, tools/recomp/squad_numbers.py). */
 uint32_t rt_squad_number_top(void);
@@ -358,31 +343,28 @@ uint32_t rt_squad_carried(uint32_t number);
 uint32_t rt_squad_screen_strips(uint32_t club, uint32_t list);
 uint32_t rt_squad_screen_list_top(void);
 uint32_t rt_squad_screen_list_bottom(void);
-/* The ban release's nation index (win/discipline_ban.c, tools/recomp/discipline_ban.py at 0x556dcf): the entry
- * of the staff id under any nation, 0 for none, or 1 when the fix is off (the original's box). */
+/* The ban release's nation index (win/discipline_ban.c, tools/recomp/discipline_ban.py at 0x556dcf): the entry of the
+ * staff id under any nation, 0 for none, or 1 when the fix is off (the original's box). */
 uint32_t rt_discipline_ban_entry(uint32_t discipline, uint32_t staff);
 /* 0 when the competition screen leaves out the History option: the object has no Comp_Stats at +8 (fault F324;
  * win/comp_history.c, tools/recomp/comp_history.py at 0x4901d3). */
 uint32_t rt_comp_history_shown(uint32_t obj);
 /* 1 when the list of a history tab must make no more widgets (comp_history.c). */
 int comp_history_list_full(uint32_t display);
-/* 1 when the fix of group 0 (captain), 1 (players), 2 (daily), 3 (stats), 4 (loans), 5 (squads), 6 (officials), 7
- * (training), 8 (contracts), 9 (schedules) or 10 (fitness) of the reads that depend on where memory lies acts (open
- * item 138b; win/layout_reads.c, tools/recomp/layout_reads.py). RECOMP_LAYOUT_FIXES=keep... turns it off. */
+/* 1 when the fix of group 0. */
 uint32_t rt_layout_fix(uint32_t group);
-/* 1 when a senior national team gets a manager vacancy that the original refuses (0.6.2 slice 11, Q23; win/original_faults.c,
- * tools/recomp/original_faults.py at 0x69bb02, 0x7ab158, 0x68fe65, 0x69d0a5, 0x69b6d8: site 0 to 4). */
+/* 1 when a senior national team gets a manager vacancy that the original refuses. */
 uint32_t rt_national_vacancy(uint32_t club, uint32_t site);
-/* 1 when the Olympic pick leaves a player in an AI senior squad whose window runs (open item 102; win/original_faults.c,
- * tools/recomp/original_faults.py at 0x76ce1c). */
+/* 1 when the Olympic pick leaves a player in an AI senior squad whose window runs (open item 102;
+ * win/original_faults.c, tools/recomp/original_faults.py at 0x76ce1c). */
 uint32_t rt_olympic_keeps_senior(uint32_t player, uint32_t nation, uint32_t slot, uint32_t fixture);
 /* 1 when the Irish Super Cup's last loop must skip a club already in its table (open item 127; win/original_faults.c,
  * tools/recomp/original_faults.py at 0x63b2ae). */
 uint32_t rt_ire_super_has(uint32_t cup, uint32_t club, uint32_t rows);
 /* Item 127: forget the game year that the Irish Super Cup restart last saw (a load or a new game). */
 void rt_ire_super_forget(void);
-/* Item 166: free the pot 1 slots of the 2002 World Cup that hold 0xff before its draw (win/original_faults.c,
- * from the draw wrap of win/season_wc48.c). */
+/* Item 166: free the pot 1 slots of the 2002 World Cup that hold 0xff before its draw (win/original_faults.c, from
+ * the draw wrap of win/season_wc48.c). */
 void rt_wc2002_pots(uint32_t cup);
 /* AusNsl::start_new_season frees the stages and sets the stage index to -1 (open item 128; win/original_faults.c,
  * tools/recomp/original_faults.py at 0x411e1c). */
@@ -394,10 +376,7 @@ uint32_t rt_holiday_loan(uint32_t club, uint32_t contract);
 uint32_t rt_reject_low_bid(uint32_t manager, uint32_t slot);
 uint32_t rt_holiday_below_asking(uint32_t option, uint32_t slot);
 uint32_t rt_callup_released(uint32_t slot);
-/* Group club_regulars (open item 160; win/original_faults.c): the marks at 0x777704 and 0x777729 and the new pick of a
- * kept squad at 0x76bba8 and 0x76be1b, and of a kept B squad (0x76bc76, 0x76bec7) or under-21 squad (0x76bd34,
- * 0x76bf85) through rt_squad_kept_at with the window end offset of that squad (open item 299). keep:club_regulars
- * turns off all of them. */
+/* Group club_regulars. */
 uint32_t rt_callup_mark_all(void);
 /* Group callup_counts (open item 300; win/original_faults.c): record_club_call_ups 0x7771c0 also writes the call-up
  * count of the club that sorts last (0x777426, 0x777401). */
@@ -405,11 +384,8 @@ uint32_t rt_callup_count_last(uint32_t club);
 uint32_t rt_squad_kept(uint32_t nt, uint32_t side, uint32_t record, uint32_t fixture);
 uint32_t rt_squad_kept_at(uint32_t nt, uint32_t side, uint32_t record, uint32_t fixture, uint32_t window);
 void rt_link_marks(uint32_t nt, uint32_t fixture, uint32_t on);
-/* Open item 187 (win/original_faults.c, tools/recomp/original_faults.py at 0x4cc03d): the move of a one-contract
- * player to the linked side sets his contract's placement bit and the move back clears it, as the other moves do.
- * rt_squad_move_test: RECOMP_SQUAD_MOVE_TEST=1 at the first start report (season_report.c). */
-/* Issue 132 (win/original_faults.c): a crash site of the original was reached. One stderr line per site and run,
- * "recomp: crash site <addr> reached", so that the run set's logs show whether a site can happen in the port. */
+/* Open item 187. */
+/* Issue 132 (win/original_faults.c): a crash site of the original was reached. */
 void rt_crash_site(uint32_t site);
 /* Fault F435 (win/original_faults.c, original_faults.py at 0x4e5670): the human release cancels the player's offers
  * when one carries part-exchange players, as the AI release does. */
@@ -417,21 +393,18 @@ void rt_release_offers(uint32_t staff);
 void rt_squad_move_set(uint32_t manager, uint32_t staff, int down);
 uint32_t rt_config_loan_refused(uint32_t staff, uint32_t b_side, uint32_t club);
 void rt_squad_move_test(void);
-/* Fault F322 probe, test only (RECOMP_SQUAD_ADD_LOG=1 or RECOMP_CHECKS, win/original_faults.c, original_faults.py at 0x53bfcf): one line
- * when database_add_staff_to_club 0x53bd10 adds a player to a squad that already holds him, with the callers. */
+/* Fault F322 probe, test only. */
 void rt_squad_add_seen(uint32_t club, uint32_t staff, uint32_t esp);
-/* Fault F322, the repair at load (win/original_faults.c, called by the load wrap in win/season.c): a second slot of one
- * player in one club squad is cleared. Group squad_twice of RECOMP_ORIGINAL_FAULTS. */
+/* Fault F322, the repair at load (win/original_faults.c, called by the load wrap in win/season.c): a second slot of
+ * one player in one club squad is cleared. */
 void rt_squad_twice_repair(void);
 uint32_t rt_permit_loan_played(uint32_t tm, uint32_t staff, uint32_t club);
-/* Test runs at the first start report (season_report.c): RECOMP_SQUAD_LOAN_TEST=1, a human move of a loanee of a linked
- * pair (issue 159, win/original_faults.c); RECOMP_COMP_MENU_TEST=1, the competition menu of each history screen (issue
- * 163, win/screen_sweep.c). */
+/* Test runs at the first start report (season_report.c). */
 void rt_squad_loan_test(void);
 void rt_club_key_twins(uint32_t old_row, uint32_t new_row, uint32_t hit);
 void rt_club_key_test(void);                    /* RECOMP_CLUB_KEY_TEST=1, open item 295 (win/original_faults.c) */
 void rt_comp_menu_test(void);
-/* Money above 2,147,483,647 (0.6.2 slice 11, Q24; win/original_faults.c, tools/recomp/original_faults.py). */
+/* Money above 2,147,483,647. */
 uint32_t rt_budget_hi(uint32_t lo, uint32_t hi);          /* get_transfer_budget: the high word in place of cdq */
 uint32_t rt_budget_floor(uint32_t finance, uint32_t less); /* the balance less 10m or 15m (0x599135, 0x599185) */
 uint32_t rt_budget_floor_low(uint32_t r);
@@ -448,14 +421,14 @@ void rt_max_wage_high(uint32_t edx, uint32_t eax);  /* get_max_wage 0x5968e8: th
 uint32_t rt_max_wage_sum(uint32_t term, uint32_t lo); /* get_max_wage 0x597019 */
 int64_t rt_offer_budget(uint32_t rounded);           /* check_offer_restrictions 0x8cfe56: the funds check's budget */
 uint32_t rt_board_funds(uint32_t from, uint32_t budget, uint32_t spend_lo, uint32_t spend_hi); /* 0x6a8e56, 0x6acfa5 */
-/* The rule-set load's Oceania body (win/season_intl.c, tools/recomp/discipline_ban.py at 0x55deb6): 1 when a
- * season game moved a selected Australia to Asia, so its saves hold the body. */
+/* The rule-set load's Oceania body (win/season_intl.c, tools/recomp/discipline_ban.py at 0x55deb6): 1 when a season
+ * game moved a selected Australia to Asia, so its saves hold the body. */
 uint32_t rt_discipline_oceania_body(void);
-/* The Oceania entry's creator at a load (win/season_intl.c, tools/recomp/oceania_entry.py at 0x831f84): 1 when a season
- * game moved a selected Australia to Asia, so its saves hold the OFC Champions League. */
+/* The Oceania entry's creator at a load (win/season_intl.c, tools/recomp/oceania_entry.py at 0x831f84): 1 when a
+ * season game moved a selected Australia to Asia, so its saves hold the OFC Champions League. */
 uint32_t rt_oceania_entry_kept(void);
-/* The Asian entry's creator at a load (the same files, at 0x831c75): 1 in that game when no Asian nation but Australia
- * is selected, so the load makes no Asian object, as the new game did not. */
+/* The Asian entry's creator at a load (the same files, at 0x831c75): 1 in that game when no Asian nation but
+ * Australia is selected, so the load makes no Asian object, as the new game did not. */
 uint32_t rt_asia_entry_left_out(uint32_t continent);
 /* The ruling body's held ban (win/discipline_ban.c, tools/recomp/discipline_ban.py at 0x7e833c): 1 goes on without
  * the box ruling_body..cpp 661, 0 when the fix is off. */
@@ -463,9 +436,7 @@ uint32_t rt_ruling_body_held(uint32_t body, uint32_t staff);
 /* The loan's ban hold and restore (win/season_new_cups.c, tools/recomp/discipline_ban.py at 0x55647d, 0x55671e): 1
  * when a domestic body of one nation applies at a club of the other through the All-Ireland cup. */
 uint32_t rt_ban_nation_applies(uint32_t club, uint32_t body);
-/* International caps above 255 (0.6.2 slice 12, win/caps_wide_game.c, tools/recomp/caps_wide.py): the caps byte
- * after one more cap at 0x76b8ce (it stops at 255), and the full caps of a staff record for the screens, the sorts
- * and the most caps record. */
+/* International caps above 255. */
 uint32_t rt_caps_add(uint32_t staff, uint32_t byte);
 uint32_t rt_caps_full(uint32_t staff);
 uint32_t rt_caps_word(uint32_t staff);       /* the same, at most 32767: the most caps record word */
@@ -490,21 +461,19 @@ double rt_infl_fee_d(double v);
 double rt_infl_wage_d(double v);
 double rt_infl_income_d(double v);
 uint32_t rt_infl_pending(uint32_t v);       /* a pending fee inside get_transfer_budget, in 2001 pounds */
-/* Rule option "Hide private bids" (0.8.0 slice 6, win/private_bids.c, tools/recomp/private_bids.py at 0x8ce052): 1 for
- * the private bid of a computer club with the option on. */
+/* Rule option "Hide private bids" (0.8.0 slice 6, win/private_bids.c, tools/recomp/private_bids.py at 0x8ce052): 1
+ * for the private bid of a computer club with the option on. */
 uint32_t rt_private_bid_hidden(uint32_t offer);
 /* Rule option "No unprotected contracts" (0.8.6, win/no_unprotected.c, tools/recomp/no_unprotected.py): 1 with the option on. */
 uint32_t rt_no_regulation_text(uint32_t site);
-/* The dates of a season database's player_setup.cfg (open item 229, win/player_setup.c, tools/recomp/player_setup.py
- * in player_setup_apply_line 0x7a3a10): a year of the file (low 16 bits) moved by the rule of the database's contract
- * ends in a season game; the high bits stay. */
+/* The dates of a season database's player_setup.cfg. */
 uint32_t rt_player_setup_year(uint32_t value);
 /* International goals above 255 (0.6.2 item 66): the goals byte after the goals of a match at 0x76b8d6, and the full
  * goals of a staff record for the screens. */
 uint32_t rt_goals_add(uint32_t staff, uint32_t byte, uint32_t goals);
 uint32_t rt_goals_full(uint32_t staff);
-/* The club count of a league in a season game (0.6.0 slice 18, src/recomp_rt/win/season_sizes.c): the
- * patched stores of tools/recomp/league_sizes.py in create_table read it in place of the class's constant. */
+/* The club count of a league in a season game (0.6.0 slice 18, src/recomp_rt/win/season_sizes.c): the patched stores
+ * of tools/recomp/league_sizes.py in create_table read it in place of the class's constant. */
 uint32_t rt_league_clubs(uint32_t obj, uint32_t original);
 /* The bytes of the table that create_table of a grown class allocates (season_sizes.h, issue 106). */
 uint32_t rt_league_table_bytes(uint32_t obj, uint32_t original);
@@ -513,9 +482,7 @@ uint32_t rt_league_table_bytes(uint32_t obj, uint32_t original);
 uint32_t rt_league_played_target(uint32_t obj, uint32_t original);
 /* 1 when the sort of a split league (0x682b0f) must keep a row's place after match N (win/season_split.c). */
 int rt_league_keep_split_place(uint32_t obj, uint32_t played);
-/* The periods of the Eerste Divisie and the Belgian Second Division at the rounds of the season (0.7.2 slice 10, D6,
- * win/season_sizes_periods.c): the round where a period begins (HolFirst 0x5f65b0, BelSecond 0x420110) and the matches
- * of a period stage (HolFirst 0x5f6ad0, BelSecond 0x4204d0). */
+/* The periods of the Eerste Divisie and the Belgian Second Division at the rounds of the season. */
 uint32_t rt_league_period_bound(uint32_t obj, uint32_t original);
 uint32_t rt_league_period_length(uint32_t obj, uint32_t period, uint32_t original);
 /* The byte offset of the Second Division row that BelThird's promotion play-off reads (0x423a80): the count less 3
@@ -534,8 +501,7 @@ uint32_t rt_hol_period_news(void);
 uint32_t rt_league_last_stage(uint32_t obj, uint32_t original);  /* the last stage index (0x6849d7) */
 void rt_split_sort_order(uint32_t obj);
 int rt_split_bounds(uint32_t obj);              /* season_split.c: best and worst places by section */
-/* The club count of the German Regional object, the 3. Liga from 2008/09 (0.6.0 slice 20,
- * win/season_divisions.c): the patched stores of tools/recomp/new_divisions.py at 0x5dd801 and 0x5dd809. */
+/* The club count of the German Regional object, the 3. */
 uint32_t rt_ger_regional_clubs(uint32_t obj, uint32_t original);
 /* Liga 3 (slice 20): the series size of the Portuguese Segunda B object, 0x7d2412, 0x7d2965, 0x7d29ff, 0x7d2ab2. */
 uint32_t rt_por_group_clubs(uint32_t obj, uint32_t original);
@@ -551,11 +517,11 @@ uint32_t rt_arg_count(uint32_t original);
 uint32_t rt_arg_apertura_dates(uint32_t obj, uint32_t original);
 /* The count at which ArgSecond adds its fixed 25th club (win/season_sizes_arg_second.c, tools/recomp/arg_second.py). */
 uint32_t rt_arg_second_fixed_at(uint32_t obj, uint32_t original);
-/* The Ekstraklasa in one table (win/season_pol_first.c, GitHub issue 92): the 16 club slots of the constructor's
- * predicted positions (0x7c8ce5, 0x7c8d09) and of set_predicted_positions (0x7ca264, 0x7ca288), tools/recomp/pol_first.py. */
+/* The Ekstraklasa in one table. */
 uint32_t rt_pol_first_slots(uint32_t obj, uint32_t original);
 /* The exchange of the Ekstraklasa and the I liga of each season (win/season_pol_first.c): the clubs of the play-off
- * (0x7cc3d1), the chain's pairs (0x7ca4cc) and the clubs that come from the third tier (0x7ca132, 0x7ca13c, 0x7ca14a). */
+ * (0x7cc3d1), the chain's pairs (0x7ca4cc) and the clubs that come from the third tier (0x7ca132, 0x7ca13c,
+ * 0x7ca14a). */
 uint32_t rt_pol_playoff_clubs(uint32_t obj, uint32_t original);
 uint32_t rt_pol_first_pairwise(uint32_t obj, uint32_t original);
 uint32_t rt_pol_lower_intake(uint32_t obj, uint32_t original);
@@ -566,15 +532,14 @@ uint32_t rt_pol_played_before(uint32_t table, uint32_t original);
 uint32_t rt_por_cup_none(uint32_t club);
 /* The date count of a French league's template for the clubs that its division holds (slice 18). */
 uint32_t rt_league_dates(uint32_t obj, uint32_t original);
-/* The room for lower clubs of a cup with a fixed entrant count (6 bytes a place): the entrants less the clubs
- * of the top divisions of keys a, b and c (key ids, 0 for none). The original in the base game (slice 18).
- * rt_cup_add: the value to add to base so that the sum is that count (FraCup). */
+/* The room for lower clubs of a cup with a fixed entrant count (6 bytes a place): the entrants less the clubs of the
+ * top divisions of keys a, b and c (key ids, 0 for none). */
 uint32_t rt_cup_room(uint32_t original, uint32_t entrants, uint32_t key_a, uint32_t key_b, uint32_t key_c);
 uint32_t rt_cup_add(uint32_t original, uint32_t base, uint32_t entrants, uint32_t key_a, uint32_t key_b);
 uint32_t rt_fra_lge_first(uint32_t original, uint32_t edx);   /* FraLgeCup first loop limit (0x5bd244) */
 uint32_t rt_fa_cup_takes(uint32_t esp);   /* EngFaCup places by pool (0x56ffe4) */
-/* The clubs of up to four divisions (key ids, 0 for none), the original outside a season game with the sizes on:
- * the cups of Britain and Ireland that take whole divisions (0.7.2 slice 4, season_cup_sizes_uk.c). */
+/* The clubs of up to four divisions (key ids, 0 for none), the original outside a season game with the sizes on: the
+ * cups of Britain and Ireland that take whole divisions (0.7.2 slice 4, season_cup_sizes_uk.c). */
 uint32_t rt_cup_clubs(uint32_t original, uint32_t key_a, uint32_t key_b, uint32_t key_c, uint32_t key_d);
 uint32_t rt_fra_cfa_lower_cap(uint32_t original);              /* FraCfa lower club cap (0x5b92e8) */
 uint32_t rt_ita_cup_first_position(uint32_t original);   /* ItaCup second loop start (0x63fb16) */
@@ -598,7 +563,7 @@ uint32_t rt_ire_award_day(uint32_t original);
 uint32_t rt_ire_award_month(uint32_t original);
 uint32_t rt_ire_prm_playoff(uint32_t obj, uint32_t original);
 /* The cups of eastern Europe and Asia follow the divisions (0.7.2 league sizes, slice 6, win/season_cup_sizes_east.c,
- * tools/recomp/cup_sizes_east.py). Each returns the original's constant in the base game. */
+ * tools/recomp/cup_sizes_east.py). */
 uint32_t rt_gre_cup_lower(uint32_t pool);
 /* The CroA2a tie-break list of a table of more than 16 (0.7.2 slice 11, season_sizes_cro.c) */
 uint32_t rt_cro_tiebreak_slot(uint32_t obj, uint32_t array, uint32_t index);
@@ -628,8 +593,9 @@ uint32_t rt_jap_emp_place(uint32_t original, uint32_t mult, uint32_t add);
  * tools/recomp/sizes_rus_tur.py): 18 in the base game. */
 uint32_t rt_rus_first_take(uint32_t obj);
 uint32_t rt_rus_prm_days_bytes(void);     /* 0.7.4: the match days of RusPrm::create_schedule: 31, in every game */
-/* J1 halves of the row's count (0.7.2 league sizes, slice 14, D8; win/season_sizes_asia.c, tools/recomp/sizes_asia.py):
- * the first round of the second half and the matches of a club in a half; the original in the base game. */
+/* J1 halves of the row's count (0.7.2 league sizes, slice 14, D8; win/season_sizes_asia.c,
+ * tools/recomp/sizes_asia.py): the first round of the second half and the matches of a club in a half; the original
+ * in the base game. */
 uint32_t rt_jap_half_rounds(uint32_t league, uint32_t original);
 uint32_t rt_jap_half_matches(uint32_t league, uint32_t original);
 /* Italy's Serie C of three groups (0.6.0 slice 20b, win/season_divisions_ita.c, tools/recomp/new_divisions.py). */
@@ -662,25 +628,18 @@ uint32_t rt_ita_cup_c1b(uint32_t id, uint32_t c1b);
 uint32_t rt_ita_cup_fill(uint32_t esp, uint32_t count, uint32_t position);
 uint32_t rt_ita_start_c2(uint32_t c2a);
 /* The offset of the knockout stage in the stage array of a Champions League object (0.6.0 slice 22,
- * win/season_uefa.c): 0x30 (stage 12) in the original's format, 0x20 (stage 8) in the format with one group
- * stage. The sites of tools/recomp/uefa.py read it. */
+ * win/season_uefa.c): 0x30 (stage 12) in the original's format, 0x20 (stage 8) in the format with one group stage. */
 uint32_t rt_uefa_cl_ko_offset(uint32_t cl);
-/* The Intertoto Cup winners in the UEFA Cup (0.6.0 slice 22, win/season_uefa_cup.c): the first slot counted
- * back from the UEFA Cup's slot count (0x1b in the original) and the number of winners (3). */
+/* The Intertoto Cup winners in the UEFA Cup (0.6.0 slice 22, win/season_uefa_cup.c): the first slot counted back from
+ * the UEFA Cup's slot count (0x1b in the original) and the number of winners (3). */
 uint32_t rt_uefa_uic_back(uint32_t uc, uint32_t uic);
 uint32_t rt_uefa_uic_winners(uint32_t uc, uint32_t uic);
 
-/* The season text "2009/10" in place of the original's "2009/0" (0.6.0, Q358; win/season.c). The patches of
- * tools/recomp/seasons.py at the two season formatters of key_nation.cpp read these: the divisor of the second
- * year (10 in the original) and the format string (0x9eb024 "%d/%d"). With RECOMP_SEASON_CODE=off they give
- * the original's values. */
+/* The season text "2009/10" in place of the original's "2009/0". */
 uint32_t rt_season_text_mod(uint32_t original);
 uint32_t rt_season_text_format(uint32_t original);
 
-/* The club competitions outside UEFA (0.6.0 slice 26, src/recomp_rt/win/season_kind_club_world.c): in a season
- * game the Club World Championship plays every year and draws on 1 July, the Oceania Champions Cup plays every
- * year, and the Copa Mercosur does not start itself while it waits. The sites of tools/recomp/seasons.py read
- * these. In the base game each gives the original's value. */
+/* The club competitions outside UEFA. */
 uint32_t rt_club_world_annual(void);
 uint32_t rt_mls_round_flags(uint32_t flags);   /* season_mls.c */
 uint32_t rt_club_world_step(uint32_t original);
@@ -688,16 +647,13 @@ uint32_t rt_oceania_step(uint32_t original);
 uint32_t rt_club_world_month(uint32_t original);
 uint32_t rt_club_world_day(uint32_t original);
 uint32_t rt_club_world_waits(uint32_t obj);
-/* The top-up's reputation rule for an under-21 side (0.6.2 fault 65, win/season_national_fill.c, tools/recomp/seasons.py
- * at 0x90dd67): 1 keeps its virtual players. 0 in the base game. */
+/* The top-up's reputation rule for an under-21 side (0.6.2 fault 65, win/season_national_fill.c,
+ * tools/recomp/seasons.py at 0x90dd67): 1 keeps its virtual players. 0 in the base game. */
 uint32_t rt_u21_keeps_virtual(uint32_t club);
 /* The CONCACAF Champions Cup's club count of the edition of `year` (slice 26c, win/season_club_cups.c): 8 in the
  * base game and with no row. */
 uint32_t rt_concacaf_clubs(uint32_t year, uint32_t original);
-/* International competitions (0.6.0 slice 27, win/season_intl.h): the edition year of a finals class at its
- * constructor and its start_new_season, the golden goal bit of a knockout round, and the World Cup holder of the
- * qualifying sections and of slot 0. The sites of tools/recomp/seasons.py call them. Each gives the original's
- * value in the base game. */
+/* International competitions. */
 uint32_t rt_intl_first_year(uint32_t cls, uint32_t year);
 uint32_t rt_intl_next_year(uint32_t cls, uint32_t year, uint32_t step);
 uint32_t rt_intl_round_flags(uint32_t cls, uint32_t year, uint32_t flags);
@@ -709,20 +665,17 @@ uint32_t rt_intl_host_pick(uint32_t row, uint32_t r);
 uint32_t rt_intl_history_host(uint32_t cup, uint32_t club);
 void rt_intl_news_hosts(uint32_t key, uint32_t first_at, uint32_t second_at);
 uint32_t rt_intl_news_text_host(uint32_t key, uint32_t year, uint32_t stored, uint32_t k);
-/* The European Championship of 24 teams (win/season_intl_euro.c): the team count (16), the knockout stage index
- * (3) and a new stage array after the step of start_new_season. Each gives the original's value for an edition
- * of 16 teams and in the base game. */
+/* The European Championship of 24 teams (win/season_intl_euro.c): the team count (16), the knockout stage index (3)
+ * and a new stage array after the step of start_new_season. */
 uint32_t rt_intl_euro_teams(uint32_t self, uint32_t original);
 uint32_t rt_intl_euro_ko(uint32_t self, uint32_t original);
 void rt_intl_euro_stages(uint32_t self);
-/* The World Cup of 48 teams (win/season_wc48.c, 0.6.0 slice 29): the team count (32), the knockout stage index
- * (7) and new stage and slot arrays after the step of start_new_season. Each gives the original's value for an
- * edition of 32 teams and in the base game. */
+/* The World Cup of 48 teams (win/season_wc48.c, 0.6.0 slice 29): the team count (32), the knockout stage index (7)
+ * and new stage and slot arrays after the step of start_new_season. */
 uint32_t rt_intl_wc_teams(uint32_t self, uint32_t original);
 uint32_t rt_intl_wc_ko(uint32_t self, uint32_t original);
 void rt_intl_wc_stages(uint32_t self);
-/* World Cup qualifying from the 2026 cycle (win/season_wcq26.c, 0.6.0 slice 29). Each gives the original's
- * value outside its gate (a section of a campaign for a World Cup of 48 teams in a season game). */
+/* World Cup qualifying from the 2026 cycle (win/season_wcq26.c, 0.6.0 slice 29). */
 uint32_t rt_wcq26_south_america_direct(uint32_t self, uint32_t original);
 uint32_t rt_wcq26_south_america_bound(uint32_t self, uint32_t original);
 uint32_t rt_wcq26_concacaf_exempt(uint32_t self, uint32_t holder);
@@ -748,9 +701,7 @@ void rt_wcq26_asia_format(uint32_t self);
 uint32_t rt_wcq26_oceania_stages(uint32_t self, uint32_t original);
 void rt_wcq26_europe_format(uint32_t self);
 uint32_t rt_wcq26_europe_index(uint32_t self, uint32_t original);
-/* The African Cup of Nations and the Asian Cup of 24 teams (win/season_intl_cups.c): the team count (16, 12),
- * the group count of the draw (4, 3), the knockout stage index (3, 2) and a new stage array after the step of
- * start_new_season. Each gives the original's value for another edition, another class and the base game. */
+/* The African Cup of Nations and the Asian Cup of 24 teams. */
 uint32_t rt_intl_cup_teams(uint32_t self, uint32_t original);
 uint32_t rt_intl_cup_groups(uint32_t self, uint32_t original);
 uint32_t rt_intl_cup_ko(uint32_t self, uint32_t original);
@@ -761,11 +712,10 @@ void rt_intl_cup_stages(uint32_t self);
 uint32_t rt_intl_cup_acn_hosts(uint32_t self, uint32_t count, uint32_t hosts);
 uint32_t rt_intl_cup_asian_hosts(uint32_t self, uint32_t list, uint32_t count, uint32_t placed);
 /* The Asian Cup entrants after the hosts (0x40fdf0 at 0x40ffc8, GitHub issue 136): the original's pick 0x4afbd0, then
- * the list sorted by reputation again, so the best sides play. Every game; RECOMP_ASIAN_PICK=original keeps the pick. */
+ * the list sorted by reputation again, so the best sides play. */
 void rt_intl_cup_asian_pick(uint32_t self, uint32_t list, uint32_t count, uint32_t places);
-/* The Copa America of 16 teams (win/season_intl_copa.c): the knockout stage index (2), the group count (3) and a
- * new stage array after the step of start_new_season. Each gives the original's value for an edition of 12
- * teams and in the base game. */
+/* The Copa America of 16 teams (win/season_intl_copa.c): the knockout stage index (2), the group count (3) and a new
+ * stage array after the step of start_new_season. */
 uint32_t rt_intl_copa_ko(uint32_t self, uint32_t original);
 uint32_t rt_intl_copa_ko_ctor(uint32_t self, uint32_t original);
 uint32_t rt_intl_copa_size(uint32_t self);
@@ -775,9 +725,8 @@ void rt_intl_copa_stages(uint32_t self);
 /* The OFC Nations Cup of 8 teams (win/season_intl_ofc.c): the size of a group (3), 4 when the draw holds 8 teams or
  * the one group of 4, 6 for the one group of 6 (2004). */
 uint32_t rt_intl_ofc_group(uint32_t self, uint32_t original);
-/* Euro qualifying places (win/season_intl_euroq.c): the places and stage indices of the format of the Euro year
- * (Euro 2016: 9 groups, top two, best third, play-off of 8 thirds; Euro 2020 on: 10 groups, top two). Each
- * gives the original's value in the base game and for a Euro of 16 teams. */
+/* Euro qualifying places (win/season_intl_euroq.c): the places and stage indices of the format of the Euro year (Euro
+ * 2016: 9 groups, top two, best third, play-off of 8 thirds; Euro 2020 on: 10 groups, top two). */
 void rt_euroq_rules(uint32_t self);
 uint32_t rt_euroq_hosts(uint32_t self, uint32_t original);
 uint32_t rt_euroq_ranked_place(uint32_t self, uint32_t original);
@@ -787,9 +736,8 @@ uint32_t rt_euroq_group_size(uint32_t self, uint32_t group, uint32_t original);
 uint32_t rt_euroq_ten_groups(uint32_t self);
 uint32_t rt_euroq_skip_2002(uint32_t self);
 void rt_euroq_log(uint32_t euro, uint32_t club, uint32_t stage, uint32_t playoff);
-/* World Cup qualifying 2006 to 2022 (win/season_intl_qual.c): the places of each section and the
- * inter-confederation play-offs. Each gives the original's value outside a season game and the cycles 2006 to
- * 2022. */
+/* World Cup qualifying 2006 to 2022 (win/season_intl_qual.c): the places of each section and the inter-confederation
+ * play-offs. */
 uint32_t rt_wcq_europe_playoff(uint32_t self, uint32_t exempt);
 uint32_t rt_wcq_europe_no_asia(uint32_t self);
 void rt_wcq_asia_format(uint32_t self);
@@ -799,7 +747,7 @@ uint32_t rt_wcq_concacaf_playoff(uint32_t self);
 uint32_t rt_wcq_south_america_hosts(uint32_t self, uint32_t hosts);
 void rt_wcq_africa_format(uint32_t self, uint32_t pool);
 /* The UEFA Nations League (0.6.0 slice 28, win/season_nl.c): the group stages that the draw of
- * EuroChampQual::update_for_date makes (8 at 0x57ff34). The original's value for every other object. */
+ * EuroChampQual::update_for_date makes (8 at 0x57ff34). */
 uint32_t rt_nl_group_stages(uint32_t self, uint32_t original);
 /* 0.6.0 slice 28 part b: the year sites of copa_america (0x5e06fb, 0x5e1590) for the Copa America and the Gold
  * Cup (win/season_gold_cup.c). */
@@ -810,14 +758,10 @@ uint32_t rt_copa_next_year(uint32_t self, uint32_t year, uint32_t step);
  * gets no new player, and the count of players below which a nation that is not loaded gets the older ages. */
 uint32_t rt_regen_club_limit(void);
 uint32_t rt_regen_older_limit(void);
-/* The rule options of slice 28 in the same file: the nation whose ages a new player gets, the ages of the new game's
- * checks, the retirement ages of staff who do not play, the squad of a club with a B team, the made-up players of a
- * new game, and the complaints about a new training position. */
+/* The rule options of slice 28 in the same file. */
 uint32_t rt_regen_age_nation(uint32_t nation);
 uint32_t rt_any_age(uint32_t original, uint32_t wide);
-/* The fixed years of the new game's player set-up 0x535a80 in a later season (state audit H6b, win/season_dates.c,
- * tools/recomp/setup_years.py): a year moved by the start year less 2001, and a date joined year moved by the shift
- * of the data's dates joined. Both give the original's year in a 2001 start. */
+/* The fixed years of the new game's player set-up 0x535a80 in a later season. */
 uint32_t rt_setup_year(uint32_t year);
 uint32_t rt_setup_joined_year(uint32_t year);
 uint32_t rt_manager_retires(uint32_t original, uint32_t later);
@@ -825,42 +769,39 @@ uint32_t rt_b_team_squad(void);
 uint32_t rt_new_game_regens(uint32_t original, uint32_t kept, uint32_t players_kept, uint32_t preferences_kept);
 int rt_no_position_complaints(void);
 
-/* The reserve of blank staff rows that a database load makes (0.6.0, src/recomp_rt/win/staff_reserve.c):
- * 23,000 in the original. The sites of tools/recomp/staff_reserve.py read it. rt_staff_reserve_size() sets
- * it for the load that runs (the first sizing site) and returns it. */
+/* The reserve of blank staff rows that a database load makes (0.6.0, src/recomp_rt/win/staff_reserve.c): 23,000 in
+ * the original. */
 extern uint32_t rt_staff_reserve;
 uint32_t rt_staff_reserve_size(void);
 
 /* The blank name rows that a load adds to a name table (0.8.0 slice 32, src/recomp_rt/win/name_rows.c): 0 first, 1
- * second, 2 common names. 0 rows in the original. The sites of tools/recomp/name_rows.py read it. */
+ * second, 2 common names. 0 rows in the original. */
 uint32_t rt_name_rows_extra(uint32_t table);
 uint32_t rt_name_rows_first_limit(uint32_t first);      /* the site 0x539db1: first names in a pick of a second name row */
 
 /* Load every player (0.8.0 slice 9, src/recomp_rt/win/load_all.c): 1 when a new game keeps every staff row, and the
- * rows that the player and preferences tables get more at a load of the database files. The sites of
- * tools/recomp/load_all.py call them. */
+ * rows that the player and preferences tables get more at a load of the database files. */
 uint32_t rt_load_all_players(void);
 uint32_t rt_load_all_rows(uint32_t from_save);
 uint32_t rt_load_all_source(uint32_t table, uint32_t row);    /* 0 player, 1 non-player, 2 preferences */
 void rt_load_all_copied(void);
 
-/* The buffer of the game list's names (0.7.0 slice 4a, src/recomp_rt/win/game_list.c): 51 slots of 50 bytes and
- * 2 more, in place of the global 0xdd6cd0 of 10 slots. The sites of tools/recomp/game_list.py read it. */
+/* The buffer of the game list's names (0.7.0 slice 4a, src/recomp_rt/win/game_list.c): 51 slots of 50 bytes and 2
+ * more, in place of the global 0xdd6cd0 of 10 slots. */
 uint32_t rt_game_list_names(void);
 
-/* Full player search (#57, src/recomp_rt/win/playersearch.c): 1 when the option is on. The replaced jumps
- * at 0x7afc8d, 0x7afc9d and 0x7afcdf in tools/recomp/widescreen.py ask it. */
+/* Full player search (#57, src/recomp_rt/win/playersearch.c): 1 when the option is on. */
 uint32_t rt_full_player_search(uint32_t screen, uint32_t staff);
-/* The limit of the list with the option on (playersearch.c): the sites 0x7afbb3, 0x7afdda, 0x7afe5e, 0x7afe6b
- * and 0x7af467 in tools/recomp/widescreen.py. */
+/* The limit of the list with the option on (playersearch.c): the sites 0x7afbb3, 0x7afdda, 0x7afe5e, 0x7afe6b and
+ * 0x7af467 in tools/recomp/widescreen.py. */
 void rt_full_player_search_reset(void);
 void rt_full_player_search_skip(void);
 uint32_t rt_full_player_search_slot(uint32_t screen);
 uint32_t rt_full_player_search_replaced(void);
 uint32_t rt_full_player_search_shown(uint32_t passed);
 
-/* Attribute groups (#43, src/recomp_rt/win/groups.c): the cells of the player profile's attribute table
- * and their place. The constants of tools/recomp/attribute_groups.py read these. */
+/* Attribute groups (#43, src/recomp_rt/win/groups.c): the cells of the player profile's attribute table and their
+ * place. */
 uint32_t rt_groups_cells(uint32_t esp);
 uint32_t rt_groups_table(void);
 uint32_t rt_groups_count(void);
@@ -872,9 +813,7 @@ uint32_t rt_groups_loan_right(uint32_t x);
 /* Current and potential ability after the Born line of the profile (0.8.4 issue 231, win/ability.c). */
 void rt_profile_ability(uint32_t staff);
 
-/* Network screens in Widescreen mode (0.7.0 item 212, win/net_scale.c, tools/recomp/net_scale.py): a coordinate of
- * this screen as a classic one and back, and the four words of a widget move, at these addresses, widened to this
- * screen. */
+/* Network screens in Widescreen mode. */
 uint32_t rt_net_classic_x(uint32_t v, int far_edge);
 uint32_t rt_net_classic_y(uint32_t v, int far_edge);
 uint32_t rt_net_screen_x(uint32_t v, int far_edge);
@@ -907,8 +846,8 @@ uint32_t rt_marking_byte(uint32_t sum);
  * tools/recomp/fitness_keepers.py): 1 when the option is on. */
 uint32_t rt_fitness_fix(void);
 uint32_t rt_keepers_fix(void);
-/* A club in season up to its last match after its nation's end (issue 225, win/close_season.c): 1 takes the path
- * of a club in season at 0x62c9ab and 0x62cf1e. */
+/* A club in season up to its last match after its nation's end (issue 225, win/close_season.c): 1 takes the path of a
+ * club in season at 0x62c9ab and 0x62cf1e. */
 uint32_t rt_close_season_fitness(void);
 uint32_t rt_close_season_injury(uint32_t club, uint32_t end_at);
 
@@ -921,8 +860,7 @@ void rt_profile_born(uint32_t staff);
 uint32_t rt_finding_filtering(void);
 
 /* Staff attributes (win/staff_attributes.c, tools/recomp/staff_attributes.py), issue 233: the original's limit of the
- * staff ids that have a profile, and the byte of a chairman's state row. Each gives the original's value with the
- * option off. */
+ * staff ids that have a profile, and the byte of a chairman's state row. */
 uint32_t rt_profile_limit(uint32_t staff_id, uint32_t staff_count);
 uint32_t rt_chairman_views(uint32_t staff, uint32_t state, uint32_t profile_tab);
 

@@ -4,7 +4,7 @@
 # 46 s for England alone plus about 0.25 s for each league club of the other nations), for the order of the legs.
 # A season costs close to linearly in the data loaded, and every shard repeats England's 46 s, so the six shards of a
 # year cost about 1.5 times one all-nations season. Use the shards for targeted runs (one nation's formats over many
-# years, after a fix) and the all-nations fan-out for the full sweep (docs/research/2026-12-05-sharded-sweep.md).
+# years, after a fix) and the all-nations fan-out for the full sweep.
 name	nations	years	formats	est_s	finds
 uk	Scotland,Wales,Northern Ireland,Republic of Ireland	each	England,Scotland,Wales,Northern Ireland,Republic of Ireland,Northern Ireland and Republic of Ireland,FIFA,World (FIFA),World (IOC/FIFA)	70	formats, promotion and relegation, play-offs, national cups and stalls of the British and Irish leagues; the All-Ireland cups; international competitions (every game plays them)
 west	Spain,Portugal,France,Italy	each	Spain,Portugal,France,Italy,UEFA,Europe (UEFA),UEFA-CONMEBOL	110	formats, promotion and relegation, national cups and stalls of the four nations; UEFA club competition formats; entrants of the four nations to the UEFA cups

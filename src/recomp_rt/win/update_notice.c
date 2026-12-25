@@ -1,24 +1,4 @@
-/* The update notice (game updates spec U2, Q653, Q659 to Q661, Q665, Q668).
- *
- * At start (update_notice_start, from main.c after the settings are read) the runtime starts the update check
- * (update_check.c) on its own thread, when the option check_updates is on. A scripted test run (RECOMP_SCRIPT) checks
- * only with the test address RECOMP_UPDATE_URL, so no test contacts the project site.
- *
- * The notice is a box of the game's widgets over the start screen (Setup Game, database.c), in the style of the
- * Bosman Edition Options box (options_screen.c): a band across the middle of the screen with "Bosman Edition X is
- * out", the summary and the changes of update.json, and the buttons Update now (only when update_now_available, U3
- * and U4), Download (the release page), Later and Skip this version.
- * Setup Game's input pushes it (update_notice_want) at its first poll with no click after the check passed, once a
- * run. It never shows in a game or a network game: not once a game was made or loaded in this run, not while this
- * computer hosts or joins.
- *
- * Skip this version writes skip_version, and the notice names only a newer version after that. Download opens the
- * release page in the browser (SDL_OpenURL), only an address under UPDATE_GAME_PAGE (update_check.h); a scripted run
- * logs the address and opens nothing. The notice names the game only (Q655, Max, 9 December).
- *
- * Same game (Q152): the check reads no game memory and runs on its own thread. The box takes its game memory from
- * the zone (heap.c), as the Options box does, and its texts sit in runtime memory (win_static_alloc). A game started
- * after the notice closed is the game of a start with no notice: smoke_run.py runs updates-on and updates-off. */
+/* The update notice. */
 #include "win.h"
 #include "options.h"
 #include "season.h"
@@ -232,8 +212,8 @@ static void notice_input(void)
 
 uint32_t update_notice_build_fn(void) { return build_addr = rt_host_fn("update_notice_build", notice_build); }
 
-/* The zone time of the heap (playersearch.c, win_heap_zone_time): the push, build and input of the box and each
- * frame while it is on top. RECOMP_BOX_ZONE=0 turns it off, as for the Options box. */
+/* The zone time of the heap (playersearch.c, win_heap_zone_time): the push, build and input of the box and each frame
+ * while it is on top. */
 int update_notice_zone_time(void)
 {
     const char *v = getenv("RECOMP_BOX_ZONE");
@@ -254,7 +234,7 @@ void update_notice_start(void)
     uint8_t key[32];
     int have_key = update_key_builtin(key) == UPDATE_SIG_OK;
     if (test && *test) {
-        /* Q668: a local address only, and only then a test key. */
+        /* a local address only, and only then a test key. */
         if (!update_url_local(test)) {
             fprintf(stderr, "recomp: update: RECOMP_UPDATE_URL %s is not a local address: no check\n", test);
             return;

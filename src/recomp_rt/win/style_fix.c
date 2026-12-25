@@ -1,36 +1,5 @@
 /* The manager style fix in the game (RULE_MANAGER_STYLE_FIX, issue 289 slices 2, 3 and 5; the rule is in
- * style_fix_rule.c and style_fix.h). With the rule option off nothing here writes game memory: a new game only reads
- * its first-day list (style_fix_first_day).
- *
- * The writers of a club's manager (club +0xcf) while a game runs, from the Ghidra C of every function that stores to
- * +0xcf:
- *  - database_add_staff_to_club 0x53bd10, cdecl (club, staff, job, date, set link, as player): job 5 or 12 sets it
- *    when it is free. Wrapped here.
- *  - MANAGER_MANAGER::appoint_manager_to_club 0x69ebc0, thiscall (club, staff): stores it at 0x69f5b4 (Ghidra line 302)
- *    with no call of 0x53bd10. Its wrap is in manager_options.c, which calls style_fix_seen.
- *  - MANAGER_MANAGER::daily_update 0x68f9c0: an appointment that reaches its start date stores it at Ghidra line 475,
- *    with no call of 0x53bd10 or 0x69ebc0. Wrapped here: the managers of all clubs before and after the day's update,
- *    and each change that no other hook saw during it is an appointment.
- *  - MANAGER_MANAGER::post_job_offer_to_human_news 0x6a4f80 sets it to the offered manager and back while it works out
- *    the news, so the manager is the same after it. MANAGER_MANAGER::init_club_board_records 0x68f130 puts back the
- *    link of a staff row that names the club (a new game). The others clear it (0x53c190, 0x690890, 0x528540) or are
- *    no club (0x4701f0 and 0x472a00 store a 2-byte value in another record).
- * An appointment that gives a club a person other than its manager before, while a game runs (season_game_on), calls
- * style_fix_rule's refill for a club that is no national team (0x53b900: the last 2 rows per nation of the club table),
- * unless the person also manages a national team or shares his record with a national team's manager (Q694).
- *
- * The first-day list (slice 5, Q696, Q698): after create_game 0x828110 made a new game, the manager (+0xcf) of each
- * club that is no national team, with his club's reputation band and his three values after the load. A value out of
- * 1..20 is left out. No human manages a club yet at that point (he takes one later, at 0x826f20), so the club he
- * takes keeps its real manager on the list; the human rows are skipped only as a guard. It goes into the style marks
- * part (style_marks.c).
- *
- * Repair (slice 3, Q689): style_fix_repair gives every computer club's current manager the same refill, once, from
- * the Repair button of the Rules tab (options_screen.c), and sets RULE_MARK_STYLE_REFILL in the rules part.
- *
- * Test count: RECOMP_STYLE_FIX_LOG=1 logs each appointment, and at each daily update compares every club's manager
- * with the day before; a change to a new manager that no hook saw is "missed". At exit: the counts. It needs no rule
- * option, and with the option off it only reads memory. */
+ * style_fix_rule.c and style_fix.h). */
 #include "win.h"
 #include "rules.h"
 #include "season.h"
@@ -115,7 +84,7 @@ static int shared(uint32_t staff, uint32_t record)
     return 0;
 }
 
-/* Whether staff manages a national team, or a national team's manager has his non-player record (Q686, Q694). */
+/* Whether staff manages a national team, or a national team's manager has his non-player record. */
 static int national_manager(uint32_t staff, uint32_t record)
 {
     uint32_t table = rd32(g_mem, CLUB_TABLE), n = rd32(g_mem, CLUB_TOTAL), nations = rd32(g_mem, NATIONS);
@@ -194,8 +163,7 @@ static void log_end(void)
 /* ---- Appointments ---- */
 static int in_update;
 
-/* The refill of the manager staff of a computer club (club). Returns STYLE_FIX_DONE or why not; the record changes
- * only on STYLE_FIX_DONE. log: one line, with where. */
+/* The refill of the manager staff of a computer club (club). */
 static int refill(uint32_t club, uint32_t staff, int log, const char *where)
 {
     int64_t c = club_index(club);
@@ -244,7 +212,7 @@ static void appointed(uint32_t club, uint32_t staff, const char *where)
     if (refill(club, staff, log, where) == STYLE_FIX_DONE) n_refill++;
 }
 
-/* ---- Repair (slice 3, Q689) ---- */
+/* ---- Repair ---- */
 int style_fix_repair_now(void)
 {
     if (!playing()) return 0;
@@ -255,10 +223,7 @@ int style_fix_repair_now(void)
 }
 
 /* Every club in the table order, as the daily check reads them: each computer club's manager (club +0xcf) gets the
- * rule of an appointment, by the club's reputation of today (Q700). The human's club (a human manager) and national
- * teams stay; the rule leaves researched values and shared records. A person who also manages a national team, or
- * shares his record with its manager, stays (Q686, Q694), and a person who manages two clubs gets one refill, by the
- * first. */
+ * rule of an appointment, by the club's reputation of today. */
 static int listed(const uint32_t *list, int n, uint32_t staff)
 {
     for (int k = 0; k < n; k++)

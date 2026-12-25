@@ -1,17 +1,5 @@
-/* Turkish as one more language of the game: id 13, in the slot "Polish" of the name table, which no
- * language.ldb holds. Every wrap calls the original for the other ids.
- *
- * The game keeps its language in [0x9eb2dc] and the setting in game.cfg (Config::set_language 0x5d8020).
- * language.ldb has no Turkish, and no file of the game is shipped or changed:
- * - change_language 0x66eb40 loads nothing for Turkish (as for English); the lookup 0x66fbb0 gives our text
- *   for an English text, keyed by a hash of the English (tools/turkish/export_batch.py). A text without one
- *   shows in English.
- * - The commentary reads the player's events_eng.cfg as in an English game: the engine decides on the English lines and
- *   our line is put in for the draw only (turkish_events.c).
- * - The names stay English: the .lng steps (0x535930, 0x5339a0) take Turkish as English, so a Turkish game
- *   holds the same names and saves as an English one. Turkish spellings show only on the screen
- *   (turkish_names_game.c).
- * An older release with Turkish in game.cfg refuses the id (0x66ea50) and stays in English. */
+/* Turkish as one more language of the game: id 13, in the slot "Polish" of the name table, which no language.ldb
+ * holds. */
 #include "win.h"
 #include "../host.h"
 #include "turkish.h"
@@ -48,13 +36,12 @@ void o_0066ea50(void);
 RT_WRAP(0066ea50, language_is_available)
 {
     /* The one more row of Game Settings moves the blocks of that screen, so later days differ from a build without
-     * Turkish for a player who opens it (Q152). The same-save runs against such a build take the row away. */
+     * Turkish for a player who opens it. */
     const char *row = getenv("RECOMP_TURKISH_ROW");
     if (rt_arg(0) != TURKISH || (row && *row == '0')) { o_0066ea50(); return; }
     static uint32_t name;
     if (!name) {
-        /* The game asks for every language in an English game too. A block of its own heap would move the blocks
-         * that follow and change later days (Q152), so the name goes into a block of the zone. */
+        /* The game asks for every language in an English game too. */
         int (*before)(void) = rt_heap_zone;
         rt_heap_zone = zone_always;
         name = rt_alloc_str("T\xfcrk\xe7" "e");
@@ -65,7 +52,7 @@ RT_WRAP(0066ea50, language_is_available)
 }
 
 /* The six letters in the game's letter table (letter without the mark, capital, small letter): the case helpers
- * 0x90c2d0 and 0x90c2f0 and the name compare 0x90c1d0 read it. Another language gets the game's own rows back. */
+ * 0x90c2d0 and 0x90c2f0 and the name compare 0x90c1d0 read it. */
 static void letter_table(int turkish)
 {
     static unsigned char own[6][3];
@@ -82,9 +69,7 @@ static void letter_table(int turkish)
     on = turkish;
 }
 
-/* The name compare of the game (a, b, case sensitive, letters to compare or 0). The sorts of the screens call it;
- * in a Turkish game they sort in Turkish alphabet order. Only those callers: a search by name and the match engine
- * keep the game's compare, which holds two names equal as before. */
+/* The name compare of the game (a, b, case sensitive, letters to compare or 0). */
 static int screen_sort(uint32_t from)
 {
     static const uint32_t ranges[][2] = {
@@ -119,8 +104,7 @@ RT_WRAP(0090c1d0, compare_names)
     rt_ret_cdecl((uint32_t)tr_compare(win_str(a), win_str(b), rt_arg(2) != 0, rt_arg(3), base));
 }
 
-/* The Game Settings box (0x823950) adds a button for each language (0x55f990, return 0x823f38). The button of
- * Turkish would move the blocks of the game heap, so it takes its blocks from the zone. */
+/* The Game Settings box (0x823950) adds a button for each language (0x55f990, return 0x823f38). */
 void turkish_row_call(void (*fn)(void))
 {
     if (rd32(g_mem, cpu.esp) != 0x823f38u || cpu.ebp != TURKISH) { fn(); return; }
@@ -151,7 +135,7 @@ RT_WRAP(0066eb40, change_language)
 }
 
 /* A first start on a Turkish keyboard has no call of 0x66eb40 with Turkish: 0x66e790 only gets the number written
- * (start_language). The fonts load after game.cfg is read, so the language is settled when the first one loads. */
+ * (start_language). */
 void turkish_font_loaded(void)
 {
     if (!turkish_on()) return;
@@ -182,8 +166,7 @@ void turkish_as_english(void (*fn)(void))
     wr32(g_mem, LANGUAGE, TURKISH);
 }
 
-/* The default leagues of the language: an id above 12 gives an error box (Setup.cpp 7689). A Turkish game
- * takes the English way with Turkey's nation in the place of England's. */
+/* The default leagues of the language: an id above 12 gives an error box (Setup.cpp 7689). */
 void o_00827d50(void);
 RT_WRAP(00827d50, default_leagues)
 {
@@ -196,16 +179,14 @@ RT_WRAP(00827d50, default_leagues)
     wr32(g_mem, NATION_ENGLAND, england);
 }
 
-/* A new manager (0x820d40) gets the nationality of the language, England for an id above 12. Its record reset
- * comes right after the choice, so Turkey goes in there. manager is the record that the caller fills. */
+/* A new manager (0x820d40) gets the nationality of the language, England for an id above 12. */
 void turkish_new_manager(uint32_t return_to, uint32_t manager)
 {
     if (return_to != NEW_MANAGER_RESET || !turkish_on()) return;
     wr32(g_mem, manager + 0x1a, rd32(g_mem, NATIONS) + NATION_BYTES * rd32(g_mem, NATION_TURKEY));
 }
 
-/* A date and an ordinal. utils_format_ordinal (number, style): style 1 is the day of a date. A Turkish date
- * takes the plain number, any other place "3.". */
+/* A date and an ordinal. utils_format_ordinal (number, style): style 1 is the day of a date. */
 void o_0090c310(void);
 RT_WRAP(0090c310, ordinal)
 {
@@ -279,9 +260,8 @@ static unsigned lookup_hits;
 unsigned turkish_lookup_hits(void) { return lookup_hits; }
 
 /* Texts that the game formats and then keeps in a save or compares later stay English in memory (the list is
- * tr_keep_english, turkish_text.c). They show in Turkish when they are drawn (data/turkish/texts.tsv). */
-/* lookup_translation (result, English, index or 0): 1 and the result filled, or 0. The one caller is the
- * format call 0x66f4e0, at 0x66f570, with index 0. */
+ * tr_keep_english, turkish_text.c). */
+/* lookup_translation (result, English, index or 0): 1 and the result filled, or 0. */
 void o_0066fbb0(void);
 RT_WRAP(0066fbb0, lookup_translation)
 {
@@ -293,8 +273,8 @@ RT_WRAP(0066fbb0, lookup_translation)
     uint64_t hash = tr_hash(key);
     const struct TurkishText *t = bsearch(&hash, turkish_texts, turkish_text_count, sizeof *turkish_texts, by_key);
     if (!t) { rt_ret_cdecl(0); return; }
-    /* The second string is the field format, not the English text, and each number names the field of one 0x08
-     * of the translation (0x66f6e9 to 0x66f742). */
+    /* The second string is the field format, not the English text, and each number names the field of one 0x08 of the
+     * translation (0x66f6e9 to 0x66f742). */
     char format[LINE_ROOM], text[LINE_ROOM];
     int real[TR_FIELDS], numbers[TR_FIELDS];
     int fields = tr_field_format(win_str(english), format, sizeof format, real);
@@ -309,9 +289,8 @@ RT_WRAP(0066fbb0, lookup_translation)
     rt_ret_cdecl(1);
 }
 
-
 /* A save of 0.8.14 holds Turkish texts that the game keeps (turkish_text.c KEPT): after a load they become English
- * again. Runs in every language, since an English game can load such a save. */
+ * again. */
 void turkish_save_repair(void)
 {
     uint32_t top = rt_heap_top();
@@ -320,18 +299,8 @@ void turkish_save_repair(void)
     if (n) fprintf(stderr, "cm0102_recomp: %zu Turkish texts of the save are English again.\n", n);
 }
 
-/* The day function 0x697c40 (frame 0x2c0 bytes, sub esp at 0x697c5b) reads the byte [esp+0x2b] at 0x6984ad ("movsx eax,
- * byte ptr [esp+0x2b]") and at 0x6987d6, 0x698d09, 0x698e97, 0x6996fd, 0x6997c8. Two places set it: 0x697f25 ("mov byte
- * ptr [esp+0x2b], bl") and 0x6989d0 ("mov byte ptr [esp+0x2b], al", the byte at +0x3e of an object). The loop over the
- * clubs ends at 0x69ab64 ("jl 0x697c95", the club count at [0xae235c], 0x245 bytes a club): the byte is not set again
- * for each club. A club on a path that sets nothing reads the value of an earlier club of the same call, and the first
- * club reads what an earlier call left on the stack. That decides whether the game calls the random function with
- * 2000 at 0x6984c9. A Turkish game leaves other bytes than an English game (longer texts, the lookup path), so the
- * two languages played other days (found with tests/turkish/lang_diverge.py, 0.8.16).
- * Since 0.8.16 the stack under the frame is cleared once before every call, in every language: the first read is 0, and
- * the later clubs read the value of an earlier club, the same in both languages. New games, and possibly loaded saves,
- * can play differently from 0.8.15. RECOMP_CLEAR_DAY_STACK=0 keeps the old behaviour (the same-save check against a
- * build before 0.8.16 needs it). */
+/* The day function 0x697c40 (frame 0x2c0 bytes, sub esp at 0x697c5b) reads the byte [esp+0x2b] at 0x6984ad ("movsx
+ * eax, byte ptr [esp+0x2b]") and at 0x6987d6, 0x698d09, 0x698e97, 0x6996fd, 0x6997c8. */
 void o_00697c40(void);
 RT_WRAP(00697c40, day_stack)
 {

@@ -60,11 +60,7 @@ void season_tie_final_rule(int final, int *away, uint16_t *deciding)
     if (final == SEASON_TIE_FINAL_NO_AWAY_ET) *deciding |= SEASON_TIE_FLAG_EXTRA_TIME;
 }
 
-/* Ligue 2's play-off of one match (the 4th v the 5th, the winner v the 3rd): penalties after 90 minutes in the LFP rules
- * of 2023/24 (lfp.fr, "23_24 Règlement Championnats", play-offs: "si à l'issue du temps règlementaire les équipes n'ont pu
- * se départager, des tirs au but"), 2024/25 and 2025/26. Extra time before: 2017/18 (Ajaccio v Le Havre) and 2021/22
- * (Auxerre v Sochaux) were played with extra time (en.wikipedia "2017-18 Ligue 2", "2021-22 Ligue 2"), and 2022/23 had
- * no play-off. */
+/* Ligue 2's play-off of one match. */
 int season_tie_single_no_et(const char *file, int season)
 {
     return file && !strcmp(file, "fra_second") && season >= 2023;

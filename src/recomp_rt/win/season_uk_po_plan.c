@@ -12,34 +12,7 @@ static void add(FinPlan *p, FinSide a, FinSide b, int legs, int host)
     if (p->n < FIN_TIES_MAX) p->tie[p->n++] = (FinTie){a, b, legs, host, FIN_LEVEL_PENALTIES};
 }
 
-/* ---- The European play-offs ----
- *
- * Wales (wel_first). "20xx-yy Welsh Premier League" and "20xx-yy Cymru Premier" of en.wikipedia, section play-offs:
- * - 2010/11 to 2012/13: the 3rd to the 8th, less the club with the cup's place. 2010/11 (Llanelli, 4th, had it): 7th v 8th,
- *   3rd v that winner, 5th v 6th, the final at the better placed. 2011/12: Neath (3rd) had no licence, so the 4th to the
- *   8th played. 2012/13 (Prestatyn, 5th, cup winner): the 3rd, 4th, 6th, 7th and 8th.
- * - From 2013/14: the 3rd to the 7th less that club (2013/14 Aberystwyth, 7th, had the cup's place). A cup winner in the
- *   top two sends the 3rd to Europe directly (2014/15, 2015/16, 2016/17, 2020/21, 2022/23, 2023/24). 2018/19 and 2025/26:
- *   a cup winner among the places. 2017/18: three clubs, the 5th with a bye to the final.
- * - 2019/20: abandoned, no play-off.
- * - 2021/22: two league places, for the 1st and the 2nd, so the four clubs played for a place in the Scottish Challenge
- *   Cup ("Scottish Challenge Cup play-offs").
- * - 2024/25 and 2026/27 (one place before the play-off): the 2nd to the 7th, quarter-finals 4th v 7th and 5th v 6th, the
- *   2nd and the 3rd in the semi-finals. 2024/25: the cup winner was 1st, the 2nd went to Europe directly, the winners of
- *   the quarter-finals met and the 3rd had a bye to the final.
- *
- * Northern Ireland (nir_prm), "20xx-yy NIFL Premiership" and "NIFL Premiership": from 2015/16 the 3rd to the 7th less the
- * Irish Cup winner; a cup winner in the top two sends the 3rd to Europe directly. Five clubs: 6th v 7th, and the two best
- * of the semi-finals are at home to the two worst. Three clubs: the best has a bye to the final (2015/16). 2019/20: no
- * play-off (the season ended early). From 2025/26 the League Cup winner goes to the final (Linfield, 4th, 2025/26: 6th v
- * 7th, the 5th v that winner, the 4th in the final; uk.sports.yahoo.com "BetMcLean Cup winners on path to Europe"; a
- * three-year sponsorship from 2025/26). Two conflicts of the sources: the article says that the League Cup winner is the
- * away team in the final, but Linfield hosted the final of 2026, so the better placed club hosts here. The page of
- * 2024/25 says that the 4th to the 7th play quarter-finals and the 3rd goes to the final; the ties of that season
- * (semi-finals 3rd v 7th and 5th v 6th) and of 2025/26 follow the form above, so the game keeps it. Inferences: a League
- * Cup winner below the 7th joins in the final, one with a European place does not, one of the First Division does not.
- *
- * One match a tie at the better placed side, extra time and penalties ("2020-21 NIFL Premiership", play-offs). */
+/* ---- The European play-offs ---- Wales. */
 int uk_euro_form(const char *file, int season, UkEuroForm *f)
 {
     *f = (UkEuroForm){0};
@@ -80,8 +53,7 @@ int uk_euro_pick(const UkEuroForm *f, int places, int cup_row, int rows, int out
 int uk_euro_bye(const UkEuroForm *f, int places, const int *row, int n)
 {
     int direct = f->prize ? places - 1 : places;
-    /* A full bracket has `last` - 1 clubs, from the 2nd on: the five are the 2nd to the 7th less one club. The 2nd
-     * (which then has a league place) or the 3rd is the absent one. */
+    /* A full bracket has `last` - 1 clubs, from the 2nd on: the five are the 2nd to the 7th less one club. */
     return f->six && f->last == 7 && n == 5 && direct == 1 && !(row[0] == 1 && row[1] == 2);
 }
 
@@ -178,22 +150,7 @@ int uk_euro_forms(const char *file, int season, char *out, int size)
     return 1;
 }
 
-/* ---- The promotion and relegation ties ----
- *
- * The League of Ireland (ire_first; the season of the rules row, the year before the calendar year), from the pages
- * "2002-03 League of Ireland First Division" and "20xx League of Ireland First Division":
- * - 2002-03 and 2003 (both in row 2002): the 2nd v the 3rd and the Premier Division's club v the 4th, two legs; the
- *   winners meet over two legs. The second leg is at the better placed, and at the Premier Division's club.
- * - 2007: the 2nd v the 3rd in one match at the 2nd, the winner v the Premier Division's club over two legs, the second
- *   at the Premier Division's club. 2009 and 2010 the same.
- * - 2012 to 2016: the 2nd v the 3rd over two legs (the second at the 2nd), the winner v the Premier Division's club, the
- *   first leg at the Premier Division's club.
- * - 2018 and 2019: the 3rd v the 4th, the 2nd v that winner, the Premier Division's club v that winner; two legs each,
- *   the second at the better placed.
- *
- * Northern Ireland (nir_first), "20xx-yy NIFL Premiership" (pre-play-off): 2016/17 the 2nd v the 3rd over two legs, the
- * second at the 2nd (2017/18 the same, "were set to take part (over two legs)"; the 3rd did not apply for a licence);
- * 2018/19 one match at the 2nd. Then the tie with the Premiership's 11th, the second leg at the Premiership's club. */
+/* ---- The promotion and relegation ties ---- The League of Ireland. */
 int uk_tie_plan(const char *file, int season, FinPlan *p, int *places)
 {
     memset(p, 0, sizeof *p);
@@ -231,10 +188,7 @@ int uk_tie_plan(const char *file, int season, FinPlan *p, int *places)
     return 1;
 }
 
-/* "2010 League of Ireland Premier Division": Galway United (8th) v Bray Wanderers (9th), one match at the 8th, the loser
- * v the First Division's club. The rule of 2009 was the same: rsssf.org/tablesi/ier09.html says that Derry City's
- * demotion after the season saved Bray (10th) from direct relegation and Galway (8th) from the play-off, so the 9th
- * and the 10th played. The game plays the rule. */
+/* "2010 League of Ireland Premier Division". */
 int uk_playout_season(const char *file, int season)
 {
     return file && !strcmp(file, "ire_prm") && (season == 2008 || season == 2009);

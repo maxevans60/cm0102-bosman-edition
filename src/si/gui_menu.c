@@ -123,10 +123,8 @@ s32 gui_back_next_bar(s32 back, s32 next)
     return 1;
 }
 
-/*
- * FUN_004aeaf0 of comp_text.cpp, for a text that fits on one line: a label
- * in row `row` of the area, centred between x1 and x2 by its width.
- */
+/* FUN_004aeaf0 of comp_text.cpp, for a text that fits on one line: a label in row `row` of the area, centred between
+ * x1 and x2 by its width. */
 static void text_line(s16 area, s32 x1, s32 x2, s32 row, s16 font,
                       u16 text_colour, const char *text)
 {

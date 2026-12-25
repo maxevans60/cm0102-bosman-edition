@@ -1,24 +1,5 @@
 /* Calendar moves of the rules table in the game (season_calendar_move.h has the rules and the dates; 0.7.4 slice 6).
- *
- * The league table entry. key_nation_build_table 0x667150 writes each entry from fixed code, with no field for the
- * calendar, and the nation's creator writes the parts (Russia: entry 27 at 0xb644f8, 0x668a0d..0x668abb, creator
- * 0x836ac0). The fields are those of season_calendar_game.c: +0x15 the update day (s16 day of the year of a date in
- * 2001), +0x17 the two-years flag, +0x1d the step of the parts' years (s8, 1), +0x2a the start and +0x39 the end
- * (Date: +0 s16 day of the year, +2 s16 year, +4 the leap flag), +0x32 the start parts (u16 day, u8 month from 0, u16
- * year, u16 weekday) and +0x41 the end parts. game_season_update_pass 0x5d5ae0, on the update day (0x5d5bc8), steps
- * +0x35 and +0x44 by +0x1d when +0x35 is not the game year (0x5d5bef..0x5d5c0f), builds both dates from the parts
- * (0x5d5c0e..0x5d5c56) and calls start_new_season (vtable +8, 0x5d5d1c) of each competition of the entry that is
- * complete (vtable +0xc, 0x5d5ccb). So a long season that is not complete on the old update day goes on, and the new
- * update day starts the next edition when the long season is over.
- *
- * Nothing of the entry is in the save: a load builds it again (0x667150 at 0x82b845, 0x669180 at 0x82c5aa). The state
- * comes from the start year, changing rules and the edition +0x40 of the top league, which the save holds, and the
- * entry is written after every 0x669180 (a new game and a load) and after each start_new_season of the top league
- * (the rule kind below). No save field (L10).
- *
- * The leagues: season_sizes_schedule asks season_move_template for the dates of each league of a move (their classes
- * are GROWN in tools/recomp/league_sizes.py). The two-years flag (+0x17) stays the original's: the history rows keep
- * the class's one-year label (the year in which the season ends). */
+ * */
 #include "win.h"
 #include "season.h"
 #include "season_arg_cal.h"
@@ -102,8 +83,8 @@ static int state_at(const SeasonMove *m, int edition)
                                 game_year(), game_doy());
 }
 
-/* The row of a short move's transition season (season_league_edition_row asks it first): edition L plays the row of
- * L - 1 (real season "L") until the update day of L, then the row of L ("L/..."). */
+/* The row of a short move's transition season (season_league_edition_row asks it first): edition L plays the row of L
+ * - 1 (real season "L") until the update day of L, then the row of L ("L/..."). */
 static const SeasonRule *transition_row(const char *file, int year)
 {
     const SeasonRule *arg = season_arg_cal_move_row(file, year);    /* slice 22b: the Argentine leagues */
@@ -132,8 +113,8 @@ static int starts_again(uint32_t obj)
     return 0;
 }
 
-/* A short move: the league holds the transition season's matches (18 in Japan, 14 in the MLS) in edition L, against the
- * class's 34 or more (a 0.7.3 save, or the first season of the new calendar) or -1 (no room for the template). */
+/* A short move: the league holds the transition season's matches (18 in Japan, 14 in the MLS) in edition L, against
+ * the class's 34 or more (a 0.7.3 save, or the first season of the new calendar) or -1 (no room for the template). */
 static int short_made(const SeasonMove *m, uint32_t obj)
 {
     int matches = (int16_t)rd16(g_mem, obj + COMP_MATCHES), l = season_move_long_edition(m);
@@ -158,10 +139,7 @@ int season_move_split_allowed(uint32_t obj, const char *file, int row_calendar)
 }
 
 /* 1 when a league of the long season holds its long template: the matches of the table and of the split's largest
- * section in +0xa7, as season_sizes_schedule writes them (season_split.c reads the same, state()). An edition that a
- * 0.7.3 game made (a save of 2011 loaded), or whose long template had no room, holds the class's 30 and plays the
- * class's calendar to its end: its entry keeps the original's update day, and the next edition takes the new calendar
- * at the change of 27 December (L10: a save from before the move loads and plays on). */
+ * section in +0xa7, as season_sizes_schedule writes them (season_split.c reads the same, state()). */
 static int long_made(uint32_t obj, const char *file)
 {
     const SeasonMove *m = season_move_of(file);
@@ -276,8 +254,8 @@ int season_move_template(uint32_t obj, const char *file, int base, const int *da
     if (state == SEASON_MOVE_AFTER) {
         *count = season_move_after_days(m, base, days, n, out_days, out_from);
         if (logging() && !probe) log_days("days of the new calendar", file, base, NULL, out_days, *count);
-        /* F133: the whole plan, with no earlier start (it would come before the change of 20 June) and the rounds
-         * the gaps cannot hold in the winter break. */
+        /* F133: the whole plan, with no earlier start (it would come before the change of 20 June) and the rounds the
+         * gaps cannot hold in the winter break. */
         char why[160];
         int got = rounds + more <= SEASON_TEMPLATE_MAX
                       ? season_move_after_plan(m, base, days, n, rounds + more, mode, plan, why, sizeof why) : 0;
@@ -363,9 +341,7 @@ void season_move_start_date_after(void)
     }
 }
 
-/* The change of a short move that starts the new calendar in the transition season's own year: each competition of the
- * entry that starts again keeps its edition (its start_new_season adds 1, JapJ1 0x6637cb, JapJ2 0x66522e, UsaMls
- * 0x908e68). One that a before hook skips (a cup that is not held) gets its edition back in the after hook. */
+/* The change of a short move that starts the new calendar in the transition season's own year. */
 static const SeasonMove *entry_move(int entry)
 {
     for (int i = 0; i < season_move_count; i++)
@@ -403,8 +379,7 @@ static void repeat_after(const SeasonChange *c)
         }
 }
 
-/* The rule kind: after the start_new_season of a move's top league. The original's pass has already stepped the
- * parts; the entry of the new edition's state replaces them. The change that starts the long season gives the news. */
+/* The rule kind: after the start_new_season of a move's top league. */
 static void move_after(const SeasonChange *c)
 {
     if (!c->comp) return;
@@ -439,15 +414,15 @@ void season_move_daily(void)
             game_doy() > change && rd16(g_mem, at + E_UPDATE) != SEASON_MOVE_NO_UPDATE && season_start_year() < l &&
             season_changing_rules() && season_sizes_on()) {
             /* A transition season with a match open on its change day: each day is an update day until the league is
-             * complete (at most four weeks). Any other edition L (a 0.7.3 save of that year) takes the new calendar's
-             * entry, as after a load. */
+             * complete (at most four weeks). */
             if (short_made(m, top) && game_doy() <= change + SHORT_LATE) wr16(g_mem, at + E_UPDATE, (uint16_t)game_doy());
             else write_entry(m, SEASON_MOVE_AFTER, l, "after the change day");
         }
         if (rd16(g_mem, at + E_UPDATE) != SEASON_MOVE_NO_UPDATE) continue;
         int edition = top ? (int16_t)rd16(g_mem, top + COMP_YEAR) : 0;
         /* The state alone: the entry got no update day in the long state (an edition without the long template,
-         * long_made, keeps the original's), and a split that fell back to one table later must still change. */
+         * long_made, keeps the original's), and a split that fell back to one table later must still change.
+         * */
         int state = top ? state_at(m, edition) : SEASON_MOVE_BEFORE;
         if (state == SEASON_MOVE_BEFORE || (int16_t)rd16(g_mem, GAME_DATE + 2) <= edition) continue;
         write_entry(m, state, edition, "the last year of the edition");
@@ -473,10 +448,7 @@ void season_move_log_entries(const char *when)
     }
 }
 
-/* The dates of a Japanese cup whose class dates begin before the new calendar's season: from the transition year on every
- * round moves by the same whole weeks, so that the first match comes in August or later (the J.League Cup 0x665640: 12
- * April to 4 November; the Super Cup 0x666020: March). The Emperor's Cup (0x661ff0: 29 November to January) stays, in
- * the winter break. The round table: +0 and +2 the draw, +3 and +5 the match (cup_set_round_match_date 0x521eb0). */
+/* The dates of a Japanese cup whose class dates begin before the new calendar's season. */
 #define ROUND_SIZE 0x68u
 
 static void cup_dates(uint32_t self, uint32_t count_at)

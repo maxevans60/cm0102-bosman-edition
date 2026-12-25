@@ -1,30 +1,4 @@
-/* Saved teams (0.8.7, issue 67, option saved_teams). Research: docs/research/2026-12-15-squad-tactics-screens.md.
- *
- * A saved team is the eleven and the substitutes of a club's selection (the 20 slots of its record in the store
- * [0xde1d08], 0x8982b0) under a name. The teams live in memory and in a file next to the save ("<save>.teams",
- * saved_teams_file.h): the load of a game reads it (season.c load_game), each save writes it (season.c save_game).
- * The save file does not change.
- *
- * Where: with the option on, the Assistant drop-down of the human's own squad screen (assistant.c) and the Tactics menu
- * of the tactics screen (outside a match, when the screen can change the team) get "Save team..." and one "Load <name>"
- * item for each saved team of that club and team. "Save team..." opens a box with a name field, Save and Cancel, and a
- * Delete button for each saved team. A save under a name that exists replaces that team.
- *
- * Load: a saved player who has left the squad, or who cannot play the next match (injured, away with a national team,
- * banned, on loan or not allowed by the competition's rules, the tests of Best XI, picker.c), is skipped. The assistant
- * fills his place by the rule of Pick best team (picker_fill) from the players not in the team. When a place changed,
- * a box lists the places and the players. The selection is then stored with the calls of a hand pick on the squad
- * screen: 0x896fe0 (club, team, 0, 1) drops the Clear Squad undo entry and (club, team, 0, 0) empties the 20 slots,
- * then 0x896a90 sets each filled slot. A hand pick's slot writes drop the undo entry too (0x896b9c), and no hand pick
- * touches the playmakers, the set piece takers or the penalty order (research sections 1 and 4), so a load writes
- * none of them. The same slots by hand give the same record. The captain is saved as his slot: when the same player
- * is in that slot after the load, set_captain 0x897880 (which only writes record +0x52) makes him captain again, and
- * on the tactics screen the screen's copy +0x4a20 gets him too, as its Ok writes the copy back (0x8a819f). When he
- * is skipped, the game's captain stays and the box says so. The record has no vice captain.
- *
- * Same game (Q152): the texts of the items and of the box are in runtime memory (win_static_alloc). The box, the load
- * and its fixture search take their game memory from the zone (heap.c, saved_teams_zone_time), as the Options box
- * does, so the game's heap is as before. The daily fitness update does not run during the load (picker.c). */
+/* Saved teams (0.8.7, issue 67, option saved_teams). */
 #include "win.h"
 #include "turkish.h"
 #include "options.h"
@@ -225,8 +199,8 @@ static void place_name(uint32_t club, int slot, char *out, size_t size)
     else snprintf(out, size, "Place %d", slot + 1);
 }
 
-/* The English text, or in a Turkish game the Turkish one (game bytes: \x90 is the dotless i, \xa4 the s with cedilla).
- * The notes of a loaded team are put together here from parts, so the screen table cannot translate them. */
+/* The English text, or in a Turkish game the Turkish one (game bytes: \x90 is the dotless i, \xa4 the s with
+ * cedilla). */
 static const char *say(const char *english, const char *turkish)
 {
     return turkish_screen_shown() ? turkish : english;
@@ -263,8 +237,7 @@ static int save_current(uint32_t club, uint32_t team, const char *name)
     return i;
 }
 
-/* Loads team i into the club's selection. Writes the changed places into lines; returns their count. screen: the
- * tactics screen object when the load comes from its Tactics menu, else 0. */
+/* Loads team i into the club's selection. */
 static int load_team(uint32_t club, uint32_t team, int i, uint32_t screen)
 {
     const SavedTeam *t = &teams.t[i];
@@ -470,7 +443,7 @@ static int box_open(int m, uint32_t club, uint32_t team)
 }
 
 /* Zone time of the heap (playersearch.c, win_heap_zone_time): a load, the push, build and input of the box and each
- * frame while it is on top. RECOMP_BOX_ZONE=0 turns it off, as for the Options box. */
+ * frame while it is on top. */
 int saved_teams_zone_time(void)
 {
     static int off = -1;
@@ -495,7 +468,7 @@ static void popup_item(uint32_t popup, uint32_t t, uint32_t id, uint32_t data)
 }
 
 /* The items in a popup (the Assistant drop-down, the Tactics menu): "Save team..." and one item per saved team of the
- * club and team. Data: ST_MAX for Save, else the index of the team. */
+ * club and team. */
 void saved_teams_items(uint32_t popup, uint32_t club, uint32_t team)
 {
     if (!options_bool(OPT_SAVED_TEAMS) || !club) return;

@@ -1,4 +1,4 @@
-# The run set of the release tests from 0.7.1 (spec docs/specs/2026-11-12-release-tests-0.7.1-spec.md, decisions R1 to R10; the 0.7.0 rows are in run_set_legacy.tsv, test data only).
+# The run set of the release tests from 0.7.1 (spec the research notes, decisions R1 to R10; the 0.7.0 rows are in run_set_legacy.tsv, test data only).
 # Input of tests/seasons/future/run_set.py. One row per game.
 # tier: A (RECOMP_TIER_A=1, slice 3), B (the full world, with the world-health checks and the Tier B limits), world (as B
 #   with no Tier B limit, which needs decades of saves; the release rows), late (as B, from the checkpoint save of the

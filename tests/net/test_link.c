@@ -1,6 +1,4 @@
-/* The cm0102:// link handler (0.7.0 slice 8, src/recomp_rt/host/link.c). ctest runs it on macOS (no handler)
- * and Linux (the desktop file of an AppImage). tests/net/link_container.sh runs the Windows build under wine, where it
- * writes and removes the registry key of the current user. */
+/* The cm0102. */
 #include "host.h"
 
 #include <stdio.h>
