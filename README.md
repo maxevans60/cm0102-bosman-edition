@@ -38,7 +38,7 @@ Each download is ready to play. It includes the game files from the free release
 - A Dark skin with sharp text, and a match screen with a 2D pitch of all 22 players, a replay of each goal (at Fast and slower commentary speeds) and a momentum graph. Classic, the game's own look, is the default.
 - Any season from 2001/02 to 2026/27, each with its own database, leagues, cups, European and international competitions, substitute rules, foreign player rules and transfer windows.
 - In a long game the rules change each July as they did in real life, with a news item that lists the changes. You can switch this off.
-- Real club counts, play-offs, play-outs, splits and cups by season in many nations. The changelog lists the formats that are not exact.
+- Real club counts, play-offs, play-outs, splits and cups by season in many nations. Some formats are not exact.
 - The 2001/02 tile has three versions of the official data: 3.9.60 (the default), 3.9.65 and 3.9.68.
 - A Custom database tile for your own database folder.
 - Network games with friends, online or on your own network, with no patch, VPN or router setting. Mac, Windows and Linux players play in one game.
@@ -63,7 +63,7 @@ Saves are in `~/Library/Application Support/cm0102` (Mac), `%APPDATA%\cm0102` (W
 
 ## Releases
 
-The [changelog](CHANGELOG.md) lists every release.
+The [changelog](CHANGELOG.md) says what each release added.
 
 ## How it works
 
