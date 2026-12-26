@@ -388,15 +388,32 @@ static const char *reply(const char *code, int status)
     return r;
 }
 
-/* A lobby on 127.0.0.1:port. upgrade_seen: a pipe that gets 'u' when the relay request had Upgrade: websocket. */
-static pid_t fake_lobby(uint16_t port, int mode, int upgrade_seen)
+/* A TCP socket on 127.0.0.1 with a port that the system picks, so copies of this test never meet on one. */
+static int bound(uint16_t *port)
 {
-    int l = socket(AF_INET, SOCK_STREAM, 0), one = 1;
-    setsockopt(l, SOL_SOCKET, SO_REUSEADDR, &one, sizeof one);
+    int l = socket(AF_INET, SOCK_STREAM, 0);
     struct sockaddr_in sa = {0};
-    sa.sin_family = AF_INET, sa.sin_port = htons(port), sa.sin_addr.s_addr = htonl(0x7f000001u);
-    if (bind(l, (struct sockaddr *)&sa, sizeof sa) || listen(l, 8)) return -1;
-    pid_t pid = fork();
+    socklen_t len = sizeof sa;
+    sa.sin_family = AF_INET, sa.sin_addr.s_addr = htonl(0x7f000001u);
+    if (l < 0 || bind(l, (struct sockaddr *)&sa, sizeof sa) || getsockname(l, (struct sockaddr *)&sa, &len)) {
+        perror("test socket");
+        exit(2);
+    }
+    *port = ntohs(sa.sin_port);
+    return l;
+}
+
+/* A lobby on 127.0.0.1; its port goes to *port. It returns a real process or ends the test: the caller kills what it
+ * returns, and kill(-1) ends every process of the user. upgrade_seen: a pipe that gets 'u' when the relay request had
+ * Upgrade: websocket. */
+static pid_t fake_lobby(uint16_t *port, int mode, int upgrade_seen)
+{
+    int l = bound(port);
+    pid_t pid = listen(l, 8) ? -1 : fork();
+    if (pid < 0) {
+        perror("fake lobby");
+        exit(2);
+    }
     if (pid) {
         close(l);
         return pid;
@@ -440,13 +457,15 @@ static NetTest run_test(int online, const char *base)
 
 static void test_connection_test(void)
 {
-    uint16_t port = (uint16_t)(32000 + getpid() % 4000 * 2);
+    uint16_t port;
+    int closed = bound(&port);                              /* bound, not listening: refused */
     char base[64];
     snprintf(base, sizeof base, "http://127.0.0.1:%u", port);
     CHECK(net_test_state(NULL) == NT_NONE, "no test before the first");
     CHECK(run_test(0, base) == NT_OFF, "Online play off: the test says so and sends nothing");
     CHECK(run_test(1, "") == NT_NO_ADDRESS, "no lobby address");
     CHECK(run_test(1, base) == NT_LOBBY_DOWN, "the lobby is down: nothing listens");
+    close(closed);
     static const struct { int mode; NetTest want; const char *what; } cases[] = {
         {LOBBY_WORKS, NT_WORKS, "lobby and relay work"},
         {LOBBY_LIST_FAILS, NT_LOBBY_LIST_DOWN, "the lobby's list fails"},
@@ -461,9 +480,8 @@ static void test_connection_test(void)
     for (unsigned i = 0; i < sizeof cases / sizeof cases[0]; i++) {
         int seen[2];
         CHECK(pipe(seen) == 0, "pipe");
+        pid_t lobby = fake_lobby(&port, cases[i].mode, seen[1]);
         snprintf(base, sizeof base, "http://127.0.0.1:%u", port);
-        pid_t lobby = fake_lobby(port, cases[i].mode, seen[1]);
-        CHECK(lobby > 0, "fake lobby");
         hn_sleep(100);
         int ms = -1;
         NetTest t = run_test(1, base);
@@ -478,7 +496,6 @@ static void test_connection_test(void)
         waitpid(lobby, NULL, 0);
         close(seen[0]);
         close(seen[1]);
-        port += 2;
     }
 }
 

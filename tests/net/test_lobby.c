@@ -56,6 +56,10 @@ static pid_t fake_lobby(uint16_t port)
         exit(2);
     }
     pid_t pid = fork();
+    if (pid < 0) {                 /* the caller kills what this returns, and kill(-1) ends every process of the user */
+        perror("fake lobby");
+        exit(2);
+    }
     if (pid) {
         close(l);
         return pid;
@@ -450,7 +454,7 @@ static void test_join(uint16_t port)
     uint64_t t0 = hn_ms();
     CHECK(join(port, "0.7.0", "", got, sizeof got) < 0 && nc_refusal(NULL, 0) == NC_REFUSED_NO_ANSWER &&
           hn_ms() - t0 < NC_HELLO_WAIT_MS + 15000, "no answer: refused as no answer");
-    kill(h, SIGKILL);
+    if (h > 0) kill(h, SIGKILL);
     waitpid(h, &status, 0);
 }
 

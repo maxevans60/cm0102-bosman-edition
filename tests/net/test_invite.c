@@ -42,6 +42,10 @@ static pid_t fake_lobby(uint16_t port)
         exit(2);
     }
     pid_t pid = fork();
+    if (pid < 0) {                 /* the caller kills what this returns, and kill(-1) ends every process of the user */
+        perror("fake lobby");
+        exit(2);
+    }
     if (pid) {
         close(l);
         return pid;
