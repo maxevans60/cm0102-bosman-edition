@@ -2,6 +2,10 @@
 
 What is new in each release of CM 01/02 Bosman Edition, in brief. The options box in the game explains each option.
 
+## 0.9.5 (pre-release)
+
+Both skins now support 2D matches and new games offer Rules presets.
+
 ## 0.9.0 (pre-release)
 
 A Dark skin with a 2D match view. Classic is still the default.
