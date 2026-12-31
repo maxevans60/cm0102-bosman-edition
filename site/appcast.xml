@@ -4,18 +4,18 @@
     <title>CM 01/02 Bosman Edition</title>
     <link>https://maxevans60.github.io/cm0102-bosman-edition/</link>
     <item>
-      <title>CM 01/02 Bosman Edition 0.9.5</title>
-      <pubDate>Tue, 29 Dec 2026 12:00:00 +0000</pubDate>
-      <sparkle:version>0.9.5</sparkle:version>
-      <sparkle:shortVersionString>0.9.5</sparkle:shortVersionString>
+      <title>CM 01/02 Bosman Edition 0.9.6</title>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
+      <sparkle:version>0.9.6</sparkle:version>
+      <sparkle:shortVersionString>0.9.6</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>11.0</sparkle:minimumSystemVersion>
-      <link>https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.5</link>
-      <description><![CDATA[<p>Watch 2D matches in either skin and choose a Rules preset for a new career. Older saves still load. Season corrections can change how they play compared with 0.9.0.</p><p><a href="https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.5">All changes</a></p>]]></description>
-      <enclosure url="https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.9.5/CM-01-02-Bosman-Edition-0.9.5-mac.dmg" length="530389562" type="application/octet-stream" sparkle:edSignature="Sbd4q5NVmkG10EN2+o99yJuTBC+23thn8L9F2mHLtnbEr8pcpVdYkCPIUI0+c+DOXB67bYDzszbDoS6C2WsyBQ=="/>
+      <link>https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.6</link>
+      <description><![CDATA[<p>The game is now in Finnish, Polish, Brazilian Portuguese and Indonesian, and the Turkish text has corrections. A new option lets clubs in the same division loan players to each other. The History articles stay in English.</p><p><a href="https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.6">All changes</a></p>]]></description>
+      <enclosure url="https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.9.6/CM-01-02-Bosman-Edition-0.9.6-mac.dmg" length="536082483" type="application/octet-stream" sparkle:edSignature="UjyWzFILhG8yj+bgy41ttJubznEMsO4WTbXG3YSP+irOpebW6oyg3furZ+SRH09OiWb9GOO5pF+gBqLTQD8/Dw=="/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: 8mkalIdxQ2Jdn0cuyVbBtN0yRuka8oeCg5GaQURFwNvLVZ/R45eqqYbbDme6OBFUh3iXWIA38xpkYYSsAuylAQ==
-length: 1304
+edSignature: /U19/zdZWmByyel7rOYqoVJtKCmXoqv8pexqkCDHoQJPJQ+JpFl65QshBq3n3RNl4PbUsftAe+rjNNj0xIKRDw==
+length: 1361
 -->

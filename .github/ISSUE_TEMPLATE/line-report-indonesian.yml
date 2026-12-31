@@ -1,0 +1,34 @@
+name: Laporkan kesalahan terjemahan
+description: Anda melihat teks yang salah atau terjemahannya buruk di dalam game.
+title: "Kesalahan terjemahan: "
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Formulir ini terbuka untuk umum. Nama manajer Anda mungkin terlihat di tangkapan layar.
+        Tekan Ctrl+Shift+R di dalam game (Cmd+Shift+R di Mac). Game akan menyimpan file laporan dan membuka foldernya.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Teks mana yang salah?
+      description: Tulis teksnya persis seperti yang muncul di dalam game.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: Seharusnya bagaimana?
+      description: Tulis teks yang menurut Anda benar.
+  - type: textarea
+    id: files
+    attributes:
+      label: File
+      description: Seret file report.txt dan screen.png dari folder laporan ke sini. Jika screen.png tidak ada, report.txt saja sudah cukup.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versi game
+      description: Tertulis di baris kedua file report.txt.

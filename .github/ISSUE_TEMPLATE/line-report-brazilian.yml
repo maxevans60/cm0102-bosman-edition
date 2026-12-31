@@ -1,0 +1,34 @@
+name: Relatar erro de tradução
+description: Você viu no jogo um texto errado ou mal traduzido.
+title: "Erro de tradução: "
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Este formulário é público. O nome do seu técnico pode aparecer na captura de tela.
+        No jogo, pressione Ctrl+Shift+R (Cmd+Shift+R no Mac). O jogo salva os arquivos do relato e abre a pasta onde eles estão.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Qual texto está errado?
+      description: Escreva o texto exatamente como aparece no jogo.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: Como deveria ser?
+      description: Escreva o texto como você acha que deveria ficar.
+  - type: textarea
+    id: files
+    attributes:
+      label: Arquivos
+      description: Arraste para cá os arquivos report.txt e screen.png da pasta do relato. Se não houver screen.png, basta o report.txt.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versão do jogo
+      description: Está na segunda linha do arquivo report.txt.

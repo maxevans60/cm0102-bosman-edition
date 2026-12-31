@@ -1,0 +1,34 @@
+name: Ilmoita käännösvirheestä
+description: Näit pelissä väärän tai huonosti käännetyn suomenkielisen tekstin.
+title: "Käännösvirhe: "
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tämä lomake on julkinen. Managerisi nimi voi näkyä kuvakaappauksessa.
+        Paina pelissä Ctrl+Shift+R (Macissa Cmd+Shift+R). Peli tallentaa raporttitiedostot ja avaa niiden kansion.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Mikä teksti on väärin?
+      description: Kirjoita teksti juuri niin kuin se on pelissä.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: Mitä tekstissä pitäisi lukea?
+      description: Kirjoita teksti niin kuin sen mielestäsi pitäisi olla.
+  - type: textarea
+    id: files
+    attributes:
+      label: Tiedostot
+      description: Raahaa tähän report.txt ja screen.png raporttikansiosta. Jos tiedostoa screen.png ei ole, report.txt riittää.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Pelin versio
+      description: Versio on tiedoston report.txt toisella rivillä.

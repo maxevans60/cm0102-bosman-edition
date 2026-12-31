@@ -2,6 +2,12 @@
 
 What is new in each release of CM 01/02 Bosman Edition, in brief. The options box in the game explains each option.
 
+## 0.9.6 (pre-release)
+
+The game is now in Finnish, Polish, Brazilian Portuguese and Indonesian, and the Turkish text has corrections.
+A new option lets clubs in the same division loan players to each other.
+The History articles stay in English.
+
 ## 0.9.5 (pre-release)
 
 Both skins now support 2D matches and new games offer Rules presets.

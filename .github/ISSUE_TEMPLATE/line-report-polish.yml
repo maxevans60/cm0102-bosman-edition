@@ -1,0 +1,34 @@
+name: Zgłoś błąd w tłumaczeniu
+description: W grze jest błędny albo źle przetłumaczony polski tekst.
+title: "Błąd w tłumaczeniu: "
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ten formularz jest publiczny. Na zrzucie ekranu może być nazwisko twojego trenera.
+        Naciśnij w grze Ctrl+Shift+R (na Macu Cmd+Shift+R). Gra zapisze pliki zgłoszenia i otworzy ich folder.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Który tekst jest błędny?
+      description: Przepisz tekst dokładnie tak, jak wyświetla go gra.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: Jak powinien brzmieć ten tekst?
+      description: Napisz wersję, która twoim zdaniem jest poprawna.
+  - type: textarea
+    id: files
+    attributes:
+      label: Pliki
+      description: Przeciągnij tutaj pliki report.txt i screen.png z folderu zgłoszenia. Jeśli nie ma pliku screen.png, wystarczy report.txt.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Wersja gry
+      description: Jest w drugim wierszu pliku report.txt.
