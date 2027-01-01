@@ -1,0 +1,34 @@
+name: Raportează o greșeală de traducere
+description: În joc este un text românesc greșit sau prost tradus.
+title: "Greșeală de traducere: "
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Acest formular este public. Numele antrenorului dumneavoastră poate apărea în captura de ecran.
+        Apăsați în joc Ctrl+Shift+R (pe Mac Cmd+Shift+R). Jocul salvează fișierele raportului și deschide dosarul lor.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Care text este greșit?
+      description: Scrieți textul exact așa cum îl afișează jocul.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: Cum ar trebui să fie textul?
+      description: Scrieți varianta care vi se pare corectă.
+  - type: textarea
+    id: files
+    attributes:
+      label: Fișiere
+      description: Trageți aici fișierele report.txt și screen.png din dosarul raportului. Dacă fișierul screen.png lipsește, este de ajuns report.txt.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versiunea jocului
+      description: Se află pe al doilea rând al fișierului report.txt.

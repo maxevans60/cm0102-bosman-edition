@@ -1,29 +1,29 @@
 {
   "schema": 1,
   "game": {
-    "version": "0.9.6",
-    "date": "2026-12-31",
-    "summary": "The game is now in Finnish, Polish, Brazilian Portuguese and Indonesian, and the Turkish text has corrections. A new option lets clubs in the same division loan players to each other. The History articles stay in English.",
+    "version": "0.9.7",
+    "date": "2027-01-01",
+    "summary": "The game is now in Czech, Hungarian, Croatian, Serbian, Slovak, Slovene and Romanian. Names of people keep their letters in Polish and Turkish games in more seasons. The History articles stay in English.",
     "changes": [],
-    "release_page": "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.6",
+    "release_page": "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.7",
     "downloads": {
       "mac": {
-        "name": "CM-01-02-Bosman-Edition-0.9.6-mac.dmg",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.9.6/CM-01-02-Bosman-Edition-0.9.6-mac.dmg",
-        "sha256": "b31d6dcab64801a5cf25608a305b052051ae2344cade381fe42ade26ecac8a44",
-        "size": 536082483
+        "name": "CM-01-02-Bosman-Edition-0.9.7-mac.dmg",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.9.7/CM-01-02-Bosman-Edition-0.9.7-mac.dmg",
+        "sha256": "fbbe615afdf862a6356d0ad57f0c83e7f325f1541bb63d16f0bf95a8277c7c1a",
+        "size": 549548428
       },
       "windows": {
-        "name": "CM0102-Bosman-Edition-0.9.6-Setup.exe",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.9.6/CM0102-Bosman-Edition-0.9.6-Setup.exe",
-        "sha256": "00245144863d8a78ab1c1abd637350e54e58e480d9ab409cfb8a51adfe62fe99",
-        "size": 450180234
+        "name": "CM0102-Bosman-Edition-0.9.7-Setup.exe",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.9.7/CM0102-Bosman-Edition-0.9.7-Setup.exe",
+        "sha256": "fd0a5e251ed9a569dd0a9239be6ac173a1b12a5e700724aba70b9b20dd8ea993",
+        "size": 453132018
       },
       "linux": {
-        "name": "CM0102-Bosman-Edition-0.9.6-x86_64.AppImage",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.9.6/CM0102-Bosman-Edition-0.9.6-x86_64.AppImage",
-        "sha256": "688c62326a9625ea175c804a292e604280707a53caddea4e5f93eb38b8eaceb9",
-        "size": 490285560
+        "name": "CM0102-Bosman-Edition-0.9.7-x86_64.AppImage",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.9.7/CM0102-Bosman-Edition-0.9.7-x86_64.AppImage",
+        "sha256": "b73baaa0604fa9bd0a56108698b6ab2a6576b72a10588e235098551bf97fbdf4",
+        "size": 496019960
       }
     }
   }

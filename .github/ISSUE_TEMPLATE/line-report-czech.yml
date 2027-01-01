@@ -1,0 +1,34 @@
+name: Nahlásit chybu v překladu
+description: Ve hře je chybný nebo špatně přeložený český text.
+title: "Chyba v překladu: "
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tento formulář je veřejný. Na snímku obrazovky může být jméno vašeho trenéra.
+        Ve hře stiskněte Ctrl+Shift+R (na Macu Cmd+Shift+R). Hra uloží soubory hlášení a otevře jejich složku.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Který text je chybný?
+      description: Opište text přesně tak, jak ho hra zobrazuje.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: Jak by měl text znít?
+      description: Napište verzi, která je podle vás správná.
+  - type: textarea
+    id: files
+    attributes:
+      label: Soubory
+      description: Přetáhněte sem soubory report.txt a screen.png ze složky hlášení. Pokud soubor screen.png chybí, stačí report.txt.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Verze hry
+      description: Je na druhém řádku souboru report.txt.

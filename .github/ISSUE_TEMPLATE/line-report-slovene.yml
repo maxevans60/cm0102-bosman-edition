@@ -1,0 +1,34 @@
+name: Prijavi napako v prevodu
+description: V igri je napačno ali slabo prevedeno slovensko besedilo.
+title: "Napaka v prevodu: "
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ta obrazec je javen. Na posnetku zaslona je lahko vidno ime vašega trenerja.
+        V igri pritisnite Ctrl+Shift+R (na Macu Cmd+Shift+R). Igra shrani datoteke prijave in odpre njihovo mapo.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Katero besedilo je napačno?
+      description: Prepišite besedilo natanko tako, kot ga prikaže igra.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: Kako bi se moralo besedilo glasiti?
+      description: Napišite različico, ki je po vašem mnenju pravilna.
+  - type: textarea
+    id: files
+    attributes:
+      label: Datoteke
+      description: Sem povlecite datoteki report.txt in screen.png iz mape prijave. Če datoteke screen.png ni, zadostuje report.txt.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Različica igre
+      description: Najdete jo v drugi vrstici datoteke report.txt.

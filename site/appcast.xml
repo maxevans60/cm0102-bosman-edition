@@ -4,18 +4,18 @@
     <title>CM 01/02 Bosman Edition</title>
     <link>https://maxevans60.github.io/cm0102-bosman-edition/</link>
     <item>
-      <title>CM 01/02 Bosman Edition 0.9.6</title>
-      <pubDate>Thu, 31 Dec 2026 12:00:00 +0000</pubDate>
-      <sparkle:version>0.9.6</sparkle:version>
-      <sparkle:shortVersionString>0.9.6</sparkle:shortVersionString>
+      <title>CM 01/02 Bosman Edition 0.9.7</title>
+      <pubDate>Fri, 01 Jan 2027 12:00:00 +0000</pubDate>
+      <sparkle:version>0.9.7</sparkle:version>
+      <sparkle:shortVersionString>0.9.7</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>11.0</sparkle:minimumSystemVersion>
-      <link>https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.6</link>
-      <description><![CDATA[<p>The game is now in Finnish, Polish, Brazilian Portuguese and Indonesian, and the Turkish text has corrections. A new option lets clubs in the same division loan players to each other. The History articles stay in English.</p><p><a href="https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.6">All changes</a></p>]]></description>
-      <enclosure url="https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.9.6/CM-01-02-Bosman-Edition-0.9.6-mac.dmg" length="536082483" type="application/octet-stream" sparkle:edSignature="UjyWzFILhG8yj+bgy41ttJubznEMsO4WTbXG3YSP+irOpebW6oyg3furZ+SRH09OiWb9GOO5pF+gBqLTQD8/Dw=="/>
+      <link>https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.7</link>
+      <description><![CDATA[<p>The game is now in Czech, Hungarian, Croatian, Serbian, Slovak, Slovene and Romanian. Names of people keep their letters in Polish and Turkish games in more seasons. The History articles stay in English.</p><p><a href="https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.7">All changes</a></p>]]></description>
+      <enclosure url="https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.9.7/CM-01-02-Bosman-Edition-0.9.7-mac.dmg" length="549548428" type="application/octet-stream" sparkle:edSignature="QFl1Czc+8pNxflIIl+lgqIYm+dcJ3YU9CRMrXUEDZ3NaXrRhhdokoBiiXBDHFvrp/rxPTNlvZ3hGfJmPVG3uCA=="/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: /U19/zdZWmByyel7rOYqoVJtKCmXoqv8pexqkCDHoQJPJQ+JpFl65QshBq3n3RNl4PbUsftAe+rjNNj0xIKRDw==
-length: 1361
+edSignature: CZgrhsede4m2ULE9PyBaKxP9cIb4KvRozRcGGCwDZQNX6dWmmew7SZqWt9/MPmKzJLPHOiIeVNWOVfFLoSb3Cw==
+length: 1343
 -->

@@ -1,0 +1,34 @@
+name: Fordítási hiba bejelentése
+description: Hibás vagy rosszul lefordított magyar szöveg van a játékban.
+title: "Fordítási hiba: "
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ez az űrlap nyilvános. A képernyőképen látszhat az Ön vezetőedzőjének a neve.
+        Nyomja meg a játékban a Ctrl+Shift+R billentyűket (Macen Cmd+Shift+R). A játék elmenti a bejelentés fájljait, és megnyitja a mappájukat.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Melyik szöveg hibás?
+      description: Írja le a szöveget pontosan úgy, ahogy a játékban látja.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: Hogyan lenne helyes a szöveg?
+      description: Írja le azt a változatot, amelyet helyesnek tart.
+  - type: textarea
+    id: files
+    attributes:
+      label: Fájlok
+      description: Húzza ide a report.txt és a screen.png fájlt a bejelentés mappájából. Ha nincs screen.png, elég a report.txt.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: A játék verziója
+      description: A report.txt fájl második sorában találja.

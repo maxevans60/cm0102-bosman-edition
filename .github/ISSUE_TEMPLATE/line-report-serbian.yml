@@ -1,0 +1,34 @@
+name: Prijavi grešku u prevodu
+description: U igri je pogrešan ili loše preveden srpski tekst.
+title: "Greška u prevodu: "
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ovaj obrazac je javan. Na snimku ekrana može da se vidi ime vašeg trenera.
+        U igri pritisnite Ctrl+Shift+R (na Macu Cmd+Shift+R). Igra čuva datoteke prijave i otvara njihovu fasciklu.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Koji tekst je pogrešan?
+      description: Prepišite tekst tačno onako kako ga igra prikazuje.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: Kako bi tekst trebalo da glasi?
+      description: Napišite verziju koja je po vašem mišljenju ispravna.
+  - type: textarea
+    id: files
+    attributes:
+      label: Datoteke
+      description: Prevucite ovde datoteke report.txt i screen.png iz fascikle prijave. Ako nema datoteke screen.png, dovoljna je report.txt.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Verzija igre
+      description: Nalazi se u drugom redu datoteke report.txt.

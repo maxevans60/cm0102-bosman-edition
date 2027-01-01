@@ -1,0 +1,34 @@
+name: Nahlásiť chybu v preklade
+description: V hre je chybný alebo zle preložený slovenský text.
+title: "Chyba v preklade: "
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tento formulár je verejný. Na snímke obrazovky môže byť meno vášho trénera.
+        V hre stlačte Ctrl+Shift+R (na Macu Cmd+Shift+R). Hra uloží súbory hlásenia a otvorí ich priečinok.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Ktorý text je chybný?
+      description: Odpíšte text presne tak, ako ho hra zobrazuje.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: Ako by mal text znieť?
+      description: Napíšte verziu, ktorá je podľa vás správna.
+  - type: textarea
+    id: files
+    attributes:
+      label: Súbory
+      description: Presuňte sem súbory report.txt a screen.png z priečinka hlásenia. Ak súbor screen.png chýba, stačí report.txt.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Verzia hry
+      description: Je v druhom riadku súboru report.txt.
