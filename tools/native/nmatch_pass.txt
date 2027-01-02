@@ -44,5 +44,41 @@ inline 00715f30
 # 0x6c38c0 (CM3_MATCH_ENGINE::get_player_position_word, the callee of A1's 0x717410) for the copies that call it
 # directly. A1's 0x717410 and 0x6c4130 (nmatch_pl.c, nmatch_eng.c) are called through c_.
 inline 006c38c0
+# The rest of the hot match code: profile of 1752 matches of a full game (3 days, 8 workers).
+root 007109f0   # MATCH_PLAYER::decide_ball_action
+root 006f09f0   # MATCH_PLAYER::move_to
+root 006fad40   # MATCH_PLAYER::pass
+root 006fa490   # MATCH_PLAYER::play_ball_into_area
+root 006fa250   # MATCH_PLAYER::play_pass_to
+root 00700bd0   # MATCH_PLAYER::get_shot_score
+root 006f4aa0   # MATCH_PLAYER::update_match_rating
+root 006f44a0   # MATCH_PLAYER::roll_current_ratings
+root 006f55c0   # MATCH_PLAYER::update_ratings_and_condition
+root 006eecb0   # MATCH_PLAYER::calc_ratings
+root 006ec010   # MATCH_PLAYER::calc_match_attributes
+root 006cfe10   # CM3_MATCH_ENGINE 0x6cfe10
+root 006c87e0   # CM3_MATCH_ENGINE::get_opposition_challenge
+root 006c0c60   # CM3_MATCH_ENGINE 0x6c0c60 (the strength of a side in a quick match)
+root 006c06b0   # CM3_MATCH_ENGINE 0x6c06b0
+root 006c07a0   # CM3_MATCH_ENGINE 0x6c07a0
+root 006c0a70   # CM3_MATCH_ENGINE 0x6c0a70
+root 006c2050   # CM3_MATCH_ENGINE 0x6c2050
+root 006c23f0   # CM3_MATCH_ENGINE 0x6c23f0
+root 006c2750   # CM3_MATCH_ENGINE 0x6c2750
+root 006c2880   # CM3_MATCH_ENGINE 0x6c2880
+root 006e1cf0   # match_man_get_captain_score
+inline 006cb910
+inline 006cb650
+inline 006bce20
+inline 007172d0
+inline 006f56c0
+inline 007165b0
+inline 00700410
+inline 007002f0
+inline 00700350
+inline 00700320
+inline 00700330
+inline 006cb960
+inline 006f4920
 # _CIpow 0x945ff0: takes st0 and st1, leaves the power (fxch, fstp at 0x945ff3, 0x945ff5, then 0x946012)
 x87 00945ff0 -1

@@ -1,4 +1,5 @@
-/* Team selection speed (issue 76, speed track G, 5 December 2026). */
+/* Team selection speed (issue 76, speed track G, 5 December 2026). The memo runs only with RECOMP_TURBO=4 or more (test
+ * only) and in the seed mode of match_par.c, where the save is the same for any number of workers. */
 #include "native.h"
 #include "teamsel.h"
 #include "turbo.h"
@@ -72,18 +73,27 @@ static void report(void)
 static void mode_read(void)
 {
     const char *v = getenv("RECOMP_TEAMSEL");
-    mode = v && !strcmp(v, "original") ? 0 : v && !strcmp(v, "check") ? 1 : turbo_level() >= 4 ? 2 : 0;
+    mode = v && !strcmp(v, "original") ? 0 : v && !strcmp(v, "check") ? 1 : turbo_level() >= 4 || match_par_seeds() ? 2 : 0;
     tbl = TBL_SCOPE;
     if (mode) memo = calloc(tbl, sizeof(Memo));
     if (!memo) mode = 0;
+    if (mode == 2) native_direct[NI_006e2f20] = 0;       /* native code calls through the memo too */
     if (mode == 1) atexit(report);
-    if (mode == 2) atexit(report_turbo);
-    if (mode == 2) fprintf(stderr, "recomp: test turbo: team selection scores repeat within a pick (teamsel.c)\n");
+    if (mode == 2 && turbo_level() >= 4) {
+        atexit(report_turbo);
+        fprintf(stderr, "recomp: test turbo: team selection scores repeat within a pick (teamsel.c)\n");
+    }
 }
+
+static int idle;                      /* this scope runs without the memo */
 
 void teamsel_scope_enter(void)
 {
-    if (!scope++) { gen++; used = 0; }
+    if (mode < 0) mode_read();
+    if (scope++) return;
+    gen++;
+    used = 0;
+    idle = mode == 2 && turbo_level() < 4 && !match_par_seeds();     /* the seed mode rests in a network game */
 }
 
 void teamsel_scope_leave(void)
@@ -152,7 +162,7 @@ RT_WRAP(006e2f20, score_player_for_role)
         cheap_score();
         return;
     }
-    if (!mode || inside || !scope) {
+    if (!mode || inside || !scope || idle) {
         original();
         return;
     }

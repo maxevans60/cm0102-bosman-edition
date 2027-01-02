@@ -315,6 +315,11 @@ from shortlist_prefetch import INSNS as PREFETCH_INSNS  # noqa: E402
 
 assert not set(PREFETCH_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(PREFETCH_INSNS)
+# The game day on several cores (issue 76, multicore.py).
+from multicore import INSNS as MULTICORE_INSNS  # noqa: E402
+
+assert not set(MULTICORE_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(MULTICORE_INSNS)
 # A prefetch site found by L1D miss samples (issue 76, speed track H9, memory_prefetch.py).
 from memory_prefetch import INSNS as MEMORY_PREFETCH_INSNS  # noqa: E402
 

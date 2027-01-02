@@ -78,6 +78,9 @@ class Fn:
             elif m:
                 self.ins.append({'a': int(m.group(1), 16), 'asm': m.group(2), 'labels': labels, 'c': []})
                 labels = []
+            elif labels and 'rt_fell_off(' in line:        # the end of a function whose last call does not return
+                self.ins.append({'a': int(labels[-1], 16), 'asm': 'end', 'labels': labels, 'c': [line]})
+                labels = []
             elif not self.ins:
                 self.pro.append(line)
             else:
@@ -159,6 +162,8 @@ class Tr:
                     self.delta[h] = None
             else:
                 self.delta[h] = None
+        # a function of the native set leaves what its row says
+        self.delta.update({h: int(row[2] == 'F64') for h, row in self.set.items() if h in outside})
         self.delta.update(self.fixed)
         self.delta[FTOL] = -1
         self.delta[RAND] = 0

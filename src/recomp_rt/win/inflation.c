@@ -1,4 +1,5 @@
 /* Inflation (0.8.0 slice 13, RULE_INFLATION, GitHub issue 65): the money routines of the original. */
+#include "market_par.h"
 #include "win.h"
 #include "native.h"
 #include "inflation.h"
@@ -100,11 +101,16 @@ RT_WRAP(004d1600, infl_asking_price)
     int mark = infl_open();
     if (fin) infl_hold_balance(fin, INFL_INCOME);
     infl_hold_staff(staff);
-    infl_hold32(staff + STAFF_VALUE, INFL_FEE);     /* a human's price, given back as it is (0x4d1600) */
+    /* a human's price, given back as it is (0x4d1600); its three reads go through rt_held32 */
+    infl_hold32(mp_worker ? mp_alias(staff + STAFF_VALUE, 4u) : staff + STAFF_VALUE, INFL_FEE);
     o_004d1600();
     cpu.eax = (uint32_t)infl_result(mark, INFL_FEE, (int32_t)cpu.eax);
     infl_close(mark);
 }
+
+uint32_t rt_held(uint32_t record) { return mp_held(record); }
+uint32_t rt_held_wage(uint32_t contract) { return rd32(g_mem, mp_held(contract) + 0xcu); }
+uint32_t rt_held32(uint32_t addr) { return rd32(g_mem, mp_held(addr)); }
 
 /* ---- Wages: the wage factor ---- */
 static void hold_wage_club(uint32_t club)
@@ -233,6 +239,7 @@ RT_WRAP(005968d0, infl_max_wage)
     int mark = infl_open();
     infl_hold_limits(fin, INFL_WAGE);
     infl_hold_staff(staff);
+    cpu.ecx = mp_held(cpu.ecx);
     o_005968d0();
     cpu.eax = (uint32_t)infl_result(mark, INFL_WAGE, (int32_t)cpu.eax);
     infl_close(mark);
@@ -250,6 +257,7 @@ RT_WRAP(00597db0, infl_max_staff_wage)
     uint32_t fin = cpu.ecx;
     int mark = infl_open();
     infl_hold_limits(fin, INFL_WAGE);
+    cpu.ecx = mp_held(cpu.ecx);
     o_00597db0();
     cpu.eax = (uint32_t)infl_result(mark, INFL_WAGE, (int32_t)cpu.eax);
     infl_close(mark);
@@ -268,6 +276,7 @@ RT_WRAP(005986b0, infl_wealth_band)
     uint32_t fin = cpu.ecx;
     int mark = infl_open();
     infl_hold_balance(fin, INFL_INCOME);
+    cpu.ecx = mp_held(cpu.ecx);
     NATIVE_OR(005986b0);
     infl_close(mark);
 }

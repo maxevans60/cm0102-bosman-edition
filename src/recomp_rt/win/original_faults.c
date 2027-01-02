@@ -1,4 +1,5 @@
 /* Faults of the original that long games reach (0.6.2 slice 11, tools/recomp/original_faults.py). */
+#include "market_par.h"
 #include "win.h"
 #include "holiday_rules.h"
 #include "rules.h"
@@ -317,6 +318,7 @@ RT_WRAP(00598800, get_transfer_budget)
         uint32_t staff_count = rd32(g_mem, 0xae2364u);
         mark = infl_open();
         infl_hold_budget(finance, INFL_INCOME);
+        cpu.ecx = finance = mp_held(finance);         /* a worker of market_par.c: the copy */
         if (rt_arg(1))      /* the values of the listed players count (0x598877) */
             for (uint32_t i = 0; i < 50u; i++) {
                 uint32_t staff = rd32(g_mem, club + 0xd7u + 4u * i);
