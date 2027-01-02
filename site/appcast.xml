@@ -4,18 +4,18 @@
     <title>CM 01/02 Bosman Edition</title>
     <link>https://maxevans60.github.io/cm0102-bosman-edition/</link>
     <item>
-      <title>CM 01/02 Bosman Edition 0.9.7</title>
-      <pubDate>Fri, 01 Jan 2027 12:00:00 +0000</pubDate>
-      <sparkle:version>0.9.7</sparkle:version>
-      <sparkle:shortVersionString>0.9.7</sparkle:shortVersionString>
+      <title>CM 01/02 Bosman Edition 0.9.8</title>
+      <pubDate>Sat, 02 Jan 2027 12:00:00 +0000</pubDate>
+      <sparkle:version>0.9.8</sparkle:version>
+      <sparkle:shortVersionString>0.9.8</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>11.0</sparkle:minimumSystemVersion>
-      <link>https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.7</link>
-      <description><![CDATA[<p>The game is now in Czech, Hungarian, Croatian, Serbian, Slovak, Slovene and Romanian. Names of people keep their letters in Polish and Turkish games in more seasons. The History articles stay in English.</p><p><a href="https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.7">All changes</a></p>]]></description>
-      <enclosure url="https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.9.7/CM-01-02-Bosman-Edition-0.9.7-mac.dmg" length="549548428" type="application/octet-stream" sparkle:edSignature="QFl1Czc+8pNxflIIl+lgqIYm+dcJ3YU9CRMrXUEDZ3NaXrRhhdokoBiiXBDHFvrp/rxPTNlvZ3hGfJmPVG3uCA=="/>
+      <link>https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.8</link>
+      <description><![CDATA[<p>The game is now in Russian, Ukrainian, Bulgarian and Greek. Small text corrections in Croatian, Hungarian, Serbian and Turkish. The History articles stay in English.</p><p><a href="https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.8">All changes</a></p>]]></description>
+      <enclosure url="https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.9.8/CM-01-02-Bosman-Edition-0.9.8-mac.dmg" length="561210714" type="application/octet-stream" sparkle:edSignature="H0KGCACJwcLBApVYc1MXq80Vc48Qho7SYmBB25gfwqTSlzo8bob5IQ88b8jCRhVMy9+vftNFQR1/i2jROBrMDw=="/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: CZgrhsede4m2ULE9PyBaKxP9cIb4KvRozRcGGCwDZQNX6dWmmew7SZqWt9/MPmKzJLPHOiIeVNWOVfFLoSb3Cw==
-length: 1343
+edSignature: C/nk4TvVhEyend8b0NkbONYWkSvFf8vxM7mFEuhbl8kxEjXhmh2JHumZjewDH1kgbcXu/QpMdq8MP8Cx/VKTAg==
+length: 1305
 -->

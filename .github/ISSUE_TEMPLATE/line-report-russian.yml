@@ -1,0 +1,34 @@
+name: Сообщить об ошибке в переводе
+description: В игре есть неверный или плохо переведённый русский текст.
+title: "Ошибка в переводе: "
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Эта форма открыта для всех. На снимке экрана может быть видно имя вашего тренера.
+        В игре нажмите Ctrl+Shift+R (на Mac Cmd+Shift+R). Игра сохранит файлы отчёта и откроет их папку.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Какой текст неверный?
+      description: Перепишите текст точно так, как его показывает игра.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: Как должно быть правильно?
+      description: Напишите вариант, который вы считаете верным.
+  - type: textarea
+    id: files
+    attributes:
+      label: Файлы
+      description: Перетащите сюда файлы report.txt и screen.png из папки отчёта. Если файла screen.png нет, достаточно report.txt.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версия игры
+      description: Она указана во второй строке файла report.txt.

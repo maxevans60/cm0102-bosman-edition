@@ -1,0 +1,34 @@
+name: Съобщете за грешка в превода
+description: В играта има грешен или лошо преведен български текст.
+title: "Грешка в превода: "
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Този формуляр е публичен. На снимката на екрана може да се вижда името на вашия треньор.
+        В играта натиснете Ctrl+Shift+R (на Mac Cmd+Shift+R). Играта записва файловете на доклада и отваря папката им.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Кой текст е грешен?
+      description: Препишете текста точно както го показва играта.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: Как трябва да бъде текстът?
+      description: Напишете варианта, който според вас е правилен.
+  - type: textarea
+    id: files
+    attributes:
+      label: Файлове
+      description: Плъзнете тук файловете report.txt и screen.png от папката на доклада. Ако няма файл screen.png, достатъчен е report.txt.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версия на играта
+      description: Посочена е на втория ред на файла report.txt.

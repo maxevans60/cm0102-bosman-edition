@@ -2,6 +2,12 @@
 
 What is new in each release of CM 01/02 Bosman Edition, in brief. The options box in the game explains each option.
 
+## 0.9.8 (pre-release)
+
+The game is now in Russian, Ukrainian, Bulgarian and Greek.
+Small text corrections in Croatian, Hungarian, Serbian and Turkish.
+The History articles stay in English.
+
 ## 0.9.7 (pre-release)
 
 The game is now in Czech, Hungarian, Croatian, Serbian, Slovak, Slovene and Romanian.

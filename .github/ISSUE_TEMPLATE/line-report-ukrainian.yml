@@ -1,0 +1,34 @@
+name: Повідомити про помилку в перекладі
+description: У грі є неправильний або погано перекладений український текст.
+title: "Помилка в перекладі: "
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ця форма відкрита для всіх. На знімку екрана може бути видно ім'я вашого тренера.
+        У грі натисніть Ctrl+Shift+R (на Mac Cmd+Shift+R). Гра збереже файли звіту й відкриє їхню теку.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Який текст неправильний?
+      description: Перепишіть текст точно так, як його показує гра.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: Як має бути правильно?
+      description: Напишіть варіант, який ви вважаєте правильним.
+  - type: textarea
+    id: files
+    attributes:
+      label: Файли
+      description: Перетягніть сюди файли report.txt і screen.png з теки звіту. Якщо файлу screen.png немає, достатньо report.txt.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версія гри
+      description: Її вказано в другому рядку файлу report.txt.

@@ -1,0 +1,34 @@
+name: Αναφορά λάθους στη μετάφραση
+description: Στο παιχνίδι υπάρχει λάθος ή κακομεταφρασμένο ελληνικό κείμενο.
+title: "Λάθος στη μετάφραση: "
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Αυτή η φόρμα είναι δημόσια. Στην εικόνα της οθόνης μπορεί να φαίνεται το όνομα του προπονητή σας.
+        Στο παιχνίδι πατήστε Ctrl+Shift+R (σε Mac Cmd+Shift+R). Το παιχνίδι αποθηκεύει τα αρχεία της αναφοράς και ανοίγει τον φάκελό τους.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Ποιο κείμενο είναι λάθος;
+      description: Γράψτε το κείμενο ακριβώς όπως το δείχνει το παιχνίδι.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: Πώς θα έπρεπε να είναι το κείμενο;
+      description: Γράψτε την εκδοχή που θεωρείτε σωστή.
+  - type: textarea
+    id: files
+    attributes:
+      label: Αρχεία
+      description: Σύρετε εδώ τα αρχεία report.txt και screen.png από τον φάκελο της αναφοράς. Αν δεν υπάρχει το αρχείο screen.png, αρκεί το report.txt.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Έκδοση παιχνιδιού
+      description: Βρίσκεται στη δεύτερη γραμμή του αρχείου report.txt.
